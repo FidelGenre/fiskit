@@ -1,0 +1,6 @@
+# Local files that must never be uploaded to Vercel
+**/.env*.local
+**/.next
+**/node_modules
+**/target
+server/src/main/resources/application-local.yml

@@ -8,3 +8,8 @@ server/src/main/resources/application-local.yml
 client/node_modules/
 client/.next/
 client/.env.local
+
+# Vercel CLI link
+.vercel
+
+.env*.local
