@@ -1,3 +1,4 @@
+import { API_DOCS_URL } from "@/lib/public-api";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getMessages } from "@/lib/i18n/server";
@@ -17,7 +18,7 @@ export async function Footer() {
     {
       title: f.developers,
       links: [
-        { href: "http://localhost:8080/swagger-ui.html", text: f.apiReference },
+        { href: API_DOCS_URL, text: f.apiReference },
         { href: "#how-it-works", text: f.gettingStarted },
         { href: "/dashboard/logs", text: f.logs },
       ],

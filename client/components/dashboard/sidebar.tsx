@@ -1,5 +1,6 @@
 "use client";
 
+import { API_DOCS_URL } from "@/lib/public-api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -57,7 +58,7 @@ export function Sidebar({ company }: { company: ReactNode }) {
       </nav>
       <div className="border-t border-border p-3">
         <a
-          href="http://localhost:8080/swagger-ui.html"
+          href={API_DOCS_URL}
           target="_blank"
           rel="noreferrer"
           className="flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground"

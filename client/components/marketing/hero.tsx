@@ -1,3 +1,4 @@
+import { API_DOCS_URL } from "@/lib/public-api";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
@@ -62,7 +63,7 @@ export async function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <a
-              href="http://localhost:8080/swagger-ui.html"
+              href={API_DOCS_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-surface/60 px-5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:border-border-strong hover:bg-surface"

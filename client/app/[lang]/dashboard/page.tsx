@@ -1,3 +1,4 @@
+import { PUBLIC_API_URL } from "@/lib/public-api";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
@@ -126,7 +127,7 @@ function FirstSteps({
 }
 
 function Quickstart({ environment, t }: { environment: Environment; t: Messages }) {
-  const example = `curl http://localhost:8080/v1/invoices \\
+  const example = `curl ${PUBLIC_API_URL}/v1/invoices \\
   -H "Authorization: Bearer sk_${environment}_..." \\
   -H "Idempotency-Key: order-0001" \\
   -H "Content-Type: application/json" \\

@@ -1,5 +1,6 @@
 "use client";
 
+import { API_DOCS_URL } from "@/lib/public-api";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
@@ -50,7 +51,7 @@ export function Navbar() {
             </a>
           ))}
           <a
-            href="http://localhost:8080/swagger-ui.html"
+            href={API_DOCS_URL}
             target="_blank"
             rel="noreferrer"
             className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground"
