@@ -44,7 +44,7 @@ keys, clear errors, idempotency and a developer dashboard.
 | 12. Platform admin | `/admin` panel to operate Fiskit: every company, suspend and reactivate, and an audit log. |
 | 13. Zero-downtime deploys | Graceful shutdown, health probes, Dockerfiles, version-skew protection in the dashboard, and CI. |
 | 14. Connect to ARCA | Dashboard wizard: generates the key and the certificate request, walks through the steps on ARCA, tests the connection and stores the default point of sale. |
-| 15. English and Spanish | Dashboard, emails and API errors in the browser's language (`Accept-Language`), English by default. |
+| 15. Spanish and English | Website and dashboard in Spanish by default with an ES / EN switch; emails in each person's language; public API errors always in English. |
 
 Test status: **223 unit tests and 54 integration tests** (against real PostgreSQL with
 Testcontainers). It has **not yet been tested against the real tax authority with a valid
@@ -82,17 +82,20 @@ starting anything.
 
 Naming convention: all code (classes, methods, variables, comments, tests and logs) is in **English**.
 The public API and the database use English snake_case, like international APIs. What people read
-(dashboard screens, emails and API error messages) is in English or Spanish, depending on the browser.
+(website, dashboard and emails) is in Spanish by default, or in English if the person picks it in the
+ES / EN switch. Public API errors are always in English.
 
 Languages:
-- **API and emails:** texts live in `server/src/main/resources/i18n/messages.properties` (English, the default)
-  and `messages_es.properties`. Errors carry a key (`Message`) and are translated with the request's
-  `Accept-Language` (`Content-Language` says which one was used). Each person's emails go in the language of
-  the browser used at sign-up or at the last login (`users.locale`). A test checks that both files have the
-  same keys and that every key used in the code exists.
-- **Dashboard:** texts live in `client/lib/i18n/messages/en.ts` and `es.ts` (TypeScript fails if a text is
-  missing). Every page is under `app/[lang]`; the proxy picks the language from the browser and rewrites the
-  URL, so addresses have no prefix (`/dashboard`) and each language is still a static page.
+- **Server:** texts live in `server/src/main/resources/i18n/messages.properties` (English) and
+  `messages_es.properties`. Errors carry a key (`Message`). The public API (`/v1`) always answers in English,
+  like most developer APIs: integrations rely on the stable `code`. The internal API answers in the
+  dashboard's language, which the dashboard sends in `Accept-Language` (`Content-Language` says which one was
+  used). Each person's emails go in the dashboard language they used at sign-up or at the last login
+  (`users.locale`). A test checks that both files have the same keys and that every key used in the code exists.
+- **Dashboard:** texts live in `client/lib/i18n/messages/es.ts` and `en.ts` (TypeScript fails if a text is
+  missing). Every page is under `app/[lang]`; the proxy reads the `lang` cookie that the switcher sets (Spanish
+  without it) and rewrites the URL, so addresses have no prefix (`/dashboard`) and each language is still a
+  static page.
 - Messages that come from ARCA (observations and errors in an invoice) are shown as ARCA sends them, in Spanish.
 
 ### Client: Next.js

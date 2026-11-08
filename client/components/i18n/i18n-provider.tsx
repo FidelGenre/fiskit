@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { MESSAGES } from "@/lib/i18n/messages";
 
-const LocaleContext = createContext<Locale>("en");
+const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 
 /** Makes the page language available to Client Components; the root layout sets it. */
 export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {

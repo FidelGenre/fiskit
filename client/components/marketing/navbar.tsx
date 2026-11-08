@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/components/i18n/i18n-provider";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -59,6 +60,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <LanguageSwitch className="mr-1" />
           <Link href="/login" className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground">
             {n.login}
           </Link>
@@ -93,6 +95,7 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
+          <LanguageSwitch className="mt-3 w-fit" />
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link href="/login" className="flex h-10 items-center justify-center rounded-md border border-border text-sm">
               {n.login}

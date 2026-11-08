@@ -196,7 +196,7 @@ class InvoiceControllerTest {
     }
 
     @Test
-    void errorsAreInSpanishWhenTheClientPrefersIt() throws Exception {
+    void publicApiErrorsAreAlwaysInEnglish() throws Exception {
         mvc.perform(post("/v1/invoices")
                         .header("Authorization", "Bearer " + KEY)
                         .header("Idempotency-Key", "key-1")
@@ -205,16 +205,16 @@ class InvoiceControllerTest {
                         .content(invoiceA().replace("\"voucher_type\": \"invoice_a\",", "")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("parameter_missing"))
-                .andExpect(jsonPath("$.error.message").value("Falta el campo obligatorio voucher_type"))
-                .andExpect(header().string("Content-Language", "es"));
+                .andExpect(jsonPath("$.error.message").value("The required field voucher_type is missing"))
+                .andExpect(header().string("Content-Language", "en"));
     }
 
     @Test
-    void securityErrorsAlsoFollowTheLanguage() throws Exception {
+    void publicApiSecurityErrorsAreAlsoInEnglish() throws Exception {
         mvc.perform(post("/v1/invoices").header("Accept-Language", "es")
                         .contentType(MediaType.APPLICATION_JSON).content(invoiceA()))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error.message").value(startsWith("Falta la API key")));
+                .andExpect(jsonPath("$.error.message").value(startsWith("The API key is missing")));
     }
 
     @Test

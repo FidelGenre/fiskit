@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, ADMIN_SESSION_COOKIE } from "@/lib/session-cookie";
-import { LOCALE_HEADER, LOCALES, negotiateLocale, type Locale } from "@/lib/i18n/locales";
+import { chosenLocale, LOCALE_COOKIE, LOCALE_HEADER, LOCALES, type Locale } from "@/lib/i18n/locales";
 
 /**
  * Two jobs, before rendering:
- * - Language: URLs have no language prefix (/dashboard). The page is rewritten to /en/... or /es/... by
- *   the browser's Accept-Language (English by default), so each language stays a static page.
+ * - Language: URLs have no language prefix (/dashboard). The page is rewritten to /es/... or /en/...
+ *   by the language the person chose in the switcher (Spanish by default), so each language stays a
+ *   static page.
  * - Optimistic session check: without the session cookie, the dashboard (or the /admin panel)
  *   redirects to its login. The real validation happens in the backend on every request; if the
  *   cookie expired or is fake, pages redirect to login on a 401.
@@ -14,7 +15,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const prefix = LOCALES.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   const path = prefix ? pathname.slice(prefix.length + 1) || "/" : pathname;
-  const locale: Locale = prefix ?? negotiateLocale(request.headers.get("accept-language"));
+  const locale: Locale = prefix ?? chosenLocale(request.cookies.get(LOCALE_COOKIE)?.value);
 
   const login = loginRedirect(request, path);
   if (login) return login;
@@ -30,7 +31,7 @@ export function proxy(request: NextRequest) {
     response = NextResponse.rewrite(url, { request: { headers } });
   }
   // The same URL answers in different languages: caches must keep one copy per language
-  response.headers.set("Vary", "Accept-Language");
+  response.headers.set("Vary", "Cookie");
   return response;
 }
 

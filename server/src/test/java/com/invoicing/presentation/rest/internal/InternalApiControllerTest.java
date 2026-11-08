@@ -1,6 +1,7 @@
 package com.invoicing.presentation.rest.internal;
 
 import com.invoicing.domain.message.Message;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -163,7 +164,18 @@ class InternalApiControllerTest {
                         .file(new MockMultipartFile("private_key", "k", null, "K".getBytes()))
                         .param("environment", "test").param("cuit", "20111111112")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error.param").value("cuit"));
+                .andExpect(jsonPath("$.error.param").value("cuit"))
+                .andExpect(jsonPath("$.error.message").value("The CUIT is not valid"));
+
+        // The dashboard sends the language of the screen: its errors come back in that language
+        mvc.perform(authenticated(multipart("/internal/credentials")
+                        .file(new MockMultipartFile("certificate", "c", null, "C".getBytes()))
+                        .file(new MockMultipartFile("private_key", "k", null, "K".getBytes()))
+                        .param("environment", "test").param("cuit", "20111111112")
+                        .header("Accept-Language", "es")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.message").value("El CUIT no es válido"))
+                .andExpect(header().string("Content-Language", "es"));
     }
 
     @Test

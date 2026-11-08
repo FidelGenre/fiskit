@@ -1,5 +1,5 @@
 /**
- * English texts (the default language). es.ts has the same shape: TypeScript fails if a text is
+ * English texts. es.ts (Spanish, the default language) has the same shape: TypeScript fails if a text is
  * missing there. ARCA menu and service names stay in Spanish because that is how they appear on its site.
  */
 export const en = {
@@ -37,6 +37,7 @@ export const en = {
     routeNotFound: "Route not found",
     fileFormat: (extensions: string) => `Unsupported format. Use ${extensions}`,
     fileTooLarge: "The file exceeds 64 KB",
+    language: "Language",
     invalidCheckDigit: "The check digit is not valid",
   },
   auth: {

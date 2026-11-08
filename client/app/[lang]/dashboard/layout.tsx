@@ -3,6 +3,7 @@ import { FlaskConical } from "lucide-react";
 import { MobileNav, Sidebar, Logo } from "@/components/dashboard/sidebar";
 import { EnvironmentSwitch } from "@/components/dashboard/environment-switch";
 import { UserMenu } from "@/components/dashboard/user-menu";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { VerifyBanner } from "@/components/dashboard/verify-banner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentAccount } from "@/lib/auth";
@@ -33,6 +34,7 @@ async function TopBar() {
           {account?.company_name ?? t.dashboard.yourCompany} / {t.dashboard.panel}
         </p>
         <div className="flex items-center gap-3">
+          <LanguageSwitch className="hidden sm:flex" />
           <EnvironmentSwitch environment={environment} />
           {account && <UserMenu name={account.name} email={account.email} />}
         </div>

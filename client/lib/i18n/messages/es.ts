@@ -36,6 +36,7 @@ export const es: Messages = {
     routeNotFound: "Ruta inexistente",
     fileFormat: (extensions) => `Formato no admitido. Usá ${extensions}`,
     fileTooLarge: "El archivo supera los 64 KB",
+    language: "Idioma",
     invalidCheckDigit: "El dígito verificador no es válido",
   },
   auth: {
