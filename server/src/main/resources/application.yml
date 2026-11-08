@@ -1,6 +1,6 @@
 spring:
   application:
-    name: facturacion-api
+    name: invoicing-api
   datasource:
     # Usuario de la aplicación: miembro de facturacion_app, sin BYPASSRLS
     url: ${DB_URL:jdbc:postgresql://localhost:5432/facturacion}
@@ -121,8 +121,8 @@ app:
     recovery-window: 1h
   wsaa:
     endpoints:
-      homologacion: ${WSAA_URL_HOMOLOGACION:https://wsaahomo.afip.gov.ar/ws/services/LoginCms}
-      produccion: ${WSAA_URL_PRODUCCION:https://wsaa.afip.gov.ar/ws/services/LoginCms}
+      testing: ${WSAA_URL_TESTING:https://wsaahomo.afip.gov.ar/ws/services/LoginCms}
+      production: ${WSAA_URL_PRODUCTION:https://wsaa.afip.gov.ar/ws/services/LoginCms}
     connect-timeout: 5s
     read-timeout: 20s
     # Algoritmo de la firma CMS
@@ -140,8 +140,8 @@ app:
     renewal-poll-interval: 250ms
   wsfe:
     endpoints:
-      homologacion: ${WSFE_URL_HOMOLOGACION:https://wswhomo.afip.gov.ar/wsfev1/service.asmx}
-      produccion: ${WSFE_URL_PRODUCCION:https://servicios1.afip.gov.ar/wsfev1/service.asmx}
+      testing: ${WSFE_URL_TESTING:https://wswhomo.afip.gov.ar/wsfev1/service.asmx}
+      production: ${WSFE_URL_PRODUCTION:https://servicios1.afip.gov.ar/wsfev1/service.asmx}
     connect-timeout: 5s
     read-timeout: 30s
     # Tiempo máximo esperando que termine otra emisión del mismo punto de venta y tipo

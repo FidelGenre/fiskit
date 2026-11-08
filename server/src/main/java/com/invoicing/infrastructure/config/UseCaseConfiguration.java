@@ -1,0 +1,155 @@
+package com.invoicing.infrastructure.config;
+
+import com.invoicing.application.port.in.AuthenticateApiKeyUseCase;
+import com.invoicing.application.port.in.AuthenticateDashboardUseCase;
+import com.invoicing.application.port.in.GetInvoiceUseCase;
+import com.invoicing.application.port.in.DashboardQueryUseCase;
+import com.invoicing.application.port.in.IssueInvoiceUseCase;
+import com.invoicing.application.port.in.ManageApiKeysUseCase;
+import com.invoicing.application.port.in.ManageCredentialsUseCase;
+import com.invoicing.application.port.in.ReconcileInvoicesUseCase;
+import com.invoicing.application.usecase.ReconcileInvoicesService;
+import com.invoicing.application.port.out.ApiKeyRepository;
+import com.invoicing.application.port.out.AuthorityAuthenticationPort;
+import com.invoicing.application.port.out.NumberingLockPort;
+import com.invoicing.application.port.out.CredentialPort;
+import com.invoicing.application.port.out.CredentialRepository;
+import com.invoicing.application.port.out.InvoiceRepository;
+import com.invoicing.application.port.out.AuthorityInvoicingPort;
+import com.invoicing.application.port.out.DashboardRepository;
+import com.invoicing.application.port.out.PasswordHasherPort;
+import com.invoicing.application.port.out.UsageCounterPort;
+import com.invoicing.application.port.in.RateLimitUseCase;
+import com.invoicing.application.usecase.RateLimitService;
+import com.invoicing.application.port.out.SessionRepository;
+import com.invoicing.application.port.out.UserRepository;
+import com.invoicing.application.port.in.ManageAccountUseCase;
+import com.invoicing.application.usecase.ManageAccountService;
+import com.invoicing.application.port.out.CertificateValidatorPort;
+import com.invoicing.application.usecase.AuthenticateApiKeyService;
+import com.invoicing.application.usecase.AuthenticateDashboardService;
+import com.invoicing.application.usecase.GetInvoiceService;
+import com.invoicing.application.usecase.DashboardQueryService;
+import com.invoicing.application.usecase.IssueInvoiceService;
+import com.invoicing.application.usecase.ManageApiKeysService;
+import com.invoicing.application.usecase.ManageCredentialsService;
+import com.invoicing.application.port.in.PlatformAdminUseCase;
+import com.invoicing.application.port.in.AccountRecoveryUseCase;
+import com.invoicing.application.port.out.AdminRepository;
+import com.invoicing.application.port.out.EmailOutboxPort;
+import com.invoicing.application.port.out.PlatformRepository;
+import com.invoicing.application.port.out.EmailTokenRepository;
+import com.invoicing.application.usecase.PlatformAdminService;
+import com.invoicing.application.usecase.AccountNotifier;
+import com.invoicing.application.usecase.EmailTemplates;
+import com.invoicing.application.usecase.AccountRecoveryService;
+import com.invoicing.application.port.in.ConnectAuthorityUseCase;
+import com.invoicing.application.port.out.AuthoritySettingsRepository;
+import com.invoicing.application.port.out.CertificateRequestGeneratorPort;
+import com.invoicing.application.port.out.CertificateRequestRepository;
+import com.invoicing.application.usecase.ConnectAuthorityService;
+import java.time.Clock;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Crea los casos de uso; así la capa de aplicación no depende de Spring. */
+@Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties({DashboardProperties.class, ReconciliationProperties.class, RateLimitProperties.class,
+        AdminProperties.class})
+public class UseCaseConfiguration {
+
+    @Bean
+    public IssueInvoiceUseCase issueInvoiceUseCase(
+            CredentialPort credentials,
+            AuthorityAuthenticationPort authentication,
+            AuthorityInvoicingPort wsfe,
+            InvoiceRepository invoices,
+            NumberingLockPort lock) {
+        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock);
+    }
+
+    @Bean
+    public ReconcileInvoicesUseCase reconcileInvoicesUseCase(
+            CredentialPort credentials,
+            AuthorityAuthenticationPort authentication,
+            AuthorityInvoicingPort wsfe,
+            InvoiceRepository invoices,
+            NumberingLockPort lock,
+            Clock clock,
+            ReconciliationProperties properties) {
+        return new ReconcileInvoicesService(credentials, authentication, wsfe, invoices, lock, clock,
+                properties.minAge(), properties.batchSize());
+    }
+
+    @Bean
+    public GetInvoiceUseCase getInvoiceUseCase(InvoiceRepository invoices) {
+        return new GetInvoiceService(invoices);
+    }
+
+    @Bean
+    public AuthenticateApiKeyUseCase authenticateApiKeyUseCase(ApiKeyRepository apiKeys, Clock clock) {
+        return new AuthenticateApiKeyService(apiKeys, clock);
+    }
+
+    @Bean
+    public AuthenticateDashboardUseCase authenticateDashboardUseCase(SessionRepository sessions, Clock clock,
+            DashboardProperties properties) {
+        return new AuthenticateDashboardService(sessions, clock, properties.internalToken());
+    }
+
+    @Bean
+    public RateLimitUseCase rateLimitUseCase(UsageCounterPort counter, Clock clock, RateLimitProperties properties) {
+        return new RateLimitService(counter, clock, properties.limits());
+    }
+
+    @Bean
+    public AccountNotifier accountNotifier(EmailTokenRepository tokens, EmailOutboxPort outbox, Clock clock,
+            @Value("${app.product-name}") String product, @Value("${app.dashboard-url}") String dashboardUrl) {
+        return new AccountNotifier(tokens, outbox, new EmailTemplates(product, dashboardUrl), clock);
+    }
+
+    @Bean
+    public ManageAccountUseCase manageAccountUseCase(UserRepository users, SessionRepository sessions,
+            PasswordHasherPort hash, AccountNotifier notifier, Clock clock, DashboardProperties properties) {
+        return new ManageAccountService(users, sessions, hash, notifier, clock, properties.sessionDuration());
+    }
+
+    @Bean
+    public AccountRecoveryUseCase accountRecoveryUseCase(UserRepository users, SessionRepository sessions,
+            EmailTokenRepository tokens, PasswordHasherPort hash, AccountNotifier notifier, Clock clock) {
+        return new AccountRecoveryService(users, sessions, tokens, hash, notifier, clock);
+    }
+
+    @Bean
+    public PlatformAdminUseCase platformAdminUseCase(AdminRepository admins,
+            PlatformRepository platform, PasswordHasherPort hash, Clock clock, AdminProperties properties) {
+        return new PlatformAdminService(admins, platform, hash, clock, properties.sessionDuration());
+    }
+
+    @Bean
+    public ManageCredentialsUseCase manageCredentialsUseCase(CertificateValidatorPort validator,
+            CredentialRepository credentials, CertificateRequestRepository requests, Clock clock) {
+        return new ManageCredentialsService(validator, credentials, requests, clock);
+    }
+
+    @Bean
+    public ConnectAuthorityUseCase connectAuthorityUseCase(CertificateRequestGeneratorPort generator,
+            CertificateRequestRepository requests, AuthoritySettingsRepository settings,
+            CredentialPort credentials, CredentialRepository summaries, AuthorityAuthenticationPort authentication,
+            AuthorityInvoicingPort invoicing, Clock clock) {
+        return new ConnectAuthorityService(generator, requests, settings, credentials, summaries,
+                authentication, invoicing, clock);
+    }
+
+    @Bean
+    public ManageApiKeysUseCase manageApiKeysUseCase(ApiKeyRepository apiKeys) {
+        return new ManageApiKeysService(apiKeys);
+    }
+
+    @Bean
+    public DashboardQueryUseCase dashboardQueryUseCase(DashboardRepository dashboard, Clock clock, DashboardProperties properties) {
+        return new DashboardQueryService(dashboard, clock, properties.monthlyQuota());
+    }
+}

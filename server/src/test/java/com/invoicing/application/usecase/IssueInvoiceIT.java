@@ -1,0 +1,298 @@
+package com.invoicing.application.usecase;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.invoicing.application.command.TenantContext;
+import com.invoicing.application.command.IssueInvoiceCommand;
+import com.invoicing.application.port.in.IssueInvoiceUseCase;
+import com.invoicing.application.port.in.IssueResult;
+import com.invoicing.application.port.out.AuthorityAuthenticationException;
+import com.invoicing.application.port.out.AuthorityAuthenticationPort;
+import com.invoicing.application.port.out.CredentialPort;
+import com.invoicing.application.port.out.InvoiceRepository;
+import com.invoicing.application.port.out.AuthorityInvoicingException;
+import com.invoicing.application.port.out.AuthorityInvoicingPort;
+import com.invoicing.application.port.out.AuthorityInvoicingPort.RegisteredVoucher;
+import com.invoicing.application.port.out.AuthorityInvoicingPort.CaeResponse;
+import com.invoicing.application.port.out.IdempotencyConflictException;
+import com.invoicing.domain.certificate.Environment;
+import com.invoicing.domain.certificate.DecryptedCredential;
+import com.invoicing.domain.certificate.AccessTicket;
+import com.invoicing.domain.invoice.InvoiceData;
+import com.invoicing.domain.invoice.InvoiceStatus;
+import com.invoicing.domain.invoice.AuthorityMessage;
+import com.invoicing.support.TestInvoices;
+import com.invoicing.support.PostgresIntegrationTest;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+/** Caso de uso completo contra PostgreSQL con RLS; solo la autoridad fiscal y las credenciales son dobles. */
+@SpringBootTest
+class IssueInvoiceIT extends PostgresIntegrationTest {
+
+    private static final AccessTicket TICKET =
+            new AccessTicket("T", "S", Instant.now(), Instant.now().plus(Duration.ofHours(12)));
+    private static final LocalDate EXPIRY = LocalDate.of(2026, 11, 17);
+
+    @Autowired
+    private IssueInvoiceUseCase issueInvoice;
+
+    @Autowired
+    private InvoiceRepository invoices;
+
+    @Autowired
+    private com.invoicing.application.port.in.ReconcileInvoicesUseCase reconcileInvoices;
+
+    @MockitoBean
+    private CredentialPort credentials;
+
+    @MockitoBean
+    private AuthorityAuthenticationPort authentication;
+
+    @MockitoBean
+    private AuthorityInvoicingPort wsfe;
+
+    private TenantContext context;
+
+    @BeforeEach
+    void prepare() throws SQLException {
+        context = new TenantContext(UUID.randomUUID(), Environment.TEST);
+        UUID credentialId = UUID.randomUUID();
+        try (Connection connection = adminConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("INSERT INTO tenants (id, legal_name, contact_email) VALUES ('%s', 'T', 't@t')"
+                    .formatted(context.tenantId()));
+            statement.execute("""
+                    INSERT INTO credentials (id, tenant_id, environment, cuit_ciphertext, cuit_hash,
+                        certificate_ciphertext, private_key_ciphertext, wrapped_dek, kek_id, certificate_sha256,
+                        valid_from, valid_until)
+                    VALUES ('%s', '%s', 'TEST', '\\x00', '\\x01', '\\x00', '\\x00', '\\x00', 'k', '\\x00',
+                        now(), now() + interval '1 year')
+                    """.formatted(credentialId, context.tenantId()));
+        }
+        when(credentials.getActive(any(), any())).thenReturn(new DecryptedCredential(
+                credentialId, context.tenantId(), Environment.TEST, 20999999995L, new byte[0], new byte[0], new byte[32]));
+        when(authentication.getTicket(any(), any())).thenReturn(TICKET);
+        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(0L);
+    }
+
+    @Test
+    void persistsTheAuthorizedInvoiceAndItsHistory() throws SQLException {
+        when(wsfe.requestCae(any(), any(), any(), anyLong())).thenReturn(new CaeResponse(true, "76451234567890",
+                EXPIRY, List.of(new AuthorityMessage(10217, "Observación")), List.of()));
+
+        IssueResult result = issue("clave-1", TestInvoices.invoiceA());
+
+        assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+        assertThat(result.number()).isEqualTo(1);
+        assertThat(result.observations()).containsExactly(new AuthorityMessage(10217, "Observación"));
+        assertThat(columns(result.invoiceId(),
+                "status, voucher_number, cae, cae_due_date, authority_result, total_amount, receiver_vat_condition_id"))
+                .containsExactly("AUTHORIZED", "1", "76451234567890", "2026-11-17", "A", "121.00", "1");
+        assertThat(history(result.invoiceId())).containsExactly(
+                "CREATED null>PENDING", "STATUS_CHANGED PENDING>PROCESSING", "STATUS_CHANGED PROCESSING>AUTHORIZED");
+    }
+
+    @Test
+    void idempotencyReturnsTheSameInvoiceAndDetectsConflicts() {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenReturn(new CaeResponse(true, "76451234567890", EXPIRY, List.of(), List.of()));
+
+        IssueResult first = issue("clave-1", TestInvoices.invoiceA());
+        IssueResult second = issue("clave-1", TestInvoices.invoiceA());
+
+        assertThat(second).isEqualTo(first);
+        verify(wsfe, times(1)).requestCae(any(), any(), any(), anyLong());
+        assertThatThrownBy(() -> issue("clave-1", TestInvoices.invoiceA(new BigDecimal("200.00"))))
+                .isInstanceOf(IdempotencyConflictException.class);
+    }
+
+    @Test
+    void rejectionReleasesTheNumberForTheNextInvoice() throws SQLException {
+        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Documento inválido"));
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenReturn(new CaeResponse(false, null, null, List.of(), errors))
+                .thenReturn(new CaeResponse(true, "76451234567890", EXPIRY, List.of(), List.of()));
+
+        IssueResult rejected = issue("clave-1", TestInvoices.invoiceA());
+        IssueResult approved = issue("clave-2", TestInvoices.invoiceA());
+
+        assertThat(rejected.status()).isEqualTo(InvoiceStatus.REJECTED);
+        assertThat(rejected.errors()).isEqualTo(errors);
+        assertThat(columns(rejected.invoiceId(), "voucher_number, authority_result")).containsExactly(null, "R");
+        assertThat(approved.number()).isEqualTo(1);
+    }
+
+    @Test
+    void lostResponseIsReconciledOnRetry() throws SQLException {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenThrow(new AuthorityInvoicingException(AuthorityInvoicingException.Reason.UNCERTAIN_RESULT, "timeout"));
+        IssueResult uncertain = issue("clave-1", TestInvoices.invoiceA());
+        assertThat(uncertain.status()).isEqualTo(InvoiceStatus.RECONCILING);
+        assertThat(columns(uncertain.invoiceId(), "voucher_number")).containsExactly("1");
+
+        when(wsfe.query(any(), any(), anyInt(), any(), anyLong())).thenReturn(Optional.of(
+                new RegisteredVoucher(1, 80, TestInvoices.RECEIVER_CUIT, TestInvoices.DATE,
+                        new BigDecimal("121.0"), "76451234567890", EXPIRY)));
+        IssueResult resolved = issue("clave-1", TestInvoices.invoiceA());
+
+        assertThat(resolved.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+        assertThat(resolved.cae()).isEqualTo("76451234567890");
+        assertThat(history(resolved.invoiceId())).endsWith("STATUS_CHANGED RECONCILING>AUTHORIZED");
+    }
+
+    @Test
+    void wsaaFailureIsLoggedAndTheInvoiceStaysPending() throws SQLException {
+        when(authentication.getTicket(any(), any())).thenThrow(new AuthorityAuthenticationException(
+                AuthorityAuthenticationException.Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", "Fuera de servicio", null));
+
+        assertThatThrownBy(() -> issue("clave-1", TestInvoices.invoiceA()))
+                .isInstanceOf(AuthorityAuthenticationException.class);
+
+        try (Connection connection = adminConnection(); Statement statement = connection.createStatement();
+                ResultSet row = statement.executeQuery("""
+                        SELECT i.status, l.event_type, l.authority_operation, l.error_code
+                        FROM invoices i JOIN invoice_logs l ON l.invoice_id = i.id
+                        WHERE i.tenant_id = '%s' ORDER BY l.id DESC LIMIT 1
+                        """.formatted(context.tenantId()))) {
+            assertThat(row.next()).isTrue();
+            assertThat(List.of(row.getString(1), row.getString(2), row.getString(3), row.getString(4)))
+                    .containsExactly("PENDING", "AUTHORITY_ERROR", "loginCms", "wsaa.unavailable");
+        }
+    }
+
+    @Test
+    void anotherTenantCannotSeeTheInvoice() {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenReturn(new CaeResponse(true, "76451234567890", EXPIRY, List.of(), List.of()));
+        IssueResult result = issue("clave-1", TestInvoices.invoiceA());
+
+        assertThatThrownBy(() -> invoices.get(UUID.randomUUID(), result.invoiceId()))
+                .isInstanceOf(EmptyResultDataAccessException.class);
+    }
+
+    @Test
+    void concurrentIssuesOnTheSamePointOfSaleAreNumberedWithoutCollisions() throws Exception {
+        AtomicLong last = new AtomicLong();
+        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenAnswer(i -> last.get());
+        when(wsfe.requestCae(any(), any(), any(), anyLong())).thenAnswer(invocation -> {
+            long number = invocation.getArgument(3);
+            Thread.sleep(50);
+            // Como la autoridad fiscal: solo acepta el número siguiente al último autorizado
+            if (!last.compareAndSet(number - 1, number)) {
+                return new CaeResponse(false, null, null, List.of(), List.of(new AuthorityMessage(10016, "No correlativo")));
+            }
+            return new CaeResponse(true, "7645123456789" + (number % 10), EXPIRY, List.of(), List.of());
+        });
+
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<IssueResult>> futures = new ArrayList<>();
+        try (ExecutorService threads = Executors.newFixedThreadPool(4)) {
+            for (int i = 0; i < 4; i++) {
+                InvoiceData data = TestInvoices.invoiceA(new BigDecimal(100 + i + ".00"));
+                String key = "concurrente-" + i;
+                futures.add(threads.submit(() -> {
+                    start.await();
+                    return issue(key, data);
+                }));
+            }
+            start.countDown();
+            List<Long> numbers = new ArrayList<>();
+            for (Future<IssueResult> future : futures) {
+                IssueResult result = future.get();
+                assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+                numbers.add(result.number());
+            }
+            assertThat(numbers).containsExactlyInAnyOrder(1L, 2L, 3L, 4L);
+        }
+    }
+
+    @Test
+    void reconcilerResolvesTheInvoiceWithoutAClientRetry() throws SQLException {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenThrow(new AuthorityInvoicingException(AuthorityInvoicingException.Reason.UNCERTAIN_RESULT, "timeout"));
+        IssueResult uncertain = issue("clave-1", TestInvoices.invoiceA());
+        when(wsfe.query(any(), any(), anyInt(), any(), anyLong())).thenReturn(Optional.of(
+                new RegisteredVoucher(1, 80, TestInvoices.RECEIVER_CUIT, TestInvoices.DATE,
+                        new BigDecimal("121.0"), "76451234567890", EXPIRY)));
+
+        // Recién creada no se toca: podría haber una emisión en curso
+        assertThat(reconcileInvoices.reconcilePending().authorized()).isZero();
+
+        // Simula que pasaron 10 minutos. Sin desactivar triggers, set_updated_at pisaría el valor con now().
+        try (Connection connection = adminConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("SET session_replication_role = replica");
+            statement.execute("UPDATE invoices SET updated_at = now() - interval '10 minutes' WHERE id = '%s'"
+                    .formatted(uncertain.invoiceId()));
+        }
+        assertThat(reconcileInvoices.reconcilePending().authorized()).isEqualTo(1);
+
+        assertThat(columns(uncertain.invoiceId(), "status, cae, voucher_number"))
+                .containsExactly("AUTHORIZED", "76451234567890", "1");
+    }
+
+    private IssueResult issue(String key, InvoiceData data) {
+        return issueInvoice.issue(context, new IssueInvoiceCommand(key, data));
+    }
+
+    private static List<String> columns(UUID invoiceId, String columns) throws SQLException {
+        try (Connection connection = adminConnection();
+                PreparedStatement query = connection.prepareStatement(
+                        "SELECT " + columns + " FROM invoices WHERE id = ?")) {
+            query.setObject(1, invoiceId);
+            try (ResultSet row = query.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                List<String> values = new ArrayList<>();
+                for (int i = 1; i <= row.getMetaData().getColumnCount(); i++) {
+                    values.add(row.getString(i));
+                }
+                return values;
+            }
+        }
+    }
+
+    private static List<String> history(UUID invoiceId) throws SQLException {
+        try (Connection connection = adminConnection();
+                PreparedStatement query = connection.prepareStatement("""
+                        SELECT event_type || ' ' || coalesce(previous_status, 'null') || '>' || coalesce(new_status, 'null')
+                        FROM invoice_logs WHERE invoice_id = ? ORDER BY id
+                        """)) {
+            query.setObject(1, invoiceId);
+            try (ResultSet rows = query.executeQuery()) {
+                List<String> events = new ArrayList<>();
+                while (rows.next()) {
+                    events.add(rows.getString(1));
+                }
+                return events;
+            }
+        }
+    }
+}

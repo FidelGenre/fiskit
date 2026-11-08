@@ -1,0 +1,132 @@
+package com.invoicing.application.usecase;
+
+import static com.invoicing.domain.invoice.InvoiceStatus.AUTHORIZED;
+import static com.invoicing.domain.invoice.InvoiceStatus.PENDING;
+import static com.invoicing.domain.invoice.InvoiceStatus.PROCESSING;
+import static com.invoicing.domain.invoice.InvoiceStatus.RECONCILING;
+import static com.invoicing.domain.invoice.InvoiceStatus.REJECTED;
+
+import com.invoicing.application.command.TenantContext;
+import com.invoicing.application.port.out.InvoiceRepository;
+import com.invoicing.application.port.out.IdempotencyConflictException;
+import com.invoicing.domain.invoice.InvoiceData;
+import com.invoicing.domain.invoice.InvoiceStatus;
+import com.invoicing.domain.invoice.Invoice;
+import com.invoicing.domain.invoice.AuthorityMessage;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
+
+/** Doble del repositorio con las mismas transiciones permitidas que el adaptador JDBC. */
+class InMemoryInvoiceRepository implements InvoiceRepository {
+
+    final Map<UUID, Invoice> invoices = new HashMap<>();
+    final List<String> history = new ArrayList<>();
+    private final Map<String, UUID> byKey = new HashMap<>();
+    private final Map<UUID, InvoiceData> dataByInvoice = new HashMap<>();
+    private final Map<UUID, TenantContext> contextByInvoice = new HashMap<>();
+
+    @Override
+    public Invoice register(TenantContext context, UUID credentialId, String idempotencyKey, InvoiceData data) {
+        if (idempotencyKey != null && byKey.containsKey(idempotencyKey)) {
+            UUID id = byKey.get(idempotencyKey);
+            if (!dataByInvoice.get(id).equals(data)) {
+                throw new IdempotencyConflictException(idempotencyKey);
+            }
+            return invoices.get(id);
+        }
+        Invoice next = new Invoice(UUID.randomUUID(), PENDING, data.pointOfSale(), data.type(),
+                null, null, null, List.of(), List.of());
+        invoices.put(next.id(), next);
+        dataByInvoice.put(next.id(), data);
+        contextByInvoice.put(next.id(), context);
+        if (idempotencyKey != null) {
+            byKey.put(idempotencyKey, next.id());
+        }
+        history.add("CREATED");
+        return next;
+    }
+
+    @Override
+    public Invoice get(UUID tenantId, UUID invoiceId) {
+        return invoices.get(invoiceId);
+    }
+
+    @Override
+    public java.util.Optional<Invoice> find(TenantContext context, UUID invoiceId) {
+        return java.util.Optional.ofNullable(invoices.get(invoiceId));
+    }
+
+    @Override
+    public Invoice assignNumber(UUID tenantId, UUID invoiceId, long number) {
+        return transition(invoiceId, Set.of(PENDING), PROCESSING, f -> with(f, PROCESSING, number, null, null, List.of(), List.of()));
+    }
+
+    @Override
+    public Invoice registerAuthorization(UUID tenantId, UUID invoiceId, long number, String cae,
+            LocalDate caeDueDate, List<AuthorityMessage> observations) {
+        return transition(invoiceId, Set.of(PROCESSING, RECONCILING), AUTHORIZED,
+                f -> with(f, AUTHORIZED, number, cae, caeDueDate, observations, List.of()));
+    }
+
+    @Override
+    public Invoice registerRejection(UUID tenantId, UUID invoiceId, List<AuthorityMessage> errors,
+            List<AuthorityMessage> observations) {
+        return transition(invoiceId, Set.of(PROCESSING), REJECTED,
+                f -> with(f, REJECTED, null, null, null, observations, errors));
+    }
+
+    @Override
+    public Invoice markForReconciliation(UUID tenantId, UUID invoiceId, String reason) {
+        return transition(invoiceId, Set.of(PROCESSING), RECONCILING,
+                f -> with(f, RECONCILING, f.number(), null, null, List.of(), List.of()));
+    }
+
+    @Override
+    public Invoice releaseNumber(UUID tenantId, UUID invoiceId, String reason) {
+        return transition(invoiceId, Set.of(PROCESSING, RECONCILING), PENDING,
+                f -> with(f, PENDING, null, null, null, List.of(), List.of()));
+    }
+
+    @Override
+    public void registerFailure(UUID tenantId, UUID invoiceId, String authorityOperation, String code, String message) {
+        history.add("AUTHORITY_ERROR " + authorityOperation);
+    }
+
+    /** Ignora la antigüedad: en estos tests todas las facturas en curso se consideran abandonadas. */
+    @Override
+    public List<InvoiceToReconcile> findToReconcile(java.time.Instant before, int limit) {
+        return invoices.values().stream()
+                .filter(f -> f.status() == PROCESSING || f.status() == RECONCILING)
+                .limit(limit)
+                .map(f -> {
+                    InvoiceData data = dataByInvoice.get(f.id());
+                    TenantContext context = contextByInvoice.get(f.id());
+                    return new InvoiceToReconcile(context.tenantId(), f.id(), context.environment(),
+                            data.pointOfSale(), data.type(), data.receiver().documentType().code(),
+                            data.receiver().documentNumber(), data.date(), data.amounts().total());
+                })
+                .toList();
+    }
+
+    private Invoice transition(UUID id, Set<InvoiceStatus> allowed, InvoiceStatus next, UnaryOperator<Invoice> change) {
+        Invoice current = invoices.get(id);
+        if (!allowed.contains(current.status())) {
+            throw new IllegalStateException("Transición no permitida: " + current.status() + " a " + next);
+        }
+        Invoice changed = change.apply(current);
+        invoices.put(id, changed);
+        history.add(current.status() + "->" + next);
+        return changed;
+    }
+
+    private static Invoice with(Invoice f, InvoiceStatus status, Long number, String cae, LocalDate dueDate,
+            List<AuthorityMessage> observations, List<AuthorityMessage> errors) {
+        return new Invoice(f.id(), status, f.pointOfSale(), f.type(), number, cae, dueDate, observations, errors);
+    }
+}

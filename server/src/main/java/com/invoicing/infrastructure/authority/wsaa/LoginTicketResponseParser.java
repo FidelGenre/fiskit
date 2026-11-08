@@ -1,0 +1,67 @@
+package com.invoicing.infrastructure.authority.wsaa;
+
+import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.INVALID_RESPONSE;
+
+import com.invoicing.application.port.out.AuthorityAuthenticationException;
+import com.invoicing.domain.certificate.AccessTicket;
+import java.io.IOException;
+import java.io.StringReader;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import org.springframework.stereotype.Component;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+
+/** Extrae el ticket de acceso del XML loginTicketResponse. */
+@Component
+public class LoginTicketResponseParser {
+
+    public AccessTicket parse(String xml) {
+        try {
+            Element root = readDocument(xml).getDocumentElement();
+            if (!"loginTicketResponse".equals(root.getNodeName())) {
+                throw invalid("WSAA devolvió un documento inesperado", null);
+            }
+            return new AccessTicket(
+                    text(root, "token"),
+                    text(root, "sign"),
+                    OffsetDateTime.parse(text(root, "generationTime")).toInstant(),
+                    OffsetDateTime.parse(text(root, "expirationTime")).toInstant());
+        } catch (SAXException | IOException | ParserConfigurationException e) {
+            throw invalid("El ticket de WSAA no es un XML válido", e);
+        } catch (DateTimeParseException | IllegalArgumentException e) {
+            // La causa se omite: podría incluir contenido del ticket
+            throw invalid("El ticket de WSAA tiene datos inválidos", null);
+        }
+    }
+
+    private Document readDocument(String xml) throws ParserConfigurationException, SAXException, IOException {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        // Protección contra XXE: el XML viene de la red y no necesita DTD
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setXIncludeAware(false);
+        factory.setExpandEntityReferences(false);
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        builder.setErrorHandler(null);
+        return builder.parse(new InputSource(new StringReader(xml)));
+    }
+
+    private String text(Element root, String label) {
+        var nodes = root.getElementsByTagName(label);
+        if (nodes.getLength() != 1) {
+            throw invalid("Al ticket de WSAA le falta el campo " + label, null);
+        }
+        return nodes.item(0).getTextContent().trim();
+    }
+
+    private AuthorityAuthenticationException invalid(String message, Throwable cause) {
+        return new AuthorityAuthenticationException(INVALID_RESPONSE, message, cause);
+    }
+}

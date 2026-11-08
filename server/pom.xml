@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.facturacion</groupId>
-    <artifactId>facturacion-api</artifactId>
+    <groupId>com.invoicing</groupId>
+    <artifactId>invoicing-api</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>facturacion-api</name>
+    <name>invoicing-api</name>
     <description>API REST que traduce JSON a los web services SOAP de facturación electrónica (WSAA y WSFE)</description>
 
     <properties>
@@ -197,7 +197,7 @@
                             <schemaIncludes>
                                 <include>wsaa.wsdl</include>
                             </schemaIncludes>
-                            <generatePackage>com.facturacion.infrastructure.autoridad.wsaa.generated</generatePackage>
+                            <generatePackage>com.invoicing.infrastructure.authority.wsaa.generated</generatePackage>
                             <generateDirectory>${project.build.directory}/generated-sources/jaxb-wsaa</generateDirectory>
                         </configuration>
                     </execution>
@@ -210,7 +210,7 @@
                             <schemaIncludes>
                                 <include>wsfe.wsdl</include>
                             </schemaIncludes>
-                            <generatePackage>com.facturacion.infrastructure.autoridad.wsfe.generated</generatePackage>
+                            <generatePackage>com.invoicing.infrastructure.authority.wsfe.generated</generatePackage>
                             <generateDirectory>${project.build.directory}/generated-sources/jaxb-wsfe</generateDirectory>
                         </configuration>
                     </execution>

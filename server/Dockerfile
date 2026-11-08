@@ -21,7 +21,7 @@ FROM eclipse-temurin:21-jre
 # Usuario sin privilegios / unprivileged user
 RUN useradd --system --uid 10001 fiskit
 WORKDIR /app
-COPY --from=build /app/target/facturacion-api-*.jar app.jar
+COPY --from=build /app/target/invoicing-api-*.jar app.jar
 USER fiskit
 EXPOSE 8080
 # 75 % de la memoria del contenedor para el heap; el resto para hilos, metaspace y buffers
