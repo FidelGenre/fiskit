@@ -1,0 +1,23 @@
+# Entorno local de desarrollo. Puerto 5433 para no chocar con un PostgreSQL instalado en 5432.
+# Las contraseñas son solo para desarrollo local.
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: facturacion-postgres
+    environment:
+      POSTGRES_DB: facturacion
+      POSTGRES_USER: facturacion_owner
+      POSTGRES_PASSWORD: local_owner_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - facturacion-pgdata:/var/lib/postgresql
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U facturacion_owner -d facturacion"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  facturacion-pgdata:

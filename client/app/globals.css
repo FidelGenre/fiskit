@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/*
+ * Tokens del dashboard. Modo oscuro por defecto; los componentes usan roles (surface, border,
+ * muted...) y nunca colores sueltos, así un tema claro se agrega redefiniendo solo este bloque.
+ */
+:root {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --surface: #111111;
+  --surface-raised: #171717;
+  --border: #232323;
+  --border-strong: #333333;
+  --foreground: #ededed;
+  --muted: #a1a1a1;
+  --subtle: #6e6e6e;
+  --accent: #3987e5;
+  /* Paso oscuro de la misma rampa azul, mezclado con la superficie para que la pista se lea vacía */
+  --accent-track: color-mix(in oklab, #184f95 38%, var(--surface-raised));
+  --accent-foreground: #ffffff;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-track: var(--accent-track);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Entrada suave del hero; se desactiva si el usuario pidió menos movimiento */
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-entrada {
+  animation: entrada 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-entrada-lenta {
+  animation: entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-entrada,
+  .animate-entrada-lenta {
+    animation: none;
+  }
+}
+
+/* Fondo de puntos sutil, como en los dashboards de infraestructura */
+.bg-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.045) 1px, transparent 0);
+  background-size: 22px 22px;
+}

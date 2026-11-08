@@ -1,0 +1,136 @@
+export type Environment = "test" | "live";
+
+export type ApiError = {
+  error: { type: string; code: string; message: string; param?: string; request_id?: string };
+};
+
+export type Summary = {
+  environment: Environment;
+  period_start: string;
+  invoices_authorized: number;
+  invoices_authorized_previous: number;
+  invoices_rejected: number;
+  invoices_in_progress: number;
+  success_rate: number | null;
+  success_rate_previous: number | null;
+  monthly_quota: number;
+};
+
+export type ApiKey = {
+  id: string;
+  name: string;
+  environment: Environment;
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  secret?: string | null;
+};
+
+export type Credential = {
+  id: string;
+  environment: Environment;
+  cuit: string;
+  valid_from: string;
+  valid_until: string;
+  status: "active" | "replaced" | "revoked";
+  created_at: string;
+};
+
+export type InvoiceEvent = {
+  id: number;
+  invoice_id: string;
+  occurred_at: string;
+  event_type: string;
+  previous_status: string | null;
+  new_status: string | null;
+  authority_operation: string | null;
+  error_code: string | null;
+  message: string | null;
+  point_of_sale: number;
+  voucher_type: string;
+  number: number | null;
+};
+
+export type Account = {
+  user_id: string;
+  name: string;
+  email: string;
+  email_verified: boolean;
+  company_id: string;
+  company_name: string;
+};
+
+export type SessionResponse = {
+  session_token: string;
+  expires_at: string;
+  account: Account;
+};
+
+export type AdminAccount = { id: string; name: string; email: string };
+
+export type AdminSessionResponse = { session_token: string; expires_at: string; admin: AdminAccount };
+
+export type PlatformOverview = {
+  companies: number;
+  active: number;
+  suspended: number;
+  invoices_this_month: number;
+};
+
+export type AdminCompany = {
+  id: string;
+  name: string;
+  contact_email: string;
+  status: "active" | "suspended" | "closed";
+  created_at: string;
+  owner_name: string | null;
+  owner_email: string | null;
+  email_verified: boolean;
+  last_login_at: string | null;
+  active_api_keys: number;
+  invoices_this_month: number;
+  invoices_total: number;
+};
+
+export type AdminActivity = {
+  id: number;
+  admin_email: string;
+  action: "login" | "suspend_company" | "reactivate_company";
+  company_id: string | null;
+  company_name: string | null;
+  details: string | null;
+  created_at: string;
+};
+
+export type PendingRequest = {
+  environment: Environment;
+  cuit: string;
+  alias: string;
+  created_at: string;
+  expires_at: string;
+};
+
+export type AuthoritySettings = {
+  default_point_of_sale: Record<Environment, number | null>;
+  pending_requests: PendingRequest[];
+};
+
+export type CertificateRequest = { csr: string; filename: string };
+
+export type ConnectionStep = {
+  key: "certificate" | "authentication" | "invoicing";
+  status: "ok" | "error" | "skipped";
+  detail: string | null;
+  authority_code: string | null;
+};
+
+export type PointOfSale = {
+  number: number;
+  emission_type: string | null;
+  blocked: boolean;
+  dropped_on: string | null;
+  enabled: boolean;
+};
+
+export type ConnectionTest = { ok: boolean; steps: ConnectionStep[]; points_of_sale: PointOfSale[] };

@@ -1,0 +1,4 @@
+target/
+*.log
+# Claves de desarrollo de esta máquina: nunca dentro de una imagen
+src/main/resources/application-local.yml
