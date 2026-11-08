@@ -24,11 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/**
- * Verificación de email, recuperación de contraseña y cola de emails contra PostgreSQL real.
- *
- * <p>Email verification, password reset and the email outbox against a real PostgreSQL.
- */
+/** Email verification, password reset and the email outbox against a real PostgreSQL. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AccountRecoveryIT extends PostgresIntegrationTest {
@@ -48,7 +44,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
         String session = register(email);
         account(session).andExpect(jsonPath("$.email_verified").value(false));
 
-        // Sin verificar no se pueden crear claves live, pero sí de test
+        // Without verification, live keys cannot be created, but test keys can
         createKey(session, "live").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("email_not_verified"));
         createKey(session, "test").andExpect(status().isCreated());
@@ -59,7 +55,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
 
         account(session).andExpect(jsonPath("$.email_verified").value(true));
         createKey(session, "live").andExpect(status().isCreated());
-        // El enlace sirve una sola vez
+        // The link works only once
         internal(post("/internal/auth/verify-email"), "{\"token\": \"%s\"}".formatted(token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("token_invalid"));
@@ -101,7 +97,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
         String email = newEmail();
         register(email);
 
-        // La base es compartida entre ITs: puede haber más pendientes que un lote, así que se vacía la cola
+        // The database is shared across ITs: there may be more pending emails than one batch, so the queue is drained
         for (int i = 0; i < 50 && outboxStatus(email).equals("PENDING"); i++) {
             sender.sendPending();
         }
@@ -179,7 +175,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
-    /** Lee el enlace del último email pendiente con ese asunto, como lo abriría la persona. */
+    /** Reads the link from the last pending email with that subject, as the person would open it. */
     private static String tokenOfEmail(String email, String subject) throws Exception {
         try (Connection connection = adminConnection(); PreparedStatement query = connection.prepareStatement("""
                 SELECT body_text FROM email_outbox

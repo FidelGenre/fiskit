@@ -1,8 +1,8 @@
 package com.invoicing.infrastructure.crypto;
 
 /**
- * Envuelve y desenvuelve claves de datos (DEK) con una clave maestra (KEK). Es el punto donde se
- * conecta un KMS (AWS KMS, Google Cloud KMS, Vault) sin tocar el resto del código.
+ * Wraps and unwraps data keys (DEK) with a master key (KEK). This is where a KMS (AWS KMS, Google
+ * Cloud KMS, Vault) plugs in without touching the rest of the code.
  */
 public interface KeyWrapper {
 

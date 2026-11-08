@@ -12,11 +12,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * SOLO perfil local: crea una empresa de demostración con un usuario para entrar al dashboard sin
- * registrarse, y un admin de la plataforma para el panel /admin. La contraseña es pública a propósito; este código nunca corre fuera del perfil local.
- *
- * <p>LOCAL profile ONLY: creates a demo company with a user to log into the dashboard without signing
- * up. The password is public on purpose; this code never runs outside the local profile.
+ * LOCAL profile ONLY: creates a demo company with a user to log into the dashboard without signing up,
+ * and a platform admin for the /admin panel. The password is public on purpose; this code never runs
+ * outside the local profile.
  */
 @Component
 @Profile("local")
@@ -64,7 +62,7 @@ public class LocalDevSeed implements ApplicationRunner {
                     .update();
         }
         platform.createInitialAdmin(ADMIN_EMAIL, "Admin local", ADMIN_PASSWORD);
-        log.info("Usuario de demostración: {} / {} (dashboard en /login)", DEMO_EMAIL, DEMO_PASSWORD);
-        log.info("Admin de la plataforma: {} / {} (panel en /admin)", ADMIN_EMAIL, ADMIN_PASSWORD);
+        log.info("Demo user: {} / {} (dashboard at /login)", DEMO_EMAIL, DEMO_PASSWORD);
+        log.info("Platform admin: {} / {} (panel at /admin)", ADMIN_EMAIL, ADMIN_PASSWORD);
     }
 }

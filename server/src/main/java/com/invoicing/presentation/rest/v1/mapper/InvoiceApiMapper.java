@@ -21,13 +21,13 @@ import java.util.Map;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Traducción entre el JSON público (inglés, snake_case) y el modelo de dominio. */
+/** Translation between the public JSON (English, snake_case) and the domain model. */
 @Component
 public class InvoiceApiMapper {
 
     private static final ZoneId ARGENTINA = ZoneId.of("America/Argentina/Buenos_Aires");
 
-    /** Ruta de cada campo del dominio en el JSON público, para informar errores con el nombre que ve el cliente. */
+    /** Path of each domain field in the public JSON, to report errors with the name the client sees. */
     private static final Map<String, String> API_FIELDS = Map.ofEntries(
             Map.entry("pointOfSale", "point_of_sale"),
             Map.entry("type", "voucher_type"),
@@ -64,7 +64,7 @@ public class InvoiceApiMapper {
         this.clock = clock;
     }
 
-    /** @throws com.facturacion.domain.factura.FacturaInvalidaException si los datos no cumplen las reglas fiscales */
+    /** @throws com.invoicing.domain.invoice.InvalidInvoiceException if the data breaks the tax rules */
     public InvoiceData toInvoiceData(CreateInvoiceRequest payload, int pointOfSale) {
         CreateInvoiceRequest.Receiver receiver = payload.receiver();
         CreateInvoiceRequest.Amounts amounts = payload.amounts();
@@ -102,7 +102,7 @@ public class InvoiceApiMapper {
                 messages(result.errors()));
     }
 
-    /** Ruta pública de un campo del dominio, por ejemplo receptor.numeroDocumento a receiver.document_number. */
+    /** Public path of a domain field, for example receiver.documentNumber to receiver.document_number. */
     public static String apiField(String domainField) {
         if (domainField == null) {
             return null;

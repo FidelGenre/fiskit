@@ -11,8 +11,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Lee "Authorization: Bearer sk_..." y, si la clave es válida, autentica la petición. Si no lo es,
- * deja la petición sin autenticar y la regla de autorización responde 401.
+ * Reads "Authorization: Bearer sk_..." and, if the key is valid, authenticates the request. If not, it
+ * leaves the request unauthenticated and the authorization rule returns 401.
  */
 public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 

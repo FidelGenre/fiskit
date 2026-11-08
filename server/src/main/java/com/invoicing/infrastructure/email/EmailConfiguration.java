@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
-/** Elige el proveedor de email según la configuración. / Picks the email provider from config. */
+/** Picks the email provider from configuration. */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(EmailProperties.class)
 public class EmailConfiguration {
@@ -23,9 +23,8 @@ public class EmailConfiguration {
             return new ResendEmailProvider(urlResend, properties.resendApiKey(), properties.from());
         }
         if (!Arrays.asList(environment.getActiveProfiles()).contains("local")) {
-            // Fuera de local, el proveedor log significa que nadie recibe los emails
             // Outside local, the log provider means nobody receives emails
-            log.warn("app.email.provider=log: los emails NO se envían. En producción usá APP_EMAIL_PROVIDER=resend.");
+            log.warn("app.email.provider=log: emails are NOT sent. In production use APP_EMAIL_PROVIDER=resend.");
         }
         return new LogEmailProvider(properties.logBody());
     }

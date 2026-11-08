@@ -7,10 +7,10 @@ import com.invoicing.domain.certificate.AccessTicket;
 public interface AuthorityAuthenticationPort {
 
     /**
-     * Devuelve un ticket utilizable, reutilizando el guardado mientras siga vigente.
-     * No debe llamarse dentro de una transacción que dependa del resultado de la autoridad fiscal.
+     * Returns a usable ticket, reusing the stored one while it is still valid.
+     * Must not be called inside a transaction that depends on the tax authority's result.
      *
-     * @throws AutenticacionAutoridadException si no se puede obtener un ticket
+     * @throws AuthorityAuthenticationException if no ticket can be obtained
      */
     AccessTicket getTicket(DecryptedCredential credential, AuthorityService service);
 }

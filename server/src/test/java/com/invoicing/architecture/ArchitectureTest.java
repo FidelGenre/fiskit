@@ -7,7 +7,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-/** Reglas de dependencia de Clean Architecture: las dependencias apuntan hacia el dominio. */
+/** Clean Architecture dependency rules: dependencies point toward the domain. */
 @AnalyzeClasses(packages = "com.invoicing", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 

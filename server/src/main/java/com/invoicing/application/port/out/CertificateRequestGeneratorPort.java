@@ -1,15 +1,15 @@
 package com.invoicing.application.port.out;
 
-/** Genera una clave privada nueva y el pedido de certificado (CSR) que la empresa sube a la autoridad fiscal. */
+/** Generates a new private key and the certificate signing request (CSR) the company uploads to the tax authority. */
 public interface CertificateRequestGeneratorPort {
 
     /**
-     * @param razonSocial va en el campo O del sujeto
-     * @param alias nombre del sistema, va en el campo CN del sujeto
+     * @param companyName goes in the subject's O field
+     * @param alias system name, goes in the subject's CN field
      */
     GeneratedRequest generate(long cuit, String companyName, String alias);
 
-    /** @param clavePrivadaPem PKCS#8 en PEM, sin passphrase; nunca sale del servidor */
+    /** @param privateKeyPem PKCS#8 PEM, without passphrase; never leaves the server */
     record GeneratedRequest(byte[] csrPem, byte[] privateKeyPem) {
 
         @Override

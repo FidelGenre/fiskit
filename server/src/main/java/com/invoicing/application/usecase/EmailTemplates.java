@@ -4,10 +4,7 @@ import com.invoicing.application.port.out.EmailOutboxPort.Email;
 import java.util.Objects;
 
 /**
- * Textos de los emails de la cuenta, en versión HTML y texto plano. El HTML es simple (tablas y
- * estilos en línea) porque muchos clientes de correo no soportan CSS moderno.
- *
- * <p>Account email texts, as HTML and plain text. The HTML is simple (tables, inline styles) because
+ * Account email texts, as HTML and plain text. The HTML is simple (tables, inline styles) because
  * many mail clients do not support modern CSS.
  */
 public class EmailTemplates {
@@ -16,8 +13,8 @@ public class EmailTemplates {
     private final String dashboardUrl;
 
     /**
-     * @param producto nombre visible del producto (por ejemplo Fiskit)
-     * @param urlPanel URL pública del dashboard, sin barra final; los enlaces apuntan ahí
+     * @param product visible product name (for example Fiskit)
+     * @param dashboardUrl public dashboard URL, without trailing slash; links point there
      */
     public EmailTemplates(String product, String dashboardUrl) {
         this.product = Objects.requireNonNull(product, "product");
@@ -73,7 +70,7 @@ public class EmailTemplates {
         return new Email(recipient, subject, text, html);
     }
 
-    /** El nombre lo escribe la persona: se escapa para que no pueda inyectar HTML en el email. */
+    /** The person types the name: it is escaped so they cannot inject HTML into the email. */
     static String html(String text) {
         StringBuilder output = new StringBuilder(text.length());
         for (char c : text.toCharArray()) {

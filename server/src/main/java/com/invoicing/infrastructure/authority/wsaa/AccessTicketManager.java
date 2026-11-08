@@ -22,12 +22,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Entrega tickets de acceso respetando las reglas de WSAA: reutiliza el ticket vigente, renueva
- * uno solo a la vez entre todas las instancias y espera lo exigido después de cada error.
+ * Hands out access tickets following the WSAA rules: reuses the valid ticket, renews only one at a
+ * time across all instances, and waits as required after each error.
  *
- * <p>La renovación mantiene una transacción abierta durante la llamada a WSAA para conservar el
- * lock. Ocurre una vez cada 12 horas por credencial y servicio, acotada por los timeouts HTTP.
- * Las demás peticiones no esperan con una conexión tomada: la liberan y vuelven a intentar.
+ * <p>Renewal keeps a transaction open during the WSAA call to hold the lock. It happens once every 12
+ * hours per credential and service, bounded by the HTTP timeouts. Other requests do not wait while
+ * holding a connection: they release it and try again.
  */
 @Service
 public class AccessTicketManager implements AuthorityAuthenticationPort {
@@ -75,7 +75,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
                 case Obtained obtained -> {
                     return obtained.ticket();
                 }
-                // Se lanza fuera de la transacción para no revertir la espera ya registrada
+                // Thrown outside the transaction so the recorded backoff is not rolled back
                 case Failed failed -> throw failed.error();
                 case RenewalAtProgress inProgress -> waitForRenewal(limitNanos);
             }
@@ -90,7 +90,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
         if (!repository.tryLockRenewal(credential.id(), service)) {
             return new RenewalAtProgress();
         }
-        // Otra instancia pudo confirmar un ticket entre la lectura y el lock
+        // Another instance may have committed a ticket between the read and the lock
         saved = readTicket(credential, service);
         if (isValid(saved)) {
             return new Obtained(saved.get());
@@ -107,7 +107,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
 
     private Result renew(
             DecryptedCredential credential, AuthorityService service, Optional<AccessTicket> saved) {
-        // Un error acá es local: La autoridad fiscal no recibió nada y no corresponde registrar una espera
+        // An error here is local: the tax authority received nothing, so no backoff is recorded
         String cms = signer.sign(
                 credential.certificatePem(), credential.privateKeyPem(), requestBuilder.build(service));
         try {
@@ -135,7 +135,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
                 credential.id(), service.code(), error.reason(), error.authorityCode(), until);
     }
 
-    /** Dentro del margen de renovación el ticket anterior todavía sirve, aunque WSAA haya fallado. */
+    /** Within the renewal margin the previous ticket still works, even if WSAA failed. */
     private Result useSavedOrFail(Optional<AccessTicket> saved, AuthorityAuthenticationException error) {
         return saved.filter(ticket -> !ticket.expired(clock.instant()))
                 .<Result>map(Obtained::new)

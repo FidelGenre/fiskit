@@ -14,8 +14,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * api_keys y tenants no tienen RLS: la clave se resuelve antes de conocer el tenant. Por eso cada
- * consulta del dashboard filtra por tenant_id de forma explícita.
+ * api_keys and tenants have no RLS: the key is resolved before the tenant is known. That is why every
+ * dashboard query filters by tenant_id explicitly.
  */
 @Repository
 public class ApiKeyJdbcRepository implements ApiKeyRepository {
@@ -48,7 +48,7 @@ public class ApiKeyJdbcRepository implements ApiKeyRepository {
 
     @Override
     public void recordUsage(UUID apiKeyId) {
-        // Como mucho una escritura por minuto y clave
+        // At most one write per minute per key
         jdbc.sql("""
                         UPDATE api_keys SET last_used_at = now()
                         WHERE id = :id AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')

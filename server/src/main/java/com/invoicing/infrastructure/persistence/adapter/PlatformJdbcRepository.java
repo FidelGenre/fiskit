@@ -20,12 +20,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Lecturas entre empresas para el panel de admin. invoices tiene Row Level Security: para contar las
- * facturas de todas las empresas, la transacción activa app.platform_admin, que la política
- * platform_admin_read (V5) solo acepta para LEER. Termina con la transacción.
- *
- * <p>Cross-company reads for the admin panel. To count invoices across companies, the transaction
- * sets app.platform_admin, which the platform_admin_read policy accepts for reads only.
+ * Cross-company reads for the admin panel. invoices has Row Level Security: to count invoices across
+ * companies, the transaction sets app.platform_admin, which the platform_admin_read policy (V5)
+ * accepts only for reads. It ends with the transaction.
  */
 @Repository
 public class PlatformJdbcRepository implements PlatformRepository {
@@ -134,7 +131,7 @@ public class PlatformJdbcRepository implements PlatformRepository {
                 .list();
     }
 
-    /** Ejecuta en una transacción de solo lectura con el permiso de admin activo. */
+    /** Runs in a read-only transaction with the admin permission enabled. */
     private <T> T asAdmin(Supplier<T> query) {
         return transaction.execute(status -> {
             jdbc.sql("SELECT set_config('app.platform_admin', 'on', true)").query(String.class).single();
@@ -155,7 +152,7 @@ public class PlatformJdbcRepository implements PlatformRepository {
         return value == null ? null : value.toInstant();
     }
 
-    /** Lo que escribe el admin se busca literal: % y _ no son comodines. */
+    /** The admin's search text is matched literally: % and _ are not wildcards. */
     static String escapeLike(String text) {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }

@@ -104,7 +104,7 @@ class InternalApiControllerTest {
 
     @Test
     void tenantIsNeverTakenFromAHeader() throws Exception {
-        // El header que usaba la versión anterior ya no autentica nada
+        // The header the previous version used no longer authenticates anything
         mvc.perform(get("/internal/api-keys").header("X-Internal-Token", TOKEN)
                         .header("X-Tenant-Id", SESSION.tenantId().toString()))
                 .andExpect(status().isUnauthorized())

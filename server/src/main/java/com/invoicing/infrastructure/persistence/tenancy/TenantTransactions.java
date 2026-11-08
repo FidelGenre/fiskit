@@ -8,7 +8,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Ejecuta código en una transacción con el contexto del tenant que exige Row Level Security. */
+/** Runs code in a transaction with the tenant context that Row Level Security requires. */
 @Component
 public class TenantTransactions {
 
@@ -21,7 +21,7 @@ public class TenantTransactions {
         this.jdbc = jdbc;
     }
 
-    /** Siempre abre una transacción nueva, para que su commit no dependa de la del llamador. */
+    /** Always opens a new transaction, so its commit does not depend on the caller's. */
     public <T> T executeInNewTransaction(UUID tenantId, Supplier<T> action) {
         return newTransaction.execute(status -> {
             jdbc.sql("SELECT set_config('app.tenant_id', :tenantId, true)")

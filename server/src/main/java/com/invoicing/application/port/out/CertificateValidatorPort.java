@@ -5,15 +5,15 @@ import java.time.Instant;
 public interface CertificateValidatorPort {
 
     /**
-     * Comprueba que el certificado X.509 esté vigente y que la clave privada le corresponda.
+     * Checks that the X.509 certificate is valid and that the private key matches it.
      *
-     * @throws com.facturacion.application.port.in.DatosInvalidosException con campo certificate o private_key
+     * @throws com.invoicing.application.port.in.InvalidDataException with field certificate or private_key
      */
     CertificateInfo validate(byte[] certificatePem, byte[] privateKeyPem);
 
     /**
-     * @param cuit CUIT del campo SERIALNUMBER del sujeto, como en los certificados que emite la autoridad fiscal;
-     *     null si el certificado no lo informa
+     * @param cuit CUIT from the subject's SERIALNUMBER field, as in the certificates the tax authority issues;
+     *     null if the certificate does not include it
      */
     record CertificateInfo(Long cuit, Instant validFrom, Instant validUntil, byte[] sha256) {
     }

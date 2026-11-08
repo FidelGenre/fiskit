@@ -47,8 +47,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 /**
- * Traduce excepciones a errores de la API con códigos estables. Ningún detalle interno (SOAP, SQL,
- * stack traces) llega al cliente: los errores inesperados se registran con su Request-Id.
+ * Translates exceptions into API errors with stable codes. No internal detail (SOAP, SQL, stack
+ * traces) reaches the client: unexpected errors are logged with their Request-Id.
  */
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -225,13 +225,13 @@ public class ApiExceptionHandler {
                 "Error interno. Informá el Request-Id a soporte.", null);
     }
 
-    /** Errores de la autoridad fiscal que el cliente debe corregir (certificado, autorización, datos): 400. */
+    /** Tax authority errors the client must fix (certificate, authorization, data): 400. */
     private ResponseEntity<ApiError.Envelope> authorityNotRetryable(
             HttpServletRequest request, String code, String message, List<AuthorityMessage> fromAuthority) {
         return errors.response(request, HttpStatus.BAD_REQUEST, AUTHORITY, code, message, null, fromAuthority, null);
     }
 
-    /** Nada se emitió: el cliente puede reintentar con la misma Idempotency-Key. */
+    /** Nothing was issued: the client can retry with the same Idempotency-Key. */
     private ResponseEntity<ApiError.Envelope> authorityUnavailable(HttpServletRequest request, String message) {
         return withRetry(errors.response(request, HttpStatus.SERVICE_UNAVAILABLE, AUTHORITY, "authority_unavailable",
                 message + ". Reintentá con la misma Idempotency-Key.", null));
@@ -244,7 +244,7 @@ public class ApiExceptionHandler {
                 .body(response.getBody());
     }
 
-    /** Ruta del campo en notación JSON, por ejemplo receiver.document_type o vat_breakdown[0].rate. */
+    /** Field path in JSON notation, for example receiver.document_type or vat_breakdown[0].rate. */
     private static String path(JacksonException e) {
         StringBuilder path = new StringBuilder();
         for (JacksonException.Reference reference : e.getPath()) {

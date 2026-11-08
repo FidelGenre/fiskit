@@ -18,7 +18,7 @@ class AuthenticateDashboardServiceTest {
     private static final String VALID_SESSION = "ses_valid";
     private static final DashboardSession SESSION = new DashboardSession(UUID.randomUUID(), UUID.randomUUID());
 
-    /** Solo reconoce el hash de SESION_VALIDA: prueba que se busca por hash y no por el token en claro. */
+    /** Only recognizes the hash of VALID_SESSION: proves the lookup is by hash and not by the plaintext token. */
     private final SessionRepository sessions = new SessionRepository() {
         @Override
         public void create(UUID userId, byte[] hashToken, Instant expires) {

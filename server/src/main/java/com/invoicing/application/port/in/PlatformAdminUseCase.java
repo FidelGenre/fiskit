@@ -6,24 +6,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Panel de admin de la plataforma: ver todas las empresas, suspenderlas o reactivarlas, y el registro
- * de lo que hizo cada admin.
- *
- * <p>Platform admin panel: see every company, suspend or reactivate them, and the audit log.
- */
+/** Platform admin panel: see every company, suspend or reactivate them, and the audit log. */
 public interface PlatformAdminUseCase {
 
     /**
-     * @throws CredencialesInvalidasException si el email o la contraseña no coinciden
-     * @throws CuentaBloqueadaException tras demasiados intentos fallidos seguidos
+     * @throws InvalidCredentialsException if the email or password do not match
+     * @throws AccountLockedException after too many consecutive failed attempts
      */
     StartedAdminSession startSession(String email, String password);
 
-    /** Idempotente. */
+    /** Idempotent. */
     void closeSession(String sessionToken);
 
-    /** @return vacío si la sesión no existe, venció, fue cerrada o el admin está deshabilitado */
+    /** @return empty if the session does not exist, expired, was closed or the admin is disabled */
     Optional<AdminSession> session(String sessionToken);
 
     AdminProfile profile(AdminSession session);
@@ -33,36 +28,36 @@ public interface PlatformAdminUseCase {
     List<AdminCompany> companies(String search);
 
     /**
-     * Suspende la empresa: pierde al instante el acceso al dashboard y a la API. Queda registrado con
-     * el motivo.
+     * Suspends the company: it immediately loses access to the dashboard and the API. It is audited with
+     * the reason.
      *
-     * @throws DatosInvalidosException si falta el motivo
-     * @throws RecursoNoEncontradoException si la empresa no existe
+     * @throws InvalidDataException if the reason is missing
+     * @throws ResourceNotFoundException if the company does not exist
      */
     AdminCompany suspend(AdminSession session, UUID companyId, String reason);
 
-    /** @throws RecursoNoEncontradoException si la empresa no existe */
+    /** @throws ResourceNotFoundException if the company does not exist */
     AdminCompany reactivate(AdminSession session, UUID companyId);
 
     List<AdminAction> activity();
 
     /**
-     * Crea el primer admin al desplegar, a partir de la configuración. Si ya existe uno con ese email,
-     * no lo modifica.
+     * Creates the first admin on deploy, from configuration. If one with that email already exists, it is
+     * not modified.
      *
-     * @return true si lo creó
-     * @throws DatosInvalidosException si algún dato no es válido
+     * @return true if it was created
+     * @throws InvalidDataException if any value is not valid
      */
     boolean createInitialAdmin(String email, String name, String password);
 
     record AdminProfile(UUID id, String name, String email) {
     }
 
-    /** @param token se entrega una única vez; en la base solo queda su hash */
+    /** @param token returned only once; only its hash is stored */
     record StartedAdminSession(String token, Instant expires, AdminProfile profile) {
     }
 
-    /** @param facturasMes facturas live autorizadas en el mes en curso, de todas las empresas */
+    /** @param monthlyInvoices live invoices authorized in the current month, across all companies */
     record PlatformSummary(long companies, long active, long suspended, long monthlyInvoices) {
     }
 
@@ -77,7 +72,7 @@ public interface PlatformAdminUseCase {
             this.code = code;
         }
 
-        /** Valor en la base y en la API. / Value in the database and the API. */
+        /** Value in the database and the API. */
         public String code() {
             return code;
         }
@@ -88,13 +83,13 @@ public interface PlatformAdminUseCase {
                     return status;
                 }
             }
-            throw new IllegalArgumentException("Estado de empresa desconocido: " + code);
+            throw new IllegalArgumentException("Unknown company status: " + code);
         }
     }
 
     /**
-     * @param facturasMes facturas live autorizadas en el mes en curso
-     * @param facturasTotal facturas de cualquier ambiente y estado
+     * @param monthlyInvoices live invoices authorized in the current month
+     * @param totalInvoices invoices in any environment and status
      */
     record AdminCompany(UUID id, String name, String emailContact, CompanyStatus status, Instant created,
             String owner, String emailOwner, boolean emailVerified, Instant lastLoginAt,

@@ -20,7 +20,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.ws.transport.http.HttpComponents5MessageSender;
 
-/** Usa un servidor HTTP local para ejercitar el transporte real, no solo el mapeo. */
+/** Uses a local HTTP server to exercise the real transport, not just the mapping. */
 class WsaaSoapClientTest {
 
     private HttpServer server;

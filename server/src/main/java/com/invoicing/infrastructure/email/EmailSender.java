@@ -11,18 +11,15 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Envía los emails de la cola cada pocos segundos, con reintentos espaciados. Puede correr en varios
- * servidores a la vez: cada email lo toma uno solo.
- *
- * <p>Sends queued emails every few seconds, with spaced retries. Safe to run on several servers at
- * once: each email is claimed by only one.
+ * Sends queued emails every few seconds, with spaced retries. Safe to run on several servers at once:
+ * each email is claimed by only one.
  */
 @Component
 public class EmailSender {
 
     static final int MAX_ATTEMPTS = 8;
     static final int BATCH = 20;
-    /** Tiempo que un servidor se reserva un email mientras lo envía. */
+    /** How long a server reserves an email while sending it. */
     static final Duration LEASE = Duration.ofMinutes(5);
     private static final Duration BASE_BACKOFF = Duration.ofSeconds(30);
     private static final Duration MAX_BACKOFF = Duration.ofHours(1);
@@ -48,18 +45,17 @@ public class EmailSender {
         }
     }
 
-    /** Una vez por día alcanza; los emails resueltos solo sirven para revisar problemas recientes. */
+    /** Once a day is enough; resolved emails are only useful to look into recent problems. */
     @Scheduled(fixedDelayString = "PT24H", initialDelayString = "PT1H")
     void clean() {
         int deleted = outbox.deleteResolved(clock.instant().minus(RETENTION));
         if (deleted > 0) {
-            log.info("Se borraron {} emails ya resueltos de la cola", deleted);
+            log.info("Deleted {} resolved emails from the outbox", deleted);
         }
     }
 
     void send(Pending item) {
         try {
-            // El id de la cola es la clave de idempotencia: un reintento no duplica el email
             // The outbox id is the idempotency key: a retry does not duplicate the email
             String id = provider.send(item.email(), item.id().toString());
             outbox.markSent(item.id(), id);
@@ -72,18 +68,18 @@ public class EmailSender {
 
     private void failure(Pending item, String error, boolean retryable) {
         if (!retryable || item.attempt() >= MAX_ATTEMPTS) {
-            log.error("No se pudo enviar el email {} a {} tras {} intentos: {}", item.id(),
+            log.error("Could not send email {} to {} after {} attempts: {}", item.id(),
                     item.email().recipient(), item.attempt(), error);
             outbox.markFailed(item.id(), error);
             return;
         }
         Duration backoff = backoff(item.attempt());
-        log.warn("Falló el envío del email {} (intento {}), se reintenta en {}: {}", item.id(),
+        log.warn("Sending email {} failed (attempt {}), retrying in {}: {}", item.id(),
                 item.attempt(), backoff, error);
         outbox.reschedule(item.id(), clock.instant().plus(backoff), error);
     }
 
-    /** 30 s, 1 min, 2 min, 4 min... hasta 1 hora. */
+    /** 30 s, 1 min, 2 min, 4 min... up to 1 hour. */
     static Duration backoff(int attempt) {
         long factor = 1L << Math.min(attempt - 1, 20);
         Duration backoff = BASE_BACKOFF.multipliedBy(factor);

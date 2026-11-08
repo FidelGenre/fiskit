@@ -12,11 +12,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Contrato OpenAPI publicado en /v3/api-docs y navegable en /swagger-ui.html. */
+/** OpenAPI contract published at /v3/api-docs and browsable at /swagger-ui.html. */
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfiguration {
 
-    /** @param nombreProducto provisional hasta decidir la marca; se configura en app.product-name */
+    /** @param productName visible product name; configured in app.product-name */
     @Bean
     public OpenAPI openApi(@Value("${app.product-name}") String productName) {
         return new OpenAPI()
@@ -31,9 +31,9 @@ public class OpenApiConfiguration {
     }
 
     /**
-     * springdoc genera los esquemas con su propio Jackson 2, que no lee las anotaciones @JsonNaming
-     * de Jackson 3 de los DTO. Sin esto, la documentación mostraría camelCase mientras la API responde
-     * en snake_case. Todos los DTO públicos e internos usan snake_case.
+     * springdoc builds the schemas with its own Jackson 2, which does not read the Jackson 3 @JsonNaming
+     * annotations on the DTOs. Without this, the docs would show camelCase while the API responds in
+     * snake_case. Every public and internal DTO uses snake_case.
      */
     @Bean
     public ModelResolver modelResolver() {

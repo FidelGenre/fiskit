@@ -23,7 +23,7 @@ class EmailTemplatesTest {
         Email email = templates.reset("ana@acme.com", "<script>alert('x')</script>", "rst_abc");
 
         assertThat(email.html()).doesNotContain("<script>").contains("&lt;script&gt;alert(&#39;x&#39;)");
-        // El texto plano no se interpreta como HTML: queda igual
+        // Plain text is not interpreted as HTML: it stays the same
         assertThat(email.text()).contains("Hola <script>");
     }
 

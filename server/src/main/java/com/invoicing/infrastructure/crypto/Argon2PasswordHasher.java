@@ -5,13 +5,9 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Argon2id con los parámetros mínimos que recomienda OWASP (19 MiB de memoria, 2 iteraciones,
- * paralelismo 1). El resultado está en formato PHC e incluye la sal y los parámetros, así se pueden
- * subir más adelante sin invalidar los hashes existentes.
- *
- * <p>Argon2id with OWASP's minimum recommended parameters (19 MiB memory, 2 iterations,
- * parallelism 1). The output is PHC-formatted and embeds salt and parameters, so they can be raised
- * later without invalidating existing hashes.
+ * Argon2id with OWASP's minimum recommended parameters (19 MiB memory, 2 iterations, parallelism 1).
+ * The output is PHC-formatted and embeds the salt and parameters, so they can be raised later without
+ * invalidating existing hashes.
  */
 @Component
 public class Argon2PasswordHasher implements PasswordHasherPort {

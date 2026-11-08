@@ -5,8 +5,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Cifra cada campo de credentials con la DEK de la fila. El contexto ata el dato a su fila y
- * columna: copiar un cifrado a otra credencial hace fallar el descifrado.
+ * Encrypts each credentials field with the row's DEK. The context binds the value to its row and
+ * column: copying a ciphertext to another credential makes decryption fail.
  */
 @Component
 public class CredentialEncryption {

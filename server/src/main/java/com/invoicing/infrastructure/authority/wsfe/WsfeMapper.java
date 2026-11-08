@@ -25,7 +25,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Traducción entre el modelo propio y las clases JAXB de WSFEv1. */
+/** Translation between our model and the WSFEv1 JAXB classes. */
 final class WsfeMapper {
 
     private static final DateTimeFormatter AUTHORITY_DATE = DateTimeFormatter.BASIC_ISO_DATE;
@@ -82,7 +82,7 @@ final class WsfeMapper {
             detail.setFchServHasta(date(period.until()));
             detail.setFchVtoPago(date(period.paymentDueDate()));
         }
-        // La autoridad fiscal rechaza la lista vacía: si no hay elementos, el nodo no se envía
+        // The tax authority rejects an empty list: if there are no items, the node is not sent
         if (!data.vatBreakdown().isEmpty()) {
             ArrayOfAlicIva vat = new ArrayOfAlicIva();
             data.vatBreakdown().forEach(rate -> vat.getAlicIva().add(rate(rate)));
@@ -151,7 +151,7 @@ final class WsfeMapper {
         return AUTHORITY_DATE.format(date);
     }
 
-    /** WSFE define los importes como xsd:double; con 2 decimales la conversión es exacta al serializar. */
+    /** WSFE defines amounts as xsd:double; with 2 decimals the conversion is exact when serialized. */
     private static double amount(BigDecimal value) {
         return value.doubleValue();
     }

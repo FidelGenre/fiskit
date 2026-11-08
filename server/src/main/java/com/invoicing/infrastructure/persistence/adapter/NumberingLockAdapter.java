@@ -13,12 +13,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * Bloqueo con pg_try_advisory_xact_lock, válido para todas las instancias. La transacción que lo
- * sostiene no escribe nada; la acción persiste en transacciones propias, así sus cambios quedan
- * confirmados aunque luego falle algo.
+ * Lock based on pg_try_advisory_xact_lock, valid across all instances. The transaction holding it
+ * writes nothing; the action persists in its own transactions, so its changes stay committed even if
+ * something fails later.
  *
- * <p>Quien no obtiene el bloqueo libera la conexión y vuelve a intentar, en lugar de esperar con
- * una conexión tomada.
+ * <p>Whoever does not get the lock releases the connection and tries again, instead of waiting while
+ * holding a connection.
  */
 @Component
 public class NumberingLockAdapter implements NumberingLockPort {

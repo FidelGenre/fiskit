@@ -23,11 +23,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/**
- * Límites de uso contra PostgreSQL real, con límites bajos para poder superarlos.
- *
- * <p>Rate limits against a real PostgreSQL, with low limits so they can be exceeded.
- */
+/** Rate limits against a real PostgreSQL, with low limits so they can be exceeded. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class RateLimitsIT extends PostgresIntegrationTest {
@@ -35,7 +31,7 @@ class RateLimitsIT extends PostgresIntegrationTest {
     @Autowired
     private MockMvc mvc;
 
-    /** Límites bajos para poder superarlos en pocos pedidos. */
+    /** Low limits so they can be exceeded with a few requests. */
     @DynamicPropertySource
     static void lowLimits(DynamicPropertyRegistry entry) {
         entry.add("app.rate-limits.api-test", () -> "3");
@@ -60,7 +56,7 @@ class RateLimitsIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.error.type").value("rate_limit_error"))
                 .andExpect(jsonPath("$.error.code").value("rate_limited"));
 
-        // Otra empresa no se ve afectada / Another company is not affected
+        // Another company is not affected
         mvc.perform(get("/v1/invoices/" + UUID.randomUUID()).header("Authorization", "Bearer " + createCompanyWithKey()))
                 .andExpect(status().isNotFound());
     }
@@ -74,7 +70,7 @@ class RateLimitsIT extends PostgresIntegrationTest {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(jsonPath("$.error.code").value("rate_limited"));
-        // Desde otra IP sigue respondiendo normalmente
+        // From another IP it keeps responding normally
         login(ip + "1").andExpect(status().isUnauthorized());
     }
 
@@ -101,7 +97,7 @@ class RateLimitsIT extends PostgresIntegrationTest {
                         .formatted(UUID.randomUUID())));
     }
 
-    /** Crea una empresa con una API key de test y devuelve la clave. */
+    /** Creates a company with a test API key and returns the key. */
     private static String createCompanyWithKey() throws Exception {
         UUID tenant = UUID.randomUUID();
         String key = "sk_test_" + UUID.randomUUID().toString().replace("-", "");

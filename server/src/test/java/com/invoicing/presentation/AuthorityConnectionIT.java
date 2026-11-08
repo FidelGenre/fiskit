@@ -41,7 +41,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
-/** Asistente de conexión contra PostgreSQL real: pedido de certificado, alta sin clave y valores por defecto. */
+/** Connection wizard against a real PostgreSQL: certificate request, upload without key, and defaults. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AuthorityConnectionIT extends PostgresIntegrationTest {
@@ -146,7 +146,7 @@ class AuthorityConnectionIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.steps[1].status").value("skipped"));
     }
 
-    /** Firma el CSR con una CA de prueba, como hace la autoridad fiscal al emitir el certificado. */
+    /** Signs the CSR with a test CA, as the tax authority does when issuing the certificate. */
     private static byte[] issueAsTheAuthority(String csrPem) throws Exception {
         PKCS10CertificationRequest csr;
         try (PEMParser parser = new PEMParser(new StringReader(csrPem))) {

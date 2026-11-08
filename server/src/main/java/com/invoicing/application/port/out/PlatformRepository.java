@@ -10,22 +10,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Datos de todas las empresas, para el panel de admin. Es lo único que lee entre empresas: lo hace
- * con un permiso de solo lectura que la base habilita por transacción.
- *
- * <p>Cross-company data for the admin panel, read with a read-only permission enabled per transaction.
+ * Cross-company data for the admin panel. It is the only cross-company read: it uses a read-only
+ * permission the database enables per transaction.
  */
 public interface PlatformRepository {
 
-    /** @param desde inicio del mes en curso, para contar las facturas del mes */
+    /** @param from start of the current month, to count the month's invoices */
     PlatformSummary summary(Instant from);
 
-    /** @param busqueda texto a buscar en el nombre o el email; vacío trae todas */
+    /** @param search text to look for in the name or email; empty returns all */
     List<AdminCompany> companies(String search, Instant from, int limit);
 
     Optional<AdminCompany> company(UUID companyId, Instant from);
 
-    /** Cambia el estado solo si hoy es {@code actual}. @return true si lo cambió */
+    /** Changes the status only if it is currently {@code current}. @return true if it changed */
     boolean changeStatus(UUID companyId, CompanyStatus current, CompanyStatus next);
 
     void registerAction(UUID adminId, String action, UUID companyId, String detail);

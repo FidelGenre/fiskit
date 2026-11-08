@@ -9,11 +9,11 @@ import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
 /**
- * Cuerpo de POST /v1/invoices, en snake_case. Aquí solo se valida la presencia de los campos; las
- * reglas fiscales las aplica el dominio.
+ * Body of POST /v1/invoices, in snake_case. Only the presence of fields is validated here; the tax
+ * rules are applied by the domain.
  *
- * @param pointOfSale si se omite, el punto de venta por defecto configurado en el dashboard
- * @param date si se omite, la fecha actual en Argentina
+ * @param pointOfSale if omitted, the default point of sale configured in the dashboard
+ * @param date if omitted, today's date in Argentina
  */
 @JsonNaming(SnakeCaseStrategy.class)
 public record CreateInvoiceRequest(
@@ -28,7 +28,7 @@ public record CreateInvoiceRequest(
         @Valid Currency currency,
         List<@NotNull @Valid AssociatedVoucher> associatedVouchers) {
 
-    /** @param vatConditionId CondicionIVAReceptorId de la autoridad fiscal (RG 5616) */
+    /** @param vatConditionId the tax authority's CondicionIVAReceptorId (RG 5616) */
     @JsonNaming(SnakeCaseStrategy.class)
     public record Receiver(
             @NotNull DocumentType documentType, @NotNull Long documentNumber, @NotNull Integer vatConditionId) {

@@ -27,11 +27,11 @@ import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
 import org.bouncycastle.pkcs.PKCS8EncryptedPrivateKeyInfo;
 import org.springframework.stereotype.Component;
 
-/** Lee y valida el par certificado X.509 y clave privada RSA, en PEM. */
+/** Reads and validates an X.509 certificate and RSA private key pair, in PEM. */
 @Component
 public class PemCredentialReader {
 
-    /** Instancia propia: evita registrar BouncyCastle de forma global en la JVM. */
+    /** Own instance: avoids registering BouncyCastle globally in the JVM. */
     public static final Provider BOUNCY_CASTLE = new BouncyCastleProvider();
 
     private final Clock clock;
@@ -90,7 +90,7 @@ public class PemCredentialReader {
         } catch (AuthorityAuthenticationException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
-            // No se incluye la causa: su mensaje podría contener parte de la clave
+            // The cause is not included: its message could contain part of the key
             throw invalid("La clave privada no es un PEM válido", null);
         }
         throw invalid("El archivo no contiene una clave privada", null);

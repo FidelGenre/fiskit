@@ -41,7 +41,7 @@ class ManageApiKeysServiceTest {
         ArgumentCaptor<byte[]> hash = ArgumentCaptor.forClass(byte[].class);
         verify(repository).save(eq(SESSION.tenantId()), eq(Environment.LIVE), anyString(), anyString(), hash.capture());
         assertThat(hash.getValue()).isEqualTo(AuthenticateApiKeyService.sha256(created.secret()));
-        // La clave generada es válida para el autenticador
+        // The generated key is valid for the authenticator
         assertThat(created.toString()).doesNotContain(created.secret());
     }
 

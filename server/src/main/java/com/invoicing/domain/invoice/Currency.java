@@ -3,9 +3,7 @@ package com.invoicing.domain.invoice;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Moneda del comprobante, con su código de la autoridad fiscal (FEParamGetTiposMonedas) y la cotización en pesos.
- */
+/** Voucher currency, with its tax authority code (FEParamGetTiposMonedas) and the exchange rate in pesos. */
 public record Currency(String code, BigDecimal exchangeRate) {
 
     public static final Currency PESOS = new Currency("PES", BigDecimal.ONE);

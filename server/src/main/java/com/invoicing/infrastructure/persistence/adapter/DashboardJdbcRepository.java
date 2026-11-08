@@ -13,7 +13,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Consultas del dashboard. Row Level Security limita cada una al tenant de la transacción. */
+/** Dashboard queries. Row Level Security restricts each one to the transaction's tenant. */
 @Repository
 public class DashboardJdbcRepository implements DashboardRepository {
 

@@ -20,7 +20,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Claves pendientes con cifrado de sobre, igual que credentials: una DEK por fila, envuelta por la KEK. */
+/** Pending keys with envelope encryption, like credentials: one DEK per row, wrapped by the KEK. */
 @Repository
 public class CertificateRequestJdbcRepository implements CertificateRequestRepository {
 

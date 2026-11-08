@@ -54,7 +54,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Crea los casos de uso; así la capa de aplicación no depende de Spring. */
+/** Creates the use cases, so the application layer does not depend on Spring. */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({DashboardProperties.class, ReconciliationProperties.class, RateLimitProperties.class,
         AdminProperties.class})

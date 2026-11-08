@@ -1,5 +1,5 @@
 package com.invoicing.domain.invoice;
 
-/** Error u observación de negocio informado por la autoridad fiscal. */
+/** Business error or observation reported by the tax authority. */
 public record AuthorityMessage(int code, String message) {
 }

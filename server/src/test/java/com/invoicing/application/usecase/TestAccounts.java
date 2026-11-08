@@ -32,17 +32,13 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Dobles en memoria para los tests de cuentas, recuperación y admin.
- *
- * <p>In-memory test doubles for account, recovery and admin tests.
- */
+/** In-memory test doubles for account, recovery and admin tests. */
 final class TestAccounts {
 
     private TestAccounts() {
     }
 
-    /** Hash trivial y rápido: los tests no necesitan Argon2. */
+    /** Trivial, fast hash: the tests do not need Argon2. */
     static final class FakeHasher implements PasswordHasherPort {
 
         int verifications;
@@ -157,7 +153,7 @@ final class TestAccounts {
 
     static final class InMemorySessions implements SessionRepository {
 
-        /** Hash del token -> usuario. */
+        /** Token hash -> user. */
         final Map<ByteBuffer, UUID> valid = new HashMap<>();
 
         @Override
@@ -220,7 +216,7 @@ final class TestAccounts {
             return sent.get(sent.size() - 1);
         }
 
-        /** El token del enlace del último email, como lo vería la persona. */
+        /** The link token from the last email, as the person would see it. */
         String lastToken() {
             Matcher m = TOKEN.matcher(last().text());
             if (!m.find()) {

@@ -22,7 +22,7 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
 import org.springframework.stereotype.Service;
 
-/** Firma el LoginTicketRequest como CMS SignedData con el contenido incluido. */
+/** Signs the LoginTicketRequest as CMS SignedData with the content attached. */
 @Service
 public class SignerService {
 
@@ -34,7 +34,7 @@ public class SignerService {
         this.signatureAlgorithm = properties.signatureAlgorithm();
     }
 
-    /** @return el CMS en DER, codificado en Base64, tal como lo espera loginCms */
+    /** @return the DER-encoded CMS, in Base64, as loginCms expects it */
     public String sign(byte[] certificatePem, byte[] privateKeyPem, String xml) {
         CertificatePair pair = credentialReader.read(certificatePem, privateKeyPem);
         try {

@@ -30,7 +30,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
-/** API interna del dashboard contra PostgreSQL real: cifrado de sobre, RLS y API keys. */
+/** Dashboard internal API against a real PostgreSQL: envelope encryption, RLS and API keys. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class InternalDashboardIT extends PostgresIntegrationTest {
@@ -44,7 +44,7 @@ class InternalDashboardIT extends PostgresIntegrationTest {
     private UUID tenant;
     private String session;
 
-    /** Cada test usa una empresa nueva, creada por el alta real, y entra con su sesión. */
+    /** Each test uses a new company, created through the real sign-up, and logs in with its session. */
     @BeforeEach
     void createTenant() throws Exception {
         String response = mvc.perform(post("/internal/auth/signup").header("X-Client-Ip", randomIp())
@@ -72,7 +72,7 @@ class InternalDashboardIT extends PostgresIntegrationTest {
         assertThat(active.certificatePem()).isEqualTo(certificate.certificatePem());
         assertThat(active.privateKeyPem()).isEqualTo(certificate.pkcs8KeyPem());
 
-        // En la base no hay nada legible
+        // Nothing readable in the database
         try (Connection connection = adminConnection(); Statement statement = connection.createStatement();
                 ResultSet row = statement.executeQuery("""
                         SELECT cuit_ciphertext, certificate_ciphertext, private_key_ciphertext
@@ -118,7 +118,7 @@ class InternalDashboardIT extends PostgresIntegrationTest {
         String secret = JsonPath.read(created, "$.secret");
         String id = JsonPath.read(created, "$.id");
 
-        // La clave nueva abre la API pública: la factura no existe, pero la petición está autenticada
+        // The new key opens the public API: the invoice does not exist, but the request is authenticated
         mvc.perform(get("/v1/invoices/" + UUID.randomUUID()).header("Authorization", "Bearer " + secret))
                 .andExpect(status().isNotFound());
 

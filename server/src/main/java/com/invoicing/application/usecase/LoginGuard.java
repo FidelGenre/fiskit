@@ -11,25 +11,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Verificación de email y contraseña con bloqueo por fuerza bruta. La usan el login de las empresas
- * y el de los admins, así ambos se protegen igual.
- *
- * <p>Email and password check with brute-force lockout, shared by company and admin logins.
+ * Email and password check with brute-force lockout. Used by both the company and admin logins, so
+ * both are protected the same way.
  */
 final class LoginGuard {
 
-    /** Intentos fallidos seguidos antes de bloquear. / Failed attempts in a row before locking. */
+    /** Consecutive failed attempts before locking. */
     static final int MAX_FAILURES = 5;
     static final Duration LOCK_DURATION = Duration.ofMinutes(15);
 
     private final PasswordHasherPort hash;
     private final Clock clock;
     /**
-     * Hash de una contraseña que nadie conoce. Si el email no existe se verifica contra este, así la
-     * respuesta tarda lo mismo y no revela qué emails tienen cuenta.
-     *
-     * <p>Hash of a password nobody knows. Unknown emails are checked against it so the response time
-     * does not reveal which emails are registered.
+     * Hash of a password nobody knows. Unknown emails are checked against it so the response time does
+     * not reveal which emails are registered.
      */
     private final String hashFake;
 
@@ -40,11 +35,11 @@ final class LoginGuard {
     }
 
     /**
-     * @param encontrado la cuenta del email, si existe
-     * @param fallos guarda un intento fallido (y bloquea al llegar al máximo)
-     * @return el id de la cuenta si la contraseña es correcta y la cuenta está activa
-     * @throws CredencialesInvalidasException si no coincide o la cuenta está inactiva (no dice cuál)
-     * @throws CuentaBloqueadaException mientras dure el bloqueo
+     * @param found the email's account, if any
+     * @param failures records a failed attempt (and locks on reaching the maximum)
+     * @return the account id if the password is correct and the account is active
+     * @throws InvalidCredentialsException if it does not match or the account is inactive (it does not say which)
+     * @throws AccountLockedException while the lock lasts
      */
     UUID verify(Optional<LoginUser> found, String password, FailureRecord failures) {
         String key = password == null ? "" : password;
@@ -54,7 +49,6 @@ final class LoginGuard {
         }
         LoginUser account = found.get();
         Instant now = clock.instant();
-        // Mientras dure el bloqueo no se verifica la contraseña: así no se puede seguir adivinando
         // While locked the password is not checked, so guessing cannot continue
         if (account.lockedUntil() != null && account.lockedUntil().isAfter(now)) {
             throw new AccountLockedException(Duration.between(now, account.lockedUntil()));

@@ -5,39 +5,39 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Usuarios del dashboard. / Dashboard users. */
+/** Dashboard users. */
 public interface UserRepository {
 
     /**
-     * Crea la empresa y su usuario dueño en una sola transacción.
+     * Creates the company and its owner user in a single transaction.
      *
-     * @param email ya normalizado (sin espacios y en minúsculas)
-     * @throws EmailYaRegistradoException si el email ya existe
+     * @param email already normalized (trimmed and lowercase)
+     * @throws EmailAlreadyRegisteredException if the email already exists
      */
     Profile registerCompany(String company, String name, String email, String passwordHash);
 
     Optional<LoginUser> findForLogin(String email);
 
     /**
-     * Suma un intento fallido. Al llegar a {@code maximoFallos} bloquea la cuenta hasta
-     * {@code bloquearHasta} y reinicia el contador. Es atómico: dos intentos simultáneos cuentan dos.
+     * Adds one failed attempt. On reaching {@code maxFailures} it locks the account until
+     * {@code lockUntil} and resets the counter. It is atomic: two simultaneous attempts count as two.
      */
     void registerFailure(UUID userId, int maxFailures, Instant lockUntil);
 
-    /** Reinicia los intentos fallidos y guarda la fecha del ingreso. */
+    /** Resets the failed attempts and stores the login date. */
     void registerLogin(UUID userId);
 
     Optional<Profile> profile(UUID userId);
 
-    /** @param email ya normalizado. @return vacío si no existe o si el usuario o su empresa están inactivos */
+    /** @param email already normalized. @return empty if it does not exist or the user or company is inactive */
     Optional<Profile> activeProfileByEmail(String email);
 
     void markEmailVerified(UUID userId);
 
-    /** Cambia la contraseña y quita el bloqueo por intentos fallidos. */
+    /** Changes the password and clears the failed-attempt lock. */
     void changePassword(UUID userId, String passwordHash);
 
-    /** @param activo el usuario y su empresa están activos */
+    /** @param active the user and their company are active */
     record LoginUser(UUID id, String passwordHash, boolean active, Instant lockedUntil) {
 
         @Override

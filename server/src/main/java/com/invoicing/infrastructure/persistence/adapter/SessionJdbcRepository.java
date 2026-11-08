@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Sesiones del dashboard. / Dashboard sessions. */
+/** Dashboard sessions. */
 @Repository
 public class SessionJdbcRepository implements SessionRepository {
 
@@ -23,7 +23,6 @@ public class SessionJdbcRepository implements SessionRepository {
     @Override
     @Transactional
     public void create(UUID userId, byte[] hashToken, Instant expires) {
-        // Limpieza oportunista: cada login borra las sesiones muertas de ese usuario
         // Opportunistic cleanup: each login deletes that user's dead sessions
         jdbc.sql("DELETE FROM user_sessions WHERE user_id = :user AND (expires_at < now() OR revoked_at IS NOT NULL)")
                 .param("user", userId)

@@ -6,17 +6,19 @@ import com.invoicing.application.command.IssueInvoiceCommand;
 public interface IssueInvoiceUseCase {
 
     /**
-     * Emite la factura en la autoridad fiscal y persiste el resultado.
+     * Issues the invoice at the tax authority and persists the result.
      *
-     * <p>Un rechazo de la autoridad fiscal es un resultado, no una excepción: vuelve con estado REJECTED y los
-     * errores de la autoridad fiscal. Si no se sabe si la autoridad fiscal la autorizó, vuelve con estado RECONCILING; repetir
-     * el pedido con la misma clave de idempotencia lo resuelve.
+     * <p>A tax authority rejection is a result, not an exception: it comes back with status REJECTED and
+     * the authority's errors. If it is unknown whether the authority authorized it, it comes back with
+     * status RECONCILING; repeating the request with the same idempotency key resolves it.
      *
-     * @throws com.facturacion.domain.factura.FacturaInvalidaException si los datos no son válidos
-     * @throws com.facturacion.application.port.out.IdempotenciaConflictoException si la clave ya se usó con otros datos
-     * @throws com.facturacion.application.port.out.AutenticacionAutoridadException si no se obtuvo un ticket de WSAA
-     * @throws com.facturacion.application.port.out.FacturacionAutoridadException si la autoridad fiscal falló antes de recibir la
-     *     factura; no se emitió nada y se puede reintentar con la misma clave
+     * @throws com.invoicing.domain.invoice.InvalidInvoiceException if the data is not valid
+     * @throws com.invoicing.application.port.out.IdempotencyConflictException if the key was already used with other
+     *     data
+     * @throws com.invoicing.application.port.out.AuthorityAuthenticationException if no WSAA ticket could be obtained
+     * @throws com.invoicing.application.port.out.AuthorityInvoicingException if the tax authority failed before
+     *     receiving
+     *     the invoice; nothing was issued and it can be retried with the same key
      */
     IssueResult issue(TenantContext context, IssueInvoiceCommand command);
 }

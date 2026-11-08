@@ -4,7 +4,7 @@ import com.invoicing.application.command.TenantContext;
 import java.util.List;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 
-/** Petición autenticada con una API key. El principal es el contexto del tenant. */
+/** Request authenticated with an API key. The principal is the tenant context. */
 public class ApiKeyAuthentication extends AbstractAuthenticationToken {
 
     private final TenantContext context;
@@ -20,7 +20,7 @@ public class ApiKeyAuthentication extends AbstractAuthenticationToken {
         return context;
     }
 
-    /** Nunca se conserva la clave en memoria más allá del filtro. */
+    /** The key is never kept in memory beyond the filter. */
     @Override
     public Object getCredentials() {
         return null;

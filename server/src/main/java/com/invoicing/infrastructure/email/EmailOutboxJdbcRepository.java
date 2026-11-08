@@ -9,9 +9,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/**
- * Cola de emails en PostgreSQL (tabla email_outbox). / Email outbox in PostgreSQL.
- */
+/** Email outbox in PostgreSQL (email_outbox table). */
 @Repository
 public class EmailOutboxJdbcRepository implements EmailOutboxPort {
 
@@ -32,12 +30,9 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
     }
 
     /**
-     * Toma hasta {@code cantidad} emails listos para enviar y los reserva por {@code reserva}: otro
-     * servidor no los toma mientras tanto (SKIP LOCKED). Si este servidor se cae antes de terminar,
-     * vencida la reserva otro los reintenta.
-     *
-     * <p>Claims up to {@code cantidad} due emails for {@code reserva}; other servers skip them. If this
-     * server dies mid-send, another retries them once the claim expires.
+     * Claims up to {@code count} emails ready to send and reserves them for {@code lease}: other servers
+     * skip them meanwhile (SKIP LOCKED). If this server dies before finishing, another one retries them
+     * once the lease expires.
      */
     List<Pending> claim(int count, Duration lease) {
         return jdbc.sql("""
@@ -58,7 +53,7 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
                 .list();
     }
 
-    /** Borra el contenido: puede tener enlaces de un solo uso. / Deletes the body (single-use links). */
+    /** Deletes the body: it may contain single-use links. */
     void markSent(UUID id, String providerId) {
         jdbc.sql("""
                         UPDATE email_outbox SET status = 'SENT', sent_at = now(), provider_id = :provider,
@@ -88,14 +83,14 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
                 .update();
     }
 
-    /** Borra los emails ya resueltos (enviados o fallidos) anteriores a {@code antesDe}. */
+    /** Deletes already resolved emails (sent or failed) older than {@code before}. */
     int deleteResolved(Instant before) {
         return jdbc.sql("DELETE FROM email_outbox WHERE status <> 'PENDING' AND created_at < :before")
                 .param("before", before.atOffset(ZoneOffset.UTC))
                 .update();
     }
 
-    /** @param intento número de intento, contando este */
+    /** @param attempt attempt number, counting this one */
     record Pending(UUID id, Email email, int attempt) {
     }
 }

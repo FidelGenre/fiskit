@@ -14,11 +14,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * users y tenants no tienen RLS (el login ocurre antes de conocer el tenant): cada consulta filtra
- * por usuario de forma explícita.
- *
- * <p>users and tenants have no RLS (login happens before the tenant is known): every query filters
- * by user explicitly.
+ * users and tenants have no RLS (login happens before the tenant is known): every query filters by
+ * user explicitly.
  */
 @Repository
 public class UserJdbcRepository implements UserRepository {
@@ -51,7 +48,6 @@ public class UserJdbcRepository implements UserRepository {
                     .single();
             return new Profile(userId, name, email, tenantId, company, false);
         } catch (DuplicateKeyException e) {
-            // La transacción se revierte: tampoco queda creada la empresa
             // The transaction rolls back: the company is not created either
             throw new EmailAlreadyRegisteredException();
         }
@@ -76,7 +72,6 @@ public class UserJdbcRepository implements UserRepository {
 
     @Override
     public void registerFailure(UUID userId, int maxFailures, Instant lockUntil) {
-        // Una sola sentencia: el incremento y el bloqueo no se pisan entre intentos simultáneos
         // A single statement: increment and lock do not race between concurrent attempts
         jdbc.sql("""
                         UPDATE users SET
@@ -115,7 +110,7 @@ public class UserJdbcRepository implements UserRepository {
 
     @Override
     public void markEmailVerified(UUID userId) {
-        // Conserva la primera fecha si ya estaba verificado / Keeps the first date if already verified
+        // Keeps the first date if already verified
         jdbc.sql("UPDATE users SET email_verified_at = coalesce(email_verified_at, now()) WHERE id = :id")
                 .param("id", userId)
                 .update();

@@ -45,7 +45,7 @@ class CertificateRequestGeneratorAdapterTest {
                 .startsWith("-----BEGIN PRIVATE KEY-----");
     }
 
-    /** Simula a la autoridad fiscal: firma el CSR con su propia CA y el resultado tiene que pasar nuestra validación. */
+    /** Plays the tax authority: signs the CSR with its own CA, and the result must pass our validation. */
     @Test
     void certificateIssuedForTheCsrValidatesWithTheGeneratedKey() throws Exception {
         GeneratedRequest request = generator.generate(20111111112L, "Mi Empresa SA", "fiskit");

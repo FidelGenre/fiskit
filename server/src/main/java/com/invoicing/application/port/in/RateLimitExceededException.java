@@ -2,9 +2,7 @@ package com.invoicing.application.port.in;
 
 import java.time.Duration;
 
-/**
- * Se superó un límite de uso. / A rate limit was exceeded.
- */
+/** A rate limit was exceeded. */
 public class RateLimitExceededException extends RuntimeException {
 
     private final Duration retryAfter;

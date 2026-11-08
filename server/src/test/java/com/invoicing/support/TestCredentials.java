@@ -17,7 +17,7 @@ import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
 import org.bouncycastle.openssl.jcajce.JcaPKCS8Generator;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 
-/** Certificados autofirmados generados al vuelo para los tests. */
+/** Self-signed certificates generated on the fly for the tests. */
 public final class TestCredentials {
 
     public final KeyPair keys;
@@ -51,12 +51,12 @@ public final class TestCredentials {
         return pem(certificate);
     }
 
-    /** Formato tradicional de OpenSSL: BEGIN RSA PRIVATE KEY. */
+    /** Traditional OpenSSL format: BEGIN RSA PRIVATE KEY. */
     public byte[] pkcs1KeyPem() {
         return pem(keys.getPrivate());
     }
 
-    /** Formato actual de OpenSSL: BEGIN PRIVATE KEY. */
+    /** Current OpenSSL format: BEGIN PRIVATE KEY. */
     public byte[] pkcs8KeyPem() {
         try {
             return pem(new JcaPKCS8Generator((PrivateKey) keys.getPrivate(), null).generate());

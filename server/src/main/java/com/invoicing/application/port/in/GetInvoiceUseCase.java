@@ -6,10 +6,10 @@ import java.util.UUID;
 public interface GetInvoiceUseCase {
 
     /**
-     * Estado actual de una factura del tenant en el ambiente de la petición. Solo lee: una factura
-     * en RECONCILING se resuelve repitiendo el POST con la misma clave de idempotencia.
+     * Current state of a tenant invoice in the request's environment. Read only: an invoice in
+     * RECONCILING is resolved by repeating the POST with the same idempotency key.
      *
-     * @throws FacturaNoEncontradaException si no existe para ese tenant y ambiente
+     * @throws InvoiceNotFoundException if it does not exist for that tenant and environment
      */
     IssueResult get(TenantContext context, UUID invoiceId);
 }

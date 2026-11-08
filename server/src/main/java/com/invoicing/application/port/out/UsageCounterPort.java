@@ -2,20 +2,16 @@ package com.invoicing.application.port.out;
 
 import java.time.Instant;
 
-/**
- * Contadores compartidos entre servidores para limitar el uso.
- *
- * <p>Usage counters shared across servers, for rate limiting.
- */
+/** Usage counters shared across servers, for rate limiting. */
 public interface UsageCounterPort {
 
     /**
-     * Suma uno al contador de la clave en esa ventana, de forma atómica.
+     * Atomically adds one to the key's counter in that window.
      *
-     * @return el total de la ventana, incluido este pedido
+     * @return the window total, including this request
      */
     int register(String key, Instant windowStart);
 
-    /** Borra las ventanas que empezaron antes de {@code antesDe}. */
+    /** Deletes windows that started before {@code before}. */
     void deletePrevious(Instant before);
 }

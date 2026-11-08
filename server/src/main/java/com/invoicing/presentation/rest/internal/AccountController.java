@@ -23,21 +23,15 @@ import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
 /**
- * Cuentas del dashboard. /internal/auth/** solo exige el token interno; /internal/account, además,
- * una sesión. El servidor del dashboard guarda el token de sesión en una cookie httpOnly.
- *
- * <p>Dashboard accounts. /internal/auth/** only needs the internal token; /internal/account also
- * needs a session. The dashboard server keeps the session token in an httpOnly cookie.
+ * Dashboard accounts. /internal/auth/** only needs the internal token; /internal/account also needs a
+ * session. The dashboard server keeps the session token in an httpOnly cookie.
  */
 @RestController
 public class AccountController {
 
     /**
-     * IP de la persona, que agrega el servidor del dashboard. Solo se confía en ella porque estas rutas
-     * exigen el token interno: un tercero no puede llamarlas.
-     *
-     * <p>The person's IP, added by the dashboard server. Trusted only because these routes require the
-     * internal token.
+     * The person's IP, added by the dashboard server. Trusted only because these routes require the
+     * internal token: a third party cannot call them.
      */
     public static final String HEADER_CLIENT_IP = "X-Client-Ip";
 
@@ -74,7 +68,7 @@ public class AccountController {
         accounts.closeSession(token);
     }
 
-    /** Confirma el email con el enlace que se mandó al registrarse. */
+    /** Confirms the email with the link sent on sign-up. */
     @PostMapping(path = "/internal/auth/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void verifyEmail(@RequestBody TokenRequest payload, HttpServletRequest request) {
@@ -83,9 +77,8 @@ public class AccountController {
     }
 
     /**
-     * Siempre responde 202, tenga o no cuenta el email: así no se puede averiguar quién está registrado.
-     *
-     * <p>Always 202 whether or not the email has an account, so it cannot be used to find users.
+     * Always returns 202 whether or not the email has an account, so it cannot be used to find out who
+     * is registered.
      */
     @PostMapping(path = "/internal/auth/password/forgot", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
@@ -106,7 +99,7 @@ public class AccountController {
         return AccountResponse.from(accounts.profile(session));
     }
 
-    /** Manda otro enlace de verificación (por si el primero no llegó o venció). */
+    /** Sends another verification link (in case the first one did not arrive or expired). */
     @PostMapping("/internal/account/verification-email")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void resendVerification(@AuthenticationPrincipal DashboardSession session, HttpServletRequest request) {
@@ -166,7 +159,7 @@ public class AccountController {
         }
     }
 
-    /** @param sessionToken se entrega una única vez (returned only once) */
+    /** @param sessionToken returned only once */
     @JsonNaming(SnakeCaseStrategy.class)
     record SessionResponse(String sessionToken, Instant expiresAt, AccountResponse account) {
 

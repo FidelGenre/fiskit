@@ -22,11 +22,11 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Orquesta la emisión de una factura.
+ * Orchestrates issuing an invoice.
  *
- * <p>Invariante: el número se persiste antes de pedir el CAE. Si la respuesta de la autoridad fiscal se pierde, la
- * factura queda en RECONCILING con su número, y antes de volver a emitir se consulta a la autoridad fiscal. Así
- * un reintento nunca genera un segundo comprobante.
+ * <p>Invariant: the number is persisted before requesting the CAE. If the tax authority's response is
+ * lost, the invoice stays in RECONCILING with its number, and the tax authority is queried before
+ * issuing again. A retry therefore never creates a second voucher.
  */
 public class IssueInvoiceService implements IssueInvoiceUseCase {
 
@@ -68,9 +68,9 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
         return IssueResult.from(result);
     }
 
-    /** Se ejecuta con el bloqueo de numeración tomado. */
+    /** Runs with the numbering lock held. */
     private Invoice process(Issue issue, AccessTicket ticket) {
-        // Releer bajo el bloqueo: otra petición con la misma clave pudo haberla terminado
+        // Re-read under the lock: another request with the same key may have finished it
         Invoice current = invoices.get(issue.tenantId(), issue.invoiceId());
         if (current.status().isFinal()) {
             return current;
@@ -94,7 +94,7 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
             if (e.reason() == AuthorityInvoicingException.Reason.UNCERTAIN_RESULT) {
                 return invoices.markForReconciliation(issue.tenantId(), issue.invoiceId(), e.getMessage());
             }
-            // La autoridad fiscal respondió con un error que garantiza que no autorizó el comprobante
+            // The tax authority responded with an error that guarantees it did not authorize the voucher
             invoices.releaseNumber(issue.tenantId(), issue.invoiceId(), describe(e));
             throw e;
         }
@@ -108,8 +108,8 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
     }
 
     /**
-     * Resuelve una factura que pudo haberse enviado. Devuelve AUTHORIZED si la autoridad fiscal la tiene, o PENDING
-     * sin número si la autoridad fiscal no la registró y se puede volver a emitir.
+     * Resolves an invoice that may have been sent. Returns AUTHORIZED if the tax authority has it, or
+     * PENDING without a number if the tax authority did not record it and it can be issued again.
      */
     private Invoice reconcile(Issue issue, AccessTicket ticket, Invoice current) {
         InvoiceData data = issue.data();
@@ -118,7 +118,7 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
                 data.pointOfSale(), data.type(), current.number(), Reconciler.Fingerprint.of(data)));
     }
 
-    /** Deja constancia en el historial de un fallo al hablar con la autoridad fiscal y lo propaga. */
+    /** Records in the history a failure talking to the tax authority and rethrows it. */
     private <T> T recordingFailure(Issue issue, String operation, Supplier<T> call) {
         try {
             return call.get();

@@ -2,7 +2,7 @@ package com.invoicing.domain.invoice;
 
 import java.time.LocalDate;
 
-/** Fechas obligatorias cuando el concepto incluye servicios. */
+/** Required dates when the concept includes services. */
 public record ServicePeriod(LocalDate from, LocalDate until, LocalDate paymentDueDate) {
 
     public ServicePeriod {

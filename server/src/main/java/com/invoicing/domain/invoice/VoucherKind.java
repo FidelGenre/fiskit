@@ -2,7 +2,7 @@ package com.invoicing.domain.invoice;
 
 import java.util.Arrays;
 
-/** Tipos de comprobante soportados, con su código de la autoridad fiscal (FEParamGetTiposCbte). */
+/** Supported voucher types, with their tax authority code (FEParamGetTiposCbte). */
 public enum VoucherKind {
     INVOICE_A(1, 'A'),
     DEBIT_NOTE_A(2, 'A'),
@@ -26,7 +26,7 @@ public enum VoucherKind {
         return code;
     }
 
-    /** Los comprobantes C no discriminan IVA. */
+    /** Type C vouchers do not itemize VAT. */
     public boolean itemizesVat() {
         return letter != 'C';
     }
@@ -35,6 +35,6 @@ public enum VoucherKind {
         return Arrays.stream(values())
                 .filter(type -> type.code == code)
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Tipo de comprobante desconocido: " + code));
+                .orElseThrow(() -> new IllegalArgumentException("Unknown voucher type: " + code));
     }
 }

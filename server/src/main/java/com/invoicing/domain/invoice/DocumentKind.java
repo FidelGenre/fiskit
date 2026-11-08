@@ -1,6 +1,6 @@
 package com.invoicing.domain.invoice;
 
-/** Tipo de documento del receptor, con su código de la autoridad fiscal (FEParamGetTiposDoc). */
+/** Receiver document type, with its tax authority code (FEParamGetTiposDoc). */
 public enum DocumentKind {
     CUIT(80),
     CUIL(86),

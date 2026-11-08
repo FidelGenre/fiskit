@@ -37,7 +37,7 @@ class DashboardQueryServiceTest {
 
     @Test
     void comparesTheCurrentMonthWithTheSameSpanOfThePreviousMonthInArgentinaTime() {
-        // 7 de noviembre 12:00 en Argentina (UTC-3)
+        // November 7, 12:00 in Argentina (UTC-3)
         Instant now = Instant.parse("2026-11-07T15:00:00Z");
         var service = new DashboardQueryService(repository, Clock.fixed(now, ZoneOffset.UTC), 1000);
 
@@ -57,7 +57,7 @@ class DashboardQueryServiceTest {
 
     @Test
     void previousSpanDoesNotExceedAShorterPreviousMonth() {
-        // 31 de marzo: febrero tiene 28 días
+        // March 31: February has 28 days
         Instant now = Instant.parse("2026-03-31T20:00:00Z");
         var service = new DashboardQueryService(repository, Clock.fixed(now, ZoneOffset.UTC), 1000);
 

@@ -6,7 +6,7 @@ import java.time.ZoneOffset;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Contadores en rate_limit_counters (tabla UNLOGGED). / Counters in an UNLOGGED table. */
+/** Counters in rate_limit_counters (an UNLOGGED table). */
 @Repository
 public class UsageCounterJdbcRepository implements UsageCounterPort {
 
@@ -18,7 +18,6 @@ public class UsageCounterJdbcRepository implements UsageCounterPort {
 
     @Override
     public int register(String key, Instant windowStart) {
-        // Un solo upsert atómico: dos pedidos simultáneos nunca leen el mismo valor
         // A single atomic upsert: two concurrent requests never read the same value
         return jdbc.sql("""
                         INSERT INTO rate_limit_counters (bucket, window_start, hits)

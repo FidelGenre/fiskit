@@ -4,38 +4,34 @@ import com.invoicing.application.command.DashboardSession;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Alta de empresas, inicio y cierre de sesión del dashboard.
- *
- * <p>Company sign-up, dashboard login and logout.
- */
+/** Company sign-up, dashboard login and logout. */
 public interface ManageAccountUseCase {
 
     /**
-     * Crea la empresa con su primer usuario (dueño) y abre una sesión.
+     * Creates the company with its first user (owner) and opens a session.
      *
-     * @throws DatosInvalidosException si algún dato no es válido
-     * @throws com.facturacion.application.port.out.EmailYaRegistradoException si el email ya tiene cuenta
+     * @throws InvalidDataException if any value is not valid
+     * @throws com.invoicing.application.port.out.EmailAlreadyRegisteredException if the email already has an account
      */
     StartedSession register(RegisterAccountCommand command);
 
     /**
-     * @throws CredencialesInvalidasException si el email o la contraseña no coinciden (no dice cuál)
-     * @throws CuentaBloqueadaException tras demasiados intentos fallidos seguidos
+     * @throws InvalidCredentialsException if the email or password do not match (it does not say which)
+     * @throws AccountLockedException after too many consecutive failed attempts
      */
     StartedSession startSession(String email, String password);
 
-    /** Idempotente: cerrar una sesión inexistente o ya cerrada no falla. */
+    /** Idempotent: closing a missing or already closed session does not fail. */
     void closeSession(String sessionToken);
 
     Profile profile(DashboardSession session);
 
-    /** @throws EmailNoVerificadoException si la persona todavía no verificó su email */
+    /** @throws EmailNotVerifiedException if the person has not verified their email yet */
     void requireEmailVerified(DashboardSession session);
 
     record RegisterAccountCommand(String company, String name, String email, String password) {
 
-        /** Nunca imprime la contraseña en logs. / Never prints the password. */
+        /** Never prints the password. */
         @Override
         public String toString() {
             return "RegistrarCuentaCommand[empresa=" + company + ", email=" + email + "]";
@@ -46,7 +42,7 @@ public interface ManageAccountUseCase {
             boolean emailVerified) {
     }
 
-    /** @param token se entrega una única vez; en la base solo queda su hash */
+    /** @param token returned only once; only its hash is stored */
     record StartedSession(String token, Instant expires, Profile profile) {
     }
 }

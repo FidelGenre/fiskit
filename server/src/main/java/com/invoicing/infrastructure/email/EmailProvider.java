@@ -2,22 +2,18 @@ package com.invoicing.infrastructure.email;
 
 import com.invoicing.application.port.out.EmailOutboxPort.Email;
 
-/**
- * Servicio externo que entrega los emails (Resend, o el log en desarrollo).
- *
- * <p>External service that delivers emails (Resend, or the log in development).
- */
+/** External service that delivers the emails (Resend, or the log in development). */
 public interface EmailProvider {
 
     /**
-     * @param claveIdempotencia la misma en cada reintento: si un envío anterior llegó pero no se
-     *     registró (por ejemplo, un reinicio en medio de un despliegue), el proveedor no lo duplica
-     * @return el id que asigna el proveedor
-     * @throws EnvioFallidoException si no se pudo enviar
+     * @param idempotencyKey the same on every retry: if a previous send arrived but was not recorded
+     *     (for example, a restart in the middle of a deploy), the provider does not duplicate it
+     * @return the id assigned by the provider
+     * @throws SendFailedException if it could not be sent
      */
     String send(Email email, String idempotencyKey);
 
-    /** @param reintentable false si reintentar no va a cambiar el resultado (ej. remitente inválido) */
+    /** @param retryable false if retrying will not change the result (e.g. invalid sender) */
     class SendFailedException extends RuntimeException {
 
         private final boolean retryable;

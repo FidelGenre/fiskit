@@ -1,20 +1,20 @@
 package com.invoicing.application.port.out;
 
-/** Fallo al obtener un ticket de acceso. El motivo no depende del transporte SOAP. */
+/** Failure to obtain an access ticket. The reason does not depend on the SOAP transport. */
 public class AuthorityAuthenticationException extends RuntimeException {
 
     public enum Reason {
-        /** Certificado o clave inválidos, vencidos o rechazados por la autoridad fiscal. */
+        /** Certificate or key invalid, expired or rejected by the tax authority. */
         INVALID_CREDENTIAL(false),
-        /** El certificado no tiene el servicio autorizado en la autoridad fiscal. */
+        /** The certificate does not have the service authorized at the tax authority. */
         SERVICE_NOT_AUTHORIZED(false),
-        /** La autoridad fiscal ya emitió un ticket vigente y no tenemos una copia utilizable. */
+        /** The tax authority already issued a valid ticket and we do not have a usable copy. */
         TICKET_ALREADY_ISSUED(false),
-        /** La autoridad fiscal rechazó el pedido, por ejemplo por desfase del reloj. */
+        /** The tax authority rejected the request, for example because of clock skew. */
         REQUEST_REJECTED(false),
-        /** La autoridad fiscal no respondió o informó una indisponibilidad temporal. */
+        /** The tax authority did not respond or reported a temporary outage. */
         AUTHORITY_UNAVAILABLE(true),
-        /** La autoridad fiscal respondió algo que no se puede interpretar. */
+        /** The tax authority returned something that cannot be interpreted. */
         INVALID_RESPONSE(false);
 
         private final boolean retryable;
@@ -49,7 +49,7 @@ public class AuthorityAuthenticationException extends RuntimeException {
         return reason;
     }
 
-    /** Código de error de WSAA, por ejemplo cms.cert.expired. Es null si la autoridad fiscal no lo informó. */
+    /** WSAA error code, for example cms.cert.expired. Null if the tax authority did not report one. */
     public String authorityCode() {
         return authorityCode;
     }

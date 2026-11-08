@@ -8,8 +8,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 /**
- * Índice ciego del CUIT: permite buscar y exigir unicidad sin guardarlo en claro. Usa HMAC con clave
- * secreta porque hay pocos CUIT posibles y un hash simple se recorrería por fuerza bruta.
+ * Blind index for the CUIT: allows lookups and uniqueness without storing it in plaintext. Uses a
+ * keyed HMAC because there are few possible CUITs and a plain hash could be brute-forced.
  */
 @Component
 public class CuitHasher {

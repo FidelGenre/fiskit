@@ -20,7 +20,7 @@ import org.springframework.ws.client.WebServiceIOException;
 import org.springframework.ws.client.core.WebServiceTemplate;
 import org.springframework.ws.soap.client.SoapFaultClientException;
 
-/** Invoca la operación loginCms de WSAA y traduce sus errores a los del puerto. */
+/** Calls the WSAA loginCms operation and translates its errors into the port's errors. */
 @Component
 public class WsaaSoapClient {
 
@@ -33,7 +33,7 @@ public class WsaaSoapClient {
         this.properties = properties;
     }
 
-    /** @return el XML loginTicketResponse que la autoridad fiscal devuelve como texto */
+    /** @return the loginTicketResponse XML the tax authority returns as text */
     public String loginCms(Environment environment, String cmsBase64) {
         LoginCms payload = new LoginCms();
         payload.setIn0(cmsBase64);
@@ -54,7 +54,7 @@ public class WsaaSoapClient {
         }
     }
 
-    /** Clasifica los códigos de la tabla de errores de la especificación técnica de WSAA. */
+    /** Classifies the codes from the error table in the WSAA technical specification. */
     private static Reason reasonFor(String code) {
         if (code.equals("coe.notAuthorized")) {
             return SERVICE_NOT_AUTHORIZED;

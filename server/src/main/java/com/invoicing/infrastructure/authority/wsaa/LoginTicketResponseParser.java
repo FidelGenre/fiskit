@@ -18,7 +18,7 @@ import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-/** Extrae el ticket de acceso del XML loginTicketResponse. */
+/** Extracts the access ticket from the loginTicketResponse XML. */
 @Component
 public class LoginTicketResponseParser {
 
@@ -36,14 +36,14 @@ public class LoginTicketResponseParser {
         } catch (SAXException | IOException | ParserConfigurationException e) {
             throw invalid("El ticket de WSAA no es un XML válido", e);
         } catch (DateTimeParseException | IllegalArgumentException e) {
-            // La causa se omite: podría incluir contenido del ticket
+            // The cause is omitted: it could include ticket content
             throw invalid("El ticket de WSAA tiene datos inválidos", null);
         }
     }
 
     private Document readDocument(String xml) throws ParserConfigurationException, SAXException, IOException {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        // Protección contra XXE: el XML viene de la red y no necesita DTD
+        // XXE protection: the XML comes from the network and needs no DTD
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
         factory.setXIncludeAware(false);

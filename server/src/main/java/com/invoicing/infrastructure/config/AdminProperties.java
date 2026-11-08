@@ -7,13 +7,13 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Admins de la plataforma. / Platform admins.
+ * Platform admins.
  *
- * @param sessionDuration vida de una sesión de admin; más corta que la de las empresas
- * @param bootstrapEmail si está, al arrancar se crea un admin con este email (si no existe)
- * @param bootstrapName nombre de ese admin
- * @param bootstrapPassword contraseña inicial; conviene quitarla del entorno después del primer
- *     arranque. Nunca cambia la de un admin que ya existe
+ * @param sessionDuration lifetime of an admin session; shorter than the companies' one
+ * @param bootstrapEmail if set, an admin with this email is created on startup (if missing)
+ * @param bootstrapName that admin's name
+ * @param bootstrapPassword initial password; remove it from the environment after the first start.
+ *     It never changes the password of an existing admin
  */
 @Validated
 @ConfigurationProperties("app.admin")
@@ -23,7 +23,7 @@ public record AdminProperties(
         @DefaultValue("Admin") String bootstrapName,
         String bootstrapPassword) {
 
-    /** Nunca imprime la contraseña. / Never prints the password. */
+    /** Never prints the password. */
     @Override
     public String toString() {
         return "AdminProperties[sessionDuration=" + sessionDuration + ", bootstrapEmail=" + bootstrapEmail + "]";

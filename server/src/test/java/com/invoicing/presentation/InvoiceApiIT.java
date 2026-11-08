@@ -39,7 +39,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** HTTP de punta a punta contra PostgreSQL: API keys reales, RLS y aislamiento por ambiente. */
+/** End-to-end HTTP against PostgreSQL: real API keys, RLS and per-environment isolation. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class InvoiceApiIT extends PostgresIntegrationTest {
@@ -150,7 +150,7 @@ class InvoiceApiIT extends PostgresIntegrationTest {
         assertThat(document)
                 .contains("\"point_of_sale\"", "\"vat_condition_id\"", "\"authority_errors\"", "\"cae_due_date\"")
                 .doesNotContain("\"pointOfSale\"", "\"authorityErrors\"", "\"caeDueDate\"")
-                // La API interna del dashboard no se publica / The dashboard's internal API is not published
+                // The dashboard's internal API is not published
                 .doesNotContain("/internal/");
     }
 

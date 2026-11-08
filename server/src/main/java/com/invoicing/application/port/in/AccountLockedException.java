@@ -2,11 +2,7 @@ package com.invoicing.application.port.in;
 
 import java.time.Duration;
 
-/**
- * Demasiados intentos fallidos seguidos: la cuenta queda bloqueada un tiempo.
- *
- * <p>Too many consecutive failed attempts: the account is locked for a while.
- */
+/** Too many consecutive failed attempts: the account is locked for a while. */
 public class AccountLockedException extends RuntimeException {
 
     private final Duration remaining;

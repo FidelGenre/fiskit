@@ -6,10 +6,10 @@ import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
 /**
- * Factura tal como la expone la API.
+ * Invoice as exposed by the API.
  *
- * @param status pending, processing, authorized, rejected, reconciling o failed
- * @param number, cae y caeDueDate solo vienen informados en una factura autorizada
+ * @param status pending, processing, authorized, rejected, reconciling or failed
+ * @param number, cae and caeDueDate are only set on an authorized invoice
  */
 @JsonNaming(SnakeCaseStrategy.class)
 public record InvoiceResponse(

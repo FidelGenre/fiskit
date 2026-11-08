@@ -15,11 +15,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Resuelve facturas que pudieron llegar a la autoridad fiscal sin que se conozca el resultado. Lo usan
- * la emisión (al reintentar) y el reconciliador en segundo plano, así ambos aplican la misma regla.
+ * Resolves invoices that may have reached the tax authority with an unknown result. Used by issuing
+ * (on retry) and by the background reconciler, so both apply the same rule.
  *
- * <p>Debe ejecutarse con el bloqueo de numeración tomado: si no, otra emisión podría usar el número
- * mientras se consulta.
+ * <p>Must run with the numbering lock held: otherwise another issue could use the number while it is
+ * being queried.
  */
 final class Reconciler {
 
@@ -32,11 +32,11 @@ final class Reconciler {
     }
 
     /**
-     * Consulta el número en la autoridad fiscal. Devuelve AUTHORIZED si el comprobante registrado es
-     * este, o PENDING sin número si no existe o es otro, y entonces se puede volver a emitir.
+     * Queries the number at the tax authority. Returns AUTHORIZED if the registered voucher is this one,
+     * or PENDING without a number if it does not exist or is a different one, so it can be issued again.
      *
-     * @throws com.facturacion.application.port.out.FacturacionAutoridadException si la consulta falla;
-     *     la factura queda como estaba
+     * @throws com.invoicing.application.port.out.AuthorityInvoicingException if the query fails;
+     *     the invoice stays as it was
      */
     Invoice reconcile(UUID tenantId, UUID invoiceId, DecryptedCredential credential, AccessTicket ticket,
             int pointOfSale, VoucherKind type, long number, Fingerprint fingerprint) {
@@ -54,15 +54,15 @@ final class Reconciler {
     }
 
     /**
-     * Clave del bloqueo: la autoridad fiscal numera de forma correlativa por ambiente, CUIT, punto de
-     * venta y tipo de comprobante.
+     * Lock key: the tax authority numbers sequentially per environment, CUIT, point of sale and voucher
+     * type.
      */
     static String numberingKey(DecryptedCredential credential, int pointOfSale, VoucherKind type) {
         return String.join(":", "wsfe", credential.environment().name(), Long.toString(credential.cuit()),
                 Integer.toString(pointOfSale), Integer.toString(type.code()));
     }
 
-    /** Datos con los que se reconoce que el comprobante registrado en la autoridad fiscal es el nuestro. */
+    /** Data used to recognize that the voucher registered at the tax authority is ours. */
     record Fingerprint(int documentType, long documentNumber, LocalDate date, BigDecimal total) {
 
         static Fingerprint of(InvoiceData data) {

@@ -22,11 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/**
- * Alta, login, bloqueo y sesiones del dashboard contra PostgreSQL real.
- *
- * <p>Dashboard sign-up, login, lockout and sessions against a real PostgreSQL.
- */
+/** Dashboard sign-up, login, lockout and sessions against a real PostgreSQL. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AccountsIT extends PostgresIntegrationTest {
@@ -52,7 +48,7 @@ class AccountsIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.name").value("Ana"))
                 .andExpect(jsonPath("$.company_name").value("Acme S.A."));
 
-        // En la base: la contraseña con Argon2id y el token de sesión solo como hash
+        // In the database: the password with Argon2id and the session token only as a hash
         try (Connection connection = adminConnection(); Statement statement = connection.createStatement();
                 ResultSet row = statement.executeQuery("""
                         SELECT u.password_hash, s.token_hash

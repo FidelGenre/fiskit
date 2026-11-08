@@ -6,6 +6,6 @@ import java.util.UUID;
 
 public interface CredentialPort {
 
-    /** Credencial activa del tenant para el ambiente, con el material ya descifrado. */
+    /** The tenant's active credential for the environment, with the material already decrypted. */
     DecryptedCredential getActive(UUID tenantId, Environment environment);
 }

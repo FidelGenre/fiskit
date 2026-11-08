@@ -6,18 +6,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Claves privadas generadas por nosotros mientras la empresa tramita el certificado. El adaptador las cifra. */
+/** Private keys we generated while the company obtains the certificate. The adapter encrypts them. */
 public interface CertificateRequestRepository {
 
-    /** Guarda la clave y reemplaza la pendiente del mismo CUIT y ambiente, si había. */
+    /** Stores the key, replacing the pending one for the same CUIT and environment, if any. */
     void save(UUID tenantId, Environment environment, long cuit, String alias, byte[] privateKeyPem, Instant expires);
 
-    /** Clave pendiente y no vencida del CUIT y ambiente. */
+    /** Pending, unexpired key for the CUIT and environment. */
     Optional<byte[]> pendingKey(UUID tenantId, Environment environment, long cuit, Instant now);
 
     void delete(UUID tenantId, Environment environment, long cuit);
 
-    /** Pedidos no vencidos, el más reciente primero. */
+    /** Unexpired requests, most recent first. */
     List<PendingRequest> pending(UUID tenantId, Instant now);
 
     record PendingRequest(Environment environment, long cuit, String alias, Instant createdAt, Instant expiresAt) {

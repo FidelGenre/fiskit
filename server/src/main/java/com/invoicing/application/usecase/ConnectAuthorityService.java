@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 
 public class ConnectAuthorityService implements ConnectAuthorityUseCase {
 
-    /** Tiempo para tramitar el certificado; pasado ese plazo hay que generar otro pedido. */
+    /** Time to obtain the certificate; after that a new request must be generated. */
     static final Duration REQUEST_VALIDITY = Duration.ofDays(30);
 
     private static final Pattern ALIAS = Pattern.compile("[A-Za-z0-9]{1,30}");

@@ -16,11 +16,11 @@ import java.time.Clock;
 import java.time.Duration;
 
 /**
- * Reconciliación en segundo plano. Sin esto, una factura con resultado incierto solo se resolvía si
- * el cliente reintentaba con la misma clave de idempotencia.
+ * Background reconciliation. Without it, an invoice with an uncertain result was only resolved if the
+ * client retried with the same idempotency key.
  *
- * <p>Concurrencia: cada factura se procesa con el mismo bloqueo de numeración que la emisión y se
- * relee bajo ese bloqueo, así que varias instancias pueden correrlo a la vez sin pisarse.
+ * <p>Concurrency: each invoice is processed under the same numbering lock as issuing and re-read
+ * under that lock, so several instances can run it at once without stepping on each other.
  */
 public class ReconcileInvoicesService implements ReconcileInvoicesUseCase {
 
@@ -34,9 +34,9 @@ public class ReconcileInvoicesService implements ReconcileInvoicesUseCase {
     private final int batchSize;
 
     /**
-     * @param antiguedadMinima solo se tocan facturas sin cambios desde hace este tiempo, para no
-     *     competir con una emisión en curso
-     * @param tamanioLote máximo de facturas por ejecución, para acotar el tiempo de cada pasada
+     * @param minAge only invoices unchanged for this long are touched, so as not to compete with an
+     *     issue in progress
+     * @param batchSize maximum invoices per run, to bound the duration of each pass
      */
     public ReconcileInvoicesService(CredentialPort credentials, AuthorityAuthenticationPort authentication,
             AuthorityInvoicingPort wsfe, InvoiceRepository invoices, NumberingLockPort lock,
@@ -65,8 +65,8 @@ public class ReconcileInvoicesService implements ReconcileInvoicesUseCase {
                     released++;
                 }
             } catch (RuntimeException e) {
-                // La factura queda como estaba y se reintenta en la próxima pasada. No se registra en
-                // el historial para no llenarlo mientras la autoridad fiscal esté caída.
+                // The invoice stays as it was and is retried on the next pass. It is not recorded in
+                // the history so it does not fill up while the tax authority is down.
                 failed++;
             }
         }
@@ -79,7 +79,7 @@ public class ReconcileInvoicesService implements ReconcileInvoicesUseCase {
         String key = Reconciler.numberingKey(credential, invoice.pointOfSale(), invoice.type());
 
         return lock.runWithLock(invoice.tenantId(), key, () -> {
-            // Releer bajo el bloqueo: una emisión o otra instancia pudo haberla resuelto
+            // Re-read under the lock: an issue or another instance may have resolved it
             Invoice current = invoices.get(invoice.tenantId(), invoice.invoiceId());
             if (current.status() != InvoiceStatus.PROCESSING && current.status() != InvoiceStatus.RECONCILING) {
                 return current;

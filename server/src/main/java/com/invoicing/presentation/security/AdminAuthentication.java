@@ -6,11 +6,8 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 /**
- * Llamada del servidor del dashboard con una sesión de admin de la plataforma. No tiene el rol de
- * sesión de empresa: un admin no puede usar las rutas de una empresa (ni al revés).
- *
- * <p>Dashboard server call with a platform admin session. It lacks the company session role, so an
- * admin cannot use company routes (nor the other way around).
+ * Dashboard server call with a platform admin session. It lacks the company session role, so an admin
+ * cannot use company routes (nor the other way around).
  */
 public class AdminAuthentication extends AbstractAuthenticationToken {
 

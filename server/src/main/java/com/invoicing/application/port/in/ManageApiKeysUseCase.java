@@ -9,17 +9,17 @@ import java.util.UUID;
 public interface ManageApiKeysUseCase {
 
     /**
-     * Genera una API key. El secreto se devuelve solo en esta respuesta: se guarda únicamente su hash,
-     * así que después no se puede volver a mostrar.
+     * Generates an API key. The secret is returned only in this response: only its hash is stored, so it
+     * cannot be shown again.
      */
     CreatedApiKey create(DashboardSession session, Environment environment, String name);
 
     List<ApiKeySummary> list(DashboardSession session);
 
-    /** @throws RecursoNoEncontradoException si la clave no existe para el tenant */
+    /** @throws ResourceNotFoundException if the key does not exist for the tenant */
     ApiKeySummary revoke(DashboardSession session, UUID apiKeyId);
 
-    /** @param prefijo los primeros caracteres de la clave, para reconocerla sin exponerla */
+    /** @param prefix the first characters of the key, to recognize it without exposing it */
     record ApiKeySummary(UUID id, String name, Environment environment, String prefix, Instant createdAt,
             Instant lastUsedAt, Instant revokedAt) {
     }

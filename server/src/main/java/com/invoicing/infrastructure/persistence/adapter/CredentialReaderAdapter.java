@@ -13,8 +13,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * Lee y descifra la credencial activa del tenant. Si el tenant tiene varios CUIT activos en un
- * ambiente, usa la credencial más reciente.
+ * Reads and decrypts the tenant's active credential. If the tenant has several active CUITs in an
+ * environment, the most recent credential is used.
  */
 @Component
 public class CredentialReaderAdapter implements CredentialPort {

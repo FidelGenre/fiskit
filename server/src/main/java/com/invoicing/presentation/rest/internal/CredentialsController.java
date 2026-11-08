@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * Alta de certificados de la autoridad fiscal desde el dashboard. Nunca devuelve el certificado ni la clave. Sin
- * private_key se usa la clave del último pedido de certificado generado para ese CUIT.
+ * Uploads tax authority certificates from the dashboard. Never returns the certificate or the key.
+ * Without private_key, the key from the last certificate request generated for that CUIT is used.
  */
 @RestController
 @RequestMapping(path = "/internal/credentials", produces = MediaType.APPLICATION_JSON_VALUE)

@@ -16,12 +16,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 
 /**
- * Dos superficies sin estado (sin sesiones, cookies ni CSRF):
+ * Two stateless surfaces (no sessions, cookies or CSRF):
  * <ul>
- *   <li>/internal/**: solo el servidor del dashboard, con token interno y sesión de usuario.
- *   <li>/v1/**: la API pública, con API key.
+ *   <li>/internal/**: only the dashboard server, with internal token and user session.
+ *   <li>/v1/**: the public API, with an API key.
  * </ul>
- * Los filtros no son beans: si lo fueran, Spring Boot también los registraría como filtros de servlet.
+ * The filters are not beans: if they were, Spring Boot would also register them as servlet filters.
  */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfiguration {
@@ -31,8 +31,6 @@ public class SecurityConfiguration {
     public SecurityFilterChain internal(HttpSecurity http, AuthenticateDashboardUseCase authenticate,
             PlatformAdminUseCase platform, ApiErrors errors) throws Exception {
         stateless(http.securityMatcher("/internal/**"))
-                // Alta, login, logout y recuperación solo exigen el token interno; /internal/admin/**, una
-                // sesión de admin; el resto, una sesión de empresa. El orden importa: gana la primera regla.
                 // Auth routes only need the internal token; /internal/admin/** needs an admin session;
                 // everything else needs a company session. First matching rule wins.
                 .authorizeHttpRequests(rules -> rules
@@ -75,7 +73,7 @@ public class SecurityConfiguration {
                                 HttpStatus.FORBIDDEN, ApiErrors.AUTHENTICATION, "forbidden",
                                 "La API key no tiene acceso a este recurso")))
                 .addFilterBefore(new ApiKeyAuthenticationFilter(authenticate), AnonymousAuthenticationFilter.class);
-        // Después de autenticar: el límite es por empresa / After authentication: the limit is per company
+        // After authentication: the limit is per company
         http.addFilterAfter(new RateLimitFilter(limit, errors), AnonymousAuthenticationFilter.class);
         return http.build();
     }

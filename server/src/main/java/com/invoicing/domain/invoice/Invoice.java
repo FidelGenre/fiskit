@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Estado persistido de una factura.
+ * Persisted state of an invoice.
  *
- * @param numero asignado mientras se procesa o al autorizarse; null en otro caso
+ * @param number assigned while processing or on authorization; null otherwise
  */
 public record Invoice(
         UUID id,

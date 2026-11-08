@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
-/** Asistente de conexión con la autoridad fiscal: pedido de certificado, prueba de conexión y valores por defecto. */
+/** Wizard to connect with the tax authority: certificate request, connection test and defaults. */
 @RestController
 @RequestMapping(path = "/internal/authority", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AuthorityController {
@@ -49,7 +49,7 @@ public class AuthorityController {
         return SettingsResponse.from(connect.settings(session));
     }
 
-    /** La clave privada queda guardada cifrada en el servidor; solo se devuelve el CSR. */
+    /** The private key stays encrypted on the server; only the CSR is returned. */
     @PostMapping(path = "/certificate-requests", consumes = MediaType.APPLICATION_JSON_VALUE)
     public CsrResponse generateRequest(@AuthenticationPrincipal DashboardSession session, @RequestBody CsrRequest payload) {
         CertificateRequest request = connect.generateRequest(session, new GenerateRequestCommand(
@@ -111,7 +111,7 @@ public class AuthorityController {
         }
     }
 
-    /** @param status ok, error o skipped */
+    /** @param status ok, error or skipped */
     @JsonNaming(SnakeCaseStrategy.class)
     record Step(String key, String status, String detail, String authorityCode) {
 

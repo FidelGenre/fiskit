@@ -55,7 +55,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Caso de uso completo contra PostgreSQL con RLS; solo la autoridad fiscal y las credenciales son dobles. */
+/** Full use case against PostgreSQL with RLS; only the tax authority and the credentials are doubles. */
 @SpringBootTest
 class IssueInvoiceIT extends PostgresIntegrationTest {
 
@@ -206,7 +206,7 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
         when(wsfe.requestCae(any(), any(), any(), anyLong())).thenAnswer(invocation -> {
             long number = invocation.getArgument(3);
             Thread.sleep(50);
-            // Como la autoridad fiscal: solo acepta el número siguiente al último autorizado
+            // Like the tax authority: only accepts the number after the last authorized one
             if (!last.compareAndSet(number - 1, number)) {
                 return new CaeResponse(false, null, null, List.of(), List.of(new AuthorityMessage(10016, "No correlativo")));
             }
@@ -244,10 +244,10 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
                 new RegisteredVoucher(1, 80, TestInvoices.RECEIVER_CUIT, TestInvoices.DATE,
                         new BigDecimal("121.0"), "76451234567890", EXPIRY)));
 
-        // Recién creada no se toca: podría haber una emisión en curso
+        // Just created, so it is left alone: an issue could be in progress
         assertThat(reconcileInvoices.reconcilePending().authorized()).isZero();
 
-        // Simula que pasaron 10 minutos. Sin desactivar triggers, set_updated_at pisaría el valor con now().
+        // Simulates 10 minutes passing. Without disabling triggers, set_updated_at would overwrite the value with now().
         try (Connection connection = adminConnection(); Statement statement = connection.createStatement()) {
             statement.execute("SET session_replication_role = replica");
             statement.execute("UPDATE invoices SET updated_at = now() - interval '10 minutes' WHERE id = '%s'"

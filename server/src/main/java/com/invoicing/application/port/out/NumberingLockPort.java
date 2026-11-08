@@ -4,13 +4,11 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Exclusión mutua entre todas las instancias. La autoridad fiscal numera de forma correlativa por CUIT, punto de
- * venta y tipo, así que solo una emisión por clave puede estar en curso.
+ * Mutual exclusion across all instances. The tax authority numbers sequentially per CUIT, point of sale
+ * and type, so only one issue per key can be in progress.
  */
 public interface NumberingLockPort {
 
-    /**
-     * @throws FacturacionAutoridadException con motivo NUMERACION_OCUPADA si no se obtiene el bloqueo a tiempo
-     */
+    /** @throws AuthorityInvoicingException with reason NUMBERING_BUSY if the lock is not obtained in time */
     <T> T runWithLock(UUID tenantId, String key, Supplier<T> action);
 }

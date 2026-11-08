@@ -46,12 +46,12 @@ public class InvoiceController {
     }
 
     /**
-     * Emite una factura.
+     * Issues an invoice.
      *
      * <ul>
-     *   <li>200: autorizada por la autoridad fiscal, con número y CAE.
-     *   <li>202: no se sabe todavía si la autoridad fiscal la autorizó; repetir con la misma Idempotency-Key.
-     *   <li>400: datos inválidos o rechazo de la autoridad fiscal; el error incluye los motivos de la autoridad fiscal y la factura.
+     *   <li>200: authorized by the tax authority, with number and CAE.
+     *   <li>202: not yet known whether the tax authority authorized it; repeat with the same Idempotency-Key.
+     *   <li>400: invalid data or tax authority rejection; the error includes the authority's reasons and the invoice.
      * </ul>
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)

@@ -11,7 +11,7 @@ import java.util.Optional;
 public class AuthenticateDashboardService implements AuthenticateDashboardUseCase {
 
     private static final int MIN_TOKEN_LENGTH = 32;
-    /** Los tokens que emitimos miden 47 caracteres; algo mucho más largo no puede ser válido. */
+    /** The tokens we issue are 47 characters long; anything much longer cannot be valid. */
     private static final int MAX_SESSION_LENGTH = 128;
 
     private final SessionRepository sessions;
@@ -29,7 +29,6 @@ public class AuthenticateDashboardService implements AuthenticateDashboardUseCas
 
     @Override
     public boolean isInternalTokenValid(String internalToken) {
-        // Comparación en tiempo constante: no revela cuántos caracteres coinciden
         // Constant-time comparison: does not reveal how many characters match
         return internalToken != null
                 && MessageDigest.isEqual(tokenExpected, internalToken.getBytes(StandardCharsets.UTF_8));
@@ -40,7 +39,7 @@ public class AuthenticateDashboardService implements AuthenticateDashboardUseCas
         if (sessionToken == null || sessionToken.isEmpty() || sessionToken.length() > MAX_SESSION_LENGTH) {
             return Optional.empty();
         }
-        // Se busca por hash: el token en claro nunca toca la base
+        // Looked up by hash: the plaintext token never touches the database
         return sessions.findValid(AuthenticateApiKeyService.sha256(sessionToken), clock.instant());
     }
 }

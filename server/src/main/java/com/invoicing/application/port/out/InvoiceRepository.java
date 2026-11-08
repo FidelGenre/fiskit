@@ -14,50 +14,50 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Persistencia de facturas. Cada operación confirma su propia transacción y registra el evento
- * correspondiente en el historial. Las transiciones de estado no permitidas fallan.
+ * Invoice persistence. Each operation commits its own transaction and records the matching event in
+ * the history. Disallowed status transitions fail.
  */
 public interface InvoiceRepository {
 
     /**
-     * Registra la factura como PENDING, o devuelve la existente si la clave de idempotencia ya se usó
-     * con los mismos datos.
+     * Registers the invoice as PENDING, or returns the existing one if the idempotency key was already
+     * used with the same data.
      *
-     * @throws IdempotenciaConflictoException si la clave ya se usó con otros datos
+     * @throws IdempotencyConflictException if the key was already used with other data
      */
     Invoice register(TenantContext context, UUID credentialId, String idempotencyKey, InvoiceData data);
 
     Invoice get(UUID tenantId, UUID invoiceId);
 
-    /** Factura del tenant, solo si pertenece al ambiente de la petición. */
+    /** The tenant's invoice, only if it belongs to the request's environment. */
     Optional<Invoice> find(TenantContext context, UUID invoiceId);
 
-    /** PENDING a PROCESSING, con el número que se va a pedir a la autoridad fiscal. */
+    /** PENDING to PROCESSING, with the number that will be requested from the tax authority. */
     Invoice assignNumber(UUID tenantId, UUID invoiceId, long number);
 
-    /** PROCESSING o RECONCILING a AUTHORIZED. */
+    /** PROCESSING or RECONCILING to AUTHORIZED. */
     Invoice registerAuthorization(UUID tenantId, UUID invoiceId, long number, String cae,
             LocalDate caeDueDate, List<AuthorityMessage> observations);
 
-    /** PROCESSING a REJECTED. Libera el número, que la autoridad fiscal no consumió. */
+    /** PROCESSING to REJECTED. Releases the number, which the tax authority did not consume. */
     Invoice registerRejection(UUID tenantId, UUID invoiceId, List<AuthorityMessage> errors, List<AuthorityMessage> observations);
 
-    /** PROCESSING a RECONCILING. Conserva el número para consultarlo después. */
+    /** PROCESSING to RECONCILING. Keeps the number to query it later. */
     Invoice markForReconciliation(UUID tenantId, UUID invoiceId, String reason);
 
-    /** PROCESSING o RECONCILING a PENDING, cuando se sabe que la autoridad fiscal no autorizó ese número. */
+    /** PROCESSING or RECONCILING to PENDING, when it is known that the tax authority did not authorize that number. */
     Invoice releaseNumber(UUID tenantId, UUID invoiceId, String reason);
 
-    /** Registra un fallo en el historial sin cambiar el estado. */
+    /** Records a failure in the history without changing the status. */
     void registerFailure(UUID tenantId, UUID invoiceId, String authorityOperation, String code, String message);
 
     /**
-     * Facturas de todos los tenants que quedaron en PROCESSING o RECONCILING sin cambios desde antes de
-     * {@code antesDe}: las que pudieron llegar a la autoridad fiscal sin que se conozca el resultado.
+     * Invoices from every tenant left in PROCESSING or RECONCILING with no changes since before
+     * {@code before}: the ones that may have reached the tax authority with an unknown result.
      */
     List<InvoiceToReconcile> findToReconcile(Instant before, int limit);
 
-    /** Lo necesario para consultar el comprobante y reconocerlo, sin depender del pedido original. */
+    /** What is needed to query the voucher and recognize it, without depending on the original request. */
     record InvoiceToReconcile(
             UUID tenantId,
             UUID invoiceId,

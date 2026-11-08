@@ -4,11 +4,8 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
- * Tokens opacos y aleatorios (sesiones, enlaces de email). 256 bits de entropía; el prefijo ayuda a
- * reconocerlos si aparecen en un log o un repositorio.
- *
- * <p>Opaque random tokens (sessions, email links). 256 bits of entropy; the prefix makes them
- * recognizable if they leak.
+ * Opaque random tokens (sessions, email links). 256 bits of entropy; the prefix makes them
+ * recognizable if they show up in a log or a repository.
  */
 final class RandomTokens {
 

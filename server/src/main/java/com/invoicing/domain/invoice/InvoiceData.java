@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Datos fiscales de un comprobante, sin relación con SOAP. Un objeto construido ya cumple las
- * reglas que se pueden comprobar localmente; el resto las valida la autoridad fiscal.
+ * Tax data of a voucher, unrelated to SOAP. A constructed object already satisfies the rules that can
+ * be checked locally; the tax authority validates the rest.
  *
- * @param periodoServicio obligatorio si el concepto incluye servicios, null si no
- * @param moneda si es null, pesos
+ * @param servicePeriod required if the concept includes services, null otherwise
+ * @param currency if null, pesos
  */
 public record InvoiceData(
         int pointOfSale,

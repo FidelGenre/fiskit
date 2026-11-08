@@ -67,7 +67,7 @@ public class ManageCredentialsService implements ManageCredentialsUseCase {
         return summary;
     }
 
-    /** Con la clave generada por nosotros, que no corresponda es un problema del certificado, no de la clave. */
+    /** With the key we generated, a mismatch is a certificate problem, not a key problem. */
     private CertificateInfo validate(byte[] certificate, byte[] key, boolean pendingKey) {
         try {
             return validator.validate(certificate, key);

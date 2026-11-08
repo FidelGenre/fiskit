@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Resultado de emitir una factura.
+ * Result of issuing an invoice.
  *
- * @param numero número de comprobante; solo informado si fue autorizada
- * @param cae solo informado si fue autorizada
- * @param caeVencimiento solo informado si fue autorizada
- * @param errores motivos del rechazo de la autoridad fiscal
+ * @param number voucher number; only set if authorized
+ * @param cae only set if authorized
+ * @param caeDueDate only set if authorized
+ * @param errors reasons for the tax authority rejection
  */
 public record IssueResult(
         UUID invoiceId,

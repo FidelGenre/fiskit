@@ -18,15 +18,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Panel de admin de la plataforma. Los admins no se registran: el primero se crea desde la
- * configuración del despliegue. Cada acción que cambia algo queda en el registro de auditoría.
- *
- * <p>Platform admin panel. Admins cannot sign up: the first one is created from deployment
+ * Platform admin panel. Admins cannot sign up: the first one is created from deployment
  * configuration. Every change is written to the audit log.
  */
 public class PlatformAdminService implements PlatformAdminUseCase {
 
-    /** Más larga que la de las empresas: la cuenta de admin es la más sensible del sistema. */
+    /** Longer than the companies' minimum: the admin account is the most sensitive one in the system. */
     static final int MIN_PASSWORD = 12;
     static final int MAX_COMPANIES = 200;
     static final int MAX_ACTIONS = 100;
@@ -137,8 +134,8 @@ public class PlatformAdminService implements PlatformAdminUseCase {
     }
 
     /**
-     * Solo cambia si la empresa está en el estado esperado; si ya estaba en el nuevo, no hace nada ni
-     * lo registra (repetir el clic no ensucia la auditoría).
+     * Changes only if the company is in the expected status; if it already has the new one, it does
+     * nothing and logs nothing (clicking again does not clutter the audit log).
      */
     private AdminCompany changeStatus(AdminSession session, UUID companyId, CompanyStatus current,
             CompanyStatus next, String action, String detail) {

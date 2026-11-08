@@ -1,6 +1,6 @@
 package com.invoicing.domain.invoice;
 
-/** Los datos de la factura no cumplen una regla, antes de enviar nada a la autoridad fiscal. */
+/** The invoice data breaks a rule, before anything is sent to the tax authority. */
 public class InvalidInvoiceException extends RuntimeException {
 
     private final String field;
@@ -10,7 +10,7 @@ public class InvalidInvoiceException extends RuntimeException {
         this.field = field;
     }
 
-    /** Ruta del campo inválido, por ejemplo receptor.numeroDocumento. */
+    /** Path of the invalid field, for example receiver.documentNumber. */
     public String field() {
         return field;
     }

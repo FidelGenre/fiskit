@@ -37,7 +37,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Persistencia de invoices e invoice_logs. Cada operación confirma su propia transacción. */
+/** Persistence of invoices and invoice_logs. Each operation commits its own transaction. */
 @Repository
 public class InvoiceJdbcRepository implements InvoiceRepository {
 
@@ -69,7 +69,7 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
                 return read(next.get());
             }
             if (idempotencyKey == null) {
-                throw new IllegalStateException("No existe la credencial " + credentialId + " para el tenant");
+                throw new IllegalStateException("Credential " + credentialId + " does not exist for the tenant");
             }
             return existingByKey(context, idempotencyKey, hash);
         });
@@ -77,7 +77,7 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
 
     private Optional<UUID> insert(TenantContext context, UUID credentialId, String idempotencyKey,
             InvoiceData data, String payload, byte[] hash) {
-        // El hash del CUIT emisor se toma de la credencial, que nunca sale descifrada de la base
+        // The issuer CUIT hash comes from the credential, which never leaves the database decrypted
         return jdbc.sql("""
                         INSERT INTO invoices (tenant_id, credential_id, environment, issuer_cuit_hash,
                             idempotency_key, request_hash, point_of_sale, voucher_type, voucher_date, concept,
@@ -187,7 +187,7 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
                 "voucher_number = NULL", parameters(), null, null, reason);
     }
 
-    /** Como Map.of, pero admite valores null, que se guardan como NULL. */
+    /** Like Map.of, but allows null values, which are stored as NULL. */
     private static Map<String, Object> parameters(Object... keyValue) {
         Map<String, Object> map = new HashMap<>();
         for (int i = 0; i < keyValue.length; i += 2) {
@@ -205,11 +205,11 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
     }
 
     /**
-     * Recorre los tenants activos y busca en cada uno con su propio contexto de Row Level Security. La
-     * consulta por tenant usa el índice parcial idx_invoices_unfinished.
+     * Walks the active tenants and searches each one with its own Row Level Security context. The
+     * per-tenant query uses the partial index idx_invoices_unfinished.
      *
-     * <p>Escala bien hasta miles de tenants. Con muchos más, conviene un rol de base dedicado a tareas
-     * internas (con BYPASSRLS) que haga una sola consulta global.
+     * <p>Scales well up to thousands of tenants. With many more, a database role dedicated to internal
+     * tasks (with BYPASSRLS) running a single global query would be better.
      */
     @Override
     public List<InvoiceToReconcile> findToReconcile(Instant before, int limit) {

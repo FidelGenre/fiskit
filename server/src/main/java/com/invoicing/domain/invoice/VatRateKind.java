@@ -1,6 +1,6 @@
 package com.invoicing.domain.invoice;
 
-/** Alícuotas de IVA, con su código de la autoridad fiscal (FEParamGetTiposIva). */
+/** VAT rates, with their tax authority code (FEParamGetTiposIva). */
 public enum VatRateKind {
     VAT_0(3),
     VAT_2_5(9),

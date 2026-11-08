@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
-/** Doble del repositorio con las mismas transiciones permitidas que el adaptador JDBC. */
+/** Repository double with the same allowed transitions as the JDBC adapter. */
 class InMemoryInvoiceRepository implements InvoiceRepository {
 
     final Map<UUID, Invoice> invoices = new HashMap<>();
@@ -98,7 +98,7 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
         history.add("AUTHORITY_ERROR " + authorityOperation);
     }
 
-    /** Ignora la antigüedad: en estos tests todas las facturas en curso se consideran abandonadas. */
+    /** Ignores age: in these tests every in-flight invoice is considered abandoned. */
     @Override
     public List<InvoiceToReconcile> findToReconcile(java.time.Instant before, int limit) {
         return invoices.values().stream()

@@ -11,8 +11,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * Persistencia de tickets y bloqueos de WSAA. Debe usarse dentro de
- * {@code TenantTransactions}: Row Level Security filtra por el tenant de la transacción.
+ * Persistence of WSAA tickets and locks. Must be used inside {@code TenantTransactions}: Row Level
+ * Security filters by the transaction's tenant.
  */
 @Repository
 public class AccessTicketRepository {
@@ -62,9 +62,9 @@ public class AccessTicketRepository {
     }
 
     /**
-     * Toma, sin esperar, un lock que coordina a todas las instancias y se libera con la transacción.
+     * Takes, without waiting, a lock that coordinates all instances and is released with the transaction.
      *
-     * @return false si otra transacción está renovando el mismo ticket
+     * @return false if another transaction is renewing the same ticket
      */
     public boolean tryLockRenewal(UUID credentialId, AuthorityService service) {
         return jdbc.sql("SELECT pg_try_advisory_xact_lock(hashtextextended(:key, 0))")

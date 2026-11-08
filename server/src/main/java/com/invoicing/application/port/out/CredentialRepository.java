@@ -6,10 +6,10 @@ import com.invoicing.domain.certificate.Environment;
 import java.util.List;
 import java.util.UUID;
 
-/** Escritura y listado de credentials. El adaptador cifra CUIT, certificado y clave. */
+/** Writes and lists credentials. The adapter encrypts the CUIT, certificate and key. */
 public interface CredentialRepository {
 
-    /** Guarda la credencial como ACTIVE y deja REPLACED la anterior del mismo CUIT y ambiente. */
+    /** Stores the credential as ACTIVE and marks the previous one for the same CUIT and environment as REPLACED. */
     CredentialSummary register(UUID tenantId, Environment environment, long cuit, byte[] certificatePem,
             byte[] privateKeyPem, CertificateInfo info);
 

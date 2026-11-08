@@ -14,10 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * Contra un servidor HTTP local que imita la API de Resend. / Against a local HTTP server that mimics
- * the Resend API.
- */
+/** Against a local HTTP server that mimics the Resend API. */
 class ResendEmailProviderTest {
 
     private static final Email EMAIL = new Email("ana@acme.com", "Hola", "text", "<p>html</p>");

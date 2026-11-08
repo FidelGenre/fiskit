@@ -13,7 +13,7 @@ import java.util.UUID;
 public class ManageApiKeysService implements ManageApiKeysUseCase {
 
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    /** 40 caracteres de base 62: unos 238 bits de entropía. */
+    /** 40 base-62 characters: about 238 bits of entropy. */
     private static final int RANDOM_LENGTH = 40;
     private static final int PREFIX_LENGTH = 12;
 

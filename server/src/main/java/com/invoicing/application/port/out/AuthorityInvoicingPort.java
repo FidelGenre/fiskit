@@ -10,29 +10,31 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Facturación electrónica de la autoridad fiscal (WSFEv1). Todas las operaciones fallan con {@link FacturacionAutoridadException}. */
+/**
+ * The tax authority's electronic invoicing (WSFEv1). Every operation fails with {@link AuthorityInvoicingException}.
+ */
 public interface AuthorityInvoicingPort {
 
-    /** Último número autorizado para el punto de venta y tipo; 0 si todavía no hay ninguno. */
+    /** Last authorized number for the point of sale and type; 0 if there is none yet. */
     long lastAuthorized(AccessTicket ticket, DecryptedCredential credential, int pointOfSale, VoucherKind type);
 
     /**
-     * Pide el CAE de un comprobante. Un rechazo de la autoridad fiscal vuelve como respuesta no aprobada; la
-     * excepción con motivo RESULTADO_INCIERTO indica que la autoridad fiscal pudo haberlo autorizado.
+     * Requests the CAE for a voucher. A tax authority rejection comes back as a non-approved response; the
+     * exception with reason UNCERTAIN_RESULT means the tax authority may have authorized it.
      */
     CaeResponse requestCae(
             AccessTicket ticket, DecryptedCredential credential, InvoiceData data, long number);
 
-    /** Comprobante autorizado con ese número, o vacío si la autoridad fiscal no lo tiene registrado. */
+    /** Authorized voucher with that number, or empty if the tax authority has no record of it. */
     Optional<RegisteredVoucher> query(
             AccessTicket ticket, DecryptedCredential credential, int pointOfSale, VoucherKind type, long number);
 
-    /** Puntos de venta que la empresa dio de alta para web services. En homologación la lista suele venir vacía. */
+    /** Points of sale the company registered for web services. In testing the list is usually empty. */
     List<AuthorityPointOfSale> pointsOfSale(AccessTicket ticket, DecryptedCredential credential);
 
     /**
-     * @param tipoEmision por ejemplo CAE o CAEA
-     * @param baja fecha de baja, o null si sigue vigente
+     * @param emissionType for example CAE or CAEA
+     * @param dropped drop date, or null if still active
      */
     record AuthorityPointOfSale(int number, String emissionType, boolean blocked, LocalDate dropped) {
 

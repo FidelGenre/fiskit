@@ -91,7 +91,7 @@ class PlatformAdminServiceTest {
         assertThatThrownBy(() -> service.suspend(admin, company, " "))
                 .isInstanceOf(InvalidDataException.class);
         assertThat(service.suspend(admin, company, "Uso indebido").status()).isEqualTo(CompanyStatus.SUSPENDED);
-        // Repetir no cambia nada ni ensucia la auditoría
+        // Repeating changes nothing and does not clutter the audit log
         service.suspend(admin, company, "Otra vez");
 
         assertThat(platform.actions).singleElement().satisfies(a -> {
@@ -115,7 +115,7 @@ class PlatformAdminServiceTest {
     @Test
     void monthCountsFromTheFirstInArgentinaTime() {
         service.summary();
-        // 1 de noviembre 00:00 en Argentina (UTC-3) = 03:00 UTC
+        // November 1, 00:00 in Argentina (UTC-3) = 03:00 UTC
         assertThat(platform.lastFrom).isEqualTo(Instant.parse("2026-11-01T03:00:00Z"));
         service.companies("  acme  ");
         assertThat(platform.lastSearch).isEqualTo("acme");

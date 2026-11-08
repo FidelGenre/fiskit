@@ -9,15 +9,15 @@ import java.util.UUID;
 
 public interface DashboardQueryUseCase {
 
-    /** Métricas del mes en curso, comparadas con el mismo tramo del mes anterior (hora de Argentina). */
+    /** Current month metrics, compared with the same span of the previous month (Argentina time). */
     DashboardSummary summary(DashboardSession session, Environment environment);
 
-    /** Eventos más recientes del historial de facturas, del más nuevo al más viejo. */
+    /** Most recent events from the invoice history, newest first. */
     List<InvoiceEvent> events(DashboardSession session, Environment environment, int limit);
 
     /**
-     * @param tasaExito autorizadas sobre autorizadas más rechazadas, de 0 a 1; null si no hubo ninguna
-     * @param cuotaMensual facturas incluidas en el plan por mes
+     * @param successRate authorized over authorized plus rejected, from 0 to 1; null if there were none
+     * @param monthlyQuota invoices included in the plan per month
      */
     record DashboardSummary(
             Environment environment,

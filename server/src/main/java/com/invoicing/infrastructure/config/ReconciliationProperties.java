@@ -7,10 +7,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * @param enabled permite apagarlo, por ejemplo en tests o en instancias que solo atienden la API
- * @param interval tiempo entre pasadas
- * @param minAge antigüedad mínima de una factura sin cambios para reconciliarla
- * @param batchSize máximo de facturas por pasada
+ * @param enabled allows turning it off, for example in tests or in instances that only serve the API
+ * @param interval time between passes
+ * @param minAge minimum age of an unchanged invoice before reconciling it
+ * @param batchSize maximum invoices per pass
  */
 @Validated
 @ConfigurationProperties("app.reconciliation")

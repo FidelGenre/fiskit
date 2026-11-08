@@ -64,11 +64,11 @@ class ManageAccountServiceTest {
         assertThat(session.profile().email()).isEqualTo("ana@acme.com");
         assertThat(session.token()).startsWith("ses_").hasSize(47);
         assertThat(session.expires()).isEqualTo(clock.instant().plus(SESSION_DURATION));
-        // Se guarda el hash del token, nunca el token
+        // The token hash is stored, never the token
         assertThat(sessions.valid.keySet()).containsExactly(ByteBuffer.wrap(AuthenticateApiKeyService.sha256(session.token())));
-        // Y la contraseña, solo hasheada
+        // And the password, only hashed
         assertThat(users.byEmail.get("ana@acme.com").hash).isEqualTo("hash:" + PASSWORD);
-        // Arranca sin verificar y con el email de verificación en la cola
+        // Starts unverified, with the verification email in the queue
         assertThat(session.profile().emailVerified()).isFalse();
         assertThat(outbox.sent).singleElement()
                 .satisfies(email -> {
@@ -127,7 +127,7 @@ class ManageAccountServiceTest {
         assertThatThrownBy(() -> service.startSession("nadie@acme.com", PASSWORD))
                 .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("Email o contraseña incorrectos");
-        // También con un email inexistente se verifica un hash, para que tarde lo mismo
+        // A hash is checked even for an unknown email, so it takes the same time
         assertThat(hash.verifications).isEqualTo(verificationsBefore + 1);
     }
 
@@ -139,7 +139,7 @@ class ManageAccountServiceTest {
                     .isInstanceOf(InvalidCredentialsException.class);
         }
 
-        // Bloqueada: ni siquiera la contraseña correcta entra
+        // Locked: not even the right password gets in
         assertThatThrownBy(() -> service.startSession("ana@acme.com", PASSWORD))
                 .isInstanceOf(AccountLockedException.class)
                 .satisfies(e -> assertThat(((AccountLockedException) e).remaining())

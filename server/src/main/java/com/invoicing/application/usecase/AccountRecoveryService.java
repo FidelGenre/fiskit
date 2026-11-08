@@ -11,14 +11,10 @@ import com.invoicing.application.port.out.UserRepository;
 import java.time.Clock;
 import java.util.UUID;
 
-/**
- * Verificación del email y recuperación de la contraseña.
- *
- * <p>Email verification and password reset.
- */
+/** Email verification and password reset. */
 public class AccountRecoveryService implements AccountRecoveryUseCase {
 
-    /** Los tokens que emitimos miden 47 caracteres; algo mucho más largo no puede ser válido. */
+    /** The tokens we issue are 47 characters long; anything much longer cannot be valid. */
     private static final int MAX_TOKEN_LENGTH = 128;
 
     private final UserRepository users;
@@ -62,15 +58,12 @@ public class AccountRecoveryService implements AccountRecoveryUseCase {
 
     @Override
     public void resetPassword(String token, String newPassword) {
-        // Primero la contraseña: si no es válida, el enlace sigue sirviendo para otro intento
         // Password first: if invalid, the link remains usable for another try
         ManageAccountService.validatePassword(newPassword);
         UUID userId = consume(Purpose.RESET_PASSWORD, token);
         users.changePassword(userId, hash.hash(newPassword));
-        // Quien tenía la contraseña vieja (o una sesión robada) queda afuera
         // Whoever had the old password (or a stolen session) is logged out
         sessions.revokeAll(userId);
-        // Recibir el enlace prueba que el email es de la persona
         // Receiving the link proves the email belongs to the person
         users.markEmailVerified(userId);
         users.profile(userId).ifPresent(notifier::notifyPasswordChanged);

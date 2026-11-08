@@ -15,8 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Valida claves con formato sk_test_... o sk_live_..., como Stripe. Basta SHA-256 sin sal: la
- * clave es aleatoria y de alta entropía, no una contraseña elegida por una persona.
+ * Validates keys formatted as sk_test_... or sk_live_..., like Stripe. Unsalted SHA-256 is enough: the
+ * key is random with high entropy, not a password chosen by a person.
  */
 public class AuthenticateApiKeyService implements AuthenticateApiKeyUseCase {
 

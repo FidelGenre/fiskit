@@ -4,7 +4,7 @@ import com.invoicing.domain.certificate.Environment;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Tenant y ambiente de la petición, resueltos a partir de la API key. */
+/** Tenant and environment of the request, resolved from the API key. */
 public record TenantContext(UUID tenantId, Environment environment) {
 
     public TenantContext {

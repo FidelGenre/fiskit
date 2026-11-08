@@ -1,6 +1,6 @@
 package com.invoicing.domain.invoice;
 
-/** Reglas del CUIT/CUIL: 11 dígitos con dígito verificador módulo 11. */
+/** CUIT/CUIL rules: 11 digits with a modulo-11 check digit. */
 public final class Cuit {
 
     private static final int[] PESOS = {5, 4, 3, 2, 7, 6, 5, 4, 3, 2};
@@ -21,7 +21,7 @@ public final class Cuit {
         if (check == 11) {
             check = 0;
         }
-        // Un resultado de 10 no es un dígito: ese número no puede ser un CUIT
+        // A result of 10 is not a digit: that number cannot be a CUIT
         return check != 10 && check == digits.charAt(10) - '0';
     }
 }

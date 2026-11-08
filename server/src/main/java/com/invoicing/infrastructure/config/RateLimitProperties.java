@@ -10,13 +10,13 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Límites de uso. / Rate limits.
+ * Rate limits.
  *
- * @param apiLive pedidos por ventana a la API pública con claves sk_live_, por empresa
- * @param apiTest lo mismo con claves sk_test_ (homologación es más lenta y más frágil)
- * @param loginPerIp intentos de login por IP y ventana; se suma al bloqueo por cuenta
- * @param signupPerIp altas de empresa por IP y ventana
- * @param recoveryPerIp pedidos de recuperación de contraseña y de verificación por IP y ventana
+ * @param apiLive requests per window to the public API with sk_live_ keys, per company
+ * @param apiTest the same with sk_test_ keys (testing is slower and more fragile)
+ * @param loginPerIp login attempts per IP and window; on top of the per-account lockout
+ * @param signupPerIp company sign-ups per IP and window
+ * @param recoveryPerIp password-reset and verification requests per IP and window
  */
 @Validated
 @ConfigurationProperties("app.rate-limits")

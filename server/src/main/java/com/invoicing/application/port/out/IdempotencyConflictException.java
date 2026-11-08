@@ -1,6 +1,6 @@
 package com.invoicing.application.port.out;
 
-/** La clave de idempotencia ya se usó con otros datos. */
+/** The idempotency key was already used with other data. */
 public class IdempotencyConflictException extends RuntimeException {
 
     public IdempotencyConflictException(String idempotencyKey) {

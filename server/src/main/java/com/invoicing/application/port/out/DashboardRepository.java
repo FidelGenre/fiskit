@@ -6,10 +6,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Consultas de solo lectura para el dashboard. */
+/** Read-only queries for the dashboard. */
 public interface DashboardRepository {
 
-    /** Facturas creadas en [desde, hasta), agrupadas por resultado. */
+    /** Invoices created in [from, until), grouped by result. */
     Count count(UUID tenantId, Environment environment, Instant from, Instant until);
 
     List<InvoiceEvent> recentEvents(UUID tenantId, Environment environment, int limit);

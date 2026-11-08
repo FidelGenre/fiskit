@@ -1,6 +1,6 @@
 package com.invoicing.application.port.in;
 
-/** Un dato de entrada no es válido. El campo usa el nombre que ve el cliente, por ejemplo private_key. */
+/** An input value is not valid. The field uses the name the client sees, for example private_key. */
 public class InvalidDataException extends RuntimeException {
 
     private final String field;

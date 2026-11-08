@@ -30,7 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ws.transport.http.HttpComponents5MessageSender;
 
-/** Ejercita el transporte HTTP real contra un servidor local que imita WSFEv1. */
+/** Exercises the real HTTP transport against a local server that mimics WSFEv1. */
 class WsfeSoapClientTest {
 
     private static final AccessTicket TICKET = new AccessTicket(

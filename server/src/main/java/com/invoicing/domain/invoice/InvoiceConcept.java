@@ -1,6 +1,6 @@
 package com.invoicing.domain.invoice;
 
-/** Concepto del comprobante, con su código de la autoridad fiscal. */
+/** Voucher concept, with its tax authority code. */
 public enum InvoiceConcept {
     PRODUCTS(1),
     SERVICES(2),

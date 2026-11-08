@@ -19,7 +19,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Alta y listado de credenciales con cifrado de sobre: una DEK por fila, envuelta por la KEK. */
+/** Creates and lists credentials with envelope encryption: one DEK per row, wrapped by the KEK. */
 @Repository
 public class CredentialJdbcRepository implements CredentialRepository {
 
@@ -42,7 +42,7 @@ public class CredentialJdbcRepository implements CredentialRepository {
     @Override
     public CredentialSummary register(UUID tenantId, Environment environment, long cuit, byte[] certificatePem,
             byte[] privateKeyPem, CertificateInfo info) {
-        // El id se genera antes de cifrar: forma parte del contexto de cada campo
+        // The id is generated before encrypting: it is part of each field's context
         UUID id = UUID.randomUUID();
         byte[] dek = new byte[32];
         random.nextBytes(dek);

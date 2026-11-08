@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Construye respuestas de error, tanto desde controladores como desde filtros de seguridad. */
+/** Builds error responses, from both controllers and security filters. */
 @Component
 public class ApiErrors {
 
@@ -42,7 +42,7 @@ public class ApiErrors {
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(new ApiError.Envelope(error));
     }
 
-    /** Para filtros, que escriben la respuesta directamente sin pasar por Spring MVC. */
+    /** For filters, which write the response directly without going through Spring MVC. */
     public void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status,
             String type, String code, String message) throws IOException {
         ApiError error = new ApiError(type, code, message, null, RequestIdFilter.of(request), null, null);

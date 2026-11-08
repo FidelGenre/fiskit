@@ -3,10 +3,10 @@ package com.invoicing.domain.invoice;
 import java.time.LocalDate;
 
 /**
- * Comprobante al que refiere una nota de crédito o débito.
+ * Voucher referenced by a credit or debit note.
  *
- * @param cuitEmisor opcional
- * @param fecha opcional
+ * @param issuerCuit optional
+ * @param date optional
  */
 public record AssociatedVoucher(
         VoucherKind type, int pointOfSale, long number, Long issuerCuit, LocalDate date) {

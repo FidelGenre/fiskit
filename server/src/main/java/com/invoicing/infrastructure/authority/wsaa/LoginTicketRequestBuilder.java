@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import org.springframework.stereotype.Component;
 
-/** Arma el LoginTicketRequest.xml que después se firma para formar el TRA. */
+/** Builds the LoginTicketRequest.xml that is then signed to form the TRA. */
 @Component
 public class LoginTicketRequestBuilder {
 
@@ -25,7 +25,7 @@ public class LoginTicketRequestBuilder {
 
     public String build(AuthorityService service) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);
-        // source y destination son opcionales: el manual recomienda omitirlos
+        // source and destination are optional: the manual recommends omitting them
         return """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <loginTicketRequest version="1.0">

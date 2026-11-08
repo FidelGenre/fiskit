@@ -44,14 +44,14 @@ import org.springframework.ws.soap.client.SoapFaultClientException;
 import org.springframework.ws.soap.client.core.SoapActionCallback;
 
 /**
- * Cliente SOAP de WSFEv1. Traduce todo error de transporte, SOAP o la autoridad fiscal a {@link FacturacionAutoridadException}
- * o a un rechazo estructurado; nada de SOAP sale de esta clase.
+ * WSFEv1 SOAP client. Translates every transport, SOAP or tax authority error into
+ * {@link AuthorityInvoicingException} or a structured rejection; nothing SOAP-related leaves this class.
  */
 @Component
 public class WsfeSoapClient implements AuthorityInvoicingPort {
 
     private static final String SOAP_ACTION = "http://ar.gov.afip.dif.FEV1/";
-    /** "No existen datos en nuestros registros", según la tabla de errores del manual de WSFEv1. */
+    /** "No existen datos en nuestros registros" (no data in our records), per the WSFEv1 manual's error table. */
     private static final int NO_DATA = 602;
 
     private final WebServiceTemplate template;
@@ -197,7 +197,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 "S".equalsIgnoreCase(point.getBloqueado()), droppedOn(point.getFchBaja()));
     }
 
-    /** La autoridad fiscal informa "NULL" cuando el punto de venta no tiene baja. */
+    /** The tax authority reports "NULL" when the point of sale has not been dropped. */
     private static LocalDate droppedOn(String value) {
         if (value == null || value.isBlank() || value.trim().equalsIgnoreCase("NULL")) {
             return null;
@@ -211,8 +211,8 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
     }
 
     /**
-     * @param pudoEmitir true solo para FECAESolicitar: si la llamada falla sin respuesta de la autoridad fiscal,
-     *     el comprobante pudo haberse autorizado igual
+     * @param mayHaveIssued true only for FECAESolicitar: if the call fails without a tax authority response,
+     *     the voucher may have been authorized anyway
      */
     private <T> T invoke(Environment environment, String operation, Object payload, Class<T> responseType, boolean mayHaveIssued) {
         try {
@@ -240,7 +240,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 REQUEST_REJECTED, errors, "WSFE rechazó " + operation, null));
     }
 
-    /** Códigos de la tabla de errores de infraestructura del manual de WSFEv1. */
+    /** Codes from the infrastructure error table in the WSFEv1 manual. */
     private static Optional<AuthorityInvoicingException> infrastructureError(
             String operation, List<AuthorityMessage> errors) {
         if (errors.stream().anyMatch(e -> e.code() >= 500 && e.code() <= 502)) {

@@ -9,22 +9,22 @@ import java.util.UUID;
 
 public interface ApiKeyRepository {
 
-    /** Busca por el SHA-256 de la clave completa; la clave nunca se guarda. */
+    /** Looks up by the SHA-256 of the full key; the key is never stored. */
     Optional<ApiKeyRegistered> findByHash(byte[] hash);
 
-    /** Actualiza last_used_at. Puede omitir escrituras muy seguidas para no cargar la base. */
+    /** Updates last_used_at. May skip very frequent writes to spare the database. */
     void recordUsage(UUID apiKeyId);
 
     ApiKeySummary save(UUID tenantId, Environment environment, String name, String prefix, byte[] hash);
 
     List<ApiKeySummary> list(UUID tenantId);
 
-    /** @return vacío si la clave no existe para el tenant */
+    /** @return empty if the key does not exist for the tenant */
     Optional<ApiKeySummary> revoke(UUID tenantId, UUID apiKeyId);
 
     /**
-     * @param expiraEn null si no vence
-     * @param revocadaEn null si está vigente
+     * @param expiresAt null if it never expires
+     * @param revokedAt null if it is active
      */
     record ApiKeyRegistered(
             UUID id, UUID tenantId, Environment environment, Instant expiresAt, Instant revokedAt, boolean tenantActive) {

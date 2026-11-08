@@ -9,32 +9,35 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Asistente para conectar una empresa con la autoridad fiscal desde el dashboard. */
+/** Wizard to connect a company with the tax authority from the dashboard. */
 public interface ConnectAuthorityUseCase {
 
     /**
-     * Genera una clave privada, la guarda cifrada y devuelve el pedido de certificado (CSR) para subir a la
-     * autoridad fiscal. Después alcanza con subir el certificado, sin la clave.
+     * Generates a private key, stores it encrypted and returns the certificate signing request (CSR) to
+     * upload to the tax authority. After that, uploading the certificate is enough, without the key.
      *
-     * @throws DatosInvalidosException si el CUIT, la razón social o el alias no son válidos
+     * @throws InvalidDataException if the CUIT, company name or alias are not valid
      */
     CertificateRequest generateRequest(DashboardSession session, GenerateRequestCommand command);
 
-    /** Pide un ticket de acceso con el certificado activo y consulta los puntos de venta. Nunca lanza por errores de la autoridad fiscal. */
+    /**
+     * Requests an access ticket with the active certificate and queries the points of sale. Never throws
+     * because of tax authority errors.
+     */
     ConnectionResult testConnection(DashboardSession session, Environment environment);
 
     Settings settings(DashboardSession session);
 
     /**
-     * @param puntoVenta null lo borra
-     * @throws DatosInvalidosException si no está entre 1 y 99999
+     * @param pointOfSale null clears it
+     * @throws InvalidDataException if it is not between 1 and 99999
      */
     void saveDefaultPointOfSale(DashboardSession session, Environment environment, Integer pointOfSale);
 
-    /** Para la API: el punto de venta a usar cuando la petición no lo informa. */
+    /** For the API: the point of sale to use when the request does not include one. */
     Optional<Integer> defaultPointOfSale(UUID tenantId, Environment environment);
 
-    /** @param cuit tal como lo escribió el usuario; se aceptan guiones */
+    /** @param cuit as typed by the user; dashes are accepted */
     record GenerateRequestCommand(Environment environment, String cuit, String companyName, String alias) {
     }
 
@@ -44,8 +47,8 @@ public interface ConnectAuthorityUseCase {
     enum StepStatus { OK, ERROR, SKIPPED }
 
     /**
-     * @param clave certificate, authentication o invoicing
-     * @param codigoAutoridad código de error de la autoridad fiscal, si lo informó
+     * @param key certificate, authentication or invoicing
+     * @param authorityCode error code reported by the tax authority, if any
      */
     record ConnectionStep(String key, StepStatus status, String detail, String authorityCode) {
     }

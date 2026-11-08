@@ -29,11 +29,8 @@ import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
 /**
- * Panel de admin de la plataforma. /internal/admin/auth/** solo exige el token interno; el resto,
- * una sesión de admin (header X-Admin-Session-Token).
- *
- * <p>Platform admin panel. /internal/admin/auth/** only needs the internal token; the rest needs an
- * admin session.
+ * Platform admin panel. /internal/admin/auth/** only needs the internal token; the rest needs an admin
+ * session (X-Admin-Session-Token header).
  */
 @RestController
 @RequestMapping(path = "/internal/admin", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -103,7 +100,7 @@ public class AdminController {
         }
     }
 
-    /** @param sessionToken se entrega una única vez (returned only once) */
+    /** @param sessionToken returned only once */
     @JsonNaming(SnakeCaseStrategy.class)
     record AdminSessionResponse(String sessionToken, Instant expiresAt, AdminResponse admin) {
 
@@ -112,7 +109,7 @@ public class AdminController {
         }
     }
 
-    /** @param invoicesThisMonth facturas live autorizadas en el mes, de todas las empresas */
+    /** @param invoicesThisMonth live invoices authorized this month, across all companies */
     @JsonNaming(SnakeCaseStrategy.class)
     record OverviewResponse(long companies, long active, long suspended, long invoicesThisMonth) {
     }

@@ -13,9 +13,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Asigna a cada petición un identificador que se devuelve en el header Request-Id, se incluye en
- * los errores y aparece en los logs. Así el soporte puede ubicar una petición a partir de lo que ve
- * el cliente.
+ * Assigns each request an identifier that is returned in the Request-Id header, included in errors
+ * and written to the logs. Support can then find a request from what the client sees.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

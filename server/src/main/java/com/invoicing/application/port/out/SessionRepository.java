@@ -5,17 +5,17 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Sesiones del dashboard, identificadas por el SHA-256 del token. / Dashboard sessions, keyed by token hash. */
+/** Dashboard sessions, keyed by the token's SHA-256. */
 public interface SessionRepository {
 
-    /** También borra las sesiones vencidas o cerradas del mismo usuario, para que la tabla no crezca. */
+    /** Also deletes the same user's expired or closed sessions, so the table does not grow. */
     void create(UUID userId, byte[] hashToken, Instant expires);
 
-    /** @return vacío si no existe, venció, fue cerrada, o el usuario o la empresa están inactivos */
+    /** @return empty if it does not exist, expired, was closed, or the user or company is inactive */
     Optional<DashboardSession> findValid(byte[] hashToken, Instant now);
 
     void revoke(byte[] hashToken);
 
-    /** Cierra todas las sesiones abiertas del usuario (por ejemplo, al cambiar la contraseña). */
+    /** Closes all of the user's open sessions (for example, after a password change). */
     void revokeAll(UUID userId);
 }

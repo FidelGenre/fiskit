@@ -20,7 +20,7 @@ public final class TestInvoices {
     private TestInvoices() {
     }
 
-    /** Factura A de productos: neto 100 + IVA 21% = 121. */
+    /** Product type A invoice: net 100 + 21% VAT = 121. */
     public static InvoiceData invoiceA() {
         return invoiceA(new BigDecimal("100.00"));
     }

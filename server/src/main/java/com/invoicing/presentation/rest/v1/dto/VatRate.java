@@ -3,7 +3,7 @@ package com.invoicing.presentation.rest.v1.dto;
 import com.invoicing.domain.invoice.VatRateKind;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Porcentaje de IVA como texto, para no depender de la representación de decimales de cada cliente. */
+/** VAT percentage as text, so it does not depend on each client's decimal representation. */
 public enum VatRate {
     @JsonProperty("0") VAT_0(VatRateKind.VAT_0),
     @JsonProperty("2.5") VAT_2_5(VatRateKind.VAT_2_5),

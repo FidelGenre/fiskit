@@ -13,11 +13,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Envía con la API de Resend (POST https://api.resend.com/emails). Manda el header Idempotency-Key
- * para que un reintento no duplique el email.
- *
- * <p>Sends through the Resend API, with an Idempotency-Key header so a retry does not duplicate the
- * email.
+ * Sends through the Resend API (POST https://api.resend.com/emails), with an Idempotency-Key header
+ * so a retry does not duplicate the email.
  */
 public class ResendEmailProvider implements EmailProvider {
 
@@ -55,18 +52,17 @@ public class ResendEmailProvider implements EmailProvider {
                     .retrieve()
                     .body(Response.class);
             if (response == null || response.id() == null) {
-                throw new SendFailedException("Resend no devolvió el id del email", true);
+                throw new SendFailedException("Resend did not return the email id", true);
             }
             return response.id();
         } catch (RestClientResponseException e) {
             int status = e.getStatusCode().value();
-            // 429 (límite) y 5xx son temporales; el resto de los 4xx (clave o remitente inválido) no
             // 429 (rate limit) and 5xx are temporary; other 4xx (bad key or sender) are not
             boolean retryable = status == 429 || status >= 500;
-            throw new SendFailedException("Resend respondió " + status + ": " + truncate(e.getResponseBodyAsString()),
+            throw new SendFailedException("Resend responded " + status + ": " + truncate(e.getResponseBodyAsString()),
                     retryable);
         } catch (ResourceAccessException e) {
-            throw new SendFailedException("No se pudo conectar con Resend: " + e.getMessage(), true);
+            throw new SendFailedException("Could not connect to Resend: " + e.getMessage(), true);
         }
     }
 

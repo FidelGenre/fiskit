@@ -18,18 +18,14 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Cuentas del dashboard: alta de empresa, login con bloqueo por fuerza bruta y sesiones opacas.
- *
- * <p>Dashboard accounts: company sign-up, login with brute-force lockout, and opaque sessions.
- */
+/** Dashboard accounts: company sign-up, login with brute-force lockout, and opaque sessions. */
 public class ManageAccountService implements ManageAccountUseCase {
 
     static final int MAX_FAILURES = LoginGuard.MAX_FAILURES;
     static final Duration LOCK_DURATION = LoginGuard.LOCK_DURATION;
 
     static final int MIN_PASSWORD = 10;
-    /** Argon2 acepta cualquier largo, pero un límite evita usar el hash como vector de DoS. */
+    /** Argon2 accepts any length, but a limit keeps the hash from becoming a DoS vector. */
     static final int MAX_PASSWORD = 128;
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -61,7 +57,6 @@ public class ManageAccountService implements ManageAccountUseCase {
         String email = isValidEmail(command.email());
         validatePassword(command.password());
         Profile profile = users.registerCompany(company, name, email, hash.hash(command.password()));
-        // El email de verificación queda en la cola; si el proveedor falla, se reintenta solo
         // The verification email is queued; it is retried if the provider fails
         notifier.sendVerification(profile);
         return openSession(profile);
@@ -108,7 +103,7 @@ public class ManageAccountService implements ManageAccountUseCase {
         return new StartedSession(token, expires, profile);
     }
 
-    /** Reglas de contraseña, compartidas con el restablecimiento y el admin. */
+    /** Password rules, shared with password reset and admins. */
     static void validatePassword(String password) {
         if (password == null || password.length() < MIN_PASSWORD) {
             throw new InvalidDataException("password",

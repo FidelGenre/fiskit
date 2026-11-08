@@ -2,7 +2,7 @@ package com.invoicing.application.port.out;
 
 import com.invoicing.domain.certificate.Environment;
 
-/** El tenant no subió un certificado activo para el ambiente de la petición. */
+/** The tenant has not uploaded an active certificate for the request's environment. */
 public class CredentialNotConfiguredException extends RuntimeException {
 
     private final Environment environment;

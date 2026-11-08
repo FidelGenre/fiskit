@@ -1,10 +1,10 @@
 package com.invoicing.domain.invoice;
 
 /**
- * Receptor del comprobante.
+ * Voucher receiver.
  *
- * @param condicionIvaId CondicionIVAReceptorId de la RG 5616. Los valores vigentes los publica
- *     la autoridad fiscal en FEParamGetCondicionIvaReceptor y pueden cambiar, por eso la autoridad fiscal valida el código.
+ * @param vatConditionId CondicionIVAReceptorId from RG 5616. The tax authority publishes the current
+ *     values in FEParamGetCondicionIvaReceptor and they may change, so the tax authority validates the code.
  */
 public record Receiver(DocumentKind documentType, long documentNumber, int vatConditionId) {
 

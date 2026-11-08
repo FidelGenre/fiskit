@@ -38,8 +38,8 @@ public class ApiKeysController {
     }
 
     /**
-     * La respuesta es la única vez que se ve el secreto completo. Las claves live exigen el email
-     * verificado: emiten facturas con validez fiscal.
+     * The response is the only time the full secret is visible. Live keys require a verified email:
+     * they issue invoices with fiscal validity.
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)

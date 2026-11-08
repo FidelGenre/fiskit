@@ -3,12 +3,12 @@ package com.invoicing.domain.certificate;
 import java.util.UUID;
 
 /**
- * Credencial de un tenant ya descifrada, lista para operar contra la autoridad fiscal.
+ * A tenant's decrypted credential, ready to work against the tax authority.
  *
- * @param cuit CUIT del emisor, que la autoridad fiscal exige en cada llamada a WSFE
- * @param certificadoPem certificado X.509 en PEM
- * @param clavePrivadaPem clave privada RSA en PEM, sin passphrase
- * @param dek clave de datos de la fila, también usada para cifrar el ticket de acceso
+ * @param cuit issuer CUIT, which the tax authority requires on every WSFE call
+ * @param certificatePem X.509 certificate in PEM
+ * @param privateKeyPem RSA private key in PEM, without passphrase
+ * @param dek the row's data key, also used to encrypt the access ticket
  */
 public record DecryptedCredential(
         UUID id,

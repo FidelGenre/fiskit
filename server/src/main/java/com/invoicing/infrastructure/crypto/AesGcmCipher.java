@@ -10,8 +10,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
 /**
- * AES-256-GCM con el formato de la base de datos: nonce (12 bytes) || cifrado || tag (16 bytes).
- * Los datos asociados atan el cifrado a su contexto: copiarlo a otra fila hace fallar el descifrado.
+ * AES-256-GCM with the database format: nonce (12 bytes) || ciphertext || tag (16 bytes).
+ * The associated data binds the ciphertext to its context: copying it to another row makes decryption fail.
  */
 @Component
 public class AesGcmCipher {
@@ -31,20 +31,20 @@ public class AesGcmCipher {
             byte[] encrypted = cipher.doFinal(plaintext);
             return ByteBuffer.allocate(NONCE_BYTES + encrypted.length).put(nonce).put(encrypted).array();
         } catch (GeneralSecurityException e) {
-            throw new EncryptionException("No se pudo cifrar el dato", e);
+            throw new EncryptionException("Could not encrypt the value", e);
         }
     }
 
     public byte[] decrypt(byte[] message, byte[] key, byte[] associatedData) {
         if (message.length < NONCE_BYTES + TAG_BITS / 8) {
-            throw new EncryptionException("El dato cifrado está truncado", null);
+            throw new EncryptionException("The ciphertext is truncated", null);
         }
         try {
             byte[] nonce = Arrays.copyOf(message, NONCE_BYTES);
             Cipher cipher = start(Cipher.DECRYPT_MODE, key, nonce, associatedData);
             return cipher.doFinal(message, NONCE_BYTES, message.length - NONCE_BYTES);
         } catch (GeneralSecurityException e) {
-            throw new EncryptionException("No se pudo descifrar el dato: clave o contexto incorrectos", e);
+            throw new EncryptionException("Could not decrypt the value: wrong key or context", e);
         }
     }
 

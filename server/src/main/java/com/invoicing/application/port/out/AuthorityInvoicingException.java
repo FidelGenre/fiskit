@@ -3,21 +3,21 @@ package com.invoicing.application.port.out;
 import com.invoicing.domain.invoice.AuthorityMessage;
 import java.util.List;
 
-/** Fallo técnico o de acceso al hablar con WSFE. Los rechazos de negocio no usan esta excepción. */
+/** Technical or access failure while talking to WSFE. Business rejections do not use this exception. */
 public class AuthorityInvoicingException extends RuntimeException {
 
     public enum Reason {
-        /** La autoridad fiscal no respondió o informó un error interno (códigos 500 a 502). */
+        /** The tax authority did not respond or reported an internal error (codes 500 to 502). */
         AUTHORITY_UNAVAILABLE(true),
-        /** La autoridad fiscal no aceptó el ticket o el CUIT representado (códigos 600 y 601). */
+        /** The tax authority did not accept the ticket or the represented CUIT (codes 600 and 601). */
         AUTHENTICATION_REJECTED(false),
-        /** La autoridad fiscal rechazó la consulta, por ejemplo un punto de venta inexistente. */
+        /** The tax authority rejected the query, for example a nonexistent point of sale. */
         REQUEST_REJECTED(false),
-        /** La autoridad fiscal respondió algo que no se puede interpretar. */
+        /** The tax authority returned something that cannot be interpreted. */
         INVALID_RESPONSE(false),
-        /** El pedido de CAE pudo haber llegado a la autoridad fiscal, pero no se conoce la respuesta. */
+        /** The CAE request may have reached the tax authority, but the response is unknown. */
         UNCERTAIN_RESULT(true),
-        /** Otra petición está emitiendo en el mismo punto de venta y tipo. */
+        /** Another request is issuing on the same point of sale and type. */
         NUMBERING_BUSY(true);
 
         private final boolean retryable;
@@ -48,7 +48,7 @@ public class AuthorityInvoicingException extends RuntimeException {
         return reason;
     }
 
-    /** Errores informados por la autoridad fiscal, si los hubo. */
+    /** Errors reported by the tax authority, if any. */
     public List<AuthorityMessage> errors() {
         return errors;
     }

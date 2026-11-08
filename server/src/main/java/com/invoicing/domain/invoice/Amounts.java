@@ -4,14 +4,13 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Importes del comprobante en la moneda de la factura, con 2 decimales. Los importes parciales
- * en null se toman como 0.
+ * Voucher amounts in the invoice currency, with 2 decimals. Null partial amounts are taken as 0.
  *
- * @param noGravado ImpTotConc
- * @param neto ImpNeto, gravado
- * @param exento ImpOpEx
- * @param tributos ImpTrib
- * @param iva ImpIVA
+ * @param untaxed ImpTotConc
+ * @param net ImpNeto, taxed
+ * @param exempt ImpOpEx
+ * @param otherTaxes ImpTrib
+ * @param vat ImpIVA
  */
 public record Amounts(
         BigDecimal total,

@@ -61,7 +61,7 @@ class ReconcileInvoicesServiceTest {
         service = new ReconcileInvoicesService(credentials, authentication, wsfe, invoices, lock,
                 Clock.systemUTC(), Duration.ofMinutes(2), 50);
 
-        // Una factura enviada cuya respuesta se perdió: queda en RECONCILING con el número 42
+        // A sent invoice whose response was lost: it stays in RECONCILING with number 42
         Invoice registered = invoices.register(CONTEXT, CREDENTIAL.id(), "clave-1", TestInvoices.invoiceA());
         invoices.assignNumber(CONTEXT.tenantId(), registered.id(), 42);
         item = invoices.markForReconciliation(CONTEXT.tenantId(), registered.id(), "timeout");

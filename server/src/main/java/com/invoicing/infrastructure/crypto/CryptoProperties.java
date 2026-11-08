@@ -5,12 +5,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Claves maestras. Nunca se guardan en la base de datos ni en el repositorio: llegan por variables
- * de entorno o, en producción, se reemplazan por un KMS.
+ * Master keys. They are never stored in the database or the repository: they come from environment
+ * variables or, in production, are replaced by a KMS.
  *
- * @param kekId identificador de la clave maestra vigente; se guarda junto a cada DEK para poder rotarla
- * @param kekBase64 clave maestra AES-256 en Base64
- * @param cuitHmacKeyBase64 clave HMAC-SHA256 del índice de CUIT, en Base64
+ * @param kekId identifier of the current master key; stored next to each DEK so it can be rotated
+ * @param kekBase64 AES-256 master key in Base64
+ * @param cuitHmacKeyBase64 HMAC-SHA256 key for the CUIT index, in Base64
  */
 @Validated
 @ConfigurationProperties("app.crypto")

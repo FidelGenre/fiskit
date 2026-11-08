@@ -9,7 +9,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Enlaces de un solo uso de los emails. / Single-use email links. */
+/** Single-use email links. */
 @Repository
 public class EmailTokenJdbcRepository implements EmailTokenRepository {
 
@@ -22,7 +22,6 @@ public class EmailTokenJdbcRepository implements EmailTokenRepository {
     @Override
     @Transactional
     public void create(UUID userId, Purpose purpose, byte[] hashToken, Instant expires) {
-        // Solo vale el último enlace pedido; también se borran los viejos para que la tabla no crezca
         // Only the latest link is valid; old ones are deleted so the table does not grow
         jdbc.sql("DELETE FROM email_tokens WHERE user_id = :user AND purpose = :purpose")
                 .param("user", userId)
@@ -41,7 +40,6 @@ public class EmailTokenJdbcRepository implements EmailTokenRepository {
 
     @Override
     public Optional<UUID> consume(Purpose purpose, byte[] hashToken, Instant now) {
-        // Una sola sentencia: dos pedidos con el mismo token no pueden usarlo los dos
         // A single statement: two requests with the same token cannot both use it
         return jdbc.sql("""
                         UPDATE email_tokens SET used_at = now()

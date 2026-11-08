@@ -1,6 +1,6 @@
 package com.invoicing.domain.certificate;
 
-/** Web services de negocio de la autoridad fiscal para los que se puede pedir un ticket de acceso. */
+/** Tax authority business web services for which an access ticket can be requested. */
 public enum AuthorityService {
     WSFE("wsfe");
 

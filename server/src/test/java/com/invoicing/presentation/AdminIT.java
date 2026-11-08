@@ -22,11 +22,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Panel de admin de la plataforma contra PostgreSQL real: el admin inicial, la lectura entre
- * empresas (con RLS) y la suspensión.
- *
- * <p>Platform admin panel against a real PostgreSQL: bootstrap admin, cross-company reads under RLS,
- * and suspension.
+ * Platform admin panel against a real PostgreSQL: bootstrap admin, cross-company reads under RLS, and
+ * suspension.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -68,7 +65,7 @@ class AdminIT extends PostgresIntegrationTest {
 
     @Test
     void adminPermissionDoesNotLeakToTheCompany() throws Exception {
-        // Después de usar el panel de admin, una empresa sigue viendo solo sus facturas
+        // After using the admin panel, a company still sees only its own invoices
         Signup other = registerCompany("Otra " + UUID.randomUUID());
         insertAuthorizedInvoice(registerCompany("Con factura " + UUID.randomUUID()).company());
         asAdmin(get("/internal/admin/companies")).andExpect(status().isOk());
@@ -110,18 +107,18 @@ class AdminIT extends PostgresIntegrationTest {
     void adminAndCompanySessionsDoNotMix() throws Exception {
         Signup signup = registerCompany("Mezcla " + UUID.randomUUID());
 
-        // Una sesión de empresa no entra al panel de admin
+        // A company session cannot enter the admin panel
         mvc.perform(get("/internal/admin/companies").header("X-Internal-Token", INTERNAL_TOKEN)
                         .header("X-Session-Token", signup.session()))
                 .andExpect(status().isUnauthorized());
-        // Su token tampoco sirve como sesión de admin
+        // Its token does not work as an admin session either
         mvc.perform(get("/internal/admin/companies").header("X-Internal-Token", INTERNAL_TOKEN)
                         .header("X-Admin-Session-Token", signup.session()))
                 .andExpect(status().isUnauthorized());
-        // Y una sesión de admin no entra a las rutas de una empresa
+        // And an admin session cannot enter company routes
         asAdmin(get("/internal/account")).andExpect(status().isUnauthorized());
         asAdmin(get("/internal/api-keys")).andExpect(status().isUnauthorized());
-        // Sin el token interno, nada
+        // Without the internal token, nothing
         mvc.perform(get("/internal/admin/companies").header("X-Admin-Session-Token", admin))
                 .andExpect(status().isUnauthorized());
     }
@@ -136,7 +133,7 @@ class AdminIT extends PostgresIntegrationTest {
     void wrongPasswordCannotLogIn() throws Exception {
         loginAdmin(ADMIN_EMAIL, "incorrecta-123").andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("invalid_credentials"));
-        // El alta pública no crea admins: un usuario de empresa no entra al panel
+        // Public sign-up does not create admins: a company user cannot enter the panel
         loginAdmin("ana@acme.test", "contraseña-de-prueba").andExpect(status().isUnauthorized());
     }
 
@@ -177,7 +174,7 @@ class AdminIT extends PostgresIntegrationTest {
                 JsonPath.read(response, "$.session_token"));
     }
 
-    /** Factura live autorizada de este mes, insertada directo en la base. */
+    /** Live invoice authorized this month, inserted directly into the database. */
     private static void insertAuthorizedInvoice(UUID company) throws Exception {
         UUID credential = UUID.randomUUID();
         try (Connection connection = adminConnection(); Statement statement = connection.createStatement()) {

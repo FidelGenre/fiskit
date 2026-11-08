@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
-/** Ejecuta la reconciliación periódicamente. Cada instancia la corre; el bloqueo evita trabajo duplicado. */
+/** Runs reconciliation periodically. Every instance runs it; the lock prevents duplicate work. */
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
 @ConditionalOnProperty(name = "app.reconciliation.enabled", havingValue = "true")
@@ -27,7 +27,7 @@ public class ScheduledReconciliation {
     void run() {
         Summary summary = reconcile.reconcilePending();
         if (summary.total() > 0) {
-            log.info("Reconciliación: autorizadas={} liberadas={} fallidas={}",
+            log.info("Reconciliation: authorized={} released={} failed={}",
                     summary.authorized(), summary.released(), summary.failed());
         }
     }

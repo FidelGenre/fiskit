@@ -14,12 +14,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Límite de uso de la API pública, por empresa y ambiente. Corre después de autenticar la API key;
- * los pedidos sin clave válida no cuentan (la entropía de las claves hace inútil adivinarlas).
- * Informa el estado en headers, como Stripe o GitHub.
- *
- * <p>Public API rate limit, per company and environment. Runs after API key authentication; requests
- * without a valid key are not counted. Reports the state in headers.
+ * Public API rate limit, per company and environment. Runs after API key authentication; requests
+ * without a valid key are not counted (key entropy makes guessing pointless). Reports the state in
+ * headers, like Stripe or GitHub.
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 

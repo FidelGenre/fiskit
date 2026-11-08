@@ -2,7 +2,7 @@ package com.invoicing.domain.invoice;
 
 import java.math.BigDecimal;
 
-/** Detalle de IVA por alícuota. La autoridad fiscal valida que el importe corresponda a la base y la tasa. */
+/** VAT detail per rate. The tax authority checks that the amount matches the base and the rate. */
 public record VatLine(VatRateKind rate, BigDecimal taxableBase, BigDecimal amount) {
 
     public VatLine {

@@ -8,12 +8,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * Crea el primer admin de la plataforma a partir de APP_ADMIN_EMAIL y APP_ADMIN_PASSWORD. No hay
- * otra forma de crear admins: el alta pública solo crea empresas. Si el admin ya existe no lo toca,
- * así reiniciar o desplegar de nuevo no cambia su contraseña.
- *
- * <p>Creates the first platform admin from APP_ADMIN_EMAIL and APP_ADMIN_PASSWORD. Public sign-up
- * only creates companies. An existing admin is never modified.
+ * Creates the first platform admin from APP_ADMIN_EMAIL and APP_ADMIN_PASSWORD. There is no other way
+ * to create admins: public sign-up only creates companies. An existing admin is never modified, so
+ * restarting or redeploying does not change their password.
  */
 @Component
 public class AdminBootstrap implements ApplicationRunner {
@@ -35,11 +32,11 @@ public class AdminBootstrap implements ApplicationRunner {
             return;
         }
         if (properties.bootstrapPassword() == null || properties.bootstrapPassword().isBlank()) {
-            log.info("APP_ADMIN_EMAIL está configurado sin APP_ADMIN_PASSWORD: no se crea ningún admin");
+            log.info("APP_ADMIN_EMAIL is set without APP_ADMIN_PASSWORD: no admin is created");
             return;
         }
         if (platform.createInitialAdmin(email, properties.bootstrapName(), properties.bootstrapPassword())) {
-            log.info("Admin de la plataforma creado: {}. Ya podés quitar APP_ADMIN_PASSWORD del entorno.", email);
+            log.info("Platform admin created: {}. You can now remove APP_ADMIN_PASSWORD from the environment.", email);
         }
     }
 }

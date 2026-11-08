@@ -5,10 +5,10 @@ import com.invoicing.domain.invoice.InvalidInvoiceException;
 import java.util.Objects;
 
 /**
- * Pedido de emisión de una factura.
+ * Request to issue an invoice.
  *
- * @param idempotencyKey opcional. Repetir el pedido con la misma clave devuelve la misma factura
- *     o retoma su emisión, sin generar otro comprobante en la autoridad fiscal.
+ * @param idempotencyKey optional. Repeating the request with the same key returns the same invoice
+ *     or resumes issuing it, without creating another voucher at the tax authority.
  */
 public record IssueInvoiceCommand(String idempotencyKey, InvoiceData data) {
 

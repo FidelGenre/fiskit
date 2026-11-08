@@ -12,17 +12,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Autentica /internal/**, que solo llama el servidor del dashboard (patrón backend-for-frontend):
+ * Authenticates /internal/**, which only the dashboard server calls (backend-for-frontend pattern):
  * <ol>
- *   <li>El token interno, que nunca llega al navegador, prueba que llama nuestro servidor.
- *   <li>El token de sesión, que el servidor del dashboard guarda en una cookie httpOnly, identifica a
- *       la persona y, con ella, a la empresa. El tenant nunca se toma de un header.
- *   <li>Para el panel /admin, en lugar del token de sesión llega el de una sesión de admin.
+ *   <li>The internal token, which never reaches the browser, proves the caller is our server.
+ *   <li>The session token, which the dashboard server keeps in an httpOnly cookie, identifies the person
+ *       and, through them, the company. The tenant is never taken from a header.
+ *   <li>For the /admin panel, an admin session token arrives instead of the session token.
  * </ol>
- *
- * <p>Authenticates /internal/**, called only by the dashboard server: the internal token proves the
- * caller is our server; the session token identifies the person and, through them, the company. The
- * tenant is never taken from a header.
  */
 public class InternalTokenFilter extends OncePerRequestFilter {
 

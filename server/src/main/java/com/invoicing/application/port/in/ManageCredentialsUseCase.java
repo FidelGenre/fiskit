@@ -9,16 +9,16 @@ import java.util.UUID;
 public interface ManageCredentialsUseCase {
 
     /**
-     * Valida el par certificado y clave, comprueba que el certificado sea del CUIT indicado y lo guarda
-     * cifrado. Si ya había uno activo para ese CUIT y ambiente, queda reemplazado.
+     * Validates the certificate and key pair, checks that the certificate belongs to the given CUIT and
+     * stores it encrypted. If there was an active one for that CUIT and environment, it is replaced.
      *
-     * @throws DatosInvalidosException si el CUIT, el certificado o la clave no son válidos
+     * @throws InvalidDataException if the CUIT, certificate or key are not valid
      */
     CredentialSummary register(DashboardSession session, RegisterCredentialCommand command);
 
     List<CredentialSummary> list(DashboardSession session);
 
-    /** @param cuit tal como lo escribió el usuario; se aceptan guiones */
+    /** @param cuit as typed by the user; dashes are accepted */
     record RegisterCredentialCommand(Environment environment, String cuit, byte[] certificatePem, byte[] privateKeyPem) {
 
         @Override
@@ -27,7 +27,7 @@ public interface ManageCredentialsUseCase {
         }
     }
 
-    /** @param estado ACTIVE, REPLACED o REVOKED */
+    /** @param status ACTIVE, REPLACED or REVOKED */
     record CredentialSummary(
             UUID id, Environment environment, long cuit, Instant validFrom, Instant validUntil, String status, Instant createdAt) {
     }

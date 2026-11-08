@@ -4,7 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
-/** Ticket de Acceso (TA) emitido por WSAA. Token y Sign son secretos. */
+/** Access Ticket (TA) issued by WSAA. Token and Sign are secrets. */
 public record AccessTicket(String token, String sign, Instant generatedAt, Instant expiresAt) {
 
     public AccessTicket {
@@ -14,7 +14,7 @@ public record AccessTicket(String token, String sign, Instant generatedAt, Insta
         Objects.requireNonNull(generatedAt, "generatedAt");
         Objects.requireNonNull(expiresAt, "expiresAt");
         if (!expiresAt.isAfter(generatedAt)) {
-            throw new IllegalArgumentException("El ticket debe expirar después de generarse");
+            throw new IllegalArgumentException("The ticket must expire after it is generated");
         }
     }
 
@@ -22,7 +22,7 @@ public record AccessTicket(String token, String sign, Instant generatedAt, Insta
         return !now.isBefore(expiresAt);
     }
 
-    /** Indica si el ticket se puede usar y todavía le queda más que el margen indicado. */
+    /** Whether the ticket can be used and still has more than the given margin left. */
     public boolean valid(Instant now, Duration margin) {
         return now.plus(margin).isBefore(expiresAt);
     }

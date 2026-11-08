@@ -13,7 +13,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Admins de la plataforma y sus sesiones. / Platform admins and their sessions. */
+/** Platform admins and their sessions. */
 @Repository
 public class AdminJdbcRepository implements AdminRepository {
 

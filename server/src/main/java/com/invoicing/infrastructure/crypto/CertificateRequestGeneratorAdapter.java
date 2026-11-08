@@ -20,8 +20,8 @@ import org.bouncycastle.pkcs.jcajce.JcaPKCS10CertificationRequestBuilder;
 import org.springframework.stereotype.Component;
 
 /**
- * Genera el par RSA de 2048 bits y el CSR con el sujeto que pide la autoridad fiscal:
- * C=AR, O=razón social, CN=alias, SERIALNUMBER=CUIT nnnnnnnnnnn.
+ * Generates the 2048-bit RSA pair and the CSR with the subject the tax authority requires:
+ * C=AR, O=company name, CN=alias, SERIALNUMBER=CUIT nnnnnnnnnnn.
  */
 @Component
 public class CertificateRequestGeneratorAdapter implements CertificateRequestGeneratorPort {
@@ -48,7 +48,7 @@ public class CertificateRequestGeneratorAdapter implements CertificateRequestGen
 
             return new GeneratedRequest(pem(csr), pem(new JcaPKCS8Generator(pair.getPrivate(), null).generate()));
         } catch (GeneralSecurityException | OperatorCreationException | IOException e) {
-            throw new IllegalStateException("No se pudo generar el pedido de certificado", e);
+            throw new IllegalStateException("Could not generate the certificate request", e);
         }
     }
 

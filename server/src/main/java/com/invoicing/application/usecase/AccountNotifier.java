@@ -7,11 +7,7 @@ import com.invoicing.application.port.out.EmailTokenRepository.Purpose;
 import java.time.Clock;
 import java.time.Duration;
 
-/**
- * Crea los enlaces de un solo uso y encola los emails de la cuenta.
- *
- * <p>Creates single-use links and enqueues account emails.
- */
+/** Creates single-use links and enqueues account emails. */
 public class AccountNotifier {
 
     static final Duration VERIFICATION_VALIDITY = Duration.ofHours(48);

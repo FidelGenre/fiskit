@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CertificateValidatorAdapter implements CertificateValidatorPort {
 
-    /** La autoridad fiscal emite certificados con SERIALNUMBER=CUIT 20123456789. */
+    /** The tax authority issues certificates with SERIALNUMBER=CUIT 20123456789. */
     private static final Pattern CUIT = Pattern.compile("(\\d{11})");
 
     private final PemCredentialReader reader;

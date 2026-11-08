@@ -7,14 +7,14 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Envío de emails. / Email delivery.
+ * Email delivery.
  *
- * @param provider {@code log} solo escribe en el log (desarrollo); {@code resend} envía con Resend
- * @param from remitente, por ejemplo {@code Fiskit <no-reply@fiskit.ar>}; el dominio tiene que estar
- *     verificado en Resend
- * @param resendApiKey clave de la API de Resend (empieza con re_); obligatoria con provider resend
- * @param logBody con provider log, escribe también el cuerpo (con los enlaces). Solo en local: los
- *     enlaces son de un solo uso y no deben quedar en logs reales
+ * @param provider {@code log} only writes to the log (development); {@code resend} sends with Resend
+ * @param from sender, for example {@code Fiskit <no-reply@fiskit.ar>}; the domain must be verified
+ *     in Resend
+ * @param resendApiKey Resend API key (starts with re_); required with provider resend
+ * @param logBody with provider log, also writes the body (with the links). Local only: the links are
+ *     single-use and must not end up in real logs
  */
 @Validated
 @ConfigurationProperties("app.email")
@@ -30,7 +30,7 @@ public record EmailProperties(
         }
     }
 
-    /** Nunca imprime la clave. / Never prints the key. */
+    /** Never prints the key. */
     @Override
     public String toString() {
         return "EmailProperties[provider=" + provider + ", from=" + from + "]";

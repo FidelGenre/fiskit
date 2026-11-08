@@ -12,7 +12,7 @@ import java.util.Locale;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
-/** JSON de la API interna del dashboard, en snake_case como la API pública. */
+/** JSON for the dashboard's internal API, in snake_case like the public API. */
 final class InternalDtos {
 
     private InternalDtos() {
@@ -56,7 +56,7 @@ final class InternalDtos {
     record CreateApiKeyRequest(String environment, String name) {
     }
 
-    /** @param successRate de 0 a 1; null si todavía no hay facturas finalizadas en el período */
+    /** @param successRate from 0 to 1; null if there are no finished invoices in the period yet */
     @JsonNaming(SnakeCaseStrategy.class)
     record SummaryResponse(String environment, Instant periodStart, long invoicesAuthorized,
             long invoicesAuthorizedPrevious, long invoicesRejected, long invoicesInProgress, Double successRate,
