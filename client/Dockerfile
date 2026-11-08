@@ -1,16 +1,16 @@
 # syntax=docker/dockerfile:1
-# Imagen del dashboard (Next.js, salida standalone). / Dashboard image.
+# Dashboard image (Next.js, standalone output).
 #   docker build -t fiskit-dashboard \
 #     --build-arg DEPLOYMENT_ID=$(git rev-parse --short HEAD) \
 #     --secret id=actions_key,env=NEXT_SERVER_ACTIONS_ENCRYPTION_KEY client/
 #
-# Despliegue sin cortes / zero-downtime deploys:
-# - DEPLOYMENT_ID distinto en cada versión: un navegador abierto con la versión vieja recarga la
-#   página en lugar de fallar al hablar con un servidor nuevo.
-# - NEXT_SERVER_ACTIONS_ENCRYPTION_KEY igual en todas las versiones e instancias: si no, los
-#   formularios abiertos antes del despliegue fallan con "Failed to find Server Action".
-#   Se pasa como secreto de build para que no quede en el historial de la imagen.
-# - node corre como PID 1: con SIGTERM termina los pedidos en curso antes de salir.
+# Zero-downtime deploys:
+# - A different DEPLOYMENT_ID per release: a browser still open on the old version reloads the page
+#   instead of failing when it talks to a new server.
+# - The same NEXT_SERVER_ACTIONS_ENCRYPTION_KEY across releases and instances: otherwise forms opened
+#   before the deploy fail with "Failed to find Server Action".
+#   It is passed as a build secret so it does not stay in the image history.
+# - node runs as PID 1: on SIGTERM it finishes in-flight requests before exiting.
 
 FROM node:22-alpine AS deps
 WORKDIR /app
@@ -35,5 +35,5 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 USER fiskit
 EXPOSE 3000
-# Salud para el balanceador: GET /api/health / health check for the load balancer
+# Health check for the load balancer: GET /api/health
 CMD ["node", "server.js"]

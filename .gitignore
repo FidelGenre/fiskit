@@ -1,10 +1,10 @@
 # Server (Spring Boot)
 server/target/
 server/*.log
-# Configuración local con claves de desarrollo generadas para esta máquina
+# Local configuration with development keys generated for this machine
 server/src/main/resources/application-local.yml
 
-# Client (Next.js): ver también client/.gitignore
+# Client (Next.js): see also client/.gitignore
 client/node_modules/
 client/.next/
 client/.env.local

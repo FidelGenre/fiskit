@@ -2,42 +2,40 @@ spring:
   application:
     name: invoicing-api
   datasource:
-    # Usuario de la aplicación: miembro de facturacion_app, sin BYPASSRLS
+    # Application user: member of facturacion_app, without BYPASSRLS
     url: ${DB_URL:jdbc:postgresql://localhost:5432/facturacion}
     username: ${DB_USERNAME:facturacion_login}
     password: ${DB_PASSWORD:}
     hikari:
-      # Cada emisión en curso usa hasta 2 conexiones (una sostiene el bloqueo de numeración). El pool
-      # limita cuántos puntos de venta pueden emitir a la vez por instancia.
+      # Each in-flight issue uses up to 2 connections (one holds the numbering lock). The pool
+      # limits how many points of sale can issue at once per instance.
       maximum-pool-size: ${DB_POOL_SIZE:20}
-      # Milisegundos de espera máxima por una conexión libre
+      # Maximum milliseconds to wait for a free connection
       connection-timeout: 5000
   flyway:
-    # Flyway usa el rol dueño de las tablas, distinto del de la aplicación
+    # Flyway uses the role that owns the tables, different from the application's
     user: ${DB_MIGRATION_USERNAME:facturacion_owner}
     password: ${DB_MIGRATION_PASSWORD:}
   threads:
     virtual:
-      # Hilos virtuales (Java 21): cada emisión espera segundos a la autoridad fiscal; con hilos
-      # virtuales esas esperas casi no consumen memoria ni hilos del sistema operativo.
+      # Virtual threads (Java 21): each issue waits seconds for the tax authority; with virtual
+      # threads those waits barely use memory or OS threads.
       enabled: true
   jackson:
     deserialization:
-      # Un campo mal escrito se informa como error en lugar de ignorarse en silencio
+      # A misspelled field is reported as an error instead of being silently ignored
       fail-on-unknown-properties: true
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
   lifecycle:
-    # Al apagar (por ejemplo, en un despliegue) se deja de aceptar pedidos nuevos y se espera hasta
-    # 30 s a que terminen los que están en curso. Una emisión en curso no se corta a la mitad.
     # On shutdown (e.g. during a deploy) new requests are refused and in-flight ones get up to 30 s.
     timeout-per-shutdown-phase: 30s
   task:
     scheduling:
       shutdown:
-        # Las tareas programadas en curso (envío de emails, reconciliación) también terminan
+        # In-flight scheduled tasks (email sending, reconciliation) also finish
         await-termination: true
         await-termination-period: 30s
   servlet:
@@ -46,14 +44,14 @@ spring:
       max-request-size: 256KB
 
 server:
-  # Apagado ordenado (graceful shutdown): necesario para desplegar sin cortar pedidos
+  # Graceful shutdown: needed to deploy without cutting requests
   shutdown: graceful
 
-# Salud para el balanceador / health checks for the load balancer:
-#   /actuator/health/liveness  -> el proceso responde (si falla, reiniciarlo)
-#   /actuator/health/readiness -> listo para recibir tráfico (incluye la base de datos)
-# Durante un despliegue, el balanceador solo manda tráfico a la instancia nueva cuando readiness
-# responde 200, y deja de mandarle a la vieja apenas empieza a apagarse.
+# Health checks for the load balancer:
+#   /actuator/health/liveness  -> the process responds (restart it if this fails)
+#   /actuator/health/readiness -> ready for traffic (includes the database)
+# During a deploy, the load balancer only sends traffic to the new instance once readiness
+# returns 200, and stops sending it to the old one as soon as it starts shutting down.
 management:
   endpoints:
     web:
@@ -67,57 +65,56 @@ management:
         readiness:
           include: readinessState,db
 
-# La documentación pública solo muestra la API pública; /internal/** es del dashboard
 # Public docs only show the public API; /internal/** belongs to the dashboard
 springdoc:
   paths-to-match: /v1/**
 
 app:
-  # Nombre visible del producto (product display name)
+  # Product display name
   product-name: ${APP_PRODUCT_NAME:Fiskit}
-  # URL pública del dashboard; los enlaces de los emails apuntan ahí
+  # Public dashboard URL; email links point there
   dashboard-url: ${APP_DASHBOARD_URL:http://localhost:3000}
   email:
-    # log: solo escribe en el log (desarrollo). resend: envía con Resend (producción)
+    # log: only writes to the log (development). resend: sends with Resend (production)
     provider: ${APP_EMAIL_PROVIDER:log}
-    # El dominio del remitente tiene que estar verificado en Resend
+    # The sender's domain must be verified in Resend
     from: ${APP_EMAIL_FROM:Fiskit <no-reply@fiskit.ar>}
     resend-api-key: ${RESEND_API_KEY:}
   admin:
-    # Las sesiones de admin duran menos que las de las empresas
+    # Admin sessions are shorter than company sessions
     session-duration: ${APP_ADMIN_SESSION_DURATION:8h}
-    # Primer admin: se crea al arrancar si no existe. Después del primer arranque conviene quitar
-    # APP_ADMIN_PASSWORD del entorno; nunca cambia la contraseña de un admin que ya existe.
+    # First admin: created on startup if missing. After the first start, remove APP_ADMIN_PASSWORD
+    # from the environment; it never changes the password of an existing admin.
     bootstrap-email: ${APP_ADMIN_EMAIL:}
     bootstrap-name: ${APP_ADMIN_NAME:Admin}
     bootstrap-password: ${APP_ADMIN_PASSWORD:}
-  # Claves maestras: obligatorias y sin valor por defecto. La aplicación no arranca sin ellas.
+  # Master keys: required, with no default. The application does not start without them.
   crypto:
     kek-id: ${APP_KEK_ID}
     kek-base64: ${APP_KEK_BASE64}
     cuit-hmac-key-base64: ${APP_CUIT_HMAC_KEY_BASE64}
   reconciliation:
-    # Resuelve en segundo plano las facturas con resultado incierto
+    # Resolves invoices with an uncertain result in the background
     enabled: ${APP_RECONCILIATION_ENABLED:true}
     interval: 60s
     min-age: 2m
     batch-size: 50
   panel:
-    # Secreto compartido con el servidor del dashboard (mínimo 32 caracteres)
+    # Secret shared with the dashboard server (at least 32 characters)
     internal-token: ${APP_INTERNAL_TOKEN}
     monthly-quota: ${APP_MONTHLY_QUOTA:1000}
-    # Vida de una sesión del dashboard; al vencer hay que volver a iniciar sesión
+    # Lifetime of a dashboard session; after it expires the user must log in again
     session-duration: ${APP_SESSION_DURATION:7d}
-  # Límites de uso por ventana fija (rate limits, fixed window)
+  # Fixed-window rate limits
   rate-limits:
-    api-live: ${APP_RATE_LIMIT_API_LIVE:600}     # por empresa y minuto
+    api-live: ${APP_RATE_LIMIT_API_LIVE:600}     # per company and minute
     api-test: ${APP_RATE_LIMIT_API_TEST:300}
     api-window: 1m
-    login-per-ip: ${APP_RATE_LIMIT_LOGIN:30}     # se suma al bloqueo de 5 fallos por cuenta
+    login-per-ip: ${APP_RATE_LIMIT_LOGIN:30}     # on top of the 5-failure lockout per account
     login-window: 15m
     signup-per-ip: ${APP_RATE_LIMIT_SIGNUP:5}
     signup-window: 1h
-    recovery-per-ip: ${APP_RATE_LIMIT_RECOVERY:10}  # pedidos de recuperación y verificación
+    recovery-per-ip: ${APP_RATE_LIMIT_RECOVERY:10}  # password-reset and verification requests
     recovery-window: 1h
   wsaa:
     endpoints:
@@ -125,17 +122,17 @@ app:
       production: ${WSAA_URL_PRODUCTION:https://wsaa.afip.gov.ar/ws/services/LoginCms}
     connect-timeout: 5s
     read-timeout: 20s
-    # Algoritmo de la firma CMS
+    # CMS signature algorithm
     signature-algorithm: SHA256withRSA
-    # Desplazamiento de generationTime y expirationTime respecto de la hora actual
+    # Offset of generationTime and expirationTime from the current time
     tra-clock-tolerance: 10m
-    # Antelación con la que se intenta renovar un ticket por vencer
+    # How early an expiring ticket is renewed
     renewal-margin: 1m
-    # Espera tras wsaa.* y wsn.unavailable; la especificación exige al menos 60s
+    # Backoff after wsaa.* and wsn.unavailable; the spec requires at least 60s
     transient-error-backoff: 60s
-    # Espera tras otros errores; la especificación pide corregir la causa antes de reintentar
+    # Backoff after other errors; the spec asks to fix the cause before retrying
     permanent-error-backoff: 15m
-    # Tiempo máximo esperando a que otra instancia termine de renovar el ticket
+    # Maximum time waiting for another instance to finish renewing the ticket
     renewal-wait: 30s
     renewal-poll-interval: 250ms
   wsfe:
@@ -144,13 +141,13 @@ app:
       production: ${WSFE_URL_PRODUCTION:https://servicios1.afip.gov.ar/wsfev1/service.asmx}
     connect-timeout: 5s
     read-timeout: 30s
-    # Tiempo máximo esperando que termine otra emisión del mismo punto de venta y tipo
+    # Maximum time waiting for another issue on the same point of sale and type to finish
     numbering-wait: 45s
     numbering-poll-interval: 100ms
 
 ---
-# Solo en el perfil local: el proveedor log también escribe el texto de los emails, para poder abrir
-# los enlaces de verificación y recuperación sin enviar nada.
+# Local profile only: the log provider also writes the email text, so the verification and reset
+# links can be opened without sending anything.
 # Local profile only: the log provider also writes email bodies so links can be opened locally.
 spring:
   config:

@@ -1,4 +1,4 @@
 target/
 *.log
-# Claves de desarrollo de esta máquina: nunca dentro de una imagen
+# This machine's development keys: never inside an image
 src/main/resources/application-local.yml

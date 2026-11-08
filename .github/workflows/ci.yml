@@ -1,4 +1,3 @@
-# Verificación automática en cada push y pull request: si algo falla, no se despliega.
 # Automatic checks on every push and pull request: nothing failing gets deployed.
 name: CI
 
@@ -8,7 +7,7 @@ on:
 
 jobs:
   server:
-    name: Backend (tests unitarios y de integración)
+    name: Backend (unit and integration tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -20,11 +19,11 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      # Los tests de integración levantan PostgreSQL con Testcontainers (Docker viene en el runner)
+      # Integration tests start PostgreSQL with Testcontainers (Docker comes with the runner)
       - run: mvn -B verify
 
   client:
-    name: Dashboard (tipos, lint y build)
+    name: Dashboard (types, lint and build)
     runs-on: ubuntu-latest
     defaults:
       run:
