@@ -2,141 +2,131 @@
 
 import { redirect } from "next/navigation";
 import { backendFetch } from "@/lib/backend";
-import { ipCliente } from "@/lib/client-ip";
-import { borrarSesion, guardarSesion } from "@/lib/session";
+import { clientIp } from "@/lib/client-ip";
+import { deleteSession, saveSession } from "@/lib/session";
 import type { ApiError, SessionResponse } from "@/lib/types";
 
 /**
- * Estado que devuelven los formularios de login, alta y recuperación. Los valores se devuelven para
- * no hacer retipear todo ante un error (la contraseña nunca se devuelve).
- *
- * State returned by the auth forms. Values come back so the user does not retype them (the password
- * never does).
+ * State returned by the login, sign-up and recovery forms. Values come back so the user does not
+ * retype everything after an error (the password never comes back).
  */
-export type EstadoFormulario =
-  | { error: string; campo?: string; valores: Record<string, string> }
+export type FormState =
+  | { error: string; field?: string; values: Record<string, string> }
   | undefined;
 
-/** Formularios que no abren sesión (recuperar, reenviar): error, o listo. */
-export type EstadoEnvio = { error: string; campo?: string; ok?: false } | { ok: true; error?: undefined; campo?: undefined } | undefined;
+/** Forms that do not open a session (recover, resend): an error, or done. */
+export type SubmitState = { error: string; field?: string; ok?: false } | { ok: true; error?: undefined; field?: undefined } | undefined;
 
-export async function iniciarSesion(_previo: EstadoFormulario, datos: FormData): Promise<EstadoFormulario> {
-  const email = texto(datos, "email");
-  const destino = destinoSeguro(texto(datos, "next"));
-  const resultado = await abrirSesion("auth/login", { email, password: texto(datos, "password") });
-  if (resultado) return { ...resultado, valores: { email } };
-  redirect(destino);
+export async function startSession(_previous: FormState, data: FormData): Promise<FormState> {
+  const email = text(data, "email");
+  const destination = safeDestination(text(data, "next"));
+  const result = await openSession("auth/login", { email, password: text(data, "password") });
+  if (result) return { ...result, values: { email } };
+  redirect(destination);
 }
 
-export async function crearCuenta(_previo: EstadoFormulario, datos: FormData): Promise<EstadoFormulario> {
-  const valores = {
-    company_name: texto(datos, "company_name"),
-    name: texto(datos, "name"),
-    email: texto(datos, "email"),
+export async function createAccount(_previous: FormState, data: FormData): Promise<FormState> {
+  const values = {
+    company_name: text(data, "company_name"),
+    name: text(data, "name"),
+    email: text(data, "email"),
   };
-  const resultado = await abrirSesion("auth/signup", { ...valores, password: texto(datos, "password") });
-  if (resultado) return { ...resultado, valores };
+  const result = await openSession("auth/signup", { ...values, password: text(data, "password") });
+  if (result) return { ...result, values };
   redirect("/dashboard");
 }
 
-export async function cerrarSesion() {
+export async function closeSession() {
   try {
-    // Revoca la sesión en el backend; si no responde, igual se borra la cookie
     await backendFetch("auth/logout", { method: "POST" });
   } catch {
-    // Revoking is best effort; the cookie is deleted anyway
+    // Revokes the session in the backend (best effort); the cookie is deleted anyway
   }
-  await borrarSesion();
+  await deleteSession();
   redirect("/login");
 }
 
 /**
- * Pide el enlace para elegir otra contraseña. Siempre muestra el mismo mensaje, tenga o no cuenta
- * el email, para no revelar quién está registrado.
- *
- * Requests a password-reset link. Always shows the same message so it never reveals who has an account.
+ * Requests a password-reset link. Always shows the same message, whether or not the email has an
+ * account, so it never reveals who is registered.
  */
-export async function pedirRestablecimiento(_previo: EstadoEnvio, datos: FormData): Promise<EstadoEnvio> {
-  const error = await enviar("auth/password/forgot", { email: texto(datos, "email") });
+export async function requestReset(_previous: SubmitState, data: FormData): Promise<SubmitState> {
+  const error = await send("auth/password/forgot", { email: text(data, "email") });
   return error ?? { ok: true };
 }
 
-export async function restablecerContrasenia(_previo: EstadoEnvio, datos: FormData): Promise<EstadoEnvio> {
-  const error = await enviar("auth/password/reset", {
-    token: texto(datos, "token"),
-    password: texto(datos, "password"),
+export async function resetPassword(_previous: SubmitState, data: FormData): Promise<SubmitState> {
+  const error = await send("auth/password/reset", {
+    token: text(data, "token"),
+    password: text(data, "password"),
   });
   if (error) return error;
-  // El backend cerró todas las sesiones: también la de este navegador, si había una
   // The backend closed every session, including this browser's
-  await borrarSesion();
+  await deleteSession();
   redirect("/login?reset=1");
 }
 
-/** Manda otro email de verificación a la persona de la sesión. */
-export async function reenviarVerificacion(): Promise<EstadoEnvio> {
-  const error = await enviar("account/verification-email", undefined);
+/** Sends another verification email to the session's person. */
+export async function resendVerification(): Promise<SubmitState> {
+  const error = await send("account/verification-email", undefined);
   return error ?? { ok: true };
 }
 
-/**
- * Confirma el email con el token del enlace. Lo llama la página /verify-email al abrirse.
- * Confirms the email with the link's token; called by the /verify-email page.
- */
-export async function verificarEmail(token: string): Promise<EstadoEnvio> {
-  const error = await enviar("auth/verify-email", { token });
+/** Confirms the email with the link's token. Called by the /verify-email page when it opens. */
+export async function verifyEmail(token: string): Promise<SubmitState> {
+  const error = await send("auth/verify-email", { token });
   return error ?? { ok: true };
 }
 
-/** Devuelve el error para mostrar, o undefined si la sesión quedó guardada en la cookie. */
-async function abrirSesion(ruta: string, cuerpo: Record<string, string>) {
-  let respuesta: Response;
+/** Returns the error to show, or undefined if the session was stored in the cookie. */
+async function openSession(path: string, body: Record<string, string>) {
+  let response: Response;
   try {
-    respuesta = await postInterno(ruta, cuerpo);
+    response = await postInternal(path, body);
   } catch {
-    return sinConexion();
+    return connectionError();
   }
-  if (!respuesta.ok) return await errorDe(respuesta);
-  const sesion = (await respuesta.json()) as SessionResponse;
-  await guardarSesion(sesion.session_token, sesion.expires_at);
+  if (!response.ok) return await errorOf(response);
+  const session = (await response.json()) as SessionResponse;
+  await saveSession(session.session_token, session.expires_at);
   return undefined;
 }
 
-/** POST sin respuesta útil: devuelve el error para mostrar, o undefined si salió bien. */
-async function enviar(ruta: string, cuerpo: Record<string, string> | undefined) {
+/** POST without a useful response: returns the error to show, or undefined if it succeeded. */
+async function send(path: string, body: Record<string, string> | undefined) {
   try {
-    const respuesta = await postInterno(ruta, cuerpo);
-    return respuesta.ok ? undefined : await errorDe(respuesta);
+    const response = await postInternal(path, body);
+    return response.ok ? undefined : await errorOf(response);
   } catch {
-    return sinConexion();
+    return connectionError();
   }
 }
 
-async function postInterno(ruta: string, cuerpo: Record<string, string> | undefined) {
-  const encabezados: Record<string, string> = { "x-client-ip": await ipCliente() };
-  if (cuerpo) encabezados["content-type"] = "application/json";
-  return backendFetch(ruta, {
+async function postInternal(path: string, body: Record<string, string> | undefined) {
+  const headers: Record<string, string> = { "x-client-ip": await clientIp() };
+  if (body) headers["content-type"] = "application/json";
+  return backendFetch(path, {
     method: "POST",
-    headers: encabezados,
-    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    headers: headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
 }
 
-async function errorDe(respuesta: Response) {
-  const error = ((await respuesta.json().catch(() => null)) as ApiError | null)?.error;
-  return { error: error?.message ?? `El servidor respondió ${respuesta.status}`, campo: error?.param };
+async function errorOf(response: Response) {
+  const error = ((await response.json().catch(() => null)) as ApiError | null)?.error;
+  return { error: error?.message ?? `El servidor respondió ${response.status}`, field: error?.param };
 }
 
-function sinConexion() {
+function connectionError() {
   return { error: "No se pudo conectar con el servidor. Probá de nuevo en unos minutos." };
 }
 
-function texto(datos: FormData, campo: string) {
-  const valor = datos.get(campo);
-  return typeof valor === "string" ? valor : "";
+function text(data: FormData, field: string) {
+  const value = data.get(field);
+  return typeof value === "string" ? value : "";
 }
 
-/** Solo rutas internas del dashboard: evita usar el login para redirigir a otro sitio. */
-function destinoSeguro(destino: string) {
-  return /^\/dashboard(\/[a-z0-9-]+)*$/.test(destino) ? destino : "/dashboard";
+/** Internal dashboard routes only: prevents using the login to redirect to another site. */
+function safeDestination(destination: string) {
+  return /^\/dashboard(\/[a-z0-9-]+)*$/.test(destination) ? destination : "/dashboard";
 }

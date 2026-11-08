@@ -4,60 +4,60 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /**
- * Indicador con etiqueta, valor y variación. La variación se pinta según si subir es bueno; el
- * número va en tinta de texto y el color solo en la flecha, que siempre acompaña al signo.
+ * Indicator with label, value and change. The change is colored by whether going up is good; the
+ * number uses text ink and color appears only on the arrow, which always goes with the sign.
  */
 export function StatTile({
-  etiqueta,
-  valor,
-  variacion,
-  subirEsBueno = true,
-  detalle,
-  grande,
+  label,
+  value,
+  change,
+  upIsGood = true,
+  detail,
+  large,
   className,
   children,
 }: {
-  etiqueta: string;
-  valor: string;
-  variacion?: { texto: string; direccion: "sube" | "baja" | "igual"; referencia: string } | null;
-  subirEsBueno?: boolean;
-  detalle?: string;
-  grande?: boolean;
+  label: string;
+  value: string;
+  change?: { text: string; direction: "sube" | "baja" | "igual"; reference: string } | null;
+  upIsGood?: boolean;
+  detail?: string;
+  large?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <Card className={cn("flex flex-col p-5", className)}>
-      <p className="text-[13px] text-muted">{etiqueta}</p>
-      <p className={cn("mt-3 font-semibold tracking-tight", grande ? "text-5xl sm:text-6xl" : "text-3xl")}>{valor}</p>
-      {variacion && <Variacion {...variacion} subirEsBueno={subirEsBueno} />}
-      {detalle && <p className="mt-1.5 text-xs text-subtle">{detalle}</p>}
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className={cn("mt-3 font-semibold tracking-tight", large ? "text-5xl sm:text-6xl" : "text-3xl")}>{value}</p>
+      {change && <Change {...change} upIsGood={upIsGood} />}
+      {detail && <p className="mt-1.5 text-xs text-subtle">{detail}</p>}
       {children}
     </Card>
   );
 }
 
-function Variacion({
-  texto,
-  direccion,
-  referencia,
-  subirEsBueno,
+function Change({
+  text,
+  direction,
+  reference,
+  upIsGood,
 }: {
-  texto: string;
-  direccion: "sube" | "baja" | "igual";
-  referencia: string;
-  subirEsBueno: boolean;
+  text: string;
+  direction: "sube" | "baja" | "igual";
+  reference: string;
+  upIsGood: boolean;
 }) {
-  const bueno = direccion === "igual" ? null : (direccion === "sube") === subirEsBueno;
-  const Icono = direccion === "sube" ? ArrowUpRight : direccion === "baja" ? ArrowDownRight : Minus;
+  const good = direction === "igual" ? null : (direction === "sube") === upIsGood;
+  const Icon = direction === "sube" ? ArrowUpRight : direction === "baja" ? ArrowDownRight : Minus;
   return (
     <p className="mt-2 flex items-center gap-1 text-xs text-muted">
-      <Icono
-        className={cn("h-3.5 w-3.5", bueno === null ? "text-subtle" : bueno ? "text-good" : "text-critical")}
-        aria-label={direccion === "igual" ? "sin cambios" : direccion === "sube" ? "aumentó" : "disminuyó"}
+      <Icon
+        className={cn("h-3.5 w-3.5", good === null ? "text-subtle" : good ? "text-good" : "text-critical")}
+        aria-label={direction === "igual" ? "sin cambios" : direction === "sube" ? "aumentó" : "disminuyó"}
       />
-      <span className="font-medium text-foreground">{texto}</span>
-      <span>{referencia}</span>
+      <span className="font-medium text-foreground">{text}</span>
+      <span>{reference}</span>
     </p>
   );
 }

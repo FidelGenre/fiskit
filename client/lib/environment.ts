@@ -2,10 +2,10 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { Environment } from "./types";
 
-export const COOKIE_AMBIENTE = "app_env";
+export const ENVIRONMENT_COOKIE = "app_env";
 
-/** Modo test por defecto, como en Stripe: no se toca producción sin elegirlo. */
-export async function ambienteActual(): Promise<Environment> {
-  const valor = (await cookies()).get(COOKIE_AMBIENTE)?.value;
-  return valor === "live" ? "live" : "test";
+/** Test mode by default, like Stripe: production is never touched without choosing it. */
+export async function currentEnvironment(): Promise<Environment> {
+  const value = (await cookies()).get(ENVIRONMENT_COOKIE)?.value;
+  return value === "live" ? "live" : "test";
 }

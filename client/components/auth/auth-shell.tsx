@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Card } from "@/components/ui/card";
 
-/** Marco común de las pantallas de login y alta. / Shared frame for the login and sign-up screens. */
+/** Shared frame for the login and sign-up screens. */
 export function AuthShell({
-  titulo,
-  descripcion,
+  title,
+  description,
   pie,
   children,
 }: {
-  titulo: string;
-  descripcion: string;
+  title: string;
+  description: string;
   pie: ReactNode;
   children: ReactNode;
 }) {
@@ -21,8 +21,8 @@ export function AuthShell({
         <Logo />
       </Link>
       <Card className="w-full max-w-sm p-6 sm:p-8">
-        <h1 className="text-lg font-semibold tracking-tight">{titulo}</h1>
-        <p className="mt-1 text-[13px] text-muted">{descripcion}</p>
+        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+        <p className="mt-1 text-[13px] text-muted">{description}</p>
         <div className="mt-6">{children}</div>
       </Card>
       <p className="mt-6 text-[13px] text-muted">{pie}</p>
@@ -30,12 +30,12 @@ export function AuthShell({
   );
 }
 
-export function Aviso({ tono, children }: { tono: "error" | "info"; children: ReactNode }) {
+export function Notice({ tone, children }: { tone: "error" | "info"; children: ReactNode }) {
   return (
     <p
-      role={tono === "error" ? "alert" : "status"}
+      role={tone === "error" ? "alert" : "status"}
       className={
-        tono === "error"
+        tone === "error"
           ? "rounded-md border border-critical/30 bg-critical/10 px-3 py-2 text-[13px] text-foreground"
           : "rounded-md border border-border bg-surface-raised px-3 py-2 text-[13px] text-muted"
       }

@@ -2,10 +2,10 @@ import type { NextRequest } from "next/server";
 import { backendFetch } from "@/lib/backend";
 
 /**
- * Proxy de los componentes de cliente hacia la API interna. Solo reenvía las rutas que usa el
- * dashboard, y agrega del lado del servidor el token interno y la sesión de la cookie.
+ * Proxy from client components to the internal API. It only forwards the routes the dashboard uses,
+ * and adds the internal token and the cookie's session on the server side.
  */
-const PERMITIDAS = [
+const ALLOWED = [
   /^api-keys$/,
   /^api-keys\/[0-9a-f-]{36}\/revoke$/,
   /^credentials$/,
@@ -15,31 +15,30 @@ const PERMITIDAS = [
   /^authority\/(certificate-requests|connection-test)$/,
 ];
 
-async function reenviar(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {
-  // Defensa contra CSRF además de SameSite=Lax: una escritura solo se acepta desde este mismo sitio
+async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {
   // CSRF defense on top of SameSite=Lax: writes are accepted only from this same site
-  if (request.method !== "GET" && !mismoOrigen(request)) {
+  if (request.method !== "GET" && !sameOrigin(request)) {
     return Response.json(
       { error: { type: "authentication_error", code: "origin_invalid", message: "Origen no permitido" } },
       { status: 403 },
     );
   }
 
-  const ruta = (await ctx.params).path.join("/");
-  if (!PERMITIDAS.some((patron) => patron.test(ruta))) {
+  const path = (await ctx.params).path.join("/");
+  if (!ALLOWED.some((pattern) => pattern.test(path))) {
     return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: "Ruta inexistente" } }, { status: 404 });
   }
 
   const headers = new Headers();
-  const tipo = request.headers.get("content-type");
-  if (tipo) headers.set("content-type", tipo);
-  const cuerpo = request.method === "GET" ? undefined : await request.arrayBuffer();
+  const contentType = request.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+  const body = request.method === "GET" ? undefined : await request.arrayBuffer();
 
   try {
-    const respuesta = await backendFetch(ruta + request.nextUrl.search, { method: request.method, headers, body: cuerpo });
-    return new Response(respuesta.body, {
-      status: respuesta.status,
-      headers: { "content-type": respuesta.headers.get("content-type") ?? "application/json" },
+    const response = await backendFetch(path + request.nextUrl.search, { method: request.method, headers, body: body });
+    return new Response(response.body, {
+      status: response.status,
+      headers: { "content-type": response.headers.get("content-type") ?? "application/json" },
     });
   } catch {
     return Response.json(
@@ -49,15 +48,15 @@ async function reenviar(request: NextRequest, ctx: RouteContext<"/api/internal/[
   }
 }
 
-export const GET = reenviar;
-export const POST = reenviar;
-export const PUT = reenviar;
+export const GET = forward;
+export const POST = forward;
+export const PUT = forward;
 
-function mismoOrigen(request: NextRequest) {
-  const origen = request.headers.get("origin");
-  if (!origen) return false;
+function sameOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
   try {
-    return new URL(origen).host === request.headers.get("host");
+    return new URL(origin).host === request.headers.get("host");
   } catch {
     return false;
   }

@@ -6,7 +6,7 @@ This guide explains what the product is, what we have built so far, how the code
 each part works. It is meant both to understand the state of the project and to help a new person
 start working on it.
 
-The product is called **Fiskit** (fiscal + kit). The code deliberately uses generic names (`facturacion`, `app`), and
+The product is called **Fiskit** (fiscal + kit). The code deliberately uses generic names (`invoicing`, `app`), and
 the visible name is defined in a single place (see [Product name](#product-name)).
 
 ---
@@ -63,24 +63,26 @@ certificate**: that is planned for the final testing stage.
 
 ### Server: Clean Architecture
 
-Server code lives in `server/src/main/java/com/facturacion/` and is split into four layers.
+Server code lives in `server/src/main/java/com/invoicing/` and is split into four layers.
 **Dependencies only point inward**: infrastructure and presentation know the application layer, the
 application layer knows the domain, and the domain knows nothing else. An ArchUnit test
-(`ArquitecturaTest`) fails the build if anyone breaks this rule.
+(`ArchitectureTest`) fails the build if anyone breaks this rule.
 
 | Layer | Folder | Contents | Examples |
 |---|---|---|---|
-| Domain | `domain/` | Business rules in plain Java, no frameworks | `DatosFactura` (validates amounts, VAT, CUIT), `TicketAcceso` |
-| Application | `application/` | Use cases and the ports (interfaces) they need | `EmitirFacturaService`, `FacturacionAutoridadPort` |
-| Infrastructure | `infrastructure/` | Port implementations: database, SOAP, encryption | `WsfeSoapClient`, `FacturaJdbcRepository`, `LocalKeyWrapper` |
+| Domain | `domain/` | Business rules in plain Java, no frameworks | `InvoiceData` (validates amounts, VAT, CUIT), `AccessTicket` |
+| Application | `application/` | Use cases and the ports (interfaces) they need | `IssueInvoiceService`, `AuthorityInvoicingPort` |
+| Infrastructure | `infrastructure/` | Port implementations: database, SOAP, encryption | `WsfeSoapClient`, `InvoiceJdbcRepository`, `LocalKeyWrapper` |
 | Presentation | `presentation/` | HTTP entry point: controllers, JSON DTOs, security, errors | `InvoiceController`, `ApiKeyAuthenticationFilter` |
 
 **Why:** if the tax authority, the database or the web framework changes, an infrastructure adapter
 is replaced without touching the business rules. And the important logic can be tested without
 starting anything.
 
-Naming convention: the domain and application layers use **Spanish** (the business language); the
-public API and the database use **English** in snake_case, like international APIs.
+Naming convention: all code (classes, methods, variables, comments, tests and logs) is in **English**.
+The public API and the database use English snake_case, like international APIs. What end users see stays in
+Spanish: the dashboard screens, the emails and the API error messages. The database role names
+(`facturacion_app`, `facturacion_owner`) keep their original name because they live in migrations already applied.
 
 ### Client: Next.js
 
@@ -279,7 +281,7 @@ Page `/dashboard/connect`, one per environment (the one selected at the top of t
    represented, no points of sale). It issues no vouchers.
 5. **Default point of sale** (`authority_settings`): used when an invoice arrives without `point_of_sale`.
 
-Everything ARCA-specific stays behind the `AutenticacionAutoridadPort` and `FacturacionAutoridadPort` ports.
+Everything ARCA-specific stays behind the `AuthorityAuthenticationPort` and `AuthorityInvoicingPort` ports.
 
 ---
 
@@ -418,7 +420,7 @@ log.
 
 ### Product name
 
-The visible name lives in two places: `client/lib/marca.ts` (`NOMBRE_PRODUCTO`) and
+The visible name lives in two places: `client/lib/brand.ts` (`PRODUCT_NAME`) and
 `app.product-name` in `server/src/main/resources/application.yml`. Changing those two lines updates
 the logo, the landing page, the titles and the OpenAPI docs.
 

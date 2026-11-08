@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 
-const PEDIDO = [
+const REQUEST = [
   ["curl", " https://api.tu-dominio.com/v1/invoices \\"],
   ["  -H", ' "Authorization: Bearer sk_live_••••" \\'],
   ["  -H", ' "Idempotency-Key: venta-8812" \\'],
   ["  -d", " '{"],
 ] as const;
 
-const CUERPO = `    "point_of_sale": 3,
+const BODY = `    "point_of_sale": 3,
     "voucher_type": "invoice_b",
     "concept": "products",
     "receiver": {
@@ -25,7 +25,7 @@ const CUERPO = `    "point_of_sale": 3,
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      {/* Halo y grilla de fondo */}
+      {/* Background glow and grid */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
         <div className="absolute left-1/2 top-[-180px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(57_135_229/0.28),transparent)] blur-2xl" />
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
@@ -71,14 +71,14 @@ export function Hero() {
           </div>
         </div>
 
-        <VistaCodigo />
+        <CodeView />
       </div>
     </section>
   );
 }
 
-/** Pedido y respuesta reales del contrato de la API (los valores son de ejemplo). */
-function VistaCodigo() {
+/** Real request and response from the API contract (the values are examples). */
+function CodeView() {
   return (
     <div className="animate-entrada-lenta relative mx-auto mt-16 max-w-5xl">
       <div className="absolute -inset-px -z-10 rounded-2xl bg-gradient-to-b from-border-strong to-transparent" aria-hidden />
@@ -92,13 +92,13 @@ function VistaCodigo() {
           </div>
           <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed">
             <code>
-              {PEDIDO.map(([comando, resto]) => (
-                <span key={comando + resto} className="block">
-                  <span className="text-accent">{comando}</span>
-                  <span className="text-muted">{resto}</span>
+              {REQUEST.map(([command, rest]) => (
+                <span key={command + rest} className="block">
+                  <span className="text-accent">{command}</span>
+                  <span className="text-muted">{rest}</span>
                 </span>
               ))}
-              <span className="text-foreground/85">{CUERPO}</span>
+              <span className="text-foreground/85">{BODY}</span>
             </code>
           </pre>
         </div>
@@ -126,10 +126,10 @@ function VistaCodigo() {
           </pre>
           <ul className="space-y-2 border-t border-border px-5 py-4 text-[13px] text-muted">
             {["Número correlativo asignado por nosotros", "Reintentos seguros con Idempotency-Key", "Errores de ARCA en JSON, nunca SOAP"].map(
-              (texto) => (
-                <li key={texto} className="flex items-center gap-2">
+              (text) => (
+                <li key={text} className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-good" aria-hidden />
-                  {texto}
+                  {text}
                 </li>
               ),
             )}

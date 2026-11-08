@@ -2,53 +2,53 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
-import { cerrarSesion } from "@/app/auth-actions";
-import { iniciales } from "@/lib/utils";
+import { closeSession } from "@/app/auth-actions";
+import { initials } from "@/lib/utils";
 
-/** Menú de la persona: quién está conectado y cerrar sesión. / User menu: who is signed in, and log out. */
-export function UserMenu({ nombre, email }: { nombre: string; email: string }) {
-  const [abierto, setAbierto] = useState(false);
-  const contenedor = useRef<HTMLDivElement>(null);
+/** User menu: who is signed in, and log out. */
+export function UserMenu({ name, email }: { name: string; email: string }) {
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!abierto) return;
-    const cerrarAfuera = (evento: MouseEvent) => {
-      if (!contenedor.current?.contains(evento.target as Node)) setAbierto(false);
+    if (!open) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
     };
-    const cerrarConEscape = (evento: KeyboardEvent) => {
-      if (evento.key === "Escape") setAbierto(false);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", cerrarAfuera);
-    document.addEventListener("keydown", cerrarConEscape);
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("mousedown", cerrarAfuera);
-      document.removeEventListener("keydown", cerrarConEscape);
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [abierto]);
+  }, [open]);
 
   return (
-    <div ref={contenedor} className="relative">
+    <div ref={container} className="relative">
       <button
         type="button"
-        onClick={() => setAbierto((valor) => !valor)}
-        aria-expanded={abierto}
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`Cuenta de ${nombre}`}
+        aria-label={`Cuenta de ${name}`}
         className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#3987e5] to-[#6250d6] text-[11px] font-semibold text-white transition-shadow hover:ring-2 hover:ring-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
-        {iniciales(nombre)}
+        {initials(name)}
       </button>
-      {abierto && (
+      {open && (
         <div
           role="menu"
           className="absolute right-0 top-10 z-20 w-60 rounded-lg border border-border bg-surface p-1 shadow-[0_8px_30px_rgb(0_0_0/0.4)]"
         >
           <div className="px-3 py-2">
-            <p className="truncate text-sm font-medium">{nombre}</p>
+            <p className="truncate text-sm font-medium">{name}</p>
             <p className="truncate text-[12px] text-subtle">{email}</p>
           </div>
           <div className="my-1 h-px bg-border" />
-          <form action={cerrarSesion}>
+          <form action={closeSession}>
             <button
               type="submit"
               role="menuitem"

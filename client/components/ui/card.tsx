@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        // min-w-0: dentro de una grilla, un bloque de código ancho no debe ensanchar la página
+        // min-w-0: inside a grid, a wide code block must not widen the page
         "min-w-0 rounded-xl border border-border bg-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]",
         className,
       )}

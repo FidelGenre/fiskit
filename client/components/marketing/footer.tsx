@@ -1,26 +1,26 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 
-const COLUMNAS = [
+const COLUMNS = [
   {
-    titulo: "Producto",
-    enlaces: [
-      { href: "#producto", texto: "Funciones" },
-      { href: "#precios", texto: "Precios" },
-      { href: "/dashboard", texto: "Dashboard" },
+    title: "Producto",
+    links: [
+      { href: "#producto", text: "Funciones" },
+      { href: "#precios", text: "Precios" },
+      { href: "/dashboard", text: "Dashboard" },
     ],
   },
   {
-    titulo: "Desarrolladores",
-    enlaces: [
-      { href: "http://localhost:8080/swagger-ui.html", texto: "Referencia de la API" },
-      { href: "#como-funciona", texto: "Primeros pasos" },
-      { href: "/dashboard/logs", texto: "Logs" },
+    title: "Desarrolladores",
+    links: [
+      { href: "http://localhost:8080/swagger-ui.html", text: "Referencia de la API" },
+      { href: "#como-funciona", text: "Primeros pasos" },
+      { href: "/dashboard/logs", text: "Logs" },
     ],
   },
   {
-    titulo: "Ayuda",
-    enlaces: [{ href: "#faq", texto: "Preguntas frecuentes" }],
+    title: "Ayuda",
+    links: [{ href: "#faq", text: "Preguntas frecuentes" }],
   },
 ];
 
@@ -32,14 +32,14 @@ export function Footer() {
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-muted">Facturación electrónica de ARCA para equipos de producto.</p>
         </div>
-        {COLUMNAS.map((columna) => (
-          <div key={columna.titulo}>
-            <p className="text-sm font-medium">{columna.titulo}</p>
+        {COLUMNS.map((column) => (
+          <div key={column.title}>
+            <p className="text-sm font-medium">{column.title}</p>
             <ul className="mt-4 space-y-2.5">
-              {columna.enlaces.map((enlace) => (
-                <li key={enlace.texto}>
-                  <Link href={enlace.href} className="text-sm text-muted transition-colors hover:text-foreground">
-                    {enlace.texto}
+              {column.links.map((link) => (
+                <li key={link.text}>
+                  <Link href={link.href} className="text-sm text-muted transition-colors hover:text-foreground">
+                    {link.text}
                   </Link>
                 </li>
               ))}

@@ -1,21 +1,21 @@
 import { Suspense } from "react";
 import { LogOut } from "lucide-react";
-import { cerrarSesionAdmin } from "@/app/admin-actions";
+import { closeAdminSession } from "@/app/admin-actions";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
-import { adminActual } from "@/lib/admin";
+import { currentAdmin } from "@/lib/admin";
 
 export const metadata = { title: { template: "%s · Admin", default: "Admin" }, robots: { index: false } };
 
-/** Quién está conectado; si la sesión venció, adminActual() redirige al login del admin. */
-async function AdminConectado() {
-  const admin = await adminActual();
+/** Who is signed in; if the session expired, currentAdmin() redirects to the admin login. */
+async function SignedInAdmin() {
+  const admin = await currentAdmin();
   if (!admin) return null;
   return (
     <div className="flex items-center gap-3">
       <span className="hidden truncate text-[13px] text-muted sm:block">{admin.email}</span>
-      <form action={cerrarSesionAdmin}>
+      <form action={closeAdminSession}>
         <button
           type="submit"
           className="flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
@@ -38,7 +38,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Badge tone="warning">Admin</Badge>
           </div>
           <Suspense fallback={<div className="h-8 w-24" />}>
-            <AdminConectado />
+            <SignedInAdmin />
           </Suspense>
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 pb-2 sm:px-8">

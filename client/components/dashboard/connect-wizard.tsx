@@ -29,151 +29,151 @@ import type {
   Environment,
   PendingRequest,
 } from "@/lib/types";
-import { cn, cuitValido, formatearCuit, formatearFecha } from "@/lib/utils";
+import { cn, isValidCuit, formatCuit, formatDate } from "@/lib/utils";
 
-/** XX-XXXXXXXX-X mientras se escribe. */
-function mascaraCuit(valor: string) {
-  const d = valor.replace(/\D/g, "").slice(0, 11);
+/** XX-XXXXXXXX-X while typing. */
+function maskCuit(value: string) {
+  const d = value.replace(/\D/g, "").slice(0, 11);
   if (d.length <= 2) return d;
   if (d.length <= 10) return `${d.slice(0, 2)}-${d.slice(2)}`;
   return `${d.slice(0, 2)}-${d.slice(2, 10)}-${d.slice(10)}`;
 }
 
-async function enviarJson<T>(ruta: string, metodo: "POST" | "PUT", cuerpo: unknown): Promise<{ ok: true; datos: T } | { ok: false; error: ApiError["error"] }> {
+async function sendJson<T>(path: string, method: "POST" | "PUT", body: unknown): Promise<{ ok: true; data: T } | { ok: false; error: ApiError["error"] }> {
   try {
-    const respuesta = await fetch(`/api/internal/${ruta}`, {
-      method: metodo,
+    const response = await fetch(`/api/internal/${path}`, {
+      method: method,
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(cuerpo),
+      body: JSON.stringify(body),
     });
-    const datos = await respuesta.json();
-    return respuesta.ok ? { ok: true, datos: datos as T } : { ok: false, error: (datos as ApiError).error };
+    const data = await response.json();
+    return response.ok ? { ok: true, data: data as T } : { ok: false, error: (data as ApiError).error };
   } catch {
     return { ok: false, error: { type: "api_error", code: "network", message: "No se pudo conectar con el servidor" } };
   }
 }
 
-/** El backend usa un nombre neutro para el organismo; en el panel se muestra su nombre. */
-function aArca(mensaje: string) {
-  return mensaje.replace(/La autoridad fiscal/g, "ARCA").replace(/la autoridad fiscal/g, "ARCA");
+/** The backend uses a neutral name for the agency; the dashboard shows its actual name. */
+function withArcaName(message: string) {
+  return message.replace(/La autoridad fiscal/g, "ARCA").replace(/la autoridad fiscal/g, "ARCA");
 }
 
-function descargar(nombre: string, contenido: string) {
-  const url = URL.createObjectURL(new Blob([contenido], { type: "application/pkcs10" }));
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombre;
-  enlace.click();
+function download(name: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: "application/pkcs10" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
   URL.revokeObjectURL(url);
 }
 
 export function ConnectWizard({
-  ambiente,
-  razonSocial,
-  configuracion,
-  activa: activaInicial,
+  environment,
+  companyName,
+  settings,
+  activeCredential: initialActive,
 }: {
-  ambiente: Environment;
-  razonSocial: string;
-  configuracion: AuthoritySettings;
-  activa: Credential | null;
+  environment: Environment;
+  companyName: string;
+  settings: AuthoritySettings;
+  activeCredential: Credential | null;
 }) {
-  const [pendiente, setPendiente] = useState<PendingRequest | null>(
-    configuracion.pending_requests.find((p) => p.environment === ambiente) ?? null,
+  const [pendingRequest, setPendingRequest] = useState<PendingRequest | null>(
+    settings.pending_requests.find((p) => p.environment === environment) ?? null,
   );
   const [csr, setCsr] = useState<CertificateRequest | null>(null);
-  const [activa, setActiva] = useState<Credential | null>(activaInicial);
-  const [prueba, setPrueba] = useState<ConnectionTest | null>(null);
-  const [puntoGuardado, setPuntoGuardado] = useState<number | null>(configuracion.default_point_of_sale[ambiente]);
+  const [activeCredential, setActiveCredential] = useState<Credential | null>(initialActive);
+  const [testResult, setTestResult] = useState<ConnectionTest | null>(null);
+  const [savedPoint, setSavedPoint] = useState<number | null>(settings.default_point_of_sale[environment]);
 
-  const alias = pendiente?.alias ?? "fiskit";
-  const produccion = ambiente === "live";
+  const alias = pendingRequest?.alias ?? "fiskit";
+  const production = environment === "live";
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <ol className="flex min-w-0 flex-col gap-4">
-        <Paso
-          numero={1}
-          titulo="Generá el pedido de certificado"
-          hecho={Boolean(pendiente || activa)}
-          descripcion="Creamos la clave privada en nuestro servidor, cifrada, y te damos el archivo .csr para ARCA. La clave nunca sale de acá."
+        <Step
+          number={1}
+          title="Generá el pedido de certificado"
+          done={Boolean(pendingRequest || activeCredential)}
+          description="Creamos la clave privada en nuestro servidor, cifrada, y te damos el archivo .csr para ARCA. La clave nunca sale de acá."
         >
-          <PasoPedido
-            ambiente={ambiente}
-            razonSocialInicial={razonSocial}
-            cuitInicial={pendiente?.cuit ?? activa?.cuit ?? ""}
-            pendiente={pendiente}
+          <RequestStep
+            environment={environment}
+            initialCompanyName={companyName}
+            initialCuit={pendingRequest?.cuit ?? activeCredential?.cuit ?? ""}
+            pendingRequest={pendingRequest}
             csr={csr}
-            onGenerado={(nuevo, solicitud) => {
-              setPendiente(nuevo);
-              setCsr(solicitud);
+            onGenerated={(next, request) => {
+              setPendingRequest(next);
+              setCsr(request);
             }}
           />
-        </Paso>
+        </Step>
 
-        <Paso
-          numero={2}
-          titulo="Pedí el certificado en ARCA"
-          hecho={Boolean(activa)}
-          descripcion={
-            produccion
+        <Step
+          number={2}
+          title="Pedí el certificado en ARCA"
+          done={Boolean(activeCredential)}
+          description={
+            production
               ? "Con tu CUIT y clave fiscal nivel 3, en arca.gob.ar."
               : "Con tu CUIT y clave fiscal, en arca.gob.ar. En homologación se usa WSASS, el autoservicio de certificados de prueba."
           }
         >
-          <Instrucciones produccion={produccion} alias={alias} />
-        </Paso>
+          <Instructions production={production} alias={alias} />
+        </Step>
 
-        <Paso
-          numero={3}
-          titulo="Subí el certificado"
-          hecho={Boolean(activa)}
-          descripcion="Solo el archivo que te dio ARCA. La clave ya la tenemos del paso 1."
+        <Step
+          number={3}
+          title="Subí el certificado"
+          done={Boolean(activeCredential)}
+          description="Solo el archivo que te dio ARCA. La clave ya la tenemos del paso 1."
         >
-          <PasoCertificado
-            ambiente={ambiente}
-            pendiente={pendiente}
-            activa={activa}
-            onSubido={(credencial) => {
-              setActiva(credencial);
-              setPendiente(null);
-              setPrueba(null);
+          <CertificateStep
+            environment={environment}
+            pendingRequest={pendingRequest}
+            activeCredential={activeCredential}
+            onUploaded={(credential) => {
+              setActiveCredential(credential);
+              setPendingRequest(null);
+              setTestResult(null);
             }}
           />
-        </Paso>
+        </Step>
 
-        <Paso
-          numero={4}
-          titulo="Probá la conexión"
-          hecho={prueba?.ok ?? false}
-          descripcion="Pedimos un permiso de acceso a ARCA con tu certificado y consultamos tus puntos de venta. No se emite ningún comprobante."
+        <Step
+          number={4}
+          title="Probá la conexión"
+          done={testResult?.ok ?? false}
+          description="Pedimos un permiso de acceso a ARCA con tu certificado y consultamos tus puntos de venta. No se emite ningún comprobante."
         >
-          <PasoPrueba ambiente={ambiente} prueba={prueba} onResultado={setPrueba} habilitado={Boolean(activa)} />
-        </Paso>
+          <TestStep environment={environment} testResult={testResult} onResult={setTestResult} enabled={Boolean(activeCredential)} />
+        </Step>
 
-        <Paso
-          numero={5}
-          titulo="Elegí el punto de venta por defecto"
-          hecho={puntoGuardado !== null}
-          descripcion="Se usa cuando una factura llega a la API sin point_of_sale. Opcional."
+        <Step
+          number={5}
+          title="Elegí el punto de venta por defecto"
+          done={savedPoint !== null}
+          description="Se usa cuando una factura llega a la API sin point_of_sale. Opcional."
         >
-          <PasoPuntoVenta
-            ambiente={ambiente}
-            guardado={puntoGuardado}
-            sugeridos={prueba?.points_of_sale.filter((p) => p.enabled).map((p) => p.number) ?? []}
-            onGuardado={setPuntoGuardado}
+          <PointOfSaleStep
+            environment={environment}
+            saved={savedPoint}
+            suggested={testResult?.points_of_sale.filter((p) => p.enabled).map((p) => p.number) ?? []}
+            onSaved={setSavedPoint}
           />
-        </Paso>
+        </Step>
       </ol>
 
       <aside className="flex h-fit flex-col gap-4 lg:sticky lg:top-6">
         <Card className="p-5">
           <p className="text-[13px] text-muted">Ambiente</p>
           <div className="mt-2">
-            <Badge tone={produccion ? "good" : "warning"}>{produccion ? "Producción" : "Homologación"}</Badge>
+            <Badge tone={production ? "good" : "warning"}>{production ? "Producción" : "Homologación"}</Badge>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-subtle">
-            {produccion
+            {production
               ? "Los comprobantes tienen validez fiscal. Necesitás un certificado de producción, distinto al de homologación."
               : "Para probar sin validez fiscal. Cuando termines, cambiá a Producción arriba y repetí los pasos."}
           </p>
@@ -192,17 +192,17 @@ export function ConnectWizard({
   );
 }
 
-function Paso({
-  numero,
-  titulo,
-  descripcion,
-  hecho,
+function Step({
+  number,
+  title,
+  description,
+  done,
   children,
 }: {
-  numero: number;
-  titulo: string;
-  descripcion: string;
-  hecho: boolean;
+  number: number;
+  title: string;
+  description: string;
+  done: boolean;
   children: ReactNode;
 }) {
   return (
@@ -212,18 +212,18 @@ function Paso({
           <span
             className={cn(
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-              hecho ? "border-good/40 bg-good/10" : "border-border text-muted",
+              done ? "border-good/40 bg-good/10" : "border-border text-muted",
             )}
             aria-hidden
           >
-            {hecho ? <CircleCheck className="h-4 w-4 text-good" /> : numero}
+            {done ? <CircleCheck className="h-4 w-4 text-good" /> : number}
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-medium">
-              <span className="sr-only">Paso {numero}{hecho ? ", completo" : ""}: </span>
-              {titulo}
+              <span className="sr-only">Paso {number}{done ? ", completo" : ""}: </span>
+              {title}
             </h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted">{descripcion}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{description}</p>
             <div className="mt-4">{children}</div>
           </div>
         </div>
@@ -232,13 +232,13 @@ function Paso({
   );
 }
 
-function Aviso({ tono, children }: { tono: "error" | "ok"; children: ReactNode }) {
+function Notice({ tone, children }: { tone: "error" | "ok"; children: ReactNode }) {
   return (
     <p
-      role={tono === "error" ? "alert" : "status"}
+      role={tone === "error" ? "alert" : "status"}
       className={cn(
         "rounded-md border px-4 py-2.5 text-sm",
-        tono === "error" ? "border-critical/40 bg-critical/10" : "border-good/30 bg-good/10",
+        tone === "error" ? "border-critical/40 bg-critical/10" : "border-good/30 bg-good/10",
       )}
     >
       {children}
@@ -246,63 +246,63 @@ function Aviso({ tono, children }: { tono: "error" | "ok"; children: ReactNode }
   );
 }
 
-function PasoPedido({
-  ambiente,
-  razonSocialInicial,
-  cuitInicial,
-  pendiente,
+function RequestStep({
+  environment,
+  initialCompanyName,
+  initialCuit,
+  pendingRequest,
   csr,
-  onGenerado,
+  onGenerated,
 }: {
-  ambiente: Environment;
-  razonSocialInicial: string;
-  cuitInicial: string;
-  pendiente: PendingRequest | null;
+  environment: Environment;
+  initialCompanyName: string;
+  initialCuit: string;
+  pendingRequest: PendingRequest | null;
   csr: CertificateRequest | null;
-  onGenerado: (pendiente: PendingRequest, csr: CertificateRequest) => void;
+  onGenerated: (pendingRequest: PendingRequest, csr: CertificateRequest) => void;
 }) {
-  const [cuit, setCuit] = useState(mascaraCuit(cuitInicial));
-  const [razonSocial, setRazonSocial] = useState(razonSocialInicial);
-  const [alias, setAlias] = useState(pendiente?.alias ?? "fiskit");
-  const [error, setError] = useState<{ campo?: string; mensaje: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [cuit, setCuit] = useState(maskCuit(initialCuit));
+  const [companyName, setCompanyName] = useState(initialCompanyName);
+  const [alias, setAlias] = useState(pendingRequest?.alias ?? "fiskit");
+  const [error, setError] = useState<{ field?: string; message: string } | null>(null);
+  const [sending, setSending] = useState(false);
 
-  const cuitCompleto = cuit.replace(/\D/g, "").length === 11;
-  const cuitInvalido = cuitCompleto && !cuitValido(cuit);
-  const aliasInvalido = alias.length > 0 && !/^[A-Za-z0-9]{1,30}$/.test(alias);
-  const listo = cuitCompleto && !cuitInvalido && razonSocial.trim() && alias && !aliasInvalido && !enviando;
+  const cuitComplete = cuit.replace(/\D/g, "").length === 11;
+  const invalidCuit = cuitComplete && !isValidCuit(cuit);
+  const invalidAlias = alias.length > 0 && !/^[A-Za-z0-9]{1,30}$/.test(alias);
+  const ready = cuitComplete && !invalidCuit && companyName.trim() && alias && !invalidAlias && !sending;
 
-  async function generar(evento: FormEvent) {
-    evento.preventDefault();
-    setEnviando(true);
+  async function generate(event: FormEvent) {
+    event.preventDefault();
+    setSending(true);
     setError(null);
-    const r = await enviarJson<CertificateRequest>("authority/certificate-requests", "POST", {
-      environment: ambiente,
+    const r = await sendJson<CertificateRequest>("authority/certificate-requests", "POST", {
+      environment: environment,
       cuit,
-      company_name: razonSocial,
+      company_name: companyName,
       alias,
     });
-    setEnviando(false);
+    setSending(false);
     if (!r.ok) {
-      setError({ campo: r.error.param, mensaje: r.error.message });
+      setError({ field: r.error.param, message: r.error.message });
       return;
     }
-    descargar(r.datos.filename, r.datos.csr);
-    const ahora = new Date();
-    onGenerado(
+    download(r.data.filename, r.data.csr);
+    const now = new Date();
+    onGenerated(
       {
-        environment: ambiente,
+        environment: environment,
         cuit: cuit.replace(/\D/g, ""),
         alias,
-        created_at: ahora.toISOString(),
-        expires_at: new Date(ahora.getTime() + 30 * 86_400_000).toISOString(),
+        created_at: now.toISOString(),
+        expires_at: new Date(now.getTime() + 30 * 86_400_000).toISOString(),
       },
-      r.datos,
+      r.data,
     );
   }
 
   return (
-    <form onSubmit={generar} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={generate} className="flex flex-col gap-4" noValidate>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="pedido-cuit">CUIT de la empresa</Label>
@@ -313,12 +313,12 @@ function PasoPedido({
             placeholder="20-12345678-9"
             className="mt-2 font-mono"
             value={cuit}
-            aria-invalid={cuitInvalido || error?.campo === "cuit"}
+            aria-invalid={invalidCuit || error?.field === "cuit"}
             aria-describedby="pedido-cuit-ayuda"
-            onChange={(e) => setCuit(mascaraCuit(e.target.value))}
+            onChange={(e) => setCuit(maskCuit(e.target.value))}
           />
-          <p id="pedido-cuit-ayuda" className={cn("mt-1.5 text-xs", cuitInvalido || error?.campo === "cuit" ? "text-critical" : "text-subtle")}>
-            {error?.campo === "cuit" ? error.mensaje : cuitInvalido ? "El dígito verificador no es válido" : "El que va a emitir las facturas."}
+          <p id="pedido-cuit-ayuda" className={cn("mt-1.5 text-xs", invalidCuit || error?.field === "cuit" ? "text-critical" : "text-subtle")}>
+            {error?.field === "cuit" ? error.message : invalidCuit ? "El dígito verificador no es válido" : "El que va a emitir las facturas."}
           </p>
         </div>
         <div>
@@ -329,12 +329,12 @@ function PasoPedido({
             className="mt-2 font-mono"
             value={alias}
             maxLength={30}
-            aria-invalid={aliasInvalido || error?.campo === "alias"}
+            aria-invalid={invalidAlias || error?.field === "alias"}
             aria-describedby="pedido-alias-ayuda"
             onChange={(e) => setAlias(e.target.value.trim())}
           />
-          <p id="pedido-alias-ayuda" className={cn("mt-1.5 text-xs", aliasInvalido || error?.campo === "alias" ? "text-critical" : "text-subtle")}>
-            {error?.campo === "alias" ? error.mensaje : "Solo letras y números. Usá el mismo en ARCA."}
+          <p id="pedido-alias-ayuda" className={cn("mt-1.5 text-xs", invalidAlias || error?.field === "alias" ? "text-critical" : "text-subtle")}>
+            {error?.field === "alias" ? error.message : "Solo letras y números. Usá el mismo en ARCA."}
           </p>
         </div>
       </div>
@@ -344,23 +344,23 @@ function PasoPedido({
           id="pedido-razon"
           autoComplete="organization"
           className="mt-2"
-          value={razonSocial}
+          value={companyName}
           maxLength={100}
-          aria-invalid={error?.campo === "company_name"}
-          onChange={(e) => setRazonSocial(e.target.value)}
+          aria-invalid={error?.field === "company_name"}
+          onChange={(e) => setCompanyName(e.target.value)}
         />
-        {error?.campo === "company_name" && <p className="mt-1.5 text-xs text-critical">{error.mensaje}</p>}
+        {error?.field === "company_name" && <p className="mt-1.5 text-xs text-critical">{error.message}</p>}
       </div>
 
-      {error && !["cuit", "alias", "company_name"].includes(error.campo ?? "") && <Aviso tono="error">{error.mensaje}</Aviso>}
+      {error && !["cuit", "alias", "company_name"].includes(error.field ?? "") && <Notice tone="error">{error.message}</Notice>}
 
       {csr && (
         <div className="rounded-md border border-border bg-surface">
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
             <span className="truncate font-mono text-xs text-muted">{csr.filename}</span>
             <div className="flex items-center">
-              <CopyButton valor={csr.csr} etiqueta="Copiar el pedido" />
-              <Button type="button" variant="ghost" size="icon" aria-label="Descargar de nuevo" title="Descargar de nuevo" onClick={() => descargar(csr.filename, csr.csr)}>
+              <CopyButton value={csr.csr} label="Copiar el pedido" />
+              <Button type="button" variant="ghost" size="icon" aria-label="Descargar de nuevo" title="Descargar de nuevo" onClick={() => download(csr.filename, csr.csr)}>
                 <Download className="h-4 w-4" />
               </Button>
             </div>
@@ -368,10 +368,10 @@ function PasoPedido({
           <pre className="max-h-28 overflow-auto px-3 py-2 font-mono text-[11px] leading-relaxed text-subtle">{csr.csr}</pre>
         </div>
       )}
-      {pendiente && !csr && (
+      {pendingRequest && !csr && (
         <p className="text-xs text-subtle">
-          Ya generaste un pedido para {formatearCuit(pendiente.cuit)} con el alias <span className="font-mono">{pendiente.alias}</span> el{" "}
-          {formatearFecha(pendiente.created_at)}. Vale hasta el {formatearFecha(pendiente.expires_at)}. Si generás otro, el anterior deja de servir.
+          Ya generaste un pedido para {formatCuit(pendingRequest.cuit)} con el alias <span className="font-mono">{pendingRequest.alias}</span> el{" "}
+          {formatDate(pendingRequest.created_at)}. Vale hasta el {formatDate(pendingRequest.expires_at)}. Si generás otro, el anterior deja de servir.
         </p>
       )}
 
@@ -380,18 +380,18 @@ function PasoPedido({
           <LockKeyhole className="h-3.5 w-3.5 shrink-0" aria-hidden />
           RSA de 2048 bits, guardada con AES-256-GCM.
         </p>
-        <Button type="submit" variant={pendiente ? "secondary" : "primary"} disabled={!listo}>
-          {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-          {pendiente ? "Generar otro pedido" : "Generar y descargar .csr"}
+        <Button type="submit" variant={pendingRequest ? "secondary" : "primary"} disabled={!ready}>
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+          {pendingRequest ? "Generar otro pedido" : "Generar y descargar .csr"}
         </Button>
       </div>
     </form>
   );
 }
 
-function Instrucciones({ produccion, alias }: { produccion: boolean; alias: string }) {
+function Instructions({ production, alias }: { production: boolean; alias: string }) {
   const Alias = <span className="rounded bg-surface-raised px-1 font-mono text-[12px] text-foreground">{alias}</span>;
-  const pasos: ReactNode[] = produccion
+  const steps: ReactNode[] = production
     ? [
         <>Entrá a ARCA con tu CUIT y clave fiscal nivel 3.</>,
         <>
@@ -433,12 +433,12 @@ function Instrucciones({ produccion, alias }: { produccion: boolean; alias: stri
   return (
     <div>
       <ol className="flex flex-col gap-2.5">
-        {pasos.map((paso, i) => (
+        {steps.map((step, i) => (
           <li key={i} className="flex gap-3 text-[13px] leading-relaxed text-muted">
             <span className="mt-px font-mono text-xs text-subtle" aria-hidden>
               {String.fromCharCode(97 + i)}.
             </span>
-            <span className="min-w-0">{paso}</span>
+            <span className="min-w-0">{step}</span>
           </li>
         ))}
       </ol>
@@ -456,133 +456,133 @@ function Instrucciones({ produccion, alias }: { produccion: boolean; alias: stri
   );
 }
 
-function PasoCertificado({
-  ambiente,
-  pendiente,
-  activa,
-  onSubido,
+function CertificateStep({
+  environment,
+  pendingRequest,
+  activeCredential,
+  onUploaded,
 }: {
-  ambiente: Environment;
-  pendiente: PendingRequest | null;
-  activa: Credential | null;
-  onSubido: (credencial: Credential) => void;
+  environment: Environment;
+  pendingRequest: PendingRequest | null;
+  activeCredential: Credential | null;
+  onUploaded: (credential: Credential) => void;
 }) {
-  const [certificado, setCertificado] = useState<File | null>(null);
+  const [certificate, setCertificate] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  async function subir(evento: FormEvent) {
-    evento.preventDefault();
-    if (!certificado || !pendiente) return;
-    setEnviando(true);
+  async function upload(event: FormEvent) {
+    event.preventDefault();
+    if (!certificate || !pendingRequest) return;
+    setSending(true);
     setError(null);
-    const datos = new FormData();
-    datos.set("environment", ambiente);
-    datos.set("cuit", pendiente.cuit);
-    datos.set("certificate", certificado);
+    const data = new FormData();
+    data.set("environment", environment);
+    data.set("cuit", pendingRequest.cuit);
+    data.set("certificate", certificate);
     try {
-      const respuesta = await fetch("/api/internal/credentials", { method: "POST", body: datos });
-      const cuerpo = await respuesta.json();
-      if (!respuesta.ok) {
-        setError(aArca((cuerpo as ApiError).error.message));
+      const response = await fetch("/api/internal/credentials", { method: "POST", body: data });
+      const body = await response.json();
+      if (!response.ok) {
+        setError(withArcaName((body as ApiError).error.message));
         return;
       }
-      setCertificado(null);
-      onSubido(cuerpo as Credential);
+      setCertificate(null);
+      onUploaded(body as Credential);
     } catch {
       setError("No se pudo conectar con el servidor");
     } finally {
-      setEnviando(false);
+      setSending(false);
     }
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {activa && (
-        <Aviso tono="ok">
-          Certificado activo de {formatearCuit(activa.cuit)}. Vence el {formatearFecha(activa.valid_until)}.
-        </Aviso>
+      {activeCredential && (
+        <Notice tone="ok">
+          Certificado activo de {formatCuit(activeCredential.cuit)}. Vence el {formatDate(activeCredential.valid_until)}.
+        </Notice>
       )}
-      {pendiente ? (
-        <form onSubmit={subir} className="flex flex-col gap-4" noValidate>
+      {pendingRequest ? (
+        <form onSubmit={upload} className="flex flex-col gap-4" noValidate>
           <Dropzone
-            etiqueta={`Certificado de ${formatearCuit(pendiente.cuit)}`}
-            ayuda=".crt, .pem o .cer · máx. 64 KB"
-            extensiones={[".crt", ".pem", ".cer"]}
-            archivo={certificado}
+            label={`Certificado de ${formatCuit(pendingRequest.cuit)}`}
+            help=".crt, .pem o .cer · máx. 64 KB"
+            extensions={[".crt", ".pem", ".cer"]}
+            file={certificate}
             error={error}
-            onCambio={(archivo, e) => {
-              setCertificado(archivo);
+            onFileChange={(file, e) => {
+              setCertificate(file);
               setError(e);
             }}
           />
           <div className="flex justify-end">
-            <Button type="submit" disabled={!certificado || enviando}>
-              {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
-              {activa ? "Reemplazar certificado" : "Guardar certificado"}
+            <Button type="submit" disabled={!certificate || sending}>
+              {sending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {activeCredential ? "Reemplazar certificado" : "Guardar certificado"}
             </Button>
           </div>
         </form>
       ) : (
-        !activa && <p className="text-[13px] text-subtle">Primero generá el pedido en el paso 1.</p>
+        !activeCredential && <p className="text-[13px] text-subtle">Primero generá el pedido en el paso 1.</p>
       )}
     </div>
   );
 }
 
-const NOMBRES_PASO: Record<ConnectionStep["key"], string> = {
+const STEP_NAMES: Record<ConnectionStep["key"], string> = {
   certificate: "Certificado",
   authentication: "Acceso a ARCA",
   invoicing: "Facturación electrónica",
 };
 
-function PasoPrueba({
-  ambiente,
-  prueba,
-  habilitado,
-  onResultado,
+function TestStep({
+  environment,
+  testResult,
+  enabled,
+  onResult,
 }: {
-  ambiente: Environment;
-  prueba: ConnectionTest | null;
-  habilitado: boolean;
-  onResultado: (r: ConnectionTest) => void;
+  environment: Environment;
+  testResult: ConnectionTest | null;
+  enabled: boolean;
+  onResult: (r: ConnectionTest) => void;
 }) {
-  const [probando, setProbando] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function probar() {
-    setProbando(true);
+  async function runTest() {
+    setTesting(true);
     setError(null);
-    const r = await enviarJson<ConnectionTest>("authority/connection-test", "POST", { environment: ambiente });
-    setProbando(false);
-    if (r.ok) onResultado(r.datos);
-    else setError(aArca(r.error.message));
+    const r = await sendJson<ConnectionTest>("authority/connection-test", "POST", { environment: environment });
+    setTesting(false);
+    if (r.ok) onResult(r.data);
+    else setError(withArcaName(r.error.message));
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {prueba && (
+      {testResult && (
         <ul className="divide-y divide-border rounded-md border border-border" aria-live="polite">
-          {prueba.steps.map((paso) => (
-            <li key={paso.key} className="flex gap-3 px-4 py-3">
-              {paso.status === "ok" && <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-good" aria-label="Correcto" />}
-              {paso.status === "error" && <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-critical" aria-label="Con error" />}
-              {paso.status === "skipped" && <CircleMinus className="mt-0.5 h-4 w-4 shrink-0 text-subtle" aria-label="No se probó" />}
+          {testResult.steps.map((step) => (
+            <li key={step.key} className="flex gap-3 px-4 py-3">
+              {step.status === "ok" && <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-good" aria-label="Correcto" />}
+              {step.status === "error" && <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-critical" aria-label="Con error" />}
+              {step.status === "skipped" && <CircleMinus className="mt-0.5 h-4 w-4 shrink-0 text-subtle" aria-label="No se probó" />}
               <div className="min-w-0">
-                <p className={cn("text-sm", paso.status === "skipped" && "text-subtle")}>{NOMBRES_PASO[paso.key]}</p>
-                {paso.detail && <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{aArca(paso.detail)}</p>}
-                {paso.authority_code && <p className="mt-1 font-mono text-[11px] text-subtle">Código de ARCA: {paso.authority_code}</p>}
-                {paso.status === "skipped" && <p className="mt-0.5 text-xs text-subtle">Se prueba cuando el paso anterior funcione.</p>}
+                <p className={cn("text-sm", step.status === "skipped" && "text-subtle")}>{STEP_NAMES[step.key]}</p>
+                {step.detail && <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{withArcaName(step.detail)}</p>}
+                {step.authority_code && <p className="mt-1 font-mono text-[11px] text-subtle">Código de ARCA: {step.authority_code}</p>}
+                {step.status === "skipped" && <p className="mt-0.5 text-xs text-subtle">Se prueba cuando el paso anterior funcione.</p>}
               </div>
             </li>
           ))}
         </ul>
       )}
-      {prueba && prueba.points_of_sale.length > 0 && (
+      {testResult && testResult.points_of_sale.length > 0 && (
         <div>
           <p className="text-[13px] text-muted">Puntos de venta en ARCA</p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {prueba.points_of_sale.map((p) => (
+            {testResult.points_of_sale.map((p) => (
               <li key={p.number}>
                 <Badge tone={p.enabled ? "good" : "neutral"}>
                   <span className="font-mono">{String(p.number).padStart(5, "0")}</span>
@@ -593,56 +593,56 @@ function PasoPrueba({
           </ul>
         </div>
       )}
-      {error && <Aviso tono="error">{error}</Aviso>}
+      {error && <Notice tone="error">{error}</Notice>}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-subtle">{habilitado ? "Tarda unos segundos." : "Primero subí el certificado."}</p>
-        <Button type="button" className="shrink-0" variant={prueba?.ok ? "secondary" : "primary"} disabled={!habilitado || probando} onClick={probar}>
-          {probando ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
-          {prueba ? "Probar de nuevo" : "Probar conexión"}
+        <p className="text-xs text-subtle">{enabled ? "Tarda unos segundos." : "Primero subí el certificado."}</p>
+        <Button type="button" className="shrink-0" variant={testResult?.ok ? "secondary" : "primary"} disabled={!enabled || testing} onClick={runTest}>
+          {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
+          {testResult ? "Probar de nuevo" : "Probar conexión"}
         </Button>
       </div>
     </div>
   );
 }
 
-function PasoPuntoVenta({
-  ambiente,
-  guardado,
-  sugeridos,
-  onGuardado,
+function PointOfSaleStep({
+  environment,
+  saved,
+  suggested,
+  onSaved,
 }: {
-  ambiente: Environment;
-  guardado: number | null;
-  sugeridos: number[];
-  onGuardado: (punto: number | null) => void;
+  environment: Environment;
+  saved: number | null;
+  suggested: number[];
+  onSaved: (point: number | null) => void;
 }) {
-  const [valor, setValor] = useState(guardado === null ? "" : String(guardado));
+  const [value, setValue] = useState(saved === null ? "" : String(saved));
   const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
-  const numero = valor === "" ? null : Number(valor);
-  const invalido = numero !== null && (!Number.isInteger(numero) || numero < 1 || numero > 99_999);
-  const sinCambios = numero === guardado;
+  const number = value === "" ? null : Number(value);
+  const invalid = number !== null && (!Number.isInteger(number) || number < 1 || number > 99_999);
+  const unchanged = number === saved;
 
-  async function guardar(evento: FormEvent) {
-    evento.preventDefault();
-    setEnviando(true);
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setSending(true);
     setError(null);
-    setAviso(null);
-    const r = await enviarJson<AuthoritySettings>(`authority/settings/${ambiente}`, "PUT", { default_point_of_sale: numero });
-    setEnviando(false);
+    setNotice(null);
+    const r = await sendJson<AuthoritySettings>(`authority/settings/${environment}`, "PUT", { default_point_of_sale: number });
+    setSending(false);
     if (!r.ok) {
       setError(r.error.message);
       return;
     }
-    const nuevo = r.datos.default_point_of_sale[ambiente];
-    onGuardado(nuevo);
-    setAviso(nuevo === null ? "Quitamos el punto de venta por defecto." : `Listo: las facturas sin point_of_sale usan el ${nuevo}.`);
+    const next = r.data.default_point_of_sale[environment];
+    onSaved(next);
+    setNotice(next === null ? "Quitamos el punto de venta por defecto." : `Listo: las facturas sin point_of_sale usan el ${next}.`);
   }
 
   return (
-    <form onSubmit={guardar} className="flex flex-col gap-3" noValidate>
+    <form onSubmit={save} className="flex flex-col gap-3" noValidate>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="sm:w-40">
           <Label htmlFor="punto-venta">Punto de venta</Label>
@@ -651,25 +651,25 @@ function PasoPuntoVenta({
             inputMode="numeric"
             placeholder="Ninguno"
             className="mt-2 font-mono"
-            value={valor}
-            aria-invalid={invalido}
-            onChange={(e) => setValor(e.target.value.replace(/\D/g, "").slice(0, 5))}
+            value={value}
+            aria-invalid={invalid}
+            onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 5))}
           />
         </div>
-        <Button type="submit" variant="secondary" disabled={invalido || sinCambios || enviando}>
-          {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
+        <Button type="submit" variant="secondary" disabled={invalid || unchanged || sending}>
+          {sending && <Loader2 className="h-4 w-4 animate-spin" />}
           Guardar
         </Button>
       </div>
-      {invalido && <p className="text-xs text-critical">Tiene que estar entre 1 y 99999.</p>}
-      {sugeridos.length > 0 && (
+      {invalid && <p className="text-xs text-critical">Tiene que estar entre 1 y 99999.</p>}
+      {suggested.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
           Habilitados en ARCA:
-          {sugeridos.map((s) => (
+          {suggested.map((s) => (
             <button
               key={s}
               type="button"
-              onClick={() => setValor(String(s))}
+              onClick={() => setValue(String(s))}
               className="rounded border border-border px-2 py-0.5 font-mono text-foreground hover:border-border-strong"
             >
               {s}
@@ -677,9 +677,9 @@ function PasoPuntoVenta({
           ))}
         </div>
       )}
-      {error && <Aviso tono="error">{error}</Aviso>}
-      {aviso && <Aviso tono="ok">{aviso}</Aviso>}
-      {guardado === null && !aviso && (
+      {error && <Notice tone="error">{error}</Notice>}
+      {notice && <Notice tone="ok">{notice}</Notice>}
+      {saved === null && !notice && (
         <p className="flex items-center gap-1.5 text-xs text-subtle">
           <CircleDashed className="h-3.5 w-3.5" aria-hidden />
           Sin punto de venta por defecto, cada factura tiene que traer point_of_sale.

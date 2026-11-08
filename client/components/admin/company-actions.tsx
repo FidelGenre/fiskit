@@ -1,44 +1,42 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { reactivarEmpresa, suspenderEmpresa } from "@/app/admin-actions";
+import { reactivateCompany, suspendCompany } from "@/app/admin-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /**
- * Suspender pide un motivo, que queda en la auditoría. Suspender corta al instante el acceso de la
- * empresa al dashboard y a la API.
- *
- * Suspending asks for a reason, kept in the audit log. It cuts the company's access immediately.
+ * Suspending asks for a reason, which is kept in the audit log. It cuts the company's access to the
+ * dashboard and the API immediately.
  */
-export function CompanyActions({ id, nombre, suspendida }: { id: string; nombre: string; suspendida: boolean }) {
-  const [pidiendoMotivo, setPidiendoMotivo] = useState(false);
-  const [estadoSuspender, suspender, suspendiendo] = useActionState(suspenderEmpresa, undefined);
-  const [estadoReactivar, reactivar, reactivando] = useActionState(reactivarEmpresa, undefined);
-  const error = estadoSuspender?.error ?? estadoReactivar?.error;
+export function CompanyActions({ id, name, suspended }: { id: string; name: string; suspended: boolean }) {
+  const [askingReason, setAskingReason] = useState(false);
+  const [suspendState, suspend, suspending] = useActionState(suspendCompany, undefined);
+  const [reactivateState, reactivate, reactivating] = useActionState(reactivateCompany, undefined);
+  const error = suspendState?.error ?? reactivateState?.error;
 
-  if (suspendida) {
+  if (suspended) {
     return (
-      <form action={reactivar} className="flex flex-col items-end gap-1">
+      <form action={reactivate} className="flex flex-col items-end gap-1">
         <input type="hidden" name="id" value={id} />
-        <Button type="submit" variant="secondary" size="sm" disabled={reactivando}>
-          {reactivando ? "Reactivando…" : "Reactivar"}
+        <Button type="submit" variant="secondary" size="sm" disabled={reactivating}>
+          {reactivating ? "Reactivando…" : "Reactivar"}
         </Button>
         {error && <p role="alert" className="text-[12px] text-critical">{error}</p>}
       </form>
     );
   }
 
-  if (!pidiendoMotivo) {
+  if (!askingReason) {
     return (
-      <Button type="button" variant="danger" size="sm" onClick={() => setPidiendoMotivo(true)}>
+      <Button type="button" variant="danger" size="sm" onClick={() => setAskingReason(true)}>
         Suspender
       </Button>
     );
   }
 
   return (
-    <form action={suspender} className="flex flex-col items-end gap-1.5">
+    <form action={suspend} className="flex flex-col items-end gap-1.5">
       <input type="hidden" name="id" value={id} />
       <Input
         name="reason"
@@ -47,16 +45,16 @@ export function CompanyActions({ id, nombre, suspendida }: { id: string; nombre:
         maxLength={500}
         autoFocus
         placeholder="Motivo (queda registrado)"
-        aria-label={`Motivo para suspender ${nombre}`}
-        aria-invalid={estadoSuspender?.campo === "reason" ? true : undefined}
+        aria-label={`Motivo para suspender ${name}`}
+        aria-invalid={suspendState?.field === "reason" ? true : undefined}
         className="h-8 w-56 text-[13px]"
       />
       <div className="flex gap-1.5">
-        <Button type="button" variant="ghost" size="sm" onClick={() => setPidiendoMotivo(false)}>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAskingReason(false)}>
           Cancelar
         </Button>
-        <Button type="submit" variant="danger" size="sm" disabled={suspendiendo}>
-          {suspendiendo ? "Suspendiendo…" : "Confirmar"}
+        <Button type="submit" variant="danger" size="sm" disabled={suspending}>
+          {suspending ? "Suspendiendo…" : "Confirmar"}
         </Button>
       </div>
       {error && <p role="alert" className="text-[12px] text-critical">{error}</p>}

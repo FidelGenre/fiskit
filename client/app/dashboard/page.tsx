@@ -8,17 +8,17 @@ import { CopyButton } from "@/components/dashboard/copy-button";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { backendJson, mensajeError } from "@/lib/backend";
-import { ambienteActual } from "@/lib/environment";
+import { backendJson, errorMessage } from "@/lib/backend";
+import { currentEnvironment } from "@/lib/environment";
 import type { ApiKey, Credential, Environment, Summary } from "@/lib/types";
-import { formatearNumero } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 
 export const metadata = { title: "Overview" };
 
 export default function OverviewPage() {
   return (
     <>
-      <PageHeader titulo="Overview" descripcion="Facturación del mes en curso, en hora de Argentina." />
+      <PageHeader title="Overview" description="Facturación del mes en curso, en hora de Argentina." />
       <Suspense fallback={<OverviewSkeleton />}>
         <Overview />
       </Suspense>
@@ -27,77 +27,77 @@ export default function OverviewPage() {
 }
 
 async function Overview() {
-  const ambiente = await ambienteActual();
-  let resumen: Summary, credenciales: Credential[], claves: ApiKey[];
+  const environment = await currentEnvironment();
+  let summary: Summary, credentials: Credential[], keys: ApiKey[];
   try {
-    [resumen, credenciales, claves] = await Promise.all([
-      backendJson<Summary>(`dashboard/summary?environment=${ambiente}`),
+    [summary, credentials, keys] = await Promise.all([
+      backendJson<Summary>(`dashboard/summary?environment=${environment}`),
       backendJson<Credential[]>("credentials"),
       backendJson<ApiKey[]>("api-keys"),
     ]);
   } catch (e) {
-    return <ErrorCard mensaje={mensajeError(e)} />;
+    return <ErrorCard message={errorMessage(e)} />;
   }
 
-  const tieneCertificado = credenciales.some((c) => c.environment === ambiente && c.status === "active");
-  const tieneClave = claves.some((k) => k.environment === ambiente && !k.revoked_at);
-  const finalizadas = resumen.invoices_authorized + resumen.invoices_rejected;
+  const hasCertificate = credentials.some((c) => c.environment === environment && c.status === "active");
+  const hasKey = keys.some((k) => k.environment === environment && !k.revoked_at);
+  const finished = summary.invoices_authorized + summary.invoices_rejected;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatTile
-        grande
+        large
         className="sm:col-span-2 lg:row-span-2"
-        etiqueta="Facturas emitidas este mes"
-        valor={formatearNumero(resumen.invoices_authorized)}
-        variacion={variacionAbsoluta(resumen.invoices_authorized, resumen.invoices_authorized_previous)}
+        label="Facturas emitidas este mes"
+        value={formatNumber(summary.invoices_authorized)}
+        change={absoluteChange(summary.invoices_authorized, summary.invoices_authorized_previous)}
       >
         <dl className="mt-auto grid grid-cols-2 gap-4 border-t border-border pt-4 text-sm">
           <div>
             <dt className="text-xs text-muted">Rechazadas por ARCA</dt>
-            <dd className="mt-1 font-medium">{formatearNumero(resumen.invoices_rejected)}</dd>
+            <dd className="mt-1 font-medium">{formatNumber(summary.invoices_rejected)}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted">En curso o por reconciliar</dt>
-            <dd className="mt-1 font-medium">{formatearNumero(resumen.invoices_in_progress)}</dd>
+            <dd className="mt-1 font-medium">{formatNumber(summary.invoices_in_progress)}</dd>
           </div>
         </dl>
       </StatTile>
 
       <StatTile
-        etiqueta="Tasa de éxito"
-        valor={resumen.success_rate === null ? "—" : `${(resumen.success_rate * 100).toFixed(1)}%`}
-        variacion={variacionPuntos(resumen.success_rate, resumen.success_rate_previous)}
-        detalle={finalizadas === 0 ? "Todavía no hay facturas finalizadas" : `${formatearNumero(finalizadas)} facturas finalizadas`}
+        label="Tasa de éxito"
+        value={summary.success_rate === null ? "—" : `${(summary.success_rate * 100).toFixed(1)}%`}
+        change={pointChange(summary.success_rate, summary.success_rate_previous)}
+        detail={finished === 0 ? "Todavía no hay facturas finalizadas" : `${formatNumber(finished)} facturas finalizadas`}
       />
 
-      <QuotaMeter usadas={resumen.invoices_authorized} cuota={resumen.monthly_quota} />
+      <QuotaMeter used={summary.invoices_authorized} quota={summary.monthly_quota} />
 
-      <PrimerosPasos ambiente={ambiente} tieneCertificado={tieneCertificado} tieneClave={tieneClave} />
+      <FirstSteps environment={environment} hasCertificate={hasCertificate} hasKey={hasKey} />
 
-      <Quickstart ambiente={ambiente} />
+      <Quickstart environment={environment} />
     </div>
   );
 }
 
-function PrimerosPasos({ ambiente, tieneCertificado, tieneClave }: { ambiente: Environment; tieneCertificado: boolean; tieneClave: boolean }) {
-  const pasos = [
-    { hecho: tieneCertificado, texto: `Conectá tu cuenta de ARCA de ${ambiente === "live" ? "producción" : "homologación"}`, href: "/dashboard/connect" },
-    { hecho: tieneClave, texto: `Creá una API key ${ambiente === "live" ? "sk_live" : "sk_test"}`, href: "/dashboard/keys" },
+function FirstSteps({ environment, hasCertificate, hasKey }: { environment: Environment; hasCertificate: boolean; hasKey: boolean }) {
+  const steps = [
+    { done: hasCertificate, text: `Conectá tu cuenta de ARCA de ${environment === "live" ? "producción" : "homologación"}`, href: "/dashboard/connect" },
+    { done: hasKey, text: `Creá una API key ${environment === "live" ? "sk_live" : "sk_test"}`, href: "/dashboard/keys" },
   ] as const;
   return (
     <Card className="p-5 sm:col-span-2">
       <p className="text-[13px] text-muted">Configuración</p>
       <ul className="mt-3 divide-y divide-border">
-        {pasos.map((paso) => (
-          <li key={paso.href}>
-            <Link href={paso.href} className="group flex items-center gap-3 py-2.5 text-sm">
-              {paso.hecho ? (
+        {steps.map((step) => (
+          <li key={step.href}>
+            <Link href={step.href} className="group flex items-center gap-3 py-2.5 text-sm">
+              {step.done ? (
                 <CircleCheck className="h-4 w-4 shrink-0 text-good" aria-label="Completo" />
               ) : (
                 <CircleDashed className="h-4 w-4 shrink-0 text-subtle" aria-label="Pendiente" />
               )}
-              <span className={paso.hecho ? "text-muted line-through decoration-subtle" : ""}>{paso.texto}</span>
+              <span className={step.done ? "text-muted line-through decoration-subtle" : ""}>{step.text}</span>
               <ArrowRight className="ml-auto h-4 w-4 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
             </Link>
           </li>
@@ -107,9 +107,9 @@ function PrimerosPasos({ ambiente, tieneCertificado, tieneClave }: { ambiente: E
   );
 }
 
-function Quickstart({ ambiente }: { ambiente: Environment }) {
-  const ejemplo = `curl http://localhost:8080/v1/invoices \\
-  -H "Authorization: Bearer sk_${ambiente}_..." \\
+function Quickstart({ environment }: { environment: Environment }) {
+  const example = `curl http://localhost:8080/v1/invoices \\
+  -H "Authorization: Bearer sk_${environment}_..." \\
   -H "Idempotency-Key: pedido-0001" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -126,31 +126,31 @@ function Quickstart({ ambiente }: { ambiente: Environment }) {
           <Terminal className="h-4 w-4 text-subtle" aria-hidden />
           Emití tu primera factura
         </div>
-        <CopyButton valor={ejemplo} etiqueta="Copiar ejemplo" />
+        <CopyButton value={example} label="Copiar ejemplo" />
       </div>
       <pre className="overflow-x-auto bg-background/60 p-5 font-mono text-[12.5px] leading-relaxed text-muted">
-        <code>{ejemplo}</code>
+        <code>{example}</code>
       </pre>
     </Card>
   );
 }
 
-function variacionAbsoluta(actual: number, anterior: number) {
-  const diferencia = actual - anterior;
+function absoluteChange(current: number, previous: number) {
+  const difference = current - previous;
   return {
-    texto: `${diferencia > 0 ? "+" : ""}${formatearNumero(diferencia)}`,
-    direccion: diferencia > 0 ? "sube" : diferencia < 0 ? "baja" : "igual",
-    referencia: "vs. mismo período del mes anterior",
+    text: `${difference > 0 ? "+" : ""}${formatNumber(difference)}`,
+    direction: difference > 0 ? "sube" : difference < 0 ? "baja" : "igual",
+    reference: "vs. mismo período del mes anterior",
   } as const;
 }
 
-function variacionPuntos(actual: number | null, anterior: number | null) {
-  if (actual === null || anterior === null) return null;
-  const puntos = (actual - anterior) * 100;
+function pointChange(current: number | null, previous: number | null) {
+  if (current === null || previous === null) return null;
+  const points = (current - previous) * 100;
   return {
-    texto: `${puntos > 0 ? "+" : ""}${puntos.toFixed(1)} pp`,
-    direccion: puntos > 0.05 ? "sube" : puntos < -0.05 ? "baja" : "igual",
-    referencia: "vs. mes anterior",
+    text: `${points > 0 ? "+" : ""}${points.toFixed(1)} pp`,
+    direction: points > 0.05 ? "sube" : points < -0.05 ? "baja" : "igual",
+    reference: "vs. mes anterior",
   } as const;
 }
 

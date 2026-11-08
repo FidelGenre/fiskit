@@ -7,8 +7,8 @@ export const metadata = { title: "Recuperar contraseña" };
 export default function ForgotPasswordPage() {
   return (
     <AuthShell
-      titulo="Recuperá tu contraseña"
-      descripcion="Te mandamos un enlace por email para elegir una nueva."
+      title="Recuperá tu contraseña"
+      description="Te mandamos un enlace por email para elegir una nueva."
       pie={
         <>
           ¿Te acordaste?{" "}

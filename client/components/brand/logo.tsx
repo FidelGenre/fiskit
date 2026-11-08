@@ -1,4 +1,4 @@
-import { NOMBRE_PRODUCTO } from "@/lib/marca";
+import { PRODUCT_NAME } from "@/lib/brand";
 
 export function Logo() {
   return (
@@ -8,7 +8,7 @@ export function Logo() {
           <path d="M4 18 12 5l8 13M7.5 13h9" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
-      <span className="text-sm font-semibold tracking-tight">{NOMBRE_PRODUCTO}</span>
+      <span className="text-sm font-semibold tracking-tight">{PRODUCT_NAME}</span>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { COOKIE_AMBIENTE } from "@/lib/environment";
+import { ENVIRONMENT_COOKIE } from "@/lib/environment";
 import type { Environment } from "@/lib/types";
 
-export async function cambiarAmbiente(ambiente: Environment) {
-  (await cookies()).set(COOKIE_AMBIENTE, ambiente === "live" ? "live" : "test", {
+export async function changeEnvironment(environment: Environment) {
+  (await cookies()).set(ENVIRONMENT_COOKIE, environment === "live" ? "live" : "test", {
     httpOnly: true,
     sameSite: "lax",
     path: "/",

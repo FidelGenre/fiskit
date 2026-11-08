@@ -6,29 +6,29 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
-const ENLACES = [
-  { href: "#producto", etiqueta: "Producto" },
-  { href: "#como-funciona", etiqueta: "Cómo funciona" },
-  { href: "#precios", etiqueta: "Precios" },
-  { href: "#faq", etiqueta: "FAQ" },
+const LINKS = [
+  { href: "#producto", label: "Producto" },
+  { href: "#como-funciona", label: "Cómo funciona" },
+  { href: "#precios", label: "Precios" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 export function Navbar() {
-  const [abierto, setAbierto] = useState(false);
-  const [desplazado, setDesplazado] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const alDesplazar = () => setDesplazado(window.scrollY > 8);
-    alDesplazar();
-    window.addEventListener("scroll", alDesplazar, { passive: true });
-    return () => window.removeEventListener("scroll", alDesplazar);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <header
       className={cn(
         "sticky top-0 z-50 border-b transition-colors duration-300",
-        desplazado || abierto ? "border-border bg-background/95" : "border-transparent",
+        scrolled || open ? "border-border bg-background/95" : "border-transparent",
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -37,13 +37,13 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-          {ENLACES.map((enlace) => (
+          {LINKS.map((link) => (
             <a
-              key={enlace.href}
-              href={enlace.href}
+              key={link.href}
+              href={link.href}
               className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground"
             >
-              {enlace.etiqueta}
+              {link.label}
             </a>
           ))}
           <a
@@ -71,24 +71,24 @@ export function Navbar() {
         <button
           type="button"
           className="grid h-9 w-9 place-items-center rounded-md text-muted hover:text-foreground md:hidden"
-          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={abierto}
-          onClick={() => setAbierto((a) => !a)}
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={open}
+          onClick={() => setOpen((a) => !a)}
         >
-          {abierto ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {abierto && (
+      {open && (
         <nav className="border-t border-border px-4 pb-4 pt-2 md:hidden" aria-label="Principal">
-          {ENLACES.map((enlace) => (
+          {LINKS.map((link) => (
             <a
-              key={enlace.href}
-              href={enlace.href}
-              onClick={() => setAbierto(false)}
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
               className="block rounded-md px-2 py-2.5 text-sm text-muted hover:text-foreground"
             >
-              {enlace.etiqueta}
+              {link.label}
             </a>
           ))}
           <div className="mt-3 grid grid-cols-2 gap-2">

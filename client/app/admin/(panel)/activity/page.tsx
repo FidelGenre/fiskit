@@ -5,40 +5,40 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { adminJson, mensajeErrorAdmin } from "@/lib/admin";
+import { adminJson, adminErrorMessage } from "@/lib/admin";
 import type { AdminActivity } from "@/lib/types";
-import { formatearFechaHora } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Actividad" };
 
-const ACCIONES = {
-  login: { etiqueta: "Ingreso", tono: "neutral" },
-  suspend_company: { etiqueta: "Suspendió", tono: "critical" },
-  reactivate_company: { etiqueta: "Reactivó", tono: "good" },
+const ACTIONS = {
+  login: { label: "Ingreso", tone: "neutral" },
+  suspend_company: { label: "Suspendió", tone: "critical" },
+  reactivate_company: { label: "Reactivó", tone: "good" },
 } as const;
 
 export default function AdminActivityPage() {
   return (
     <>
       <PageHeader
-        titulo="Actividad"
-        descripcion="Qué hizo cada admin y cuándo. Este registro no se puede editar ni borrar."
+        title="Actividad"
+        description="Qué hizo cada admin y cuándo. Este registro no se puede editar ni borrar."
       />
       <Suspense fallback={<Skeleton className="h-96" />}>
-        <Acciones />
+        <Actions />
       </Suspense>
     </>
   );
 }
 
-async function Acciones() {
-  let acciones: AdminActivity[];
+async function Actions() {
+  let actions: AdminActivity[];
   try {
-    acciones = await adminJson<AdminActivity[]>("activity");
+    actions = await adminJson<AdminActivity[]>("activity");
   } catch (e) {
-    return <ErrorCard mensaje={mensajeErrorAdmin(e)} />;
+    return <ErrorCard message={adminErrorMessage(e)} />;
   }
-  if (acciones.length === 0) {
+  if (actions.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-2 px-6 py-16 text-center">
         <History className="h-5 w-5 text-subtle" aria-hidden />
@@ -60,19 +60,19 @@ async function Acciones() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {acciones.map((accion) => {
-              const tipo = ACCIONES[accion.action] ?? { etiqueta: accion.action, tono: "neutral" as const };
+            {actions.map((action) => {
+              const contentType = ACTIONS[action.action] ?? { label: action.action, tone: "neutral" as const };
               return (
-                <tr key={accion.id} className="transition-colors hover:bg-surface-raised/60">
+                <tr key={action.id} className="transition-colors hover:bg-surface-raised/60">
                   <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">
-                    {formatearFechaHora(accion.created_at)}
+                    {formatDateTime(action.created_at)}
                   </td>
-                  <td className="px-5 py-3 text-muted">{accion.admin_email}</td>
+                  <td className="px-5 py-3 text-muted">{action.admin_email}</td>
                   <td className="px-5 py-3">
-                    <Badge tone={tipo.tono}>{tipo.etiqueta}</Badge>
+                    <Badge tone={contentType.tone}>{contentType.label}</Badge>
                   </td>
-                  <td className="px-5 py-3">{accion.company_name ?? "—"}</td>
-                  <td className="max-w-[320px] px-5 py-3 text-muted">{accion.details ?? "—"}</td>
+                  <td className="px-5 py-3">{action.company_name ?? "—"}</td>
+                  <td className="max-w-[320px] px-5 py-3 text-muted">{action.details ?? "—"}</td>
                 </tr>
               );
             })}

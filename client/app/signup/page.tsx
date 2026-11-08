@@ -7,8 +7,8 @@ export const metadata = { title: "Crear cuenta" };
 export default function SignupPage() {
   return (
     <AuthShell
-      titulo="Creá tu cuenta"
-      descripcion="Empezá a facturar en homologación en minutos, sin tarjeta."
+      title="Creá tu cuenta"
+      description="Empezá a facturar en homologación en minutos, sin tarjeta."
       pie={
         <>
           ¿Ya tenés cuenta?{" "}

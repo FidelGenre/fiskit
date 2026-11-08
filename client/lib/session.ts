@@ -1,45 +1,42 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { COOKIE_SESION, COOKIE_SESION_ADMIN } from "./session-cookie";
+import { SESSION_COOKIE, ADMIN_SESSION_COOKIE } from "./session-cookie";
 
 /**
- * La sesión es un token opaco que emite el backend. Vive en una cookie httpOnly: el JavaScript del
- * navegador no puede leerla, y SameSite=Lax evita que otro sitio la use en un POST.
- *
  * The session is an opaque token issued by the backend, stored in an httpOnly cookie: browser
  * JavaScript cannot read it, and SameSite=Lax stops other sites from using it in a POST.
  */
-export async function tokenSesion(): Promise<string | undefined> {
-  return (await cookies()).get(COOKIE_SESION)?.value;
+export async function sessionToken(): Promise<string | undefined> {
+  return (await cookies()).get(SESSION_COOKIE)?.value;
 }
 
-export async function guardarSesion(token: string, expira: string) {
-  await guardar(COOKIE_SESION, token, expira);
+export async function saveSession(token: string, expires: string) {
+  await save(SESSION_COOKIE, token, expires);
 }
 
-export async function borrarSesion() {
-  (await cookies()).delete(COOKIE_SESION);
+export async function deleteSession() {
+  (await cookies()).delete(SESSION_COOKIE);
 }
 
-/** Sesión del panel de admin. / Admin panel session. */
-export async function tokenSesionAdmin(): Promise<string | undefined> {
-  return (await cookies()).get(COOKIE_SESION_ADMIN)?.value;
+/** Admin panel session. */
+export async function adminSessionToken(): Promise<string | undefined> {
+  return (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
 }
 
-export async function guardarSesionAdmin(token: string, expira: string) {
-  await guardar(COOKIE_SESION_ADMIN, token, expira);
+export async function saveAdminSession(token: string, expires: string) {
+  await save(ADMIN_SESSION_COOKIE, token, expires);
 }
 
-export async function borrarSesionAdmin() {
-  (await cookies()).delete(COOKIE_SESION_ADMIN);
+export async function deleteAdminSession() {
+  (await cookies()).delete(ADMIN_SESSION_COOKIE);
 }
 
-async function guardar(nombre: string, token: string, expira: string) {
-  (await cookies()).set(nombre, token, {
+async function save(name: string, token: string, expires: string) {
+  (await cookies()).set(name, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: new Date(expira),
+    expires: new Date(expires),
   });
 }

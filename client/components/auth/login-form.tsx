@@ -2,31 +2,31 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { iniciarSesion } from "@/app/auth-actions";
-import { Aviso } from "@/components/auth/auth-shell";
+import { startSession } from "@/app/auth-actions";
+import { Notice } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
 export function LoginForm({
-  destino,
-  sesionVencida,
-  contraseniaCambiada,
+  destination,
+  sessionExpired,
+  passwordChanged,
 }: {
-  destino?: string;
-  sesionVencida: boolean;
-  contraseniaCambiada: boolean;
+  destination?: string;
+  sessionExpired: boolean;
+  passwordChanged: boolean;
 }) {
-  const [estado, accion, enviando] = useActionState(iniciarSesion, undefined);
+  const [status, action, sending] = useActionState(startSession, undefined);
 
   return (
-    <form action={accion} className="flex flex-col gap-4">
-      <input type="hidden" name="next" value={destino ?? ""} />
-      {estado ? (
-        <Aviso tono="error">{estado.error}</Aviso>
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="next" value={destination ?? ""} />
+      {status ? (
+        <Notice tone="error">{status.error}</Notice>
       ) : (
         <>
-          {sesionVencida && <Aviso tono="info">Tu sesión venció. Ingresá de nuevo para continuar.</Aviso>}
-          {contraseniaCambiada && <Aviso tono="info">Listo, ya podés ingresar con tu contraseña nueva.</Aviso>}
+          {sessionExpired && <Notice tone="info">Tu sesión venció. Ingresá de nuevo para continuar.</Notice>}
+          {passwordChanged && <Notice tone="info">Listo, ya podés ingresar con tu contraseña nueva.</Notice>}
         </>
       )}
       <div className="flex flex-col gap-1.5">
@@ -38,7 +38,7 @@ export function LoginForm({
           autoComplete="email"
           required
           autoFocus
-          defaultValue={estado?.valores.email}
+          defaultValue={status?.values.email}
         />
       </div>
       <div className="flex flex-col gap-1.5">
@@ -50,8 +50,8 @@ export function LoginForm({
         </div>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
-      <Button type="submit" disabled={enviando} className="mt-2 justify-center">
-        {enviando ? "Ingresando…" : "Ingresar"}
+      <Button type="submit" disabled={sending} className="mt-2 justify-center">
+        {sending ? "Ingresando…" : "Ingresar"}
       </Button>
     </form>
   );

@@ -9,8 +9,8 @@ export const metadata = { title: "Ingresar" };
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthShell
-      titulo="Ingresá a tu cuenta"
-      descripcion="Gestioná tus API keys, certificados y facturas."
+      title="Ingresá a tu cuenta"
+      description="Gestioná tus API keys, certificados y facturas."
       pie={
         <>
           ¿No tenés cuenta?{" "}
@@ -20,21 +20,21 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </>
       }
     >
-      {/* Los parámetros de la URL son datos de la petición: van dentro de Suspense */}
+      {/* URL parameters are request data: they go inside Suspense */}
       <Suspense fallback={<Skeleton className="h-52" />}>
-        <Formulario searchParams={searchParams} />
+        <Form searchParams={searchParams} />
       </Suspense>
     </AuthShell>
   );
 }
 
-async function Formulario({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+async function Form({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const { next, expired, reset } = await searchParams;
   return (
     <LoginForm
-      destino={typeof next === "string" ? next : undefined}
-      sesionVencida={expired === "1"}
-      contraseniaCambiada={reset === "1"}
+      destination={typeof next === "string" ? next : undefined}
+      sessionExpired={expired === "1"}
+      passwordChanged={reset === "1"}
     />
   );
 }

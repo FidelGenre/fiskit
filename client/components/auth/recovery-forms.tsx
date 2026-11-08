@@ -2,24 +2,24 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { pedirRestablecimiento, restablecerContrasenia } from "@/app/auth-actions";
-import { Aviso } from "@/components/auth/auth-shell";
+import { requestReset, resetPassword } from "@/app/auth-actions";
+import { Notice } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
-const CONTRASENIA_MINIMA = 10;
+const MIN_PASSWORD = 10;
 
-/** Pide el enlace para elegir otra contraseña. / Requests the password-reset link. */
+/** Requests the password-reset link. */
 export function ForgotPasswordForm() {
-  const [estado, accion, enviando] = useActionState(pedirRestablecimiento, undefined);
+  const [status, action, sending] = useActionState(requestReset, undefined);
 
-  if (estado?.ok) {
+  if (status?.ok) {
     return (
       <div className="flex flex-col gap-4">
-        <Aviso tono="info">
+        <Notice tone="info">
           Si el email tiene una cuenta, te mandamos un enlace para elegir una contraseña nueva. Vence en 1 hora.
           Revisá también la carpeta de spam.
-        </Aviso>
+        </Notice>
         <Link href="/login" className="text-center text-[13px] text-foreground underline-offset-4 hover:underline">
           Volver a ingresar
         </Link>
@@ -28,36 +28,36 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form action={accion} className="flex flex-col gap-4">
-      {estado?.error && <Aviso tono="error">{estado.error}</Aviso>}
+    <form action={action} className="flex flex-col gap-4">
+      {status?.error && <Notice tone="error">{status.error}</Notice>}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Email de tu cuenta</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required autoFocus />
       </div>
-      <Button type="submit" disabled={enviando} className="mt-2 justify-center">
-        {enviando ? "Enviando…" : "Mandame el enlace"}
+      <Button type="submit" disabled={sending} className="mt-2 justify-center">
+        {sending ? "Enviando…" : "Mandame el enlace"}
       </Button>
     </form>
   );
 }
 
-/** Elige la contraseña nueva con el token del enlace. / Sets the new password with the link's token. */
+/** Sets the new password with the link's token. */
 export function ResetPasswordForm({ token }: { token: string }) {
-  const [estado, accion, enviando] = useActionState(restablecerContrasenia, undefined);
-  const enlaceInvalido = estado?.campo === "token";
+  const [status, action, sending] = useActionState(resetPassword, undefined);
+  const invalidLink = status?.field === "token";
 
   return (
-    <form action={accion} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="token" value={token} />
-      {estado?.error && (
-        <Aviso tono="error">
-          {estado.error}{" "}
-          {enlaceInvalido && (
+      {status?.error && (
+        <Notice tone="error">
+          {status.error}{" "}
+          {invalidLink && (
             <Link href="/forgot-password" className="underline underline-offset-4">
               Pedir otro enlace
             </Link>
           )}
-        </Aviso>
+        </Notice>
       )}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Contraseña nueva</Label>
@@ -67,18 +67,18 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           autoComplete="new-password"
           required
-          minLength={CONTRASENIA_MINIMA}
+          minLength={MIN_PASSWORD}
           maxLength={128}
           autoFocus
-          aria-invalid={estado?.campo === "password" ? true : undefined}
+          aria-invalid={status?.field === "password" ? true : undefined}
           aria-describedby="ayuda-password"
         />
         <p id="ayuda-password" className="text-[12px] text-subtle">
-          Al menos {CONTRASENIA_MINIMA} caracteres. Al cambiarla se cierran todas tus sesiones abiertas.
+          Al menos {MIN_PASSWORD} caracteres. Al cambiarla se cierran todas tus sesiones abiertas.
         </p>
       </div>
-      <Button type="submit" disabled={enviando} className="mt-2 justify-center">
-        {enviando ? "Guardando…" : "Guardar contraseña"}
+      <Button type="submit" disabled={sending} className="mt-2 justify-center">
+        {sending ? "Guardando…" : "Guardar contraseña"}
       </Button>
     </form>
   );

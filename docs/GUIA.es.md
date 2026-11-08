@@ -6,7 +6,7 @@ Esta guía explica qué es el producto, qué construimos hasta ahora, cómo est�
 cómo funciona cada parte. Sirve tanto para entender el estado del proyecto como para que una persona
 nueva pueda empezar a trabajar en él.
 
-El producto se llama **Fiskit** (fiscal + kit). En el código se usan a propósito nombres genéricos (`facturacion`,
+El producto se llama **Fiskit** (fiscal + kit). En el código se usan a propósito nombres genéricos (`invoicing`,
 `app`) y el nombre visible se define en un solo lugar (ver [Nombre del producto](#nombre-del-producto)).
 
 ---
@@ -63,24 +63,26 @@ quedó para la etapa final de testing.
 
 ### Servidor: Clean Architecture
 
-El código del servidor está en `server/src/main/java/com/facturacion/` y se divide en cuatro capas.
+El código del servidor está en `server/src/main/java/com/invoicing/` y se divide en cuatro capas.
 **Las dependencias solo apuntan hacia adentro**: la infraestructura y la presentación conocen a la
 aplicación, la aplicación conoce al dominio, y el dominio no conoce a nadie. Un test con ArchUnit
-(`ArquitecturaTest`) hace fallar el build si alguien rompe esta regla.
+(`ArchitectureTest`) hace fallar el build si alguien rompe esta regla.
 
 | Capa | Carpeta | Qué contiene | Ejemplos |
 |---|---|---|---|
-| Dominio | `domain/` | Reglas del negocio en Java puro, sin frameworks | `DatosFactura` (valida importes, IVA, CUIT), `TicketAcceso` |
-| Aplicación | `application/` | Casos de uso y los puertos (interfaces) que necesitan | `EmitirFacturaService`, `FacturacionAutoridadPort` |
-| Infraestructura | `infrastructure/` | Implementaciones de los puertos: base de datos, SOAP, cifrado | `WsfeSoapClient`, `FacturaJdbcRepository`, `LocalKeyWrapper` |
+| Dominio | `domain/` | Reglas del negocio en Java puro, sin frameworks | `InvoiceData` (valida importes, IVA, CUIT), `AccessTicket` |
+| Aplicación | `application/` | Casos de uso y los puertos (interfaces) que necesitan | `IssueInvoiceService`, `AuthorityInvoicingPort` |
+| Infraestructura | `infrastructure/` | Implementaciones de los puertos: base de datos, SOAP, cifrado | `WsfeSoapClient`, `InvoiceJdbcRepository`, `LocalKeyWrapper` |
 | Presentación | `presentation/` | Entrada HTTP: controladores, DTO JSON, seguridad, errores | `InvoiceController`, `ApiKeyAuthenticationFilter` |
 
 **Por qué así:** si mañana cambia la autoridad fiscal, la base de datos o el framework web, se
 reemplaza un adaptador de infraestructura sin tocar las reglas del negocio. Y la lógica importante
 se puede probar sin levantar nada.
 
-Convención de nombres: el dominio y la aplicación usan **español** (el lenguaje del negocio); la API
-pública y la base de datos usan **inglés** en snake_case, como las APIs internacionales.
+Convención de nombres: todo el código (clases, métodos, variables, comentarios, tests y logs) está en **inglés**.
+La API pública y la base de datos usan inglés en snake_case, como las APIs internacionales. Lo que ve el usuario
+final queda en español: las pantallas del panel, los emails y los mensajes de error de la API. Los roles de la
+base (`facturacion_app`, `facturacion_owner`) conservan su nombre porque están en migraciones ya aplicadas.
 
 ### Cliente: Next.js
 
@@ -283,7 +285,7 @@ Página `/dashboard/connect`, una por ambiente (el que está elegido arriba en e
 5. **Punto de venta por defecto** (`authority_settings`): si una factura llega sin `point_of_sale`,
    se usa este.
 
-Todo lo de ARCA sigue detrás de los puertos `AutenticacionAutoridadPort` y `FacturacionAutoridadPort`.
+Todo lo de ARCA sigue detrás de los puertos `AuthorityAuthenticationPort` y `AuthorityInvoicingPort`.
 
 ---
 
@@ -423,7 +425,7 @@ en el log del backend.
 
 ### Nombre del producto
 
-El nombre visible está en dos lugares: `client/lib/marca.ts` (`NOMBRE_PRODUCTO`) y
+El nombre visible está en dos lugares: `client/lib/brand.ts` (`PRODUCT_NAME`) y
 `app.product-name` en `server/src/main/resources/application.yml`. Cambiar esas dos líneas actualiza
 el logo, la landing, los títulos y la documentación OpenAPI.
 

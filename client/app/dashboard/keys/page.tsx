@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { KeysManager } from "@/components/dashboard/keys-manager";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { backendJson, mensajeError } from "@/lib/backend";
+import { backendJson, errorMessage } from "@/lib/backend";
 import type { ApiKey } from "@/lib/types";
 
 export const metadata = { title: "API Keys" };
@@ -12,8 +12,8 @@ export default function KeysPage() {
   return (
     <>
       <PageHeader
-        titulo="API Keys"
-        descripcion="Autenticá tus peticiones con Authorization: Bearer sk_.... Cada clave pertenece a un ambiente."
+        title="API Keys"
+        description="Autenticá tus peticiones con Authorization: Bearer sk_.... Cada clave pertenece a un ambiente."
       />
       <Suspense
         fallback={
@@ -23,18 +23,18 @@ export default function KeysPage() {
           </div>
         }
       >
-        <Claves />
+        <Keys />
       </Suspense>
     </>
   );
 }
 
-async function Claves() {
-  let claves: ApiKey[];
+async function Keys() {
+  let keys: ApiKey[];
   try {
-    claves = await backendJson<ApiKey[]>("api-keys");
+    keys = await backendJson<ApiKey[]>("api-keys");
   } catch (e) {
-    return <ErrorCard mensaje={mensajeError(e)} />;
+    return <ErrorCard message={errorMessage(e)} />;
   }
-  return <KeysManager inicial={claves} />;
+  return <KeysManager initial={keys} />;
 }
