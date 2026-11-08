@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Locale } from "@/lib/i18n/locales";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -10,7 +11,10 @@ export function cn(...inputs: ClassValue[]) {
  * "p. m.") can return different strings in Node and in the browser, which breaks React hydration.
  * The numeric parts are stable, so the text is built by hand.
  */
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MONTHS: Record<Locale, string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+};
 const PARTS = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Argentina/Buenos_Aires",
   year: "numeric",
@@ -22,35 +26,46 @@ const PARTS = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 
-function parts(iso: string) {
+function parts(iso: string, locale: Locale) {
   const values = Object.fromEntries(PARTS.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
   const two = (v: string) => v.padStart(2, "0");
   return {
     day: two(values.day),
-    month: MONTHS[Number(values.month) - 1],
+    month: MONTHS[locale][Number(values.month) - 1],
     year: values.year,
     hour: `${two(values.hour)}:${two(values.minute)}:${two(values.second)}`,
   };
 }
 
-export function formatDate(iso: string | null | undefined) {
+/** Nov 8, 2026 in English; 08 nov 2026 in Spanish. */
+export function formatDate(iso: string | null | undefined, locale: Locale) {
   if (!iso) return "—";
-  const { day, month, year } = parts(iso);
-  return `${day} ${month} ${year}`;
+  const { day, month, year } = parts(iso, locale);
+  return locale === "en" ? `${month} ${Number(day)}, ${year}` : `${day} ${month} ${year}`;
 }
 
-export function formatDateTime(iso: string | null | undefined) {
+export function formatDateTime(iso: string | null | undefined, locale: Locale) {
   if (!iso) return "—";
-  const { day, month, hour } = parts(iso);
-  return `${day} ${month}, ${hour}`;
+  const { day, month, hour } = parts(iso, locale);
+  return locale === "en" ? `${month} ${Number(day)}, ${hour}` : `${day} ${month}, ${hour}`;
 }
 
-/** 1.284 / 12,9 k: compact for large numbers, exact for small ones. No Intl, for the same reason as dates. */
-export function formatNumber(value: number) {
+/**
+ * Compact for large numbers, exact for small ones: 1,284 / 12.9k in English, 1.284 / 12,9 k in Spanish.
+ * No Intl, for the same reason as dates.
+ */
+export function formatNumber(value: number, locale: Locale) {
+  const [thousands, decimal, gap] = locale === "en" ? [",", ".", ""] : [".", ",", " "];
   const absolute = Math.abs(value);
-  if (absolute >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(".", ",")} M`;
-  if (absolute >= 10_000) return `${(value / 1_000).toFixed(1).replace(".", ",")} k`;
-  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  if (absolute >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(".", decimal)}${gap}M`;
+  if (absolute >= 10_000) return `${(value / 1_000).toFixed(1).replace(".", decimal)}${gap}k`;
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+}
+
+/** One decimal with the language's decimal separator: 97.5 / 97,5. */
+export function formatDecimal(value: number, locale: Locale) {
+  const text = value.toFixed(1);
+  return locale === "en" ? text : text.replace(".", ",");
 }
 
 export function formatCuit(cuit: string) {
@@ -68,7 +83,7 @@ export function isValidCuit(cuit: string) {
   return check !== 10 && check === Number(digits[10]);
 }
 
-/** Up to two initials for an avatar: "Empresa Demo S.A." → "ED". */
+/** Up to two initials for an avatar: "Demo Company Inc." → "DC". */
 export function initials(name: string) {
   const letters = name
     .split(/\s+/)

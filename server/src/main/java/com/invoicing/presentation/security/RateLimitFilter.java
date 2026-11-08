@@ -1,5 +1,6 @@
 package com.invoicing.presentation.security;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.port.in.RateLimitUseCase;
 import com.invoicing.application.port.in.RateLimitUseCase.Usage;
 import com.invoicing.presentation.rest.error.ApiErrors;
@@ -47,7 +48,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (!usage.allowed()) {
             response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(seconds));
             errors.write(request, response, HttpStatus.TOO_MANY_REQUESTS, ApiErrors.RATE_LIMIT, "rate_limited",
-                    "Superaste el límite de " + usage.limit() + " pedidos. Reintentá en " + seconds + " segundos.");
+                    Message.of("rateLimit.window", usage.limit(), seconds));
             return;
         }
         chain.doFilter(request, response);

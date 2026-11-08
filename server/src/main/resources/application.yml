@@ -2,9 +2,9 @@ spring:
   application:
     name: invoicing-api
   datasource:
-    # Application user: member of facturacion_app, without BYPASSRLS
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/facturacion}
-    username: ${DB_USERNAME:facturacion_login}
+    # Application user: member of invoicing_app, without BYPASSRLS
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/invoicing}
+    username: ${DB_USERNAME:invoicing_login}
     password: ${DB_PASSWORD:}
     hikari:
       # Each in-flight issue uses up to 2 connections (one holds the numbering lock). The pool
@@ -14,7 +14,7 @@ spring:
       connection-timeout: 5000
   flyway:
     # Flyway uses the role that owns the tables, different from the application's
-    user: ${DB_MIGRATION_USERNAME:facturacion_owner}
+    user: ${DB_MIGRATION_USERNAME:invoicing_owner}
     password: ${DB_MIGRATION_PASSWORD:}
   threads:
     virtual:

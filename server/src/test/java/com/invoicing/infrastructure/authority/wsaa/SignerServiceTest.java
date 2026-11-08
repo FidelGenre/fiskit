@@ -64,7 +64,7 @@ class SignerServiceTest {
     void rejectsAKeyFromAnotherCertificate() {
         byte[] otherKey = TestCredentials.valid().pkcs8KeyPem();
 
-        assertInvalidCredential(CREDENTIALS.certificatePem(), otherKey, "no corresponde al certificado");
+        assertInvalidCredential(CREDENTIALS.certificatePem(), otherKey, "does not match the certificate");
     }
 
     @Test
@@ -72,15 +72,15 @@ class SignerServiceTest {
         TestCredentials expired = TestCredentials.withValidity(
                 Instant.now().minus(Duration.ofDays(30)), Instant.now().minus(Duration.ofDays(1)));
 
-        assertInvalidCredential(expired.certificatePem(), expired.pkcs8KeyPem(), "venció");
+        assertInvalidCredential(expired.certificatePem(), expired.pkcs8KeyPem(), "expired");
     }
 
     @Test
     void rejectsNonPemFiles() {
         byte[] garbage = "no es un pem".getBytes(StandardCharsets.UTF_8);
 
-        assertInvalidCredential(garbage, CREDENTIALS.pkcs8KeyPem(), "certificado");
-        assertInvalidCredential(CREDENTIALS.certificatePem(), garbage, "clave privada");
+        assertInvalidCredential(garbage, CREDENTIALS.pkcs8KeyPem(), "certificate");
+        assertInvalidCredential(CREDENTIALS.certificatePem(), garbage, "private key");
     }
 
     @Test

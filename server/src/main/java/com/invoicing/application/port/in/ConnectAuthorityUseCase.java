@@ -1,5 +1,6 @@
 package com.invoicing.application.port.in;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.out.AuthorityInvoicingPort.AuthorityPointOfSale;
 import com.invoicing.application.port.out.CertificateRequestRepository.PendingRequest;
@@ -50,7 +51,7 @@ public interface ConnectAuthorityUseCase {
      * @param key certificate, authentication or invoicing
      * @param authorityCode error code reported by the tax authority, if any
      */
-    record ConnectionStep(String key, StepStatus status, String detail, String authorityCode) {
+    record ConnectionStep(String key, StepStatus status, Message detail, String authorityCode) {
     }
 
     record ConnectionResult(boolean successful, List<ConnectionStep> steps, List<AuthorityPointOfSale> pointsOfSale) {

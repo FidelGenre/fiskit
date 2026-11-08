@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -107,7 +108,7 @@ class ManageCredentialsServiceTest {
         byte[] generated = "generated".getBytes();
         when(requests.pendingKey(any(), any(), anyLong(), any())).thenReturn(Optional.of(generated));
         when(validator.validate(PEM, generated))
-                .thenThrow(new InvalidDataException("private_key", "La clave privada no corresponde al certificado"));
+                .thenThrow(new InvalidDataException("private_key", Message.of("pem.key.mismatch")));
 
         assertField(() -> service.register(SESSION,
                 new RegisterCredentialCommand(Environment.TEST, "20111111112", PEM, null)), "certificate");

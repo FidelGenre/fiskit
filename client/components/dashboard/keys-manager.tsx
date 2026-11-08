@@ -8,23 +8,22 @@ import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/dashboard/copy-button";
 import type { ApiError, ApiKey, Environment } from "@/lib/types";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
+import { useMessages } from "@/components/i18n/i18n-provider";
 
-const SECTIONS: { environment: Environment; title: string; description: string }[] = [
-  { environment: "test", title: "Claves de test", description: "Emiten contra la homologación de ARCA. Sin validez fiscal." },
-  { environment: "live", title: "Claves de producción", description: "Emiten comprobantes reales con CAE válido." },
-];
+const ENVIRONMENTS: Environment[] = ["test", "live"];
 
 export function KeysManager({ initial }: { initial: ApiKey[] }) {
   const [keys, setKeys] = useState<ApiKey[]>(initial);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState<Environment | null>(null);
   const [newKey, setNewKey] = useState<ApiKey | null>(null);
+  const { t } = useMessages();
 
   /** Called only after an action: the server does the initial load. */
   async function load() {
     const response = await fetch("/api/internal/api-keys");
     if (!response.ok) {
-      setError(((await response.json()) as ApiError).error?.message ?? "No se pudieron cargar las claves");
+      setError(((await response.json()) as ApiError).error?.message ?? t.keys.loadError);
       return;
     }
     setError(null);
@@ -37,7 +36,8 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
       const response = await fetch("/api/internal/api-keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ environment: environment }),
+        // The name is sent so the default one is in the person's language
+        body: JSON.stringify({ environment: environment, name: t.keys.defaultName(environment === "live") }),
       });
       const body = await response.json();
       if (!response.ok) {
@@ -64,7 +64,8 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
           {error}
         </p>
       )}
-      {SECTIONS.map(({ environment, title, description }) => {
+      {ENVIRONMENTS.map((environment) => {
+        const { title, description } = t.keys.sections[environment];
         const ofEnvironment = keys.filter((k) => k.environment === environment);
         return (
           <Card key={environment}>
@@ -72,13 +73,13 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-medium">{title}</h2>
-                  <Badge tone={environment === "test" ? "warning" : "good"}>{environment === "test" ? "Test" : "Producción"}</Badge>
+                  <Badge tone={environment === "test" ? "warning" : "good"}>{environment === "test" ? t.common.test : t.common.production}</Badge>
                 </div>
                 <p className="mt-1 text-[13px] text-muted">{description}</p>
               </div>
               <Button variant="secondary" size="sm" onClick={() => create(environment)} disabled={creating !== null}>
                 {creating === environment ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                Crear clave
+                {t.keys.create}
               </Button>
             </div>
 
@@ -87,7 +88,7 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
             {ofEnvironment.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
                 <KeyRound className="h-5 w-5 text-subtle" aria-hidden />
-                <p className="text-sm text-muted">Todavía no hay claves de {environment === "test" ? "test" : "producción"}.</p>
+                <p className="text-sm text-muted">{t.keys.empty(environment === "live")}</p>
               </div>
             ) : (
               <ul className="divide-y divide-border">
@@ -106,6 +107,7 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
 /** The only time the secret is visible: hidden by default, with reveal and copy. */
 function NewSecret({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => void }) {
   const [visible, setVisible] = useState(false);
+  const { t } = useMessages();
   const secret = apiKey.secret ?? "";
   const hidden = `${secret.slice(0, 8)}${"•".repeat(Math.max(secret.length - 8, 0))}`;
   return (
@@ -113,9 +115,9 @@ function NewSecret({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => void })
       <div className="flex items-start gap-2.5">
         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">Copiá tu clave ahora</p>
+          <p className="text-sm font-medium">{t.keys.copyNow}</p>
           <p className="mt-0.5 text-[13px] text-muted">
-            Por seguridad guardamos solo su hash: no la vamos a poder mostrar de nuevo.
+            {t.keys.copyNowHelp}
           </p>
           <div className="mt-3 flex items-center gap-1 rounded-md border border-border bg-background py-1 pl-3 pr-1">
             <code className="min-w-0 flex-1 truncate font-mono text-[13px]" aria-label="API key">
@@ -124,16 +126,16 @@ function NewSecret({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => void })
             <Button
               variant="ghost"
               size="icon"
-              aria-label={visible ? "Ocultar clave" : "Revelar clave"}
-              title={visible ? "Ocultar" : "Revelar"}
+              aria-label={visible ? t.keys.hideKey : t.keys.revealKey}
+              title={visible ? t.keys.hide : t.keys.reveal}
               onClick={() => setVisible((v) => !v)}
             >
               {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <CopyButton value={secret} label="Copiar clave" />
+            <CopyButton value={secret} label={t.keys.copyKey} />
           </div>
           <Button variant="ghost" size="sm" className="mt-2 -ml-3" onClick={onClose}>
-            Ya la guardé
+            {t.keys.saved}
           </Button>
         </div>
       </div>
@@ -143,6 +145,7 @@ function NewSecret({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => void })
 
 function KeyRow({ apiKey, onRevoke }: { apiKey: ApiKey; onRevoke: () => void }) {
   const [confirming, setConfirming] = useState(false);
+  const { locale, t } = useMessages();
   const revoked = apiKey.revoked_at !== null;
 
   useEffect(() => {
@@ -156,14 +159,15 @@ function KeyRow({ apiKey, onRevoke }: { apiKey: ApiKey; onRevoke: () => void }) 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">{apiKey.name}</p>
-          {revoked ? <Badge tone="critical">Revocada</Badge> : <Badge tone="good">Activa</Badge>}
+          {revoked ? <Badge tone="critical">{t.keys.revoked}</Badge> : <Badge tone="good">{t.keys.active}</Badge>}
         </div>
         <p className="mt-1.5 font-mono text-[13px] text-muted">
           {apiKey.prefix}
           <span className="text-subtle">{"•".repeat(16)}</span>
         </p>
         <p className="mt-1 text-xs text-subtle">
-          Creada {formatDate(apiKey.created_at)} · Último uso {apiKey.last_used_at ? formatDateTime(apiKey.last_used_at) : "nunca"}
+          {t.keys.created(formatDate(apiKey.created_at, locale))} ·{" "}
+          {t.keys.lastUsed(apiKey.last_used_at ? formatDateTime(apiKey.last_used_at, locale) : t.common.never)}
         </p>
       </div>
       {!revoked && (
@@ -172,7 +176,7 @@ function KeyRow({ apiKey, onRevoke }: { apiKey: ApiKey; onRevoke: () => void }) 
           size="sm"
           onClick={() => (confirming ? onRevoke() : setConfirming(true))}
         >
-          {confirming ? "Confirmar revocación" : "Revocar"}
+          {confirming ? t.keys.confirmRevoke : t.keys.revoke}
         </Button>
       )}
     </li>

@@ -68,7 +68,7 @@ public class CertificateValidatorAdapter implements CertificateValidatorPort {
         try {
             return step.get();
         } catch (AuthorityAuthenticationException e) {
-            throw new InvalidDataException(field, e.getMessage());
+            throw new InvalidDataException(field, e.text());
         }
     }
 }

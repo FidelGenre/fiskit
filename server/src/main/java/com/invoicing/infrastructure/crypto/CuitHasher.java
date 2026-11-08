@@ -19,7 +19,7 @@ public class CuitHasher {
     public CuitHasher(CryptoProperties properties) {
         byte[] bytes = Base64.getDecoder().decode(properties.cuitHmacKeyBase64());
         if (bytes.length < 32) {
-            throw new IllegalStateException("app.crypto.cuit-hmac-key-base64 debe tener al menos 256 bits");
+            throw new IllegalStateException("app.crypto.cuit-hmac-key-base64 must be at least 256 bits");
         }
         this.key = new SecretKeySpec(bytes, "HmacSHA256");
     }

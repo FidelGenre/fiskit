@@ -1,8 +1,10 @@
 package com.invoicing.application.port.in;
 
-public class ResourceNotFoundException extends RuntimeException {
+import com.invoicing.domain.message.LocalizedException;
+import com.invoicing.domain.message.Message;
+public class ResourceNotFoundException extends LocalizedException {
 
-    public ResourceNotFoundException(String message) {
+    public ResourceNotFoundException(Message message) {
         super(message);
     }
 }

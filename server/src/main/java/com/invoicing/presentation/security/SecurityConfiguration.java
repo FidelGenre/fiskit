@@ -1,5 +1,6 @@
 package com.invoicing.presentation.security;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.port.in.PlatformAdminUseCase;
 import com.invoicing.application.port.in.AuthenticateApiKeyUseCase;
 import com.invoicing.application.port.in.AuthenticateDashboardUseCase;
@@ -41,10 +42,10 @@ public class SecurityConfiguration {
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint((request, response, exception) -> errors.write(request, response,
                                 HttpStatus.UNAUTHORIZED, ApiErrors.AUTHENTICATION, "internal_auth_invalid",
-                                "Token interno inválido"))
+                                Message.of("auth.internalToken.invalid")))
                         .accessDeniedHandler((request, response, exception) -> errors.write(request, response,
                                 HttpStatus.UNAUTHORIZED, ApiErrors.AUTHENTICATION, "session_invalid",
-                                "La sesión no existe o venció. Iniciá sesión de nuevo.")))
+                                Message.of("auth.session.invalid"))))
                 .addFilterBefore(new InternalTokenFilter(authenticate, platform), AnonymousAuthenticationFilter.class);
         return http.build();
     }
@@ -66,12 +67,12 @@ public class SecurityConfiguration {
                             errors.write(request, response, HttpStatus.UNAUTHORIZED, ApiErrors.AUTHENTICATION,
                                     invalid ? "api_key_invalid" : "api_key_missing",
                                     invalid
-                                            ? "La API key no es válida, fue revocada o venció"
-                                            : "Falta la API key. Enviala en el header Authorization: Bearer sk_...");
+                                            ? Message.of("auth.apiKey.invalid")
+                                            : Message.of("auth.apiKey.missing"));
                         })
                         .accessDeniedHandler((request, response, exception) -> errors.write(request, response,
                                 HttpStatus.FORBIDDEN, ApiErrors.AUTHENTICATION, "forbidden",
-                                "La API key no tiene acceso a este recurso")))
+                                Message.of("auth.forbidden"))))
                 .addFilterBefore(new ApiKeyAuthenticationFilter(authenticate), AnonymousAuthenticationFilter.class);
         // After authentication: the limit is per company
         http.addFilterAfter(new RateLimitFilter(limit, errors), AnonymousAuthenticationFilter.class);

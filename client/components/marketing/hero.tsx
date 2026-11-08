@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import { getMessages } from "@/lib/i18n/server";
 
 const REQUEST = [
-  ["curl", " https://api.tu-dominio.com/v1/invoices \\"],
+  ["curl", " https://api.your-domain.com/v1/invoices \\"],
   ["  -H", ' "Authorization: Bearer sk_live_••••" \\'],
-  ["  -H", ' "Idempotency-Key: venta-8812" \\'],
+  ["  -H", ' "Idempotency-Key: sale-8812" \\'],
   ["  -d", " '{"],
 ] as const;
 
@@ -22,7 +23,9 @@ const BODY = `    "point_of_sale": 3,
     ]
   }'`;
 
-export function Hero() {
+export async function Hero() {
+  const { t } = await getMessages();
+  const h = t.marketing.hero;
   return (
     <section className="relative overflow-hidden">
       {/* Background glow and grid */}
@@ -32,31 +35,30 @@ export function Hero() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
-        <div className="animate-entrada mx-auto max-w-3xl text-center">
+        <div className="animate-enter mx-auto max-w-3xl text-center">
           <a
             href="#faq"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-xs text-muted backdrop-blur transition-colors hover:border-border-strong hover:text-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-good" aria-hidden />
-            Preparada para la RG 5616: condición de IVA del receptor
+            {h.badge}
             <ArrowRight className="h-3 w-3" aria-hidden />
           </a>
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-tight sm:text-6xl">
-            Facturación electrónica de ARCA en{" "}
+            {h.titleStart}
             <span className="bg-gradient-to-r from-foreground via-[#9ec5f4] to-accent bg-clip-text text-transparent">
-              una sola llamada
+              {h.titleHighlight}
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-base text-muted sm:text-lg">
-            Mandás JSON y recibís el CAE. Nosotros nos ocupamos del SOAP, la firma con tu certificado, los tickets de
-            WSAA, la numeración y las caídas de ARCA.
+            {h.subtitle}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/signup"
               className="group inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_8px_30px_rgb(57_135_229/0.25)] transition-all hover:bg-foreground/90 active:scale-[0.98]"
             >
-              Empezar gratis en homologación
+              {h.start}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <a
@@ -66,21 +68,21 @@ export function Hero() {
               className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-surface/60 px-5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:border-border-strong hover:bg-surface"
             >
               <BookOpen className="h-4 w-4 text-muted" aria-hidden />
-              Ver la referencia de la API
+              {h.reference}
             </a>
           </div>
         </div>
 
-        <CodeView />
+        <CodeView response={h.response} points={h.points} />
       </div>
     </section>
   );
 }
 
 /** Real request and response from the API contract (the values are examples). */
-function CodeView() {
+function CodeView({ response, points }: { response: string; points: string[] }) {
   return (
-    <div className="animate-entrada-lenta relative mx-auto mt-16 max-w-5xl">
+    <div className="animate-enter-slow relative mx-auto mt-16 max-w-5xl">
       <div className="absolute -inset-px -z-10 rounded-2xl bg-gradient-to-b from-border-strong to-transparent" aria-hidden />
       <div className="grid overflow-hidden rounded-2xl border border-border bg-surface/90 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] backdrop-blur lg:grid-cols-[1.35fr_1fr]">
         <div className="min-w-0 border-b border-border lg:border-b-0 lg:border-r">
@@ -104,7 +106,7 @@ function CodeView() {
         </div>
         <div className="min-w-0">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <span className="font-mono text-xs text-subtle">Respuesta</span>
+            <span className="font-mono text-xs text-subtle">{response}</span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-good/30 px-2 py-0.5 font-mono text-[11px] text-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-good" aria-hidden />
               200 OK · 812 ms
@@ -125,7 +127,7 @@ function CodeView() {
 }`}</code>
           </pre>
           <ul className="space-y-2 border-t border-border px-5 py-4 text-[13px] text-muted">
-            {["Número correlativo asignado por nosotros", "Reintentos seguros con Idempotency-Key", "Errores de ARCA en JSON, nunca SOAP"].map(
+            {points.map(
               (text) => (
                 <li key={text} className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-good" aria-hidden />

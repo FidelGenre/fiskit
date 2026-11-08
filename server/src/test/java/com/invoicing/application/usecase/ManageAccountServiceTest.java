@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import java.util.Locale;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -38,7 +39,7 @@ import org.junit.jupiter.api.Test;
 
 class ManageAccountServiceTest {
 
-    private static final String PASSWORD = "una-contraseña-larga";
+    private static final String PASSWORD = "a-long-password";
     private static final Duration SESSION_DURATION = Duration.ofDays(7);
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-11-08T12:00:00Z"));
@@ -58,7 +59,7 @@ class ManageAccountServiceTest {
     @Test
     void registersTheCompanyAndOpensASession() {
         StartedSession session = service.register(
-                new RegisterAccountCommand("  Acme S.A. ", "Ana", "  Ana@Acme.COM ", PASSWORD));
+                new RegisterAccountCommand("  Acme S.A. ", "Ana", "  Ana@Acme.COM ", PASSWORD, Locale.ENGLISH));
 
         assertThat(session.profile().company()).isEqualTo("Acme S.A.");
         assertThat(session.profile().email()).isEqualTo("ana@acme.com");
@@ -78,6 +79,18 @@ class ManageAccountServiceTest {
     }
 
     @Test
+    void emailsUseTheBrowserLanguageOfTheSignupAndThenOfTheLastLogin() {
+        StartedSession session = service.register(
+                new RegisterAccountCommand("Acme", "Ana", "ana@acme.com", PASSWORD, Locale.forLanguageTag("es-AR")));
+
+        assertThat(session.profile().locale()).isEqualTo(Locale.forLanguageTag("es"));
+        assertThat(outbox.sent.getLast().subject()).isEqualTo("Confirmá tu email en Fiskit");
+
+        service.startSession("ana@acme.com", PASSWORD, Locale.FRENCH);
+        assertThat(users.byEmail.get("ana@acme.com").profile().locale()).isEqualTo(Locale.ENGLISH);
+    }
+
+    @Test
     void requireVerifiedEmailRejectsUntilVerified() {
         StartedSession session = registerAna();
         DashboardSession dashboard = new DashboardSession(session.profile().tenantId(), session.profile().userId());
@@ -89,12 +102,12 @@ class ManageAccountServiceTest {
 
     @Test
     void validatesSignupData() {
-        assertInvalidField(new RegisterAccountCommand(" ", "Ana", "ana@acme.com", PASSWORD), "company_name");
-        assertInvalidField(new RegisterAccountCommand("Acme", "", "ana@acme.com", PASSWORD), "name");
-        assertInvalidField(new RegisterAccountCommand("Acme", "Ana", "ana@", PASSWORD), "email");
-        assertInvalidField(new RegisterAccountCommand("Acme", "Ana", "ana@acme.com", "tooShort"), "password");
-        assertInvalidField(new RegisterAccountCommand("Acme", "Ana", "ana@acme.com", "x".repeat(129)), "password");
-        assertInvalidField(new RegisterAccountCommand("A".repeat(201), "Ana", "ana@acme.com", PASSWORD), "company_name");
+        assertInvalidField(new RegisterAccountCommand(" ", "Ana", "ana@acme.com", PASSWORD, Locale.ENGLISH), "company_name");
+        assertInvalidField(new RegisterAccountCommand("Acme", "", "ana@acme.com", PASSWORD, Locale.ENGLISH), "name");
+        assertInvalidField(new RegisterAccountCommand("Acme", "Ana", "ana@", PASSWORD, Locale.ENGLISH), "email");
+        assertInvalidField(new RegisterAccountCommand("Acme", "Ana", "ana@acme.com", "tooShort", Locale.ENGLISH), "password");
+        assertInvalidField(new RegisterAccountCommand("Acme", "Ana", "ana@acme.com", "x".repeat(129), Locale.ENGLISH), "password");
+        assertInvalidField(new RegisterAccountCommand("A".repeat(201), "Ana", "ana@acme.com", PASSWORD, Locale.ENGLISH), "company_name");
         assertThat(users.byEmail).isEmpty();
     }
 
@@ -102,7 +115,7 @@ class ManageAccountServiceTest {
     void duplicateEmailDoesNotCreateAnotherAccount() {
         registerAna();
         assertThatThrownBy(() -> service.register(
-                new RegisterAccountCommand("Otra", "Ana", "ANA@acme.com", PASSWORD)))
+                new RegisterAccountCommand("Other", "Ana", "ANA@acme.com", PASSWORD, Locale.ENGLISH)))
                 .isInstanceOf(EmailAlreadyRegisteredException.class);
     }
 
@@ -110,7 +123,7 @@ class ManageAccountServiceTest {
     void logsInWithCaseInsensitiveEmail() {
         registerAna();
 
-        StartedSession session = service.startSession(" ANA@acme.com", PASSWORD);
+        StartedSession session = service.startSession(" ANA@acme.com", PASSWORD, Locale.ENGLISH);
 
         assertThat(session.profile().name()).isEqualTo("Ana");
         assertThat(sessions.valid).hasSize(2);
@@ -120,13 +133,13 @@ class ManageAccountServiceTest {
     void wrongPasswordDoesNotRevealWhetherTheEmailExists() {
         registerAna();
 
-        assertThatThrownBy(() -> service.startSession("ana@acme.com", "otra-contraseña"))
+        assertThatThrownBy(() -> service.startSession("ana@acme.com", "another-password", Locale.ENGLISH))
                 .isInstanceOf(InvalidCredentialsException.class)
-                .hasMessage("Email o contraseña incorrectos");
+                .hasMessage("Incorrect email or password");
         int verificationsBefore = hash.verifications;
-        assertThatThrownBy(() -> service.startSession("nadie@acme.com", PASSWORD))
+        assertThatThrownBy(() -> service.startSession("nobody@acme.com", PASSWORD, Locale.ENGLISH))
                 .isInstanceOf(InvalidCredentialsException.class)
-                .hasMessage("Email o contraseña incorrectos");
+                .hasMessage("Incorrect email or password");
         // A hash is checked even for an unknown email, so it takes the same time
         assertThat(hash.verifications).isEqualTo(verificationsBefore + 1);
     }
@@ -135,27 +148,27 @@ class ManageAccountServiceTest {
     void locksTheAccountAfterFiveConsecutiveFailuresAndUnlocksItLater() {
         registerAna();
         for (int i = 0; i < ManageAccountService.MAX_FAILURES; i++) {
-            assertThatThrownBy(() -> service.startSession("ana@acme.com", "mal-mal-mal"))
+            assertThatThrownBy(() -> service.startSession("ana@acme.com", "mal-mal-mal", Locale.ENGLISH))
                     .isInstanceOf(InvalidCredentialsException.class);
         }
 
         // Locked: not even the right password gets in
-        assertThatThrownBy(() -> service.startSession("ana@acme.com", PASSWORD))
+        assertThatThrownBy(() -> service.startSession("ana@acme.com", PASSWORD, Locale.ENGLISH))
                 .isInstanceOf(AccountLockedException.class)
                 .satisfies(e -> assertThat(((AccountLockedException) e).remaining())
                         .isEqualTo(ManageAccountService.LOCK_DURATION));
 
         clock.advance(ManageAccountService.LOCK_DURATION.plusSeconds(1));
-        assertThat(service.startSession("ana@acme.com", PASSWORD).profile().email()).isEqualTo("ana@acme.com");
+        assertThat(service.startSession("ana@acme.com", PASSWORD, Locale.ENGLISH).profile().email()).isEqualTo("ana@acme.com");
         assertThat(users.byEmail.get("ana@acme.com").failures).isZero();
     }
 
     @Test
     void successfulLoginResetsFailures() {
         registerAna();
-        assertThatThrownBy(() -> service.startSession("ana@acme.com", "mal-mal-mal"))
+        assertThatThrownBy(() -> service.startSession("ana@acme.com", "mal-mal-mal", Locale.ENGLISH))
                 .isInstanceOf(InvalidCredentialsException.class);
-        service.startSession("ana@acme.com", PASSWORD);
+        service.startSession("ana@acme.com", PASSWORD, Locale.ENGLISH);
         assertThat(users.byEmail.get("ana@acme.com").failures).isZero();
     }
 
@@ -163,7 +176,7 @@ class ManageAccountServiceTest {
     void inactiveUserCannotLogIn() {
         registerAna();
         users.byEmail.get("ana@acme.com").active = false;
-        assertThatThrownBy(() -> service.startSession("ana@acme.com", PASSWORD))
+        assertThatThrownBy(() -> service.startSession("ana@acme.com", PASSWORD, Locale.ENGLISH))
                 .isInstanceOf(InvalidCredentialsException.class);
     }
 
@@ -178,7 +191,7 @@ class ManageAccountServiceTest {
     }
 
     private StartedSession registerAna() {
-        return service.register(new RegisterAccountCommand("Acme S.A.", "Ana", "ana@acme.com", PASSWORD));
+        return service.register(new RegisterAccountCommand("Acme S.A.", "Ana", "ana@acme.com", PASSWORD, Locale.ENGLISH));
     }
 
     private void assertInvalidField(RegisterAccountCommand command, String field) {

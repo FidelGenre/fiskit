@@ -20,7 +20,7 @@ public class AuthenticateDashboardService implements AuthenticateDashboardUseCas
 
     public AuthenticateDashboardService(SessionRepository sessions, Clock clock, String tokenExpected) {
         if (tokenExpected == null || tokenExpected.length() < MIN_TOKEN_LENGTH) {
-            throw new IllegalArgumentException("El token interno debe tener al menos 32 caracteres");
+            throw new IllegalArgumentException("The internal token must have at least 32 characters");
         }
         this.sessions = sessions;
         this.clock = clock;

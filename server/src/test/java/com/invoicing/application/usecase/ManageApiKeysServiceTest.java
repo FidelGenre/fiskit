@@ -37,7 +37,7 @@ class ManageApiKeysServiceTest {
 
         assertThat(created.secret()).matches("sk_live_[A-Za-z0-9]{40}");
         assertThat(created.summary().prefix()).isEqualTo(created.secret().substring(0, 12));
-        assertThat(created.summary().name()).isEqualTo("Clave de producción");
+        assertThat(created.summary().name()).isEqualTo("Live key");
         ArgumentCaptor<byte[]> hash = ArgumentCaptor.forClass(byte[].class);
         verify(repository).save(eq(SESSION.tenantId()), eq(Environment.LIVE), anyString(), anyString(), hash.capture());
         assertThat(hash.getValue()).isEqualTo(AuthenticateApiKeyService.sha256(created.secret()));

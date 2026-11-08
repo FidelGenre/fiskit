@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class AesGcmCipherTest {
 
     private static final byte[] KEY = new byte[32];
-    private static final byte[] CONTEXT = "fila-1".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] CONTEXT = "row-1".getBytes(StandardCharsets.UTF_8);
     private static final byte[] TEXT = "secret".getBytes(StandardCharsets.UTF_8);
 
     private final AesGcmCipher cipher = new AesGcmCipher();
@@ -32,7 +32,7 @@ class AesGcmCipherTest {
     void failsIfTheDataIsCopiedToAnotherContext() {
         byte[] encrypted = cipher.encrypt(TEXT, KEY, CONTEXT);
 
-        assertThatThrownBy(() -> cipher.decrypt(encrypted, KEY, "fila-2".getBytes(StandardCharsets.UTF_8)))
+        assertThatThrownBy(() -> cipher.decrypt(encrypted, KEY, "row-2".getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(EncryptionException.class);
     }
 

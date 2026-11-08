@@ -51,8 +51,8 @@ class InternalDashboardIT extends PostgresIntegrationTest {
                         .header("X-Internal-Token", INTERNAL_TOKEN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"company_name": "Empresa T", "name": "N", "email": "%s@t.test",
-                                 "password": "contraseña-de-prueba"}""".formatted(UUID.randomUUID())))
+                                {"company_name": "Company T", "name": "N", "email": "%s@t.test",
+                                 "password": "test-password-long"}""".formatted(UUID.randomUUID())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         tenant = UUID.fromString(JsonPath.read(response, "$.account.company_id"));
@@ -174,7 +174,7 @@ class InternalDashboardIT extends PostgresIntegrationTest {
             throws Exception {
         return mvc.perform(internal(multipart("/internal/credentials")
                 .file(new MockMultipartFile("certificate", "cert.crt", null, certificate.certificatePem()))
-                .file(new MockMultipartFile("private_key", "clave.key", null, certificate.pkcs8KeyPem()))
+                .file(new MockMultipartFile("private_key", "private.key", null, certificate.pkcs8KeyPem()))
                 .param("environment", "test")
                 .param("cuit", cuit)));
     }

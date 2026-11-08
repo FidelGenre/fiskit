@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.InvalidDataException;
 import com.invoicing.application.port.in.ManageCredentialsUseCase;
@@ -33,7 +34,7 @@ public class ManageCredentialsService implements ManageCredentialsUseCase {
     @Override
     public CredentialSummary register(DashboardSession session, RegisterCredentialCommand command) {
         if (command.environment() == null) {
-            throw new InvalidDataException("environment", "El ambiente debe ser test o live");
+            throw new InvalidDataException("environment", Message.of("environment.invalid"));
         }
         long cuit = cuit(command.cuit());
         file("certificate", command.certificatePem());
@@ -43,7 +44,7 @@ public class ManageCredentialsService implements ManageCredentialsUseCase {
             Optional<byte[]> generated = requests.pendingKey(session.tenantId(), command.environment(), cuit, clock.instant());
             if (generated.isEmpty()) {
                 throw new InvalidDataException("private_key",
-                        "Subí la clave privada, o generá el pedido de certificado desde el asistente");
+                        Message.of("credentials.privateKey.missing"));
             }
             key = generated.get();
         } else {
@@ -53,11 +54,11 @@ public class ManageCredentialsService implements ManageCredentialsUseCase {
         CertificateInfo info = validate(command.certificatePem(), key, pendingKey);
         if (info.cuit() == null) {
             throw new InvalidDataException("certificate",
-                    "El certificado no informa un CUIT (SERIALNUMBER). Usá el certificado que emite la autoridad fiscal.");
+                    Message.of("credentials.certificate.noCuit"));
         }
         if (!Objects.equals(info.cuit(), cuit)) {
             throw new InvalidDataException("cuit",
-                    "El CUIT no coincide con el del certificado (" + info.cuit() + ")");
+                    Message.of("credentials.cuit.mismatch", info.cuit()));
         }
         CredentialSummary summary = credentials.register(session.tenantId(), command.environment(), cuit,
                 command.certificatePem(), key, info);
@@ -74,7 +75,7 @@ public class ManageCredentialsService implements ManageCredentialsUseCase {
         } catch (InvalidDataException e) {
             if (pendingKey && "private_key".equals(e.field())) {
                 throw new InvalidDataException("certificate",
-                        "El certificado no corresponde al último pedido generado para este CUIT. Subí el certificado que emitió la autoridad fiscal para ese pedido.");
+                        Message.of("credentials.certificate.notPending"));
             }
             throw e;
         }
@@ -88,17 +89,17 @@ public class ManageCredentialsService implements ManageCredentialsUseCase {
     static long cuit(String text) {
         String digits = text == null ? "" : text.replaceAll("[\\s-]", "");
         if (!digits.matches("\\d{11}") || !Cuit.isValid(Long.parseLong(digits))) {
-            throw new InvalidDataException("cuit", "El CUIT no es válido");
+            throw new InvalidDataException("cuit", Message.of("cuit.invalid"));
         }
         return Long.parseLong(digits);
     }
 
     private static void file(String field, byte[] content) {
         if (content == null || content.length == 0) {
-            throw new InvalidDataException(field, "Falta el archivo " + field);
+            throw new InvalidDataException(field, Message.of("file.missing", field));
         }
         if (content.length > MAX_SIZE) {
-            throw new InvalidDataException(field, "El archivo " + field + " supera los 64 KB");
+            throw new InvalidDataException(field, Message.of("file.tooLarge", field));
         }
     }
 }

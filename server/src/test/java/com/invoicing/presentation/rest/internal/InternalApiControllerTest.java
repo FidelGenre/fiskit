@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.internal;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -129,7 +130,7 @@ class InternalApiControllerTest {
 
         mvc.perform(authenticated(multipart("/internal/credentials")
                         .file(new MockMultipartFile("certificate", "cert.crt", "application/x-x509-ca-cert", "CRT".getBytes()))
-                        .file(new MockMultipartFile("private_key", "clave.key", "application/octet-stream", "KEY".getBytes()))
+                        .file(new MockMultipartFile("private_key", "private.key", "application/octet-stream", "KEY".getBytes()))
                         .param("environment", "test")
                         .param("cuit", "20-11111111-2")))
                 .andExpect(status().isCreated())
@@ -150,13 +151,13 @@ class InternalApiControllerTest {
     @Test
     void missingFileOrInvalidDataReturns400WithTheField() throws Exception {
         mvc.perform(authenticated(multipart("/internal/credentials")
-                        .file(new MockMultipartFile("private_key", "clave.key", null, "KEY".getBytes()))
+                        .file(new MockMultipartFile("private_key", "private.key", null, "KEY".getBytes()))
                         .param("environment", "test").param("cuit", "20111111112")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("parameter_missing"))
                 .andExpect(jsonPath("$.error.param").value("certificate"));
 
-        when(credentials.register(any(), any())).thenThrow(new InvalidDataException("cuit", "No coincide"));
+        when(credentials.register(any(), any())).thenThrow(new InvalidDataException("cuit", Message.of("cuit.invalid")));
         mvc.perform(authenticated(multipart("/internal/credentials")
                         .file(new MockMultipartFile("certificate", "c", null, "C".getBytes()))
                         .file(new MockMultipartFile("private_key", "k", null, "K".getBytes()))
@@ -167,7 +168,7 @@ class InternalApiControllerTest {
 
     @Test
     void createsAnApiKeyAndReturnsTheSecretOnlyOnce() throws Exception {
-        ApiKeySummary summary = new ApiKeySummary(UUID.randomUUID(), "Clave de test", Environment.TEST, "sk_test_AbCd",
+        ApiKeySummary summary = new ApiKeySummary(UUID.randomUUID(), "Test key", Environment.TEST, "sk_test_AbCd",
                 Instant.parse("2026-11-07T00:00:00Z"), null, null);
         when(apiKeys.create(SESSION, Environment.TEST, null)).thenReturn(new CreatedApiKey(summary, "sk_test_secret"));
         when(apiKeys.list(SESSION)).thenReturn(List.of(summary));

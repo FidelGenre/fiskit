@@ -25,8 +25,8 @@ public abstract class PostgresIntegrationTest {
         try (Connection connection = DriverManager.getConnection(
                         container.getJdbcUrl(), container.getUsername(), container.getPassword());
                 Statement statement = connection.createStatement()) {
-            statement.execute("CREATE ROLE facturacion_app NOLOGIN NOSUPERUSER NOBYPASSRLS");
-            statement.execute("CREATE ROLE " + APP_USER + " LOGIN PASSWORD '" + APP_PASSWORD + "' IN ROLE facturacion_app");
+            statement.execute("CREATE ROLE invoicing_app NOLOGIN NOSUPERUSER NOBYPASSRLS");
+            statement.execute("CREATE ROLE " + APP_USER + " LOGIN PASSWORD '" + APP_PASSWORD + "' IN ROLE invoicing_app");
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }
@@ -55,11 +55,11 @@ public abstract class PostgresIntegrationTest {
     }
 
     protected static final String ADMIN_EMAIL = "admin@fiskit.test";
-    protected static final String ADMIN_PASSWORD = "contraseña-admin-de-prueba";
+    protected static final String ADMIN_PASSWORD = "test-admin-password";
 
     /** Fixed test keys (256 zero bits), never from a real environment. */
     protected static final String TEST_KEK = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-    protected static final String INTERNAL_TOKEN = "token-interno-de-prueba-0123456789abcdef";
+    protected static final String INTERNAL_TOKEN = "test-internal-token-0123456789abcdef";
 
     /**
      * Made-up IP, different on each call: tests that create many accounts do not hit the per-IP limit,

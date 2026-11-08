@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @AutoConfigureMockMvc
 class AccountRecoveryIT extends PostgresIntegrationTest {
 
-    private static final String PASSWORD = "contraseña-de-prueba";
+    private static final String PASSWORD = "test-password-long";
     private static final Pattern TOKEN = Pattern.compile("token=([A-Za-z0-9_-]+)");
 
     @Autowired
@@ -49,7 +49,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.error.code").value("email_not_verified"));
         createKey(session, "test").andExpect(status().isCreated());
 
-        String token = tokenOfEmail(email, "Confirmá tu email");
+        String token = tokenOfEmail(email, "Confirm your email");
         internal(post("/internal/auth/verify-email"), "{\"token\": \"%s\"}".formatted(token))
                 .andExpect(status().isNoContent());
 
@@ -68,20 +68,20 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
 
         internal(post("/internal/auth/password/forgot"), "{\"email\": \"%s\"}".formatted(email.toUpperCase()))
                 .andExpect(status().isAccepted());
-        String token = tokenOfEmail(email, "Elegí una contraseña nueva");
+        String token = tokenOfEmail(email, "Choose a new password");
 
         internal(post("/internal/auth/password/reset"), """
-                {"token": "%s", "password": "corta"}""".formatted(token))
+                {"token": "%s", "password": "short"}""".formatted(token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.param").value("password"));
         internal(post("/internal/auth/password/reset"), """
-                {"token": "%s", "password": "una-contraseña-nueva"}""".formatted(token))
+                {"token": "%s", "password": "a-brand-new-password"}""".formatted(token))
                 .andExpect(status().isNoContent());
 
         account(oldSession).andExpect(status().isUnauthorized());
         login(email, PASSWORD).andExpect(status().isUnauthorized());
-        login(email, "una-contraseña-nueva").andExpect(status().isOk());
-        assertThat(subjects(email)).anyMatch(subject -> subject.startsWith("Cambiaste tu contraseña"));
+        login(email, "a-brand-new-password").andExpect(status().isOk());
+        assertThat(subjects(email)).anyMatch(subject -> subject.startsWith("You changed your password"));
     }
 
     @Test
@@ -120,7 +120,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
     void resendingVerificationInvalidatesThePreviousLink() throws Exception {
         String email = newEmail();
         String session = register(email);
-        String first = tokenOfEmail(email, "Confirmá tu email");
+        String first = tokenOfEmail(email, "Confirm your email");
 
         mvc.perform(post("/internal/account/verification-email").header("X-Internal-Token", INTERNAL_TOKEN)
                         .header("X-Session-Token", session).header("X-Client-Ip", randomIp()))
@@ -128,7 +128,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
 
         internal(post("/internal/auth/verify-email"), "{\"token\": \"%s\"}".formatted(first))
                 .andExpect(status().isBadRequest());
-        internal(post("/internal/auth/verify-email"), "{\"token\": \"%s\"}".formatted(tokenOfEmail(email, "Confirmá")))
+        internal(post("/internal/auth/verify-email"), "{\"token\": \"%s\"}".formatted(tokenOfEmail(email, "Confirm")))
                 .andExpect(status().isNoContent());
     }
 
@@ -184,7 +184,7 @@ class AccountRecoveryIT extends PostgresIntegrationTest {
             query.setString(1, email);
             query.setString(2, subject + "%");
             try (ResultSet row = query.executeQuery()) {
-                assertThat(row.next()).as("email pendiente para " + email).isTrue();
+                assertThat(row.next()).as("pending email for " + email).isTrue();
                 Matcher m = TOKEN.matcher(row.getString(1));
                 assertThat(m.find()).isTrue();
                 return m.group(1);

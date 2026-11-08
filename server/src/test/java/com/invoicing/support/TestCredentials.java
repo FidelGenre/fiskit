@@ -37,7 +37,7 @@ public final class TestCredentials {
             KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
             generator.initialize(2048);
             KeyPair keys = generator.generateKeyPair();
-            X500Name name = new X500Name("CN=prueba, SERIALNUMBER=CUIT 20111111112");
+            X500Name name = new X500Name("CN=test, SERIALNUMBER=CUIT 20111111112");
             var holder = new JcaX509v3CertificateBuilder(
                     name, BigInteger.valueOf(System.nanoTime()), Date.from(from), Date.from(until), name, keys.getPublic())
                     .build(new JcaContentSignerBuilder("SHA256withRSA").build(keys.getPrivate()));

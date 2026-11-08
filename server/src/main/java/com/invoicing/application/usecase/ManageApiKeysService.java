@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.InvalidDataException;
 import com.invoicing.application.port.in.ManageApiKeysUseCase;
@@ -27,13 +28,13 @@ public class ManageApiKeysService implements ManageApiKeysUseCase {
     @Override
     public CreatedApiKey create(DashboardSession session, Environment environment, String name) {
         if (environment == null) {
-            throw new InvalidDataException("environment", "El ambiente debe ser test o live");
+            throw new InvalidDataException("environment", Message.of("environment.invalid"));
         }
         String finalName = name == null || name.isBlank()
-                ? (environment == Environment.LIVE ? "Clave de producción" : "Clave de test")
+                ? (environment == Environment.LIVE ? "Live key" : "Test key")
                 : name.strip();
         if (finalName.length() > 60) {
-            throw new InvalidDataException("name", "El nombre admite hasta 60 caracteres");
+            throw new InvalidDataException("name", Message.of("apiKey.name.tooLong"));
         }
         String secret = "sk_" + (environment == Environment.LIVE ? "live" : "test") + "_" + random();
         ApiKeySummary summary = apiKeys.save(session.tenantId(), environment, finalName,
@@ -49,7 +50,7 @@ public class ManageApiKeysService implements ManageApiKeysUseCase {
     @Override
     public ApiKeySummary revoke(DashboardSession session, UUID apiKeyId) {
         return apiKeys.revoke(session.tenantId(), apiKeyId)
-                .orElseThrow(() -> new ResourceNotFoundException("No existe la API key " + apiKeyId));
+                .orElseThrow(() -> new ResourceNotFoundException(Message.of("apiKey.notFound", apiKeyId)));
     }
 
     private String random() {

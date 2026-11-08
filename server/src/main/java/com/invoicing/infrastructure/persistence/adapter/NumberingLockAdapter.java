@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.persistence.adapter;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityInvoicingException.Reason.NUMBERING_BUSY;
 
 import com.invoicing.application.port.out.NumberingLockPort;
@@ -56,13 +57,13 @@ public class NumberingLockAdapter implements NumberingLockPort {
     private void pause(long limitNanos) {
         if (System.nanoTime() - limitNanos >= 0) {
             throw new AuthorityInvoicingException(NUMBERING_BUSY,
-                    "Hay otra emisión en curso para el mismo punto de venta y tipo de comprobante");
+                    Message.of("numbering.busy"));
         }
         try {
             Thread.sleep(properties.numberingPollInterval());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new AuthorityInvoicingException(NUMBERING_BUSY, "Se interrumpió la espera de la numeración");
+            throw new AuthorityInvoicingException(NUMBERING_BUSY, Message.of("numbering.interrupted"));
         }
     }
 }

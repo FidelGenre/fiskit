@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import java.util.Locale;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -35,7 +36,7 @@ class AccountRecoveryServiceTest {
         AccountNotifier notifier = new AccountNotifier(tokens, outbox,
                 new EmailTemplates("Fiskit", "https://app.fiskit.test/"), clock);
         service = new AccountRecoveryService(users, sessions, tokens, new FakeHasher(), notifier, clock);
-        users.registerCompany("Acme", "Ana", "ana@acme.com", "hash:vieja-contraseña");
+        users.registerCompany("Acme", "Ana", "ana@acme.com", "hash:old-password", Locale.ENGLISH);
         ana = users.byEmail.get("ana@acme.com");
     }
 
@@ -87,14 +88,14 @@ class AccountRecoveryServiceTest {
         assertThat(token).startsWith("rst_");
         assertThat(outbox.last().text()).contains("https://app.fiskit.test/reset-password?token=");
 
-        service.resetPassword(token, "contraseña-nueva-123");
+        service.resetPassword(token, "new-password-123");
 
-        assertThat(ana.hash).isEqualTo("hash:contraseña-nueva-123");
+        assertThat(ana.hash).isEqualTo("hash:new-password-123");
         assertThat(ana.lockedUntil).isNull();
         assertThat(ana.verified).isTrue();
         assertThat(sessions.valid).isEmpty();
-        assertThat(outbox.last().subject()).startsWith("Cambiaste tu contraseña");
-        assertThatThrownBy(() -> service.resetPassword(token, "otra-contraseña-123"))
+        assertThat(outbox.last().subject()).startsWith("You changed your password");
+        assertThatThrownBy(() -> service.resetPassword(token, "another-password-123"))
                 .isInstanceOf(InvalidTokenException.class);
     }
 
@@ -105,21 +106,21 @@ class AccountRecoveryServiceTest {
 
         assertThatThrownBy(() -> service.resetPassword(token, "tooShort"))
                 .isInstanceOf(InvalidDataException.class);
-        service.resetPassword(token, "ahora-si-es-larga");
-        assertThat(ana.hash).isEqualTo("hash:ahora-si-es-larga");
+        service.resetPassword(token, "now-it-is-long");
+        assertThat(ana.hash).isEqualTo("hash:now-it-is-long");
     }
 
     @Test
     void resetLinkExpiresInOneHour() {
         service.requestReset("ana@acme.com");
         clock.advance(Duration.ofHours(1).plusSeconds(1));
-        assertThatThrownBy(() -> service.resetPassword(outbox.lastToken(), "contraseña-nueva-123"))
+        assertThatThrownBy(() -> service.resetPassword(outbox.lastToken(), "new-password-123"))
                 .isInstanceOf(InvalidTokenException.class);
     }
 
     @Test
     void emailWithoutAccountOrInactiveGetsNothingAndDoesNotFail() {
-        service.requestReset("nadie@acme.com");
+        service.requestReset("nobody@acme.com");
         service.requestReset("");
         service.requestReset(null);
         ana.active = false;
@@ -130,7 +131,7 @@ class AccountRecoveryServiceTest {
     @Test
     void verificationLinkCannotResetThePassword() {
         service.resendVerification(anaSession());
-        assertThatThrownBy(() -> service.resetPassword(outbox.lastToken(), "contraseña-nueva-123"))
+        assertThatThrownBy(() -> service.resetPassword(outbox.lastToken(), "new-password-123"))
                 .isInstanceOf(InvalidTokenException.class);
         assertThatThrownBy(() -> service.verifyEmail(null)).isInstanceOf(InvalidTokenException.class);
         assertThatThrownBy(() -> service.verifyEmail("x".repeat(500))).isInstanceOf(InvalidTokenException.class);

@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.ConnectAuthorityUseCase;
 import com.invoicing.application.port.in.InvalidDataException;
@@ -71,11 +72,11 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         long cuit = ManageCredentialsService.cuit(command.cuit());
         String companyName = command.companyName() == null ? "" : command.companyName().strip();
         if (companyName.isEmpty() || companyName.length() > 100 || companyName.chars().anyMatch(Character::isISOControl)) {
-            throw new InvalidDataException("company_name", "Escribí la razón social, de hasta 100 caracteres");
+            throw new InvalidDataException("company_name", Message.of("connect.companyName.invalid"));
         }
         String alias = command.alias() == null ? "" : command.alias().strip();
         if (!ALIAS.matcher(alias).matches()) {
-            throw new InvalidDataException("alias", "El alias lleva solo letras y números, sin espacios, hasta 30");
+            throw new InvalidDataException("alias", Message.of("connect.alias.invalid"));
         }
 
         GeneratedRequest generated = generator.generate(cuit, companyName, alias);
@@ -94,7 +95,7 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         try {
             credential = credentials.getActive(session.tenantId(), environment);
         } catch (CredentialNotConfiguredException e) {
-            steps.add(error("certificate", "Todavía no subiste un certificado para " + name(environment) + ".", null));
+            steps.add(error("certificate", Message.of("connect.certificate.missing", name(environment)), null));
             return failed(steps, "authentication", "invoicing");
         }
         steps.add(ok("certificate", description(session, credential)));
@@ -106,7 +107,7 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
             steps.add(error("authentication", message(e, environment), e.authorityCode()));
             return failed(steps, "invoicing");
         }
-        steps.add(ok("authentication", "La autoridad fiscal aceptó el certificado y entregó el permiso de acceso."));
+        steps.add(ok("authentication", Message.of("connect.authentication.ok")));
 
         List<AuthorityPointOfSale> points;
         try {
@@ -118,14 +119,14 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         long enabled = points.stream().filter(AuthorityPointOfSale::enabled).count();
         if (enabled > 0) {
             steps.add(ok("invoicing", enabled == 1
-                    ? "Hay 1 punto de venta habilitado para web services."
-                    : "Hay " + enabled + " puntos de venta habilitados para web services."));
+                    ? Message.of("connect.pointsOfSale.one")
+                    : Message.of("connect.pointsOfSale.many", enabled)));
         } else if (environment == Environment.TEST) {
             steps.add(ok("invoicing",
-                    "Facturación electrónica responde. En homologación podés usar cualquier punto de venta, por ejemplo el 1."));
+                    Message.of("connect.pointsOfSale.testAny")));
         } else {
             steps.add(error("invoicing",
-                    "No hay puntos de venta habilitados para web services. Creá uno en \"Administración de puntos de venta y domicilios\", eligiendo el sistema de facturación por web services.",
+                    Message.of("connect.pointsOfSale.none"),
                     null));
             return new ConnectionResult(false, steps, points);
         }
@@ -145,7 +146,7 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
     public void saveDefaultPointOfSale(DashboardSession session, Environment environment, Integer pointOfSale) {
         environment(environment);
         if (pointOfSale != null && (pointOfSale < 1 || pointOfSale > 99_999)) {
-            throw new InvalidDataException("default_point_of_sale", "El punto de venta debe estar entre 1 y 99999");
+            throw new InvalidDataException("default_point_of_sale", Message.of("pointOfSale.range"));
         }
         settings.saveDefaultPointOfSale(session.tenantId(), environment, pointOfSale);
     }
@@ -155,42 +156,39 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         return settings.defaultPointOfSale(tenantId, environment);
     }
 
-    private String description(DashboardSession session, DecryptedCredential credential) {
+    private Message description(DashboardSession session, DecryptedCredential credential) {
         Optional<Instant> expires = summaries.list(session.tenantId()).stream()
                 .filter(c -> c.id().equals(credential.id()))
                 .map(CredentialSummary::validUntil)
                 .findFirst();
-        String base = "Certificado del CUIT " + credential.cuit();
-        return expires.map(v -> base + ", vence el " + DATE.format(LocalDate.ofInstant(v, ARGENTINA)) + ".").orElse(base + ".");
+        return expires
+                .map(v -> Message.of("connect.certificate.descriptionExpires", credential.cuit(),
+                        DATE.format(LocalDate.ofInstant(v, ARGENTINA))))
+                .orElse(Message.of("connect.certificate.description", credential.cuit()));
     }
 
-    private static String message(AuthorityAuthenticationException e, Environment environment) {
+    private static Message message(AuthorityAuthenticationException e, Environment environment) {
         String code = e.authorityCode() == null ? "" : " (" + e.authorityCode() + ")";
         return switch (e.reason()) {
-            case SERVICE_NOT_AUTHORIZED -> environment == Environment.TEST
-                    ? "El certificado no tiene autorizado el servicio de facturación electrónica (wsfe). Autorizalo en WSASS, en \"Crear autorización a servicio\"."
-                    : "El certificado no tiene autorizado el servicio de facturación electrónica (wsfe). Autorizalo en el Administrador de Relaciones de Clave Fiscal.";
+            case SERVICE_NOT_AUTHORIZED -> Message.of(environment == Environment.TEST
+                    ? "connect.serviceNotAuthorized.test" : "connect.serviceNotAuthorized.live");
             case INVALID_CREDENTIAL -> "cms.cert.untrusted".equals(e.authorityCode())
-                    ? "La autoridad fiscal no reconoce el certificado (cms.cert.untrusted): no lo emitió ella para "
-                            + name(environment) + ". Revisá que sea de " + name(environment) + " y no del otro ambiente."
-                    : "La autoridad fiscal rechazó el certificado" + code
-                    + ". Revisá que sea de " + name(environment) + " y que no esté vencido ni revocado.";
-            case TICKET_ALREADY_ISSUED -> "La autoridad fiscal ya entregó un permiso vigente para este certificado a otro sistema. "
-                    + "Usá un certificado exclusivo para este servicio, o probá de nuevo más tarde.";
-            case REQUEST_REJECTED -> "La autoridad fiscal rechazó el pedido de acceso" + code + ". Probá de nuevo en unos minutos.";
-            case AUTHORITY_UNAVAILABLE -> "La autoridad fiscal no respondió. Probá de nuevo en unos minutos.";
-            case INVALID_RESPONSE -> "La autoridad fiscal respondió algo que no pudimos interpretar. Probá de nuevo en unos minutos.";
+                    ? Message.of("connect.certificate.untrusted", name(environment))
+                    : Message.of("connect.certificate.rejected", code, name(environment));
+            case TICKET_ALREADY_ISSUED -> Message.of("connect.ticketAlreadyIssued");
+            case REQUEST_REJECTED -> Message.of("connect.requestRejected", code);
+            case AUTHORITY_UNAVAILABLE -> Message.of("connect.authorityUnavailable");
+            case INVALID_RESPONSE -> Message.of("connect.authorityInvalidResponse");
         };
     }
 
-    private static String message(AuthorityInvoicingException e, long cuit) {
+    private static Message message(AuthorityInvoicingException e, long cuit) {
         return switch (e.reason()) {
-            case AUTHENTICATION_REJECTED -> "La autoridad fiscal no deja operar con el CUIT " + cuit
-                    + " con este certificado. Si el certificado es de otra persona, el CUIT tiene que delegarle el servicio wsfe.";
-            case AUTHORITY_UNAVAILABLE -> "Facturación electrónica no respondió. Probá de nuevo en unos minutos.";
+            case AUTHENTICATION_REJECTED -> Message.of("connect.invoicing.cuitRejected", cuit);
+            case AUTHORITY_UNAVAILABLE -> Message.of("connect.invoicing.unavailable");
             default -> e.errors().isEmpty()
-                    ? "Facturación electrónica rechazó la consulta. Probá de nuevo en unos minutos."
-                    : "Facturación electrónica rechazó la consulta: " + e.errors().getFirst().message();
+                    ? Message.of("connect.invoicing.rejected")
+                    : Message.of("connect.invoicing.rejectedWith", e.errors().getFirst().message());
         };
     }
 
@@ -205,22 +203,22 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         return new ConnectionResult(false, steps, List.of());
     }
 
-    private static ConnectionStep ok(String key, String detail) {
+    private static ConnectionStep ok(String key, Message detail) {
         return new ConnectionStep(key, StepStatus.OK, detail, null);
     }
 
-    private static ConnectionStep error(String key, String detail, String code) {
+    private static ConnectionStep error(String key, Message detail, String code) {
         return new ConnectionStep(key, StepStatus.ERROR, detail, code);
     }
 
     private static Environment environment(Environment environment) {
         if (environment == null) {
-            throw new InvalidDataException("environment", "El ambiente debe ser test o live");
+            throw new InvalidDataException("environment", Message.of("environment.invalid"));
         }
         return environment;
     }
 
-    private static String name(Environment environment) {
-        return environment == Environment.LIVE ? "producción" : "homologación";
+    private static Message name(Environment environment) {
+        return Message.of(environment == Environment.LIVE ? "environment.live" : "environment.test");
     }
 }

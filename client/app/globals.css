@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Tokens del dashboard. Modo oscuro por defecto; los componentes usan roles (surface, border,
- * muted...) y nunca colores sueltos, así un tema claro se agrega redefiniendo solo este bloque.
+ * Dashboard tokens. Dark mode by default; components use roles (surface, border,
+ * muted...) and never raw colors, so a light theme only needs to redefine this block.
  */
 :root {
   color-scheme: dark;
@@ -15,7 +15,7 @@
   --muted: #a1a1a1;
   --subtle: #6e6e6e;
   --accent: #3987e5;
-  /* Paso oscuro de la misma rampa azul, mezclado con la superficie para que la pista se lea vacía */
+  /* Dark step of the same blue ramp, mixed with the surface so the empty track still reads */
   --accent-track: color-mix(in oklab, #184f95 38%, var(--surface-raised));
   --accent-foreground: #ffffff;
   --good: #0ca30c;
@@ -56,8 +56,8 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Entrada suave del hero; se desactiva si el usuario pidió menos movimiento */
-@keyframes entrada {
+/* Soft entrance for the hero; disabled when the user asked for reduced motion */
+@keyframes enter {
   from {
     opacity: 0;
     transform: translateY(12px);
@@ -68,25 +68,25 @@ html {
   }
 }
 
-.animate-entrada {
-  animation: entrada 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-enter {
+  animation: enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-entrada-lenta {
-  animation: entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+.animate-enter-slow {
+  animation: enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-entrada,
-  .animate-entrada-lenta {
+  .animate-enter,
+  .animate-enter-slow {
     animation: none;
   }
 }
 
-/* Fondo de puntos sutil, como en los dashboards de infraestructura */
+/* Subtle dot background, as in infrastructure dashboards */
 .bg-grid {
   background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.045) 1px, transparent 0);
   background-size: 22px 22px;

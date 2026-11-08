@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
 import { closeSession } from "@/app/auth-actions";
 import { initials } from "@/lib/utils";
+import { useMessages } from "@/components/i18n/i18n-provider";
 
 /** User menu: who is signed in, and log out. */
 export function UserMenu({ name, email }: { name: string; email: string }) {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
+  const { t } = useMessages();
 
   useEffect(() => {
     if (!open) return;
@@ -33,7 +35,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`Cuenta de ${name}`}
+        aria-label={t.dashboard.accountOf(name)}
         className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#3987e5] to-[#6250d6] text-[11px] font-semibold text-white transition-shadow hover:ring-2 hover:ring-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
       >
         {initials(name)}
@@ -55,7 +57,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
               className="flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
             >
               <LogOut className="h-4 w-4" aria-hidden />
-              Cerrar sesión
+              {t.dashboard.logout}
             </button>
           </form>
         </div>

@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -62,7 +63,7 @@ class ReconcileInvoicesServiceTest {
                 Clock.systemUTC(), Duration.ofMinutes(2), 50);
 
         // A sent invoice whose response was lost: it stays in RECONCILING with number 42
-        Invoice registered = invoices.register(CONTEXT, CREDENTIAL.id(), "clave-1", TestInvoices.invoiceA());
+        Invoice registered = invoices.register(CONTEXT, CREDENTIAL.id(), "key-1", TestInvoices.invoiceA());
         invoices.assignNumber(CONTEXT.tenantId(), registered.id(), 42);
         item = invoices.markForReconciliation(CONTEXT.tenantId(), registered.id(), "timeout");
     }
@@ -94,7 +95,7 @@ class ReconcileInvoicesServiceTest {
     @Test
     void ifTheAuthorityDoesNotRespondTheInvoiceWaitsForTheNextRun() {
         when(wsfe.query(any(), any(), anyInt(), any(), anyLong())).thenThrow(
-                new AuthorityInvoicingException(AuthorityInvoicingException.Reason.AUTHORITY_UNAVAILABLE, "caída"));
+                new AuthorityInvoicingException(AuthorityInvoicingException.Reason.AUTHORITY_UNAVAILABLE, Message.of("wsfe.callFailed", "FECompConsultar")));
 
         assertThat(service.reconcilePending()).isEqualTo(new Summary(0, 0, 1));
         assertThat(invoices.get(CONTEXT.tenantId(), item.id()).status()).isEqualTo(InvoiceStatus.RECONCILING);
@@ -116,7 +117,7 @@ class ReconcileInvoicesServiceTest {
                         new BigDecimal("121.00"), "76451234567890", EXPIRY)));
         service.reconcilePending();
 
-        Invoice repeated = invoices.register(CONTEXT, CREDENTIAL.id(), "clave-1", TestInvoices.invoiceA());
+        Invoice repeated = invoices.register(CONTEXT, CREDENTIAL.id(), "key-1", TestInvoices.invoiceA());
 
         assertThat(repeated.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         assertThat(repeated.number()).isEqualTo(42);

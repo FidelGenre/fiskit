@@ -31,12 +31,12 @@ class CertificateRequestGeneratorAdapterTest {
 
     @Test
     void csrHasTheSubjectTheAuthorityRequiresAndIsSigned() throws Exception {
-        GeneratedRequest request = generator.generate(20111111112L, "Mi Empresa SA", "fiskit");
+        GeneratedRequest request = generator.generate(20111111112L, "My Company Inc", "fiskit");
 
         PKCS10CertificationRequest csr = readCsr(request.csrPem());
         X500Name subject = csr.getSubject();
         assertThat(value(subject, BCStyle.C)).isEqualTo("AR");
-        assertThat(value(subject, BCStyle.O)).isEqualTo("Mi Empresa SA");
+        assertThat(value(subject, BCStyle.O)).isEqualTo("My Company Inc");
         assertThat(value(subject, BCStyle.CN)).isEqualTo("fiskit");
         assertThat(value(subject, BCStyle.SERIALNUMBER)).isEqualTo("CUIT 20111111112");
         assertThat(csr.isSignatureValid(new JcaContentVerifierProviderBuilder().build(csr.getSubjectPublicKeyInfo())))
@@ -48,14 +48,14 @@ class CertificateRequestGeneratorAdapterTest {
     /** Plays the tax authority: signs the CSR with its own CA, and the result must pass our validation. */
     @Test
     void certificateIssuedForTheCsrValidatesWithTheGeneratedKey() throws Exception {
-        GeneratedRequest request = generator.generate(20111111112L, "Mi Empresa SA", "fiskit");
+        GeneratedRequest request = generator.generate(20111111112L, "My Company Inc", "fiskit");
         PKCS10CertificationRequest csr = readCsr(request.csrPem());
 
         KeyPairGenerator caGenerator = KeyPairGenerator.getInstance("RSA");
         caGenerator.initialize(2048);
         KeyPair ca = caGenerator.generateKeyPair();
         Instant now = Instant.now();
-        var certificate = new X509v3CertificateBuilder(new X500Name("CN=Autoridad de prueba"), BigInteger.TEN,
+        var certificate = new X509v3CertificateBuilder(new X500Name("CN=Test Authority"), BigInteger.TEN,
                 Date.from(now.minus(Duration.ofMinutes(1))), Date.from(now.plus(Duration.ofDays(730))),
                 csr.getSubject(), csr.getSubjectPublicKeyInfo())
                 .build(new JcaContentSignerBuilder("SHA256withRSA").build(ca.getPrivate()));

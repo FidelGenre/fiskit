@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @AutoConfigureMockMvc
 class AccountsIT extends PostgresIntegrationTest {
 
-    private static final String PASSWORD = "contraseña-de-prueba";
+    private static final String PASSWORD = "test-password-long";
 
     @Autowired
     private MockMvc mvc;
@@ -84,7 +84,7 @@ class AccountsIT extends PostgresIntegrationTest {
 
         login(email, PASSWORD).andExpect(status().isOk()).andExpect(jsonPath("$.session_token").isNotEmpty());
         for (int i = 0; i < 5; i++) {
-            login(email, "incorrecta-" + i)
+            login(email, "wrong-" + i)
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.error.code").value("invalid_credentials"));
         }
@@ -99,7 +99,7 @@ class AccountsIT extends PostgresIntegrationTest {
         login(newEmail(), PASSWORD)
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("invalid_credentials"))
-                .andExpect(jsonPath("$.error.message").value("Email o contraseña incorrectos"));
+                .andExpect(jsonPath("$.error.message").value("Incorrect email or password"));
     }
 
     @Test
@@ -142,7 +142,7 @@ class AccountsIT extends PostgresIntegrationTest {
         mvc.perform(post("/internal/auth/signup").header("X-Internal-Token", INTERNAL_TOKEN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"company_name": "Acme", "name": "Ana", "email": "ana@acme.test", "password": "corta"}"""))
+                                {"company_name": "Acme", "name": "Ana", "email": "ana@acme.test", "password": "short"}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.param").value("password"));
     }

@@ -1,10 +1,12 @@
 package com.invoicing.application.port.out;
 
+import com.invoicing.domain.message.LocalizedException;
+import com.invoicing.domain.message.Message;
 import com.invoicing.domain.invoice.AuthorityMessage;
 import java.util.List;
 
 /** Technical or access failure while talking to WSFE. Business rejections do not use this exception. */
-public class AuthorityInvoicingException extends RuntimeException {
+public class AuthorityInvoicingException extends LocalizedException {
 
     public enum Reason {
         /** The tax authority did not respond or reported an internal error (codes 500 to 502). */
@@ -34,11 +36,11 @@ public class AuthorityInvoicingException extends RuntimeException {
     private final Reason reason;
     private final List<AuthorityMessage> errors;
 
-    public AuthorityInvoicingException(Reason reason, String message) {
+    public AuthorityInvoicingException(Reason reason, Message message) {
         this(reason, List.of(), message, null);
     }
 
-    public AuthorityInvoicingException(Reason reason, List<AuthorityMessage> errors, String message, Throwable cause) {
+    public AuthorityInvoicingException(Reason reason, List<AuthorityMessage> errors, Message message, Throwable cause) {
         super(message, cause);
         this.reason = reason;
         this.errors = List.copyOf(errors);

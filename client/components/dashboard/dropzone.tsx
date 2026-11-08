@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 import { FileCheck2, UploadCloud, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMessages } from "@/components/i18n/i18n-provider";
 
 const MAX_SIZE = 64 * 1024;
 
@@ -25,14 +26,15 @@ export function Dropzone({
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const { t } = useMessages();
 
   function choose(chosen: File | undefined) {
     if (!chosen) return;
     const extension = chosen.name.slice(chosen.name.lastIndexOf(".")).toLowerCase();
     if (!extensions.includes(extension)) {
-      onFileChange(null, `Formato no admitido. Usá ${extensions.join(", ")}`);
+      onFileChange(null, t.common.fileFormat(extensions.join(", ")));
     } else if (chosen.size > MAX_SIZE) {
-      onFileChange(null, "El archivo supera los 64 KB");
+      onFileChange(null, t.common.fileTooLarge);
     } else {
       onFileChange(chosen, null);
     }
@@ -46,7 +48,7 @@ export function Dropzone({
 
   return (
     <div>
-      <p className="mb-2 text-[13px] font-medium" id={`${id}-etiqueta`}>
+      <p className="mb-2 text-[13px] font-medium" id={`${id}-label`}>
         {label}
       </p>
       {file ? (
@@ -60,7 +62,7 @@ export function Dropzone({
             type="button"
             onClick={() => onFileChange(null, null)}
             className="rounded-md p-1.5 text-subtle transition-colors hover:bg-surface hover:text-foreground"
-            aria-label={`Quitar ${file.name}`}
+            aria-label={t.dashboard.dropzone.remove(file.name)}
           >
             <X className="h-4 w-4" />
           </button>
@@ -69,8 +71,8 @@ export function Dropzone({
         <div
           role="button"
           tabIndex={0}
-          aria-labelledby={`${id}-etiqueta`}
-          aria-describedby={`${id}-ayuda`}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={`${id}-help`}
           onClick={() => input.current?.click()}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && input.current?.click()}
           onDragOver={(e) => {
@@ -93,10 +95,10 @@ export function Dropzone({
             <UploadCloud className={cn("h-4 w-4", dragging ? "text-accent" : "text-muted")} aria-hidden />
           </div>
           <p className="text-sm">
-            <span className="font-medium text-foreground">Arrastrá el archivo</span>
-            <span className="text-muted"> o hacé clic para elegirlo</span>
+            <span className="font-medium text-foreground">{t.dashboard.dropzone.drag}</span>
+            <span className="text-muted">{t.dashboard.dropzone.orClick}</span>
           </p>
-          <p className="text-xs text-subtle" id={`${id}-ayuda`}>
+          <p className="text-xs text-subtle" id={`${id}-help`}>
             {help}
           </p>
         </div>

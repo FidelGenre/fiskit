@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { backendFetch } from "@/lib/backend";
+import { requestMessages } from "@/lib/i18n/request";
 
 /**
  * Proxy from client components to the internal API. It only forwards the routes the dashboard uses,
@@ -16,17 +17,18 @@ const ALLOWED = [
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {
+  const t = await requestMessages();
   // CSRF defense on top of SameSite=Lax: writes are accepted only from this same site
   if (request.method !== "GET" && !sameOrigin(request)) {
     return Response.json(
-      { error: { type: "authentication_error", code: "origin_invalid", message: "Origen no permitido" } },
+      { error: { type: "authentication_error", code: "origin_invalid", message: t.common.originNotAllowed } },
       { status: 403 },
     );
   }
 
   const path = (await ctx.params).path.join("/");
   if (!ALLOWED.some((pattern) => pattern.test(path))) {
-    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: "Ruta inexistente" } }, { status: 404 });
+    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: t.common.routeNotFound } }, { status: 404 });
   }
 
   const headers = new Headers();
@@ -42,7 +44,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[.
     });
   } catch {
     return Response.json(
-      { error: { type: "api_error", code: "backend_unreachable", message: "No se pudo conectar con la API" } },
+      { error: { type: "api_error", code: "backend_unreachable", message: t.common.backendUnreachable } },
       { status: 502 },
     );
   }

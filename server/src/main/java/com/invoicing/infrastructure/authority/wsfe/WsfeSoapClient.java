@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.authority.wsfe;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityInvoicingException.Reason.AUTHORITY_UNAVAILABLE;
 import static com.invoicing.application.port.out.AuthorityInvoicingException.Reason.AUTHENTICATION_REJECTED;
 import static com.invoicing.application.port.out.AuthorityInvoicingException.Reason.INVALID_RESPONSE;
@@ -75,7 +76,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 FECompUltimoAutorizadoResponse.class, false)
                 .getFECompUltimoAutorizadoResult();
         if (response == null) {
-            throw new AuthorityInvoicingException(INVALID_RESPONSE, "WSFE devolvió una respuesta vacía");
+            throw new AuthorityInvoicingException(INVALID_RESPONSE, Message.of("wsfe.response.empty"));
         }
         List<AuthorityMessage> errors = WsfeMapper.errors(response.getErrors());
         if (!errors.isEmpty()) {
@@ -95,7 +96,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 FECAESolicitarResponse.class, true)
                 .getFECAESolicitarResult();
         if (response == null) {
-            throw new AuthorityInvoicingException(UNCERTAIN_RESULT, "WSFE devolvió una respuesta vacía al pedir el CAE");
+            throw new AuthorityInvoicingException(UNCERTAIN_RESULT, Message.of("wsfe.cae.emptyResponse"));
         }
 
         List<AuthorityMessage> errors = WsfeMapper.errors(response.getErrors());
@@ -109,7 +110,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 : response.getFeDetResp().getFECAEDetResponse().getFirst();
         if (detail == null) {
             if (errors.isEmpty()) {
-                throw new AuthorityInvoicingException(UNCERTAIN_RESULT, "WSFE no informó el resultado del comprobante");
+                throw new AuthorityInvoicingException(UNCERTAIN_RESULT, Message.of("wsfe.cae.noResult"));
             }
             return new CaeResponse(false, null, null, List.of(), errors);
         }
@@ -121,13 +122,13 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
         try {
             if (detail.getCAE() == null || detail.getCAE().isBlank() || detail.getCbteDesde() != number) {
                 throw new AuthorityInvoicingException(UNCERTAIN_RESULT,
-                        "WSFE aprobó el comprobante sin CAE o con otro número");
+                        Message.of("wsfe.cae.mismatch"));
             }
             return new CaeResponse(true, detail.getCAE().trim(), WsfeMapper.date(detail.getCAEFchVto()),
                     observations, errors);
         } catch (DateTimeParseException e) {
             throw new AuthorityInvoicingException(UNCERTAIN_RESULT, List.of(),
-                    "WSFE informó un vencimiento de CAE inválido", e);
+                    Message.of("wsfe.cae.invalidDueDate"), e);
         }
     }
 
@@ -146,7 +147,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 FECompConsultarResponse.class, false)
                 .getFECompConsultarResult();
         if (response == null) {
-            throw new AuthorityInvoicingException(INVALID_RESPONSE, "WSFE devolvió una respuesta vacía");
+            throw new AuthorityInvoicingException(INVALID_RESPONSE, Message.of("wsfe.response.empty"));
         }
         List<AuthorityMessage> errors = WsfeMapper.errors(response.getErrors());
         if (errors.stream().anyMatch(e -> e.code() == NO_DATA)) {
@@ -161,7 +162,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
         try {
             return Optional.of(WsfeMapper.voucher(response.getResultGet()));
         } catch (DateTimeParseException e) {
-            throw new AuthorityInvoicingException(INVALID_RESPONSE, List.of(), "WSFE devolvió fechas inválidas", e);
+            throw new AuthorityInvoicingException(INVALID_RESPONSE, List.of(), Message.of("wsfe.response.invalidDates"), e);
         }
     }
 
@@ -174,7 +175,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                 FEParamGetPtosVentaResponse.class, false)
                 .getFEParamGetPtosVentaResult();
         if (response == null) {
-            throw new AuthorityInvoicingException(INVALID_RESPONSE, "WSFE devolvió una respuesta vacía");
+            throw new AuthorityInvoicingException(INVALID_RESPONSE, Message.of("wsfe.response.empty"));
         }
         List<AuthorityMessage> errors = WsfeMapper.errors(response.getErrors());
         if (errors.stream().anyMatch(e -> e.code() == NO_DATA)) {
@@ -206,7 +207,7 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
             return WsfeMapper.date(value);
         } catch (DateTimeParseException e) {
             throw new AuthorityInvoicingException(INVALID_RESPONSE, List.of(),
-                    "WSFE informó una fecha de baja inválida", e);
+                    Message.of("wsfe.pointOfSale.invalidDropDate"), e);
         }
     }
 
@@ -220,24 +221,24 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
                     properties.endpoint(environment).toString(), payload, new SoapActionCallback(SOAP_ACTION + operation));
             if (!responseType.isInstance(response)) {
                 throw new AuthorityInvoicingException(mayHaveIssued ? UNCERTAIN_RESULT : INVALID_RESPONSE,
-                        "WSFE devolvió una respuesta inesperada en " + operation);
+                        Message.of("wsfe.response.unexpected", operation));
             }
             return responseType.cast(response);
         } catch (SoapFaultClientException e) {
             throw new AuthorityInvoicingException(mayHaveIssued ? UNCERTAIN_RESULT : REQUEST_REJECTED, List.of(),
-                    "WSFE devolvió un SOAP fault en " + operation, e);
+                    Message.of("wsfe.soapFault", operation), e);
         } catch (WebServiceIOException e) {
             throw new AuthorityInvoicingException(mayHaveIssued ? UNCERTAIN_RESULT : AUTHORITY_UNAVAILABLE, List.of(),
-                    "No se pudo completar la llamada a WSFE en " + operation, e);
+                    Message.of("wsfe.callFailed", operation), e);
         } catch (WebServiceException | XmlMappingException e) {
             throw new AuthorityInvoicingException(mayHaveIssued ? UNCERTAIN_RESULT : INVALID_RESPONSE, List.of(),
-                    "No se pudo interpretar la respuesta de WSFE en " + operation, e);
+                    Message.of("wsfe.response.unreadable", operation), e);
         }
     }
 
     private static AuthorityInvoicingException authorityError(String operation, List<AuthorityMessage> errors) {
         return infrastructureError(operation, errors).orElseGet(() -> new AuthorityInvoicingException(
-                REQUEST_REJECTED, errors, "WSFE rechazó " + operation, null));
+                REQUEST_REJECTED, errors, Message.of("wsfe.rejected", operation), null));
     }
 
     /** Codes from the infrastructure error table in the WSFEv1 manual. */
@@ -245,11 +246,11 @@ public class WsfeSoapClient implements AuthorityInvoicingPort {
             String operation, List<AuthorityMessage> errors) {
         if (errors.stream().anyMatch(e -> e.code() >= 500 && e.code() <= 502)) {
             return Optional.of(new AuthorityInvoicingException(AUTHORITY_UNAVAILABLE, errors,
-                    "WSFE informó un error interno en " + operation, null));
+                    Message.of("wsfe.internalError", operation), null));
         }
         if (errors.stream().anyMatch(e -> e.code() == 600 || e.code() == 601)) {
             return Optional.of(new AuthorityInvoicingException(AUTHENTICATION_REJECTED, errors,
-                    "WSFE no aceptó el ticket de acceso o el CUIT en " + operation, null));
+                    Message.of("wsfe.authRejected", operation), null));
         }
         return Optional.empty();
     }

@@ -45,7 +45,7 @@ class AdminIT extends PostgresIntegrationTest {
 
     @Test
     void listsCompaniesWithTheirInvoicesDespiteRls() throws Exception {
-        String name = "Busqueda " + UUID.randomUUID();
+        String name = "Search " + UUID.randomUUID();
         UUID company = registerCompany(name).company();
         insertAuthorizedInvoice(company);
 
@@ -66,8 +66,8 @@ class AdminIT extends PostgresIntegrationTest {
     @Test
     void adminPermissionDoesNotLeakToTheCompany() throws Exception {
         // After using the admin panel, a company still sees only its own invoices
-        Signup other = registerCompany("Otra " + UUID.randomUUID());
-        insertAuthorizedInvoice(registerCompany("Con factura " + UUID.randomUUID()).company());
+        Signup other = registerCompany("Other " + UUID.randomUUID());
+        insertAuthorizedInvoice(registerCompany("With invoice " + UUID.randomUUID()).company());
         asAdmin(get("/internal/admin/companies")).andExpect(status().isOk());
 
         mvc.perform(get("/internal/dashboard/summary").param("environment", "live")
@@ -78,14 +78,14 @@ class AdminIT extends PostgresIntegrationTest {
 
     @Test
     void suspendingCutsAccessAndIsLoggedInActivity() throws Exception {
-        Signup signup = registerCompany("Suspendida " + UUID.randomUUID());
+        Signup signup = registerCompany("Suspended " + UUID.randomUUID());
 
         asAdmin(post("/internal/admin/companies/" + signup.company() + "/suspend")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"reason\": \"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.param").value("reason"));
         asAdmin(post("/internal/admin/companies/" + signup.company() + "/suspend")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\": \"Falta de pago\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\": \"Non-payment\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("suspended"));
 
@@ -94,7 +94,7 @@ class AdminIT extends PostgresIntegrationTest {
         asAdmin(get("/internal/admin/activity"))
                 .andExpect(jsonPath("$[0].action").value("suspend_company"))
                 .andExpect(jsonPath("$[0].company_id").value(signup.company().toString()))
-                .andExpect(jsonPath("$[0].details").value("Falta de pago"))
+                .andExpect(jsonPath("$[0].details").value("Non-payment"))
                 .andExpect(jsonPath("$[0].admin_email").value(ADMIN_EMAIL));
 
         asAdmin(post("/internal/admin/companies/" + signup.company() + "/reactivate"))
@@ -105,7 +105,7 @@ class AdminIT extends PostgresIntegrationTest {
 
     @Test
     void adminAndCompanySessionsDoNotMix() throws Exception {
-        Signup signup = registerCompany("Mezcla " + UUID.randomUUID());
+        Signup signup = registerCompany("Mixed " + UUID.randomUUID());
 
         // A company session cannot enter the admin panel
         mvc.perform(get("/internal/admin/companies").header("X-Internal-Token", INTERNAL_TOKEN)
@@ -131,10 +131,10 @@ class AdminIT extends PostgresIntegrationTest {
 
     @Test
     void wrongPasswordCannotLogIn() throws Exception {
-        loginAdmin(ADMIN_EMAIL, "incorrecta-123").andExpect(status().isUnauthorized())
+        loginAdmin(ADMIN_EMAIL, "wrong-123").andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("invalid_credentials"));
         // Public sign-up does not create admins: a company user cannot enter the panel
-        loginAdmin("ana@acme.test", "contraseña-de-prueba").andExpect(status().isUnauthorized());
+        loginAdmin("ana@acme.test", "test-password-long").andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -167,7 +167,7 @@ class AdminIT extends PostgresIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"company_name": "%s", "name": "Ana", "email": "%s@acme.test",
-                                 "password": "contraseña-de-prueba"}""".formatted(name, UUID.randomUUID())))
+                                 "password": "test-password-long"}""".formatted(name, UUID.randomUUID())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         return new Signup(UUID.fromString(JsonPath.read(response, "$.account.company_id")),

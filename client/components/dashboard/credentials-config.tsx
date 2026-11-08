@@ -9,6 +9,7 @@ import { Input, Label } from "@/components/ui/input";
 import { Dropzone } from "@/components/dashboard/dropzone";
 import type { ApiError, Credential, Environment } from "@/lib/types";
 import { cn, isValidCuit, formatCuit, formatDate } from "@/lib/utils";
+import { useMessages } from "@/components/i18n/i18n-provider";
 
 type Errors = Partial<Record<"cuit" | "certificate" | "private_key" | "general", string>>;
 
@@ -29,6 +30,7 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState<Credential | null>(null);
   const [credentials, setCredentials] = useState<Credential[]>(initial);
+  const { locale, t } = useMessages();
 
   /** Called only after saving: the server does the initial load. */
   async function load() {
@@ -65,7 +67,7 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
       setKey(null);
       await load();
     } catch {
-      setErrors({ general: "No se pudo conectar con el servidor" });
+      setErrors({ general: t.common.serverUnreachableShort });
     } finally {
       setSending(false);
     }
@@ -76,12 +78,12 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
       <Card>
         <form onSubmit={send} className="flex flex-col gap-6 p-6" noValidate>
           <div>
-            <Label>Ambiente</Label>
-            <div role="radiogroup" aria-label="Ambiente" className="mt-2 grid grid-cols-2 gap-2">
+            <Label>{t.common.environment}</Label>
+            <div role="radiogroup" aria-label={t.common.environment} className="mt-2 grid grid-cols-2 gap-2">
               {(
                 [
-                  { value: "test", title: "Homologación", detail: "wsaahomo / wswhomo" },
-                  { value: "live", title: "Producción", detail: "Comprobantes con validez fiscal" },
+                  { value: "test", title: t.common.testing, detail: t.credentials.testingDetail },
+                  { value: "live", title: t.common.production, detail: t.credentials.productionDetail },
                 ] as const
               ).map((option) => (
                 <button
@@ -108,7 +110,7 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
           </div>
 
           <div>
-            <Label htmlFor="cuit">CUIT del emisor</Label>
+            <Label htmlFor="cuit">{t.credentials.issuerCuit}</Label>
             <Input
               id="cuit"
               inputMode="numeric"
@@ -117,18 +119,18 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
               className="mt-2 max-w-xs font-mono"
               value={cuit}
               aria-invalid={invalidCuit || Boolean(errors.cuit)}
-              aria-describedby="cuit-ayuda"
+              aria-describedby="cuit-help"
               onChange={(e) => setCuit(maskCuit(e.target.value))}
             />
-            <p id="cuit-ayuda" className={cn("mt-1.5 text-xs", invalidCuit || errors.cuit ? "text-critical" : "text-subtle")}>
-              {errors.cuit ?? (invalidCuit ? "El dígito verificador no es válido" : "Debe coincidir con el SERIALNUMBER del certificado.")}
+            <p id="cuit-help" className={cn("mt-1.5 text-xs", invalidCuit || errors.cuit ? "text-critical" : "text-subtle")}>
+              {errors.cuit ?? (invalidCuit ? t.common.invalidCheckDigit : t.credentials.cuitHelp)}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Dropzone
-              label="Certificado"
-              help=".crt, .pem o .cer · máx. 64 KB"
+              label={t.credentials.certificate}
+              help={t.credentials.certificateHelp}
               extensions={[".crt", ".pem", ".cer"]}
               file={certificate}
               error={errors.certificate}
@@ -138,8 +140,8 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
               }}
             />
             <Dropzone
-              label="Clave privada"
-              help=".key o .pem sin contraseña · máx. 64 KB"
+              label={t.credentials.privateKey}
+              help={t.credentials.privateKeyHelp}
               extensions={[".key", ".pem"]}
               file={key}
               error={errors.private_key}
@@ -158,18 +160,18 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
           {success && (
             <p role="status" className="flex items-center gap-2 rounded-md border border-good/30 bg-good/10 px-4 py-2.5 text-sm">
               <CheckCircle2 className="h-4 w-4 text-good" aria-hidden />
-              Certificado de {formatCuit(success.cuit)} guardado. Vence el {formatDate(success.valid_until)}.
+              {t.credentials.saved(formatCuit(success.cuit), formatDate(success.valid_until, locale))}
             </p>
           )}
 
           <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-1.5 text-xs text-subtle">
               <LockKeyhole className="h-3.5 w-3.5" aria-hidden />
-              Se cifran con AES-256-GCM antes de guardarse y nunca se vuelven a mostrar.
+              {t.credentials.encrypted}
             </p>
             <Button type="submit" disabled={!ready}>
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
-              Guardar certificado
+              {t.credentials.save}
             </Button>
           </div>
         </form>
@@ -183,14 +185,15 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
 function CredentialList({ credentials }: { credentials: Credential[] }) {
   // Time fixed on mount: the render stays pure and the remaining days do not change between renders
   const [now] = useState(() => Date.now());
+  const { locale, t } = useMessages();
   return (
     <Card className="h-fit">
       <div className="flex items-center gap-2 border-b border-border px-5 py-4">
         <ShieldCheck className="h-4 w-4 text-subtle" aria-hidden />
-        <h2 className="text-sm font-medium">Certificados cargados</h2>
+        <h2 className="text-sm font-medium">{t.credentials.uploaded}</h2>
       </div>
       {credentials.length === 0 ? (
-        <p className="px-5 py-8 text-center text-[13px] text-muted">Todavía no subiste ningún certificado.</p>
+        <p className="px-5 py-8 text-center text-[13px] text-muted">{t.credentials.empty}</p>
       ) : (
         <ul className="divide-y divide-border">
           {credentials.map((c) => {
@@ -200,13 +203,13 @@ function CredentialList({ credentials }: { credentials: Credential[] }) {
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-mono text-[13px]">{formatCuit(c.cuit)}</p>
                   {c.status === "active" ? (
-                    <Badge tone={c.environment === "test" ? "warning" : "good"}>{c.environment === "test" ? "Homologación" : "Producción"}</Badge>
+                    <Badge tone={c.environment === "test" ? "warning" : "good"}>{c.environment === "test" ? t.common.testing : t.common.production}</Badge>
                   ) : (
-                    <Badge>Reemplazado</Badge>
+                    <Badge>{t.credentials.replaced}</Badge>
                   )}
                 </div>
                 <p className={cn("mt-1 text-xs", c.status === "active" && days <= 30 ? "text-warning" : "text-subtle")}>
-                  {c.status === "active" && days <= 30 ? `Vence en ${days} días` : `Vence el ${formatDate(c.valid_until)}`}
+                  {c.status === "active" && days <= 30 ? t.credentials.expiresIn(days) : t.credentials.expiresOn(formatDate(c.valid_until, locale))}
                 </p>
               </li>
             );

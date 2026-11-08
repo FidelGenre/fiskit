@@ -9,7 +9,7 @@ public record AccessTicket(String token, String sign, Instant generatedAt, Insta
 
     public AccessTicket {
         if (token == null || token.isBlank() || sign == null || sign.isBlank()) {
-            throw new IllegalArgumentException("El ticket debe tener token y sign");
+            throw new IllegalArgumentException("The ticket must have a token and a sign");
         }
         Objects.requireNonNull(generatedAt, "generatedAt");
         Objects.requireNonNull(expiresAt, "expiresAt");
@@ -29,6 +29,6 @@ public record AccessTicket(String token, String sign, Instant generatedAt, Insta
 
     @Override
     public String toString() {
-        return "TicketAcceso[generadoEn=" + generatedAt + ", expiraEn=" + expiresAt + "]";
+        return "AccessTicket[generatedAt=" + generatedAt + ", expiresAt=" + expiresAt + "]";
     }
 }

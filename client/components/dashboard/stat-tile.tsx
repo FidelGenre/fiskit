@@ -2,6 +2,9 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { getMessages } from "@/lib/i18n/server";
+
+export type Direction = "up" | "down" | "same";
 
 /**
  * Indicator with label, value and change. The change is colored by whether going up is good; the
@@ -19,7 +22,7 @@ export function StatTile({
 }: {
   label: string;
   value: string;
-  change?: { text: string; direction: "sube" | "baja" | "igual"; reference: string } | null;
+  change?: { text: string; direction: Direction; reference: string } | null;
   upIsGood?: boolean;
   detail?: string;
   large?: boolean;
@@ -37,24 +40,25 @@ export function StatTile({
   );
 }
 
-function Change({
+async function Change({
   text,
   direction,
   reference,
   upIsGood,
 }: {
   text: string;
-  direction: "sube" | "baja" | "igual";
+  direction: Direction;
   reference: string;
   upIsGood: boolean;
 }) {
-  const good = direction === "igual" ? null : (direction === "sube") === upIsGood;
-  const Icon = direction === "sube" ? ArrowUpRight : direction === "baja" ? ArrowDownRight : Minus;
+  const { t } = await getMessages();
+  const good = direction === "same" ? null : (direction === "up") === upIsGood;
+  const Icon = direction === "up" ? ArrowUpRight : direction === "down" ? ArrowDownRight : Minus;
   return (
     <p className="mt-2 flex items-center gap-1 text-xs text-muted">
       <Icon
         className={cn("h-3.5 w-3.5", good === null ? "text-subtle" : good ? "text-good" : "text-critical")}
-        aria-label={direction === "igual" ? "sin cambios" : direction === "sube" ? "aumentó" : "disminuyó"}
+        aria-label={t.dashboard.change[direction]}
       />
       <span className="font-medium text-foreground">{text}</span>
       <span>{reference}</span>

@@ -51,7 +51,7 @@ public class AesGcmCipher {
     private Cipher start(int mode, byte[] key, byte[] nonce, byte[] associatedData)
             throws GeneralSecurityException {
         if (key == null || key.length != KEY_BYTES) {
-            throw new EncryptionException("La clave debe tener 256 bits", null);
+            throw new EncryptionException("The key must be 256 bits", null);
         }
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
         cipher.init(mode, new SecretKeySpec(key, "AES"), new GCMParameterSpec(TAG_BITS, nonce));

@@ -21,8 +21,8 @@ class LoginTicketResponseParserTest {
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <loginTicketResponse version="1.0">
                   <header>
-                    <source>CN=wsaahomo, O=Autoridad, C=AR</source>
-                    <destination>SERIALNUMBER=CUIT 20111111112, CN=prueba</destination>
+                    <source>CN=wsaahomo, O=Authority, C=AR</source>
+                    <destination>SERIALNUMBER=CUIT 20111111112, CN=test</destination>
                     <uniqueId>3866895167</uniqueId>
                     <generationTime>2019-09-26T13:56:14.467-03:00</generationTime>
                     <expirationTime>2019-09-27T01:56:14.467-03:00</expirationTime>

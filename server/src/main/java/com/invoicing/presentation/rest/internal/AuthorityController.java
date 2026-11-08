@@ -10,6 +10,8 @@ import com.invoicing.application.port.in.ConnectAuthorityUseCase.CertificateRequ
 import com.invoicing.application.port.out.AuthorityInvoicingPort.AuthorityPointOfSale;
 import com.invoicing.application.port.out.CertificateRequestRepository.PendingRequest;
 import com.invoicing.domain.certificate.Environment;
+import com.invoicing.presentation.rest.RequestLocale;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -59,8 +61,9 @@ public class AuthorityController {
 
     @PostMapping(path = "/connection-test", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ConnectionTestResponse test(@AuthenticationPrincipal DashboardSession session,
-            @RequestBody ConnectionTestRequest payload) {
-        return ConnectionTestResponse.from(connect.testConnection(session, InternalDtos.parseEnvironment(payload.environment())));
+            @RequestBody ConnectionTestRequest payload, HttpServletRequest request) {
+        return ConnectionTestResponse.from(connect.testConnection(session, InternalDtos.parseEnvironment(payload.environment())),
+                RequestLocale.of(request));
     }
 
     @JsonNaming(SnakeCaseStrategy.class)
@@ -105,8 +108,8 @@ public class AuthorityController {
     @JsonNaming(SnakeCaseStrategy.class)
     record ConnectionTestResponse(boolean ok, List<Step> steps, List<PointOfSale> pointsOfSale) {
 
-        static ConnectionTestResponse from(ConnectionResult r) {
-            return new ConnectionTestResponse(r.successful(), r.steps().stream().map(Step::from).toList(),
+        static ConnectionTestResponse from(ConnectionResult r, Locale locale) {
+            return new ConnectionTestResponse(r.successful(), r.steps().stream().map(s -> Step.from(s, locale)).toList(),
                     r.pointsOfSale().stream().map(PointOfSale::from).toList());
         }
     }
@@ -115,13 +118,13 @@ public class AuthorityController {
     @JsonNaming(SnakeCaseStrategy.class)
     record Step(String key, String status, String detail, String authorityCode) {
 
-        static Step from(ConnectionStep p) {
+        static Step from(ConnectionStep p, Locale locale) {
             String status = switch (p.status()) {
                 case OK -> "ok";
                 case ERROR -> "error";
                 case SKIPPED -> "skipped";
             };
-            return new Step(p.key(), status, p.detail(), p.authorityCode());
+            return new Step(p.key(), status, p.detail() == null ? null : p.detail().in(locale), p.authorityCode());
         }
     }
 

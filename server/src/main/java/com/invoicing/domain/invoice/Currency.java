@@ -1,5 +1,6 @@
 package com.invoicing.domain.invoice;
 
+import com.invoicing.domain.message.Message;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -10,18 +11,18 @@ public record Currency(String code, BigDecimal exchangeRate) {
 
     public Currency {
         if (code == null || !code.matches("[A-Z0-9]{3}")) {
-            throw new InvalidInvoiceException("currency.code", "El código de moneda debe tener 3 caracteres");
+            throw new InvalidInvoiceException("currency.code", Message.of("invoice.currency.code"));
         }
         if (exchangeRate == null || exchangeRate.signum() <= 0) {
-            throw new InvalidInvoiceException("currency.exchangeRate", "La cotización debe ser mayor a 0");
+            throw new InvalidInvoiceException("currency.exchangeRate", Message.of("invoice.currency.rate.positive"));
         }
         try {
             exchangeRate = exchangeRate.setScale(6, RoundingMode.UNNECESSARY);
         } catch (ArithmeticException e) {
-            throw new InvalidInvoiceException("currency.exchangeRate", "La cotización admite como máximo 6 decimales");
+            throw new InvalidInvoiceException("currency.exchangeRate", Message.of("invoice.currency.rate.decimals"));
         }
         if (code.equals("PES") && exchangeRate.compareTo(BigDecimal.ONE) != 0) {
-            throw new InvalidInvoiceException("currency.exchangeRate", "La cotización de pesos debe ser 1");
+            throw new InvalidInvoiceException("currency.exchangeRate", Message.of("invoice.currency.rate.pesos"));
         }
     }
 }

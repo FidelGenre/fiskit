@@ -5,24 +5,25 @@ import { useRouter } from "next/navigation";
 import { changeEnvironment } from "@/app/actions";
 import type { Environment } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const OPTIONS: { value: Environment; label: string }[] = [
-  { value: "test", label: "Test" },
-  { value: "live", label: "Producción" },
-];
+import { useMessages } from "@/components/i18n/i18n-provider";
 
 export function EnvironmentSwitch({ environment }: { environment: Environment }) {
   const router = useRouter();
   const [pendingRequest, start] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(environment);
+  const { t } = useMessages();
+  const options: { value: Environment; label: string }[] = [
+    { value: "test", label: t.common.test },
+    { value: "live", label: t.common.production },
+  ];
 
   return (
     <div
       role="radiogroup"
-      aria-label="Ambiente"
+      aria-label={t.common.environment}
       className={cn("flex h-8 items-center rounded-md border border-border bg-surface p-0.5", pendingRequest && "opacity-80")}
     >
-      {OPTIONS.map(({ value, label }) => {
+      {options.map(({ value, label }) => {
         const selected = optimistic === value;
         return (
           <button

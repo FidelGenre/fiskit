@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import java.util.Locale;
 import com.invoicing.application.command.AdminSession;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.PlatformAdminUseCase.AdminAction;
@@ -61,13 +62,15 @@ final class TestAccounts {
         final String company;
         final String name;
         final String email;
+        Locale locale;
         String hash;
         boolean active = true;
         boolean verified;
         int failures;
         Instant lockedUntil;
 
-        User(String company, String name, String email, String hash) {
+        User(String company, String name, String email, String hash, Locale locale) {
+            this.locale = locale;
             this.company = company;
             this.name = name;
             this.email = email;
@@ -75,7 +78,7 @@ final class TestAccounts {
         }
 
         Profile profile() {
-            return new Profile(id, name, email, tenantId, company, verified);
+            return new Profile(id, name, email, tenantId, company, verified, locale);
         }
 
         LoginUser forLogin() {
@@ -97,11 +100,11 @@ final class TestAccounts {
         final Map<String, User> byEmail = new HashMap<>();
 
         @Override
-        public Profile registerCompany(String company, String name, String email, String passwordHash) {
+        public Profile registerCompany(String company, String name, String email, String passwordHash, Locale locale) {
             if (byEmail.containsKey(email)) {
                 throw new EmailAlreadyRegisteredException();
             }
-            User user = new User(company, name, email, passwordHash);
+            User user = new User(company, name, email, passwordHash, locale);
             byEmail.put(email, user);
             return user.profile();
         }
@@ -117,8 +120,9 @@ final class TestAccounts {
         }
 
         @Override
-        public void registerLogin(UUID userId) {
+        public void registerLogin(UUID userId, Locale locale) {
             User u = byId(userId);
+            u.locale = locale;
             u.failures = 0;
             u.lockedUntil = null;
         }
@@ -220,7 +224,7 @@ final class TestAccounts {
         String lastToken() {
             Matcher m = TOKEN.matcher(last().text());
             if (!m.find()) {
-                throw new AssertionError("El último email no tiene enlace con token");
+                throw new AssertionError("The last email has no link with a token");
             }
             return m.group(1);
         }
@@ -335,7 +339,7 @@ final class TestAccounts {
             CompanyStatus status = companies.get(companyId);
             return status == null
                     ? Optional.empty()
-                    : Optional.of(new AdminCompany(companyId, "Empresa", "e@e.test", status, Instant.EPOCH, "Ana",
+                    : Optional.of(new AdminCompany(companyId, "Company", "e@e.test", status, Instant.EPOCH, "Ana",
                             "ana@e.test", true, null, 0, 0, 0));
         }
 

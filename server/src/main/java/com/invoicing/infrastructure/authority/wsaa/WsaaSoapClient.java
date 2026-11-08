@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.authority.wsaa;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.AUTHORITY_UNAVAILABLE;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.INVALID_RESPONSE;
@@ -42,15 +43,15 @@ public class WsaaSoapClient {
             if (response instanceof LoginCmsResponse ok && ok.getLoginCmsReturn() != null) {
                 return ok.getLoginCmsReturn();
             }
-            throw new AuthorityAuthenticationException(INVALID_RESPONSE, "WSAA devolvió una respuesta vacía");
+            throw new AuthorityAuthenticationException(INVALID_RESPONSE, Message.of("wsaa.response.empty"));
         } catch (SoapFaultClientException e) {
             String code = e.getFaultCode().getLocalPart();
             throw new AuthorityAuthenticationException(
-                    reasonFor(code), code, "WSAA rechazó el pedido: " + e.getFaultStringOrReason(), e);
+                    reasonFor(code), code, Message.of("wsaa.rejected", e.getFaultStringOrReason()), e);
         } catch (WebServiceIOException e) {
-            throw new AuthorityAuthenticationException(AUTHORITY_UNAVAILABLE, "No se pudo conectar con WSAA", e);
+            throw new AuthorityAuthenticationException(AUTHORITY_UNAVAILABLE, Message.of("wsaa.unreachable"), e);
         } catch (WebServiceException | XmlMappingException e) {
-            throw new AuthorityAuthenticationException(INVALID_RESPONSE, "No se pudo interpretar la respuesta de WSAA", e);
+            throw new AuthorityAuthenticationException(INVALID_RESPONSE, Message.of("wsaa.response.unreadable"), e);
         }
     }
 

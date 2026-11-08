@@ -117,7 +117,7 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
     private Invoice transition(UUID id, Set<InvoiceStatus> allowed, InvoiceStatus next, UnaryOperator<Invoice> change) {
         Invoice current = invoices.get(id);
         if (!allowed.contains(current.status())) {
-            throw new IllegalStateException("Transición no permitida: " + current.status() + " a " + next);
+            throw new IllegalStateException("Transition not allowed: " + current.status() + " a " + next);
         }
         Invoice changed = change.apply(current);
         invoices.put(id, changed);

@@ -23,7 +23,7 @@ public interface ManageCredentialsUseCase {
 
         @Override
         public String toString() {
-            return "RegistrarCredencialCommand[ambiente=" + environment + ", cuit=" + cuit + "]";
+            return "RegisterCredentialCommand[environment=" + environment + ", cuit=" + cuit + "]";
         }
     }
 

@@ -11,7 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
  */
 public class AdminAuthentication extends AbstractAuthenticationToken {
 
-    public static final String ROLE_ADMIN = "ROLE_ADMIN_PLATAFORMA";
+    public static final String ROLE_ADMIN = "ROLE_PLATFORM_ADMIN";
 
     private final AdminSession session;
 

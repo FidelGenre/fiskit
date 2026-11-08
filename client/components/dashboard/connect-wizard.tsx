@@ -30,6 +30,8 @@ import type {
   PendingRequest,
 } from "@/lib/types";
 import { cn, isValidCuit, formatCuit, formatDate } from "@/lib/utils";
+import { useMessages } from "@/components/i18n/i18n-provider";
+import type { Messages } from "@/lib/i18n/messages";
 
 /** XX-XXXXXXXX-X while typing. */
 function maskCuit(value: string) {
@@ -39,7 +41,7 @@ function maskCuit(value: string) {
   return `${d.slice(0, 2)}-${d.slice(2, 10)}-${d.slice(10)}`;
 }
 
-async function sendJson<T>(path: string, method: "POST" | "PUT", body: unknown): Promise<{ ok: true; data: T } | { ok: false; error: ApiError["error"] }> {
+async function sendJson<T>(t: Messages, path: string, method: "POST" | "PUT", body: unknown): Promise<{ ok: true; data: T } | { ok: false; error: ApiError["error"] }> {
   try {
     const response = await fetch(`/api/internal/${path}`, {
       method: method,
@@ -49,13 +51,13 @@ async function sendJson<T>(path: string, method: "POST" | "PUT", body: unknown):
     const data = await response.json();
     return response.ok ? { ok: true, data: data as T } : { ok: false, error: (data as ApiError).error };
   } catch {
-    return { ok: false, error: { type: "api_error", code: "network", message: "No se pudo conectar con el servidor" } };
+    return { ok: false, error: { type: "api_error", code: "network", message: t.common.serverUnreachableShort } };
   }
 }
 
-/** The backend uses a neutral name for the agency; the dashboard shows its actual name. */
+/** The backend uses a neutral name for the agency, in English or Spanish; the dashboard shows its actual name. */
 function withArcaName(message: string) {
-  return message.replace(/La autoridad fiscal/g, "ARCA").replace(/la autoridad fiscal/g, "ARCA");
+  return message.replace(/[Tt]he tax authority|[Ll]a autoridad fiscal/g, "ARCA");
 }
 
 function download(name: string, content: string) {
@@ -85,6 +87,8 @@ export function ConnectWizard({
   const [activeCredential, setActiveCredential] = useState<Credential | null>(initialActive);
   const [testResult, setTestResult] = useState<ConnectionTest | null>(null);
   const [savedPoint, setSavedPoint] = useState<number | null>(settings.default_point_of_sale[environment]);
+  const { t } = useMessages();
+  const steps = t.connect.steps;
 
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
@@ -94,9 +98,9 @@ export function ConnectWizard({
       <ol className="flex min-w-0 flex-col gap-4">
         <Step
           number={1}
-          title="Generá el pedido de certificado"
+          title={steps.request.title}
           done={Boolean(pendingRequest || activeCredential)}
-          description="Creamos la clave privada en nuestro servidor, cifrada, y te damos el archivo .csr para ARCA. La clave nunca sale de acá."
+          description={steps.request.description}
         >
           <RequestStep
             environment={environment}
@@ -113,22 +117,18 @@ export function ConnectWizard({
 
         <Step
           number={2}
-          title="Pedí el certificado en ARCA"
+          title={steps.arca.title}
           done={Boolean(activeCredential)}
-          description={
-            production
-              ? "Con tu CUIT y clave fiscal nivel 3, en arca.gob.ar."
-              : "Con tu CUIT y clave fiscal, en arca.gob.ar. En homologación se usa WSASS, el autoservicio de certificados de prueba."
-          }
+          description={production ? steps.arca.descriptionLive : steps.arca.descriptionTest}
         >
           <Instructions production={production} alias={alias} />
         </Step>
 
         <Step
           number={3}
-          title="Subí el certificado"
+          title={steps.upload.title}
           done={Boolean(activeCredential)}
-          description="Solo el archivo que te dio ARCA. La clave ya la tenemos del paso 1."
+          description={steps.upload.description}
         >
           <CertificateStep
             environment={environment}
@@ -144,18 +144,18 @@ export function ConnectWizard({
 
         <Step
           number={4}
-          title="Probá la conexión"
+          title={steps.test.title}
           done={testResult?.ok ?? false}
-          description="Pedimos un permiso de acceso a ARCA con tu certificado y consultamos tus puntos de venta. No se emite ningún comprobante."
+          description={steps.test.description}
         >
           <TestStep environment={environment} testResult={testResult} onResult={setTestResult} enabled={Boolean(activeCredential)} />
         </Step>
 
         <Step
           number={5}
-          title="Elegí el punto de venta por defecto"
+          title={steps.pointOfSale.title}
           done={savedPoint !== null}
-          description="Se usa cuando una factura llega a la API sin point_of_sale. Opcional."
+          description={steps.pointOfSale.description}
         >
           <PointOfSaleStep
             environment={environment}
@@ -168,23 +168,21 @@ export function ConnectWizard({
 
       <aside className="flex h-fit flex-col gap-4 lg:sticky lg:top-6">
         <Card className="p-5">
-          <p className="text-[13px] text-muted">Ambiente</p>
+          <p className="text-[13px] text-muted">{t.common.environment}</p>
           <div className="mt-2">
-            <Badge tone={production ? "good" : "warning"}>{production ? "Producción" : "Homologación"}</Badge>
+            <Badge tone={production ? "good" : "warning"}>{production ? t.common.production : t.common.testing}</Badge>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-subtle">
-            {production
-              ? "Los comprobantes tienen validez fiscal. Necesitás un certificado de producción, distinto al de homologación."
-              : "Para probar sin validez fiscal. Cuando termines, cambiá a Producción arriba y repetí los pasos."}
+            {production ? t.connect.environmentLive : t.connect.environmentTest}
           </p>
         </Card>
         <Card className="p-5">
-          <p className="text-[13px] text-muted">¿Ya tenés certificado y clave?</p>
+          <p className="text-[13px] text-muted">{t.connect.haveCertificate}</p>
           <p className="mt-2 text-xs leading-relaxed text-subtle">
-            Si los generaste vos con OpenSSL, subilos juntos y saltá al paso 4.
+            {t.connect.haveCertificateHelp}
           </p>
           <Link href="/dashboard/credentials" className="mt-3 inline-flex text-[13px] text-foreground underline-offset-4 hover:underline">
-            Subir certificado y clave
+            {t.connect.uploadBoth}
           </Link>
         </Card>
       </aside>
@@ -205,6 +203,7 @@ function Step({
   done: boolean;
   children: ReactNode;
 }) {
+  const { t } = useMessages();
   return (
     <li>
       <Card className="p-5 sm:p-6">
@@ -220,7 +219,7 @@ function Step({
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-medium">
-              <span className="sr-only">Paso {number}{done ? ", completo" : ""}: </span>
+              <span className="sr-only">{t.connect.stepLabel(number, done)}</span>
               {title}
             </h2>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">{description}</p>
@@ -266,6 +265,7 @@ function RequestStep({
   const [alias, setAlias] = useState(pendingRequest?.alias ?? "fiskit");
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
   const [sending, setSending] = useState(false);
+  const { locale, t } = useMessages();
 
   const cuitComplete = cuit.replace(/\D/g, "").length === 11;
   const invalidCuit = cuitComplete && !isValidCuit(cuit);
@@ -276,7 +276,7 @@ function RequestStep({
     event.preventDefault();
     setSending(true);
     setError(null);
-    const r = await sendJson<CertificateRequest>("authority/certificate-requests", "POST", {
+    const r = await sendJson<CertificateRequest>(t, "authority/certificate-requests", "POST", {
       environment: environment,
       cuit,
       company_name: companyName,
@@ -305,43 +305,43 @@ function RequestStep({
     <form onSubmit={generate} className="flex flex-col gap-4" noValidate>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="pedido-cuit">CUIT de la empresa</Label>
+          <Label htmlFor="request-cuit">{t.connect.request.cuit}</Label>
           <Input
-            id="pedido-cuit"
+            id="request-cuit"
             inputMode="numeric"
             autoComplete="off"
             placeholder="20-12345678-9"
             className="mt-2 font-mono"
             value={cuit}
             aria-invalid={invalidCuit || error?.field === "cuit"}
-            aria-describedby="pedido-cuit-ayuda"
+            aria-describedby="request-cuit-help"
             onChange={(e) => setCuit(maskCuit(e.target.value))}
           />
-          <p id="pedido-cuit-ayuda" className={cn("mt-1.5 text-xs", invalidCuit || error?.field === "cuit" ? "text-critical" : "text-subtle")}>
-            {error?.field === "cuit" ? error.message : invalidCuit ? "El dígito verificador no es válido" : "El que va a emitir las facturas."}
+          <p id="request-cuit-help" className={cn("mt-1.5 text-xs", invalidCuit || error?.field === "cuit" ? "text-critical" : "text-subtle")}>
+            {error?.field === "cuit" ? error.message : invalidCuit ? t.common.invalidCheckDigit : t.connect.request.cuitHelp}
           </p>
         </div>
         <div>
-          <Label htmlFor="pedido-alias">Alias</Label>
+          <Label htmlFor="request-alias">{t.connect.request.alias}</Label>
           <Input
-            id="pedido-alias"
+            id="request-alias"
             autoComplete="off"
             className="mt-2 font-mono"
             value={alias}
             maxLength={30}
             aria-invalid={invalidAlias || error?.field === "alias"}
-            aria-describedby="pedido-alias-ayuda"
+            aria-describedby="request-alias-help"
             onChange={(e) => setAlias(e.target.value.trim())}
           />
-          <p id="pedido-alias-ayuda" className={cn("mt-1.5 text-xs", invalidAlias || error?.field === "alias" ? "text-critical" : "text-subtle")}>
-            {error?.field === "alias" ? error.message : "Solo letras y números. Usá el mismo en ARCA."}
+          <p id="request-alias-help" className={cn("mt-1.5 text-xs", invalidAlias || error?.field === "alias" ? "text-critical" : "text-subtle")}>
+            {error?.field === "alias" ? error.message : t.connect.request.aliasHelp}
           </p>
         </div>
       </div>
       <div>
-        <Label htmlFor="pedido-razon">Razón social</Label>
+        <Label htmlFor="request-company">{t.connect.request.companyName}</Label>
         <Input
-          id="pedido-razon"
+          id="request-company"
           autoComplete="organization"
           className="mt-2"
           value={companyName}
@@ -359,8 +359,8 @@ function RequestStep({
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
             <span className="truncate font-mono text-xs text-muted">{csr.filename}</span>
             <div className="flex items-center">
-              <CopyButton value={csr.csr} label="Copiar el pedido" />
-              <Button type="button" variant="ghost" size="icon" aria-label="Descargar de nuevo" title="Descargar de nuevo" onClick={() => download(csr.filename, csr.csr)}>
+              <CopyButton value={csr.csr} label={t.connect.request.copy} />
+              <Button type="button" variant="ghost" size="icon" aria-label={t.connect.request.downloadAgain} title={t.connect.request.downloadAgain} onClick={() => download(csr.filename, csr.csr)}>
                 <Download className="h-4 w-4" />
               </Button>
             </div>
@@ -370,66 +370,50 @@ function RequestStep({
       )}
       {pendingRequest && !csr && (
         <p className="text-xs text-subtle">
-          Ya generaste un pedido para {formatCuit(pendingRequest.cuit)} con el alias <span className="font-mono">{pendingRequest.alias}</span> el{" "}
-          {formatDate(pendingRequest.created_at)}. Vale hasta el {formatDate(pendingRequest.expires_at)}. Si generás otro, el anterior deja de servir.
+          {t.connect.request.existing(
+            formatCuit(pendingRequest.cuit),
+            pendingRequest.alias,
+            formatDate(pendingRequest.created_at, locale),
+            formatDate(pendingRequest.expires_at, locale),
+          )}
         </p>
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-1.5 text-xs text-subtle">
           <LockKeyhole className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          RSA de 2048 bits, guardada con AES-256-GCM.
+          {t.connect.request.keyInfo}
         </p>
         <Button type="submit" variant={pendingRequest ? "secondary" : "primary"} disabled={!ready}>
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-          {pendingRequest ? "Generar otro pedido" : "Generar y descargar .csr"}
+          {pendingRequest ? t.connect.request.generateAnother : t.connect.request.generate}
         </Button>
       </div>
     </form>
   );
 }
 
+/**
+ * Renders one instruction line: {text} is a menu or service name in ARCA (bold), [alias] is the
+ * certificate alias and `text` is code.
+ */
+function Rich({ text, alias }: { text: string; alias: ReactNode }) {
+  return (
+    <>
+      {text.split(/(\{[^}]+\}|\[alias\]|`[^`]+`)/).map((part, i) => {
+        if (part === "[alias]") return <span key={i}>{alias}</span>;
+        if (part.startsWith("{")) return <strong key={i} className="font-medium text-foreground">{part.slice(1, -1)}</strong>;
+        if (part.startsWith("`")) return <span key={i} className="font-mono text-[12px]">{part.slice(1, -1)}</span>;
+        return part;
+      })}
+    </>
+  );
+}
+
 function Instructions({ production, alias }: { production: boolean; alias: string }) {
+  const { t } = useMessages();
   const Alias = <span className="rounded bg-surface-raised px-1 font-mono text-[12px] text-foreground">{alias}</span>;
-  const steps: ReactNode[] = production
-    ? [
-        <>Entrá a ARCA con tu CUIT y clave fiscal nivel 3.</>,
-        <>
-          Abrí <strong className="font-medium text-foreground">Administración de Certificados Digitales</strong>. Si no aparece, sumalo
-          desde el Administrador de Relaciones de Clave Fiscal.
-        </>,
-        <>
-          Tocá <strong className="font-medium text-foreground">Agregar alias</strong>, escribí {Alias}, subí el archivo .csr y
-          descargá el certificado que te da ARCA.
-        </>,
-        <>
-          En el <strong className="font-medium text-foreground">Administrador de Relaciones de Clave Fiscal</strong>, creá una nueva
-          relación con el servicio <strong className="font-medium text-foreground">Facturación Electrónica</strong> (está en ARCA,
-          WebServices). Como representante elegí el computador fiscal {Alias}.
-        </>,
-        <>
-          En <strong className="font-medium text-foreground">Administración de puntos de venta y domicilios</strong>, creá un punto de
-          venta para web services: &quot;RECE para aplicativo y web services&quot; si sos responsable inscripto, o &quot;Factura
-          Electrónica - Monotributo - Web Services&quot; si sos monotributista. Anotá el número.
-        </>,
-      ]
-    : [
-        <>Entrá a ARCA con tu CUIT y clave fiscal.</>,
-        <>
-          En el <strong className="font-medium text-foreground">Administrador de Relaciones de Clave Fiscal</strong>, sumá el servicio{" "}
-          <strong className="font-medium text-foreground">WSASS - Autogestión Certificados Homologación</strong>. Si ya lo tenés,
-          saltá este paso.
-        </>,
-        <>
-          Abrí WSASS y entrá en <strong className="font-medium text-foreground">Nuevo Certificado</strong>. Como nombre poné {Alias} y
-          pegá el contenido del .csr (el botón de copiar del paso 1). Guardá el certificado que aparece en un archivo .crt.
-        </>,
-        <>
-          En WSASS, entrá en <strong className="font-medium text-foreground">Crear autorización a servicio</strong>: elegí {Alias},
-          tu CUIT como representado y el servicio <span className="font-mono text-[12px]">wsfe</span>.
-        </>,
-        <>En homologación no hace falta crear un punto de venta: podés usar cualquier número, por ejemplo el 1.</>,
-      ];
+  const steps = production ? t.connect.instructions.live : t.connect.instructions.test;
   return (
     <div>
       <ol className="flex flex-col gap-2.5">
@@ -438,7 +422,9 @@ function Instructions({ production, alias }: { production: boolean; alias: strin
             <span className="mt-px font-mono text-xs text-subtle" aria-hidden>
               {String.fromCharCode(97 + i)}.
             </span>
-            <span className="min-w-0">{step}</span>
+            <span className="min-w-0">
+              <Rich text={step} alias={Alias} />
+            </span>
           </li>
         ))}
       </ol>
@@ -448,10 +434,10 @@ function Instructions({ production, alias }: { production: boolean; alias: strin
         rel="noreferrer"
         className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-foreground underline-offset-4 hover:underline"
       >
-        Ir a ARCA
+        {t.connect.instructions.goToArca}
         <ExternalLink className="h-3.5 w-3.5" aria-hidden />
       </a>
-      <p className="mt-2 text-xs text-subtle">Los nombres de los menús pueden variar un poco en la web de ARCA.</p>
+      <p className="mt-2 text-xs text-subtle">{t.connect.instructions.menusMayVary}</p>
     </div>
   );
 }
@@ -470,6 +456,7 @@ function CertificateStep({
   const [certificate, setCertificate] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const { locale, t } = useMessages();
 
   async function upload(event: FormEvent) {
     event.preventDefault();
@@ -490,7 +477,7 @@ function CertificateStep({
       setCertificate(null);
       onUploaded(body as Credential);
     } catch {
-      setError("No se pudo conectar con el servidor");
+      setError(t.common.serverUnreachableShort);
     } finally {
       setSending(false);
     }
@@ -500,14 +487,14 @@ function CertificateStep({
     <div className="flex flex-col gap-4">
       {activeCredential && (
         <Notice tone="ok">
-          Certificado activo de {formatCuit(activeCredential.cuit)}. Vence el {formatDate(activeCredential.valid_until)}.
+          {t.connect.upload.active(formatCuit(activeCredential.cuit), formatDate(activeCredential.valid_until, locale))}
         </Notice>
       )}
       {pendingRequest ? (
         <form onSubmit={upload} className="flex flex-col gap-4" noValidate>
           <Dropzone
-            label={`Certificado de ${formatCuit(pendingRequest.cuit)}`}
-            help=".crt, .pem o .cer · máx. 64 KB"
+            label={t.connect.upload.label(formatCuit(pendingRequest.cuit))}
+            help={t.credentials.certificateHelp}
             extensions={[".crt", ".pem", ".cer"]}
             file={certificate}
             error={error}
@@ -519,22 +506,16 @@ function CertificateStep({
           <div className="flex justify-end">
             <Button type="submit" disabled={!certificate || sending}>
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {activeCredential ? "Reemplazar certificado" : "Guardar certificado"}
+              {activeCredential ? t.connect.upload.replace : t.connect.upload.save}
             </Button>
           </div>
         </form>
       ) : (
-        !activeCredential && <p className="text-[13px] text-subtle">Primero generá el pedido en el paso 1.</p>
+        !activeCredential && <p className="text-[13px] text-subtle">{t.connect.upload.firstGenerate}</p>
       )}
     </div>
   );
 }
-
-const STEP_NAMES: Record<ConnectionStep["key"], string> = {
-  certificate: "Certificado",
-  authentication: "Acceso a ARCA",
-  invoicing: "Facturación electrónica",
-};
 
 function TestStep({
   environment,
@@ -549,11 +530,13 @@ function TestStep({
 }) {
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useMessages();
+  const names: Record<ConnectionStep["key"], string> = t.connect.test.names;
 
   async function runTest() {
     setTesting(true);
     setError(null);
-    const r = await sendJson<ConnectionTest>("authority/connection-test", "POST", { environment: environment });
+    const r = await sendJson<ConnectionTest>(t, "authority/connection-test", "POST", { environment: environment });
     setTesting(false);
     if (r.ok) onResult(r.data);
     else setError(withArcaName(r.error.message));
@@ -565,14 +548,14 @@ function TestStep({
         <ul className="divide-y divide-border rounded-md border border-border" aria-live="polite">
           {testResult.steps.map((step) => (
             <li key={step.key} className="flex gap-3 px-4 py-3">
-              {step.status === "ok" && <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-good" aria-label="Correcto" />}
-              {step.status === "error" && <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-critical" aria-label="Con error" />}
-              {step.status === "skipped" && <CircleMinus className="mt-0.5 h-4 w-4 shrink-0 text-subtle" aria-label="No se probó" />}
+              {step.status === "ok" && <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-good" aria-label={t.connect.test.ok} />}
+              {step.status === "error" && <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-critical" aria-label={t.connect.test.error} />}
+              {step.status === "skipped" && <CircleMinus className="mt-0.5 h-4 w-4 shrink-0 text-subtle" aria-label={t.connect.test.skipped} />}
               <div className="min-w-0">
-                <p className={cn("text-sm", step.status === "skipped" && "text-subtle")}>{STEP_NAMES[step.key]}</p>
+                <p className={cn("text-sm", step.status === "skipped" && "text-subtle")}>{names[step.key]}</p>
                 {step.detail && <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{withArcaName(step.detail)}</p>}
-                {step.authority_code && <p className="mt-1 font-mono text-[11px] text-subtle">Código de ARCA: {step.authority_code}</p>}
-                {step.status === "skipped" && <p className="mt-0.5 text-xs text-subtle">Se prueba cuando el paso anterior funcione.</p>}
+                {step.authority_code && <p className="mt-1 font-mono text-[11px] text-subtle">{t.connect.test.arcaCode(step.authority_code)}</p>}
+                {step.status === "skipped" && <p className="mt-0.5 text-xs text-subtle">{t.connect.test.skippedHelp}</p>}
               </div>
             </li>
           ))}
@@ -580,13 +563,13 @@ function TestStep({
       )}
       {testResult && testResult.points_of_sale.length > 0 && (
         <div>
-          <p className="text-[13px] text-muted">Puntos de venta en ARCA</p>
+          <p className="text-[13px] text-muted">{t.connect.test.pointsOfSale}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {testResult.points_of_sale.map((p) => (
               <li key={p.number}>
                 <Badge tone={p.enabled ? "good" : "neutral"}>
                   <span className="font-mono">{String(p.number).padStart(5, "0")}</span>
-                  {!p.enabled && <span className="text-subtle">{p.blocked ? " · bloqueado" : " · dado de baja"}</span>}
+                  {!p.enabled && <span className="text-subtle">{p.blocked ? t.connect.test.blocked : t.connect.test.dropped}</span>}
                 </Badge>
               </li>
             ))}
@@ -595,10 +578,10 @@ function TestStep({
       )}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-subtle">{enabled ? "Tarda unos segundos." : "Primero subí el certificado."}</p>
+        <p className="text-xs text-subtle">{enabled ? t.connect.test.takesSeconds : t.connect.test.uploadFirst}</p>
         <Button type="button" className="shrink-0" variant={testResult?.ok ? "secondary" : "primary"} disabled={!enabled || testing} onClick={runTest}>
           {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
-          {testResult ? "Probar de nuevo" : "Probar conexión"}
+          {testResult ? t.connect.test.again : t.connect.test.run}
         </Button>
       </div>
     </div>
@@ -620,6 +603,7 @@ function PointOfSaleStep({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const { t } = useMessages();
 
   const number = value === "" ? null : Number(value);
   const invalid = number !== null && (!Number.isInteger(number) || number < 1 || number > 99_999);
@@ -630,7 +614,7 @@ function PointOfSaleStep({
     setSending(true);
     setError(null);
     setNotice(null);
-    const r = await sendJson<AuthoritySettings>(`authority/settings/${environment}`, "PUT", { default_point_of_sale: number });
+    const r = await sendJson<AuthoritySettings>(t, `authority/settings/${environment}`, "PUT", { default_point_of_sale: number });
     setSending(false);
     if (!r.ok) {
       setError(r.error.message);
@@ -638,18 +622,18 @@ function PointOfSaleStep({
     }
     const next = r.data.default_point_of_sale[environment];
     onSaved(next);
-    setNotice(next === null ? "Quitamos el punto de venta por defecto." : `Listo: las facturas sin point_of_sale usan el ${next}.`);
+    setNotice(next === null ? t.connect.pointOfSale.cleared : t.connect.pointOfSale.savedNotice(next));
   }
 
   return (
     <form onSubmit={save} className="flex flex-col gap-3" noValidate>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="sm:w-40">
-          <Label htmlFor="punto-venta">Punto de venta</Label>
+          <Label htmlFor="point-of-sale">{t.connect.pointOfSale.label}</Label>
           <Input
-            id="punto-venta"
+            id="point-of-sale"
             inputMode="numeric"
-            placeholder="Ninguno"
+            placeholder={t.connect.pointOfSale.placeholder}
             className="mt-2 font-mono"
             value={value}
             aria-invalid={invalid}
@@ -658,13 +642,13 @@ function PointOfSaleStep({
         </div>
         <Button type="submit" variant="secondary" disabled={invalid || unchanged || sending}>
           {sending && <Loader2 className="h-4 w-4 animate-spin" />}
-          Guardar
+          {t.common.save}
         </Button>
       </div>
-      {invalid && <p className="text-xs text-critical">Tiene que estar entre 1 y 99999.</p>}
+      {invalid && <p className="text-xs text-critical">{t.connect.pointOfSale.range}</p>}
       {suggested.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
-          Habilitados en ARCA:
+          {t.connect.pointOfSale.enabled}
           {suggested.map((s) => (
             <button
               key={s}
@@ -682,7 +666,7 @@ function PointOfSaleStep({
       {saved === null && !notice && (
         <p className="flex items-center gap-1.5 text-xs text-subtle">
           <CircleDashed className="h-3.5 w-3.5" aria-hidden />
-          Sin punto de venta por defecto, cada factura tiene que traer point_of_sale.
+          {t.connect.pointOfSale.none}
         </p>
       )}
     </form>

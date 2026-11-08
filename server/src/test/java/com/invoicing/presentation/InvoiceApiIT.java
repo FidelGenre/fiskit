@@ -104,7 +104,7 @@ class InvoiceApiIT extends PostgresIntegrationTest {
     void issuesAndRetrievesAnInvoiceOverHttp() throws Exception {
         String response = mvc.perform(post("/v1/invoices")
                         .header("Authorization", "Bearer " + keyTest)
-                        .header("Idempotency-Key", "pedido-1")
+                        .header("Idempotency-Key", "request-1")
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.number").value(8))
@@ -162,7 +162,7 @@ class InvoiceApiIT extends PostgresIntegrationTest {
             throws Exception {
         try (PreparedStatement insertion = connection.prepareStatement("""
                 INSERT INTO api_keys (tenant_id, name, environment, key_prefix, key_hash, revoked_at)
-                VALUES (?, 'prueba', ?, ?, ?, ?)
+                VALUES (?, 'test', ?, ?, ?, ?)
                 """)) {
             insertion.setObject(1, tenant);
             insertion.setString(2, environment);

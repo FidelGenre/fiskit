@@ -96,7 +96,7 @@ class WsaaSoapClientTest {
                   <soapenv:Body>
                     <soapenv:Fault>
                       <faultcode xmlns:ns1="http://xml.apache.org/axis/">ns1:%s</faultcode>
-                      <faultstring>Detalle del error</faultstring>
+                      <faultstring>Error detail</faultstring>
                     </soapenv:Fault>
                   </soapenv:Body>
                 </soapenv:Envelope>
@@ -107,7 +107,7 @@ class WsaaSoapClientTest {
                     assertThat(e.reason()).isEqualTo(reason);
                     assertThat(e.authorityCode()).isEqualTo(code);
                 })
-                .hasMessageContaining("Detalle del error");
+                .hasMessageContaining("Error detail");
     }
 
     @Test

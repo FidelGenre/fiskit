@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.internal;
 
+import com.invoicing.presentation.rest.RequestLocale;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.ManageAccountUseCase;
 import com.invoicing.application.port.in.ManageAccountUseCase.Profile;
@@ -52,14 +53,15 @@ public class AccountController {
     public SessionResponse register(@RequestBody SignupRequest payload, HttpServletRequest request) {
         limit.signup(clientIp(request)).require();
         return SessionResponse.from(accounts.register(
-                new RegisterAccountCommand(payload.companyName(), payload.name(), payload.email(), payload.password())));
+                new RegisterAccountCommand(payload.companyName(), payload.name(), payload.email(), payload.password(),
+                        RequestLocale.of(request))));
     }
 
     @PostMapping(path = "/internal/auth/login", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public SessionResponse startSession(@RequestBody LoginRequest payload, HttpServletRequest request) {
         limit.login(clientIp(request)).require();
-        return SessionResponse.from(accounts.startSession(payload.email(), payload.password()));
+        return SessionResponse.from(accounts.startSession(payload.email(), payload.password(), RequestLocale.of(request)));
     }
 
     @PostMapping("/internal/auth/logout")

@@ -26,7 +26,7 @@ public record EmailProperties(
 
     public EmailProperties {
         if (provider == Provider.RESEND && (resendApiKey == null || resendApiKey.isBlank())) {
-            throw new IllegalArgumentException("Con app.email.provider=resend falta RESEND_API_KEY");
+            throw new IllegalArgumentException("RESEND_API_KEY is missing for app.email.provider=resend");
         }
     }
 

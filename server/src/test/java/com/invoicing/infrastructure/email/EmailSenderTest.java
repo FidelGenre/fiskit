@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class EmailSenderTest {
 
     private static final Instant NOW = Instant.parse("2026-11-08T12:00:00Z");
-    private static final Email EMAIL = new Email("ana@acme.com", "Hola", "text", "<p>html</p>");
+    private static final Email EMAIL = new Email("ana@acme.com", "Hello", "text", "<p>html</p>");
 
     private final EmailOutboxJdbcRepository outbox = mock(EmailOutboxJdbcRepository.class);
     private final EmailProvider provider = mock(EmailProvider.class);

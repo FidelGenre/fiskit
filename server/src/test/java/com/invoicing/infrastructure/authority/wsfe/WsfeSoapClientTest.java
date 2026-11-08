@@ -79,7 +79,7 @@ class WsfeSoapClientTest {
                     <Concepto>1</Concepto><DocTipo>80</DocTipo><DocNro>20111111112</DocNro>
                     <CbteDesde>42</CbteDesde><CbteHasta>42</CbteHasta><CbteFch>20261107</CbteFch>
                     <Resultado>A</Resultado>
-                    <Observaciones><Obs><Code>10217</Code><Msg>Observación informativa</Msg></Obs></Observaciones>
+                    <Observaciones><Obs><Code>10217</Code><Msg>Informative observation</Msg></Obs></Observaciones>
                     <CAE>76451234567890</CAE><CAEFchVto>20261117</CAEFchVto>
                   </FECAEDetResponse></FeDetResp>
                 </FECAESolicitarResult></FECAESolicitarResponse>
@@ -90,7 +90,7 @@ class WsfeSoapClientTest {
         assertThat(cae.approved()).isTrue();
         assertThat(cae.cae()).isEqualTo("76451234567890");
         assertThat(cae.caeDueDate()).isEqualTo(LocalDate.of(2026, 11, 17));
-        assertThat(cae.observations()).containsExactly(new AuthorityMessage(10217, "Observación informativa"));
+        assertThat(cae.observations()).containsExactly(new AuthorityMessage(10217, "Informative observation"));
 
         assertThat(receivedSoapAction.get()).isEqualTo("\"http://ar.gov.afip.dif.FEV1/FECAESolicitar\"");
         assertThat(receivedBody.get())
@@ -108,9 +108,9 @@ class WsfeSoapClientTest {
                 <FECAESolicitarResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECAESolicitarResult>
                   <FeCabResp><Resultado>R</Resultado></FeCabResp>
                   <FeDetResp><FECAEDetResponse><CbteDesde>42</CbteDesde><Resultado>R</Resultado>
-                    <Observaciones><Obs><Code>10013</Code><Msg>Documento del receptor inválido</Msg></Obs></Observaciones>
+                    <Observaciones><Obs><Code>10013</Code><Msg>Invalid receiver document</Msg></Obs></Observaciones>
                   </FECAEDetResponse></FeDetResp>
-                  <Errors><Err><Code>10016</Code><Msg>Número no correlativo</Msg></Err></Errors>
+                  <Errors><Err><Code>10016</Code><Msg>Non-consecutive number</Msg></Err></Errors>
                 </FECAESolicitarResult></FECAESolicitarResponse>
                 """);
 
@@ -118,20 +118,20 @@ class WsfeSoapClientTest {
 
         assertThat(cae.approved()).isFalse();
         assertThat(cae.cae()).isNull();
-        assertThat(cae.errors()).containsExactly(new AuthorityMessage(10016, "Número no correlativo"));
-        assertThat(cae.observations()).containsExactly(new AuthorityMessage(10013, "Documento del receptor inválido"));
+        assertThat(cae.errors()).containsExactly(new AuthorityMessage(10016, "Non-consecutive number"));
+        assertThat(cae.observations()).containsExactly(new AuthorityMessage(10013, "Invalid receiver document"));
     }
 
     @Test
     void authorityInternalErrorGuaranteesNothingWasIssued() {
-        response = caeErrors(501, "Error interno de base de datos");
+        response = caeErrors(501, "Internal database error");
 
         assertFailsCae(Reason.AUTHORITY_UNAVAILABLE);
     }
 
     @Test
     void rejectedTicketIsAnAuthenticationError() {
-        response = caeErrors(600, "No se corresponden token y firma");
+        response = caeErrors(600, "Token and signature do not match");
 
         assertFailsCae(Reason.AUTHENTICATION_REJECTED);
     }
@@ -178,7 +178,7 @@ class WsfeSoapClientTest {
     void queryingAMissingVoucherReturnsEmpty() {
         response = envelope("""
                 <FECompConsultarResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FECompConsultarResult>
-                  <Errors><Err><Code>602</Code><Msg>No existen datos en nuestros registros</Msg></Err></Errors>
+                  <Errors><Err><Code>602</Code><Msg>No data in our records</Msg></Err></Errors>
                 </FECompConsultarResult></FECompConsultarResponse>
                 """);
 
@@ -228,7 +228,7 @@ class WsfeSoapClientTest {
     void withoutPointsOfSaleReturnsAnEmptyList() {
         response = envelope("""
                 <FEParamGetPtosVentaResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FEParamGetPtosVentaResult>
-                  <Errors><Err><Code>602</Code><Msg>Sin Resultados</Msg></Err></Errors>
+                  <Errors><Err><Code>602</Code><Msg>No results</Msg></Err></Errors>
                 </FEParamGetPtosVentaResult></FEParamGetPtosVentaResponse>
                 """);
 
@@ -239,7 +239,7 @@ class WsfeSoapClientTest {
     void pointsOfSaleWithUnrepresentedCuitIsAnAuthenticationError() {
         response = envelope("""
                 <FEParamGetPtosVentaResponse xmlns="http://ar.gov.afip.dif.FEV1/"><FEParamGetPtosVentaResult>
-                  <Errors><Err><Code>600</Code><Msg>ValidacionDeToken: No aparecio CUIT en lista de relaciones</Msg></Err></Errors>
+                  <Errors><Err><Code>600</Code><Msg>TokenValidation: CUIT not found in the relationships list</Msg></Err></Errors>
                 </FEParamGetPtosVentaResult></FEParamGetPtosVentaResponse>
                 """);
 

@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.authority.wsaa;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.AUTHORITY_UNAVAILABLE;
 
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
@@ -114,7 +115,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
             AccessTicket next = parser.parse(client.loginCms(credential.environment(), cms));
             saveTicket(credential, service, next);
             repository.deleteBackoff(credential.id(), service);
-            log.info("Ticket WSAA renovado: credencial={} servicio={} expira={}",
+            log.info("WSAA ticket renewed: credential={} service={} expires={}",
                     credential.id(), service.code(), next.expiresAt());
             return new Obtained(next);
         } catch (AuthorityAuthenticationException e) {
@@ -131,7 +132,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
         Instant until = clock.instant().plus(duration);
         repository.saveBackoff(credential.tenantId(), credential.id(), service,
                 new WsaaBackoff(until, error.reason(), error.authorityCode()));
-        log.warn("Fallo al pedir ticket WSAA: credencial={} servicio={} motivo={} codigo={} esperaHasta={}",
+        log.warn("WSAA ticket request failed: credential={} service={} reason={} code={} backoffUntil={}",
                 credential.id(), service.code(), error.reason(), error.authorityCode(), until);
     }
 
@@ -144,7 +145,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
 
     private AuthorityAuthenticationException backoffError(WsaaBackoff backoff) {
         return new AuthorityAuthenticationException(backoff.reason(), backoff.authorityCode(),
-                "WSAA en espera hasta " + backoff.until() + " por un error anterior", null);
+                Message.of("wsaa.backoff", backoff.until()), null);
     }
 
     private boolean isValid(Optional<AccessTicket> ticket) {
@@ -153,13 +154,13 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
 
     private void waitForRenewal(long limitNanos) {
         if (System.nanoTime() - limitNanos >= 0) {
-            throw new AuthorityAuthenticationException(AUTHORITY_UNAVAILABLE, "Se agotó la espera de la renovación del ticket");
+            throw new AuthorityAuthenticationException(AUTHORITY_UNAVAILABLE, Message.of("wsaa.renewal.timeout"));
         }
         try {
             Thread.sleep(properties.renewalPollInterval());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new AuthorityAuthenticationException(AUTHORITY_UNAVAILABLE, "Se interrumpió la espera del ticket", e);
+            throw new AuthorityAuthenticationException(AUTHORITY_UNAVAILABLE, Message.of("wsaa.renewal.interrupted"), e);
         }
     }
 

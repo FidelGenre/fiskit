@@ -26,7 +26,7 @@ public interface EmailOutboxPort {
         /** The body may contain single-use links: it never goes to the logs. */
         @Override
         public String toString() {
-            return "Email[para=" + recipient + ", asunto=" + subject + "]";
+            return "Email[to=" + recipient + ", subject=" + subject + "]";
         }
     }
 }

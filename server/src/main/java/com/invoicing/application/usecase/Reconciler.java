@@ -48,8 +48,8 @@ final class Reconciler {
                     voucher.cae(), voucher.caeDueDate(), List.of());
         }
         String reason = registered.isPresent()
-                ? "La autoridad fiscal registra otro comprobante con el número " + number
-                : "La autoridad fiscal no registra el comprobante número " + number;
+                ? "The tax authority has another voucher registered with number " + number
+                : "The tax authority has no voucher registered with number " + number;
         return invoices.releaseNumber(tenantId, invoiceId, reason);
     }
 

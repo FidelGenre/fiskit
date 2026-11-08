@@ -10,7 +10,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
  */
 public class DashboardServerAuthentication extends AbstractAuthenticationToken {
 
-    public static final String ROLE_SERVER = "ROLE_SERVIDOR_PANEL";
+    public static final String ROLE_SERVER = "ROLE_DASHBOARD_SERVER";
 
     public DashboardServerAuthentication() {
         super(List.of(new SimpleGrantedAuthority(ROLE_SERVER)));

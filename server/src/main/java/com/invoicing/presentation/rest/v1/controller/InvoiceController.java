@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.v1.controller;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.TenantContext;
 import com.invoicing.application.command.IssueInvoiceCommand;
 import com.invoicing.application.port.in.ConnectAuthorityUseCase;
@@ -67,7 +68,7 @@ public class InvoiceController {
         return switch (result.status()) {
             case AUTHORIZED -> ResponseEntity.ok(invoice);
             case REJECTED, FAILED -> errors.response(request, HttpStatus.BAD_REQUEST, ApiErrors.AUTHORITY,
-                    "invoice_rejected", "La autoridad fiscal rechazó la factura", null, invoice.authorityErrors(), invoice);
+                    "invoice_rejected", Message.of("invoice.rejected"), null, invoice.authorityErrors(), invoice);
             case PENDING, PROCESSING, RECONCILING -> ResponseEntity.accepted().body(invoice);
         };
     }
@@ -78,7 +79,7 @@ public class InvoiceController {
         }
         return settings.defaultPointOfSale(context.tenantId(), context.environment())
                 .orElseThrow(() -> new InvalidDataException("point_of_sale",
-                        "Falta point_of_sale. También podés elegir un punto de venta por defecto en el dashboard."));
+                        Message.of("invoice.pointOfSale.missing")));
     }
 
     @GetMapping("/{id}")

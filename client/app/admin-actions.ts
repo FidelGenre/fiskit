@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminFetch } from "@/lib/admin";
 import { clientIp } from "@/lib/client-ip";
+import { requestMessages } from "@/lib/i18n/request";
 import { deleteAdminSession, saveAdminSession } from "@/lib/session";
 import type { AdminSessionResponse, ApiError } from "@/lib/types";
 
@@ -23,7 +24,7 @@ export async function startAdminSession(_previous: AdminFormState, data: FormDat
       body: JSON.stringify({ email, password: text(data, "password") }),
     });
   } catch {
-    return { error: "No se pudo conectar con el servidor.", email };
+    return { error: (await requestMessages()).admin.actions.serverUnreachable, email };
   }
   if (!response.ok) return { ...(await errorOf(response)), email };
   const session = (await response.json()) as AdminSessionResponse;
@@ -51,7 +52,8 @@ export async function reactivateCompany(_previous: AdminFormState, data: FormDat
 
 async function changeStatus(id: string, action: "suspend" | "reactivate", body: object | undefined) {
   // The id goes into the path: only a UUID is accepted
-  if (!/^[0-9a-f-]{36}$/.test(id)) return { error: "Empresa inválida" };
+  const t = await requestMessages();
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { error: t.admin.actions.invalidCompany };
   let response: Response;
   try {
     response = await adminFetch(`companies/${id}/${action}`, {
@@ -60,7 +62,7 @@ async function changeStatus(id: string, action: "suspend" | "reactivate", body: 
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    return { error: "No se pudo conectar con el servidor." };
+    return { error: t.admin.actions.serverUnreachable };
   }
   if (response.status === 401) redirect("/admin/login?expired=1");
   if (!response.ok) return errorOf(response);
@@ -71,7 +73,8 @@ async function changeStatus(id: string, action: "suspend" | "reactivate", body: 
 
 async function errorOf(response: Response) {
   const error = ((await response.json().catch(() => null)) as ApiError | null)?.error;
-  return { error: error?.message ?? `El servidor respondió ${response.status}`, field: error?.param };
+  const t = await requestMessages();
+  return { error: error?.message ?? t.common.serverResponded(response.status), field: error?.param };
 }
 
 function text(data: FormData, field: string) {

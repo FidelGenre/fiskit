@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.v1.controller;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
@@ -121,7 +122,7 @@ class InvoiceControllerTest {
     void authorizedInvoiceReturns200InSnakeCase() throws Exception {
         when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.AUTHORIZED, List.of()));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(ID.toString()))
                 .andExpect(jsonPath("$.object").value("invoice"))
@@ -134,7 +135,7 @@ class InvoiceControllerTest {
 
         ArgumentCaptor<IssueInvoiceCommand> command = ArgumentCaptor.forClass(IssueInvoiceCommand.class);
         verify(issueInvoice).issue(eq(CONTEXT), command.capture());
-        assertThat(command.getValue().idempotencyKey()).isEqualTo("clave-1");
+        assertThat(command.getValue().idempotencyKey()).isEqualTo("key-1");
         assertThat(command.getValue().data()).isEqualTo(TestInvoices.invoiceA());
     }
 
@@ -153,15 +154,15 @@ class InvoiceControllerTest {
 
     @Test
     void authorityRejectionReturns400WithReasonsAndInvoice() throws Exception {
-        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Documento inválido"));
+        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Invalid document"));
         when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.REJECTED, errors));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.type").value("authority_error"))
                 .andExpect(jsonPath("$.error.code").value("invoice_rejected"))
                 .andExpect(jsonPath("$.error.authority_errors[0].code").value(10013))
-                .andExpect(jsonPath("$.error.authority_errors[0].message").value("Documento inválido"))
+                .andExpect(jsonPath("$.error.authority_errors[0].message").value("Invalid document"))
                 .andExpect(jsonPath("$.error.invoice.status").value("rejected"))
                 .andExpect(jsonPath("$.error.invoice.number").doesNotExist());
     }
@@ -170,14 +171,14 @@ class InvoiceControllerTest {
     void invoicePendingReconciliationReturns202() throws Exception {
         when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.RECONCILING, List.of()));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("reconciling"));
     }
 
     @Test
     void invalidCuitReportsTheFieldWithItsJsonName() throws Exception {
-        create(invoiceA("20111111113", ""), "clave-1")
+        create(invoiceA("20111111113", ""), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.type").value("invalid_request_error"))
                 .andExpect(jsonPath("$.error.code").value("parameter_invalid"))
@@ -186,10 +187,34 @@ class InvoiceControllerTest {
 
     @Test
     void missingRequiredFieldIsReportedAsParameterMissing() throws Exception {
-        create(invoiceA().replace("\"voucher_type\": \"invoice_a\",", ""), "clave-1")
+        create(invoiceA().replace("\"voucher_type\": \"invoice_a\",", ""), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("parameter_missing"))
-                .andExpect(jsonPath("$.error.param").value("voucher_type"));
+                .andExpect(jsonPath("$.error.param").value("voucher_type"))
+                .andExpect(jsonPath("$.error.message").value("The required field voucher_type is missing"))
+                .andExpect(header().string("Content-Language", "en"));
+    }
+
+    @Test
+    void errorsAreInSpanishWhenTheClientPrefersIt() throws Exception {
+        mvc.perform(post("/v1/invoices")
+                        .header("Authorization", "Bearer " + KEY)
+                        .header("Idempotency-Key", "key-1")
+                        .header("Accept-Language", "es-AR,es;q=0.9,en;q=0.8")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invoiceA().replace("\"voucher_type\": \"invoice_a\",", "")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("parameter_missing"))
+                .andExpect(jsonPath("$.error.message").value("Falta el campo obligatorio voucher_type"))
+                .andExpect(header().string("Content-Language", "es"));
+    }
+
+    @Test
+    void securityErrorsAlsoFollowTheLanguage() throws Exception {
+        mvc.perform(post("/v1/invoices").header("Accept-Language", "es")
+                        .contentType(MediaType.APPLICATION_JSON).content(invoiceA()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.message").value(startsWith("Falta la API key")));
     }
 
     @Test
@@ -197,7 +222,7 @@ class InvoiceControllerTest {
         when(settings.defaultPointOfSale(CONTEXT.tenantId(), Environment.TEST)).thenReturn(Optional.of(1));
         when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.AUTHORIZED, List.of()));
 
-        create(invoiceA().replace("\"point_of_sale\": 1,", ""), "clave-1").andExpect(status().isOk());
+        create(invoiceA().replace("\"point_of_sale\": 1,", ""), "key-1").andExpect(status().isOk());
 
         ArgumentCaptor<IssueInvoiceCommand> command = ArgumentCaptor.forClass(IssueInvoiceCommand.class);
         verify(issueInvoice).issue(eq(CONTEXT), command.capture());
@@ -208,14 +233,14 @@ class InvoiceControllerTest {
     void withoutPointOfSaleOrDefaultTheFieldIsReported() throws Exception {
         when(settings.defaultPointOfSale(any(), any())).thenReturn(Optional.empty());
 
-        create(invoiceA().replace("\"point_of_sale\": 1,", ""), "clave-1")
+        create(invoiceA().replace("\"point_of_sale\": 1,", ""), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.param").value("point_of_sale"));
     }
 
     @Test
     void unknownFieldIsRejected() throws Exception {
-        create(invoiceA("20111111112", ", \"discount\": 5"), "clave-1")
+        create(invoiceA("20111111112", ", \"discount\": 5"), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("parameter_unknown"))
                 .andExpect(jsonPath("$.error.param").value("discount"));
@@ -223,7 +248,7 @@ class InvoiceControllerTest {
 
     @Test
     void invalidEnumValueReportsTheField() throws Exception {
-        create(invoiceA().replace("\"rate\": \"21\"", "\"rate\": \"22\""), "clave-1")
+        create(invoiceA().replace("\"rate\": \"21\"", "\"rate\": \"22\""), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("parameter_invalid"))
                 .andExpect(jsonPath("$.error.param").value("vat_breakdown[0].rate"));
@@ -231,16 +256,16 @@ class InvoiceControllerTest {
 
     @Test
     void malformedJsonIsReportedAsSuch() throws Exception {
-        create("{\"point_of_sale\": ", "clave-1")
+        create("{\"point_of_sale\": ", "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("invalid_json"));
     }
 
     @Test
     void reusingAKeyWithOtherDataReturns409() throws Exception {
-        when(issueInvoice.issue(any(), any())).thenThrow(new IdempotencyConflictException("clave-1"));
+        when(issueInvoice.issue(any(), any())).thenThrow(new IdempotencyConflictException("key-1"));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error.type").value("idempotency_error"))
                 .andExpect(jsonPath("$.error.code").value("idempotency_key_reused"));
@@ -249,9 +274,9 @@ class InvoiceControllerTest {
     @Test
     void authorityUnavailableReturns503WithRetryAfter() throws Exception {
         when(issueInvoice.issue(any(), any())).thenThrow(new AuthorityInvoicingException(
-                AuthorityInvoicingException.Reason.AUTHORITY_UNAVAILABLE, "caído"));
+                AuthorityInvoicingException.Reason.AUTHORITY_UNAVAILABLE, Message.of("wsfe.callFailed", "FECAESolicitar")));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(jsonPath("$.error.code").value("authority_unavailable"));
@@ -260,22 +285,22 @@ class InvoiceControllerTest {
     @Test
     void invalidCertificateReturns400WithoutSoapDetails() throws Exception {
         when(issueInvoice.issue(any(), any())).thenThrow(new AuthorityAuthenticationException(
-                AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL, "cms.cert.expired", "El certificado venció", null));
+                AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL, "cms.cert.expired", Message.of("pem.certificate.expired", "2026-01-01T00:00:00Z"), null));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("certificate_invalid"))
-                .andExpect(jsonPath("$.error.message").value("El certificado venció"));
+                .andExpect(jsonPath("$.error.message").value("The certificate expired on 2026-01-01T00:00:00Z"));
     }
 
     @Test
     void unexpectedErrorDoesNotExposeDetails() throws Exception {
         when(issueInvoice.issue(any(), any())).thenThrow(new IllegalStateException("password=secreta"));
 
-        create(invoiceA(), "clave-1")
+        create(invoiceA(), "key-1")
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.error.code").value("internal_error"))
-                .andExpect(jsonPath("$.error.message", startsWith("Error interno")));
+                .andExpect(jsonPath("$.error.message", startsWith("Internal error")));
     }
 
     @Test
@@ -295,7 +320,7 @@ class InvoiceControllerTest {
         mvc.perform(get("/v1/invoices/" + ID).header("Authorization", "Bearer " + KEY))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("resource_missing"));
-        mvc.perform(get("/v1/invoices/no-es-un-uuid").header("Authorization", "Bearer " + KEY))
+        mvc.perform(get("/v1/invoices/not-a-uuid").header("Authorization", "Bearer " + KEY))
                 .andExpect(status().isNotFound());
     }
 

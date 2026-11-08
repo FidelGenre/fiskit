@@ -1,38 +1,37 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { getMessages } from "@/lib/i18n/server";
 
-const COLUMNS = [
-  {
-    title: "Producto",
-    links: [
-      { href: "#producto", text: "Funciones" },
-      { href: "#precios", text: "Precios" },
-      { href: "/dashboard", text: "Dashboard" },
-    ],
-  },
-  {
-    title: "Desarrolladores",
-    links: [
-      { href: "http://localhost:8080/swagger-ui.html", text: "Referencia de la API" },
-      { href: "#como-funciona", text: "Primeros pasos" },
-      { href: "/dashboard/logs", text: "Logs" },
-    ],
-  },
-  {
-    title: "Ayuda",
-    links: [{ href: "#faq", text: "Preguntas frecuentes" }],
-  },
-];
-
-export function Footer() {
+export async function Footer() {
+  const { t } = await getMessages();
+  const f = t.marketing.footer;
+  const columns = [
+    {
+      title: f.product,
+      links: [
+        { href: "#product", text: f.features },
+        { href: "#pricing", text: f.pricing },
+        { href: "/dashboard", text: f.dashboard },
+      ],
+    },
+    {
+      title: f.developers,
+      links: [
+        { href: "http://localhost:8080/swagger-ui.html", text: f.apiReference },
+        { href: "#how-it-works", text: f.gettingStarted },
+        { href: "/dashboard/logs", text: f.logs },
+      ],
+    },
+    { title: f.help, links: [{ href: "#faq", text: f.faq }] },
+  ];
   return (
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm text-muted">Facturación electrónica de ARCA para equipos de producto.</p>
+          <p className="mt-4 max-w-xs text-sm text-muted">{f.tagline}</p>
         </div>
-        {COLUMNS.map((column) => (
+        {columns.map((column) => (
           <div key={column.title}>
             <p className="text-sm font-medium">{column.title}</p>
             <ul className="mt-4 space-y-2.5">
@@ -49,7 +48,7 @@ export function Footer() {
       </div>
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-subtle sm:px-6">
-          Servicio independiente, sin afiliación con ARCA (ex AFIP), organismo del Estado argentino.
+          {f.disclaimer}
         </p>
       </div>
     </footer>

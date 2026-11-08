@@ -85,7 +85,7 @@ class RateLimitsIT extends PostgresIntegrationTest {
         return mvc.perform(post("/internal/auth/login").header("X-Internal-Token", INTERNAL_TOKEN)
                 .header("X-Client-Ip", ip)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\": \"nadie@acme.test\", \"password\": \"no-importa-123\"}"));
+                .content("{\"email\": \"nobody@acme.test\", \"password\": \"does-not-matter-123\"}"));
     }
 
     private ResultActions signup(String ip) throws Exception {
@@ -93,7 +93,7 @@ class RateLimitsIT extends PostgresIntegrationTest {
                 .header("X-Client-Ip", ip)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"company_name": "Acme", "name": "Ana", "email": "%s@acme.test", "password": "contraseña-larga"}"""
+                        {"company_name": "Acme", "name": "Ana", "email": "%s@acme.test", "password": "a-long-password"}"""
                         .formatted(UUID.randomUUID())));
     }
 

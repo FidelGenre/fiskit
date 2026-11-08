@@ -8,7 +8,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 /** Dashboard server call with a valid session. The principal is the person's session. */
 public class DashboardAuthentication extends AbstractAuthenticationToken {
 
-    public static final String ROLE_SESSION = "ROLE_SESION";
+    public static final String ROLE_SESSION = "ROLE_SESSION";
 
     private final DashboardSession session;
 

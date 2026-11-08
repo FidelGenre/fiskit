@@ -1,5 +1,6 @@
 package com.invoicing.domain.invoice;
 
+import com.invoicing.domain.message.Message;
 /**
  * Voucher receiver.
  *
@@ -10,30 +11,30 @@ public record Receiver(DocumentKind documentType, long documentNumber, int vatCo
 
     public Receiver {
         if (documentType == null) {
-            throw new InvalidInvoiceException("receiver.documentType", "El tipo de documento es obligatorio");
+            throw new InvalidInvoiceException("receiver.documentType", Message.of("receiver.documentType.required"));
         }
         switch (documentType) {
             case CUIT, CUIL -> {
                 if (!Cuit.isValid(documentNumber)) {
                     throw new InvalidInvoiceException("receiver.documentNumber",
-                            "El " + documentType + " del receptor no es válido: " + documentNumber);
+                            Message.of("receiver.document.invalid", documentType, documentNumber));
                 }
             }
             case DNI -> {
                 if (documentNumber < 1 || documentNumber > 99_999_999) {
-                    throw new InvalidInvoiceException("receiver.documentNumber", "El DNI del receptor no es válido");
+                    throw new InvalidInvoiceException("receiver.documentNumber", Message.of("receiver.dni.invalid"));
                 }
             }
             case FINAL_CONSUMER -> {
                 if (documentNumber != 0) {
                     throw new InvalidInvoiceException("receiver.documentNumber",
-                            "Para consumidor final sin identificar el número de documento debe ser 0");
+                            Message.of("receiver.finalConsumer.number"));
                 }
             }
         }
         if (vatConditionId <= 0) {
             throw new InvalidInvoiceException("receiver.vatConditionId",
-                    "La condición frente al IVA del receptor es obligatoria (CondicionIVAReceptorId)");
+                    Message.of("receiver.vatCondition.required"));
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -107,13 +108,13 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
     @Test
     void persistsTheAuthorizedInvoiceAndItsHistory() throws SQLException {
         when(wsfe.requestCae(any(), any(), any(), anyLong())).thenReturn(new CaeResponse(true, "76451234567890",
-                EXPIRY, List.of(new AuthorityMessage(10217, "Observación")), List.of()));
+                EXPIRY, List.of(new AuthorityMessage(10217, "Observation")), List.of()));
 
-        IssueResult result = issue("clave-1", TestInvoices.invoiceA());
+        IssueResult result = issue("key-1", TestInvoices.invoiceA());
 
         assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         assertThat(result.number()).isEqualTo(1);
-        assertThat(result.observations()).containsExactly(new AuthorityMessage(10217, "Observación"));
+        assertThat(result.observations()).containsExactly(new AuthorityMessage(10217, "Observation"));
         assertThat(columns(result.invoiceId(),
                 "status, voucher_number, cae, cae_due_date, authority_result, total_amount, receiver_vat_condition_id"))
                 .containsExactly("AUTHORIZED", "1", "76451234567890", "2026-11-17", "A", "121.00", "1");
@@ -126,24 +127,24 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(true, "76451234567890", EXPIRY, List.of(), List.of()));
 
-        IssueResult first = issue("clave-1", TestInvoices.invoiceA());
-        IssueResult second = issue("clave-1", TestInvoices.invoiceA());
+        IssueResult first = issue("key-1", TestInvoices.invoiceA());
+        IssueResult second = issue("key-1", TestInvoices.invoiceA());
 
         assertThat(second).isEqualTo(first);
         verify(wsfe, times(1)).requestCae(any(), any(), any(), anyLong());
-        assertThatThrownBy(() -> issue("clave-1", TestInvoices.invoiceA(new BigDecimal("200.00"))))
+        assertThatThrownBy(() -> issue("key-1", TestInvoices.invoiceA(new BigDecimal("200.00"))))
                 .isInstanceOf(IdempotencyConflictException.class);
     }
 
     @Test
     void rejectionReleasesTheNumberForTheNextInvoice() throws SQLException {
-        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Documento inválido"));
+        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Invalid document"));
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(false, null, null, List.of(), errors))
                 .thenReturn(new CaeResponse(true, "76451234567890", EXPIRY, List.of(), List.of()));
 
-        IssueResult rejected = issue("clave-1", TestInvoices.invoiceA());
-        IssueResult approved = issue("clave-2", TestInvoices.invoiceA());
+        IssueResult rejected = issue("key-1", TestInvoices.invoiceA());
+        IssueResult approved = issue("key-2", TestInvoices.invoiceA());
 
         assertThat(rejected.status()).isEqualTo(InvoiceStatus.REJECTED);
         assertThat(rejected.errors()).isEqualTo(errors);
@@ -154,15 +155,15 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
     @Test
     void lostResponseIsReconciledOnRetry() throws SQLException {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
-                .thenThrow(new AuthorityInvoicingException(AuthorityInvoicingException.Reason.UNCERTAIN_RESULT, "timeout"));
-        IssueResult uncertain = issue("clave-1", TestInvoices.invoiceA());
+                .thenThrow(new AuthorityInvoicingException(AuthorityInvoicingException.Reason.UNCERTAIN_RESULT, Message.of("wsfe.callFailed", "FECAESolicitar")));
+        IssueResult uncertain = issue("key-1", TestInvoices.invoiceA());
         assertThat(uncertain.status()).isEqualTo(InvoiceStatus.RECONCILING);
         assertThat(columns(uncertain.invoiceId(), "voucher_number")).containsExactly("1");
 
         when(wsfe.query(any(), any(), anyInt(), any(), anyLong())).thenReturn(Optional.of(
                 new RegisteredVoucher(1, 80, TestInvoices.RECEIVER_CUIT, TestInvoices.DATE,
                         new BigDecimal("121.0"), "76451234567890", EXPIRY)));
-        IssueResult resolved = issue("clave-1", TestInvoices.invoiceA());
+        IssueResult resolved = issue("key-1", TestInvoices.invoiceA());
 
         assertThat(resolved.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         assertThat(resolved.cae()).isEqualTo("76451234567890");
@@ -172,9 +173,9 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
     @Test
     void wsaaFailureIsLoggedAndTheInvoiceStaysPending() throws SQLException {
         when(authentication.getTicket(any(), any())).thenThrow(new AuthorityAuthenticationException(
-                AuthorityAuthenticationException.Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", "Fuera de servicio", null));
+                AuthorityAuthenticationException.Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", Message.of("wsaa.unreachable"), null));
 
-        assertThatThrownBy(() -> issue("clave-1", TestInvoices.invoiceA()))
+        assertThatThrownBy(() -> issue("key-1", TestInvoices.invoiceA()))
                 .isInstanceOf(AuthorityAuthenticationException.class);
 
         try (Connection connection = adminConnection(); Statement statement = connection.createStatement();
@@ -193,7 +194,7 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
     void anotherTenantCannotSeeTheInvoice() {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(true, "76451234567890", EXPIRY, List.of(), List.of()));
-        IssueResult result = issue("clave-1", TestInvoices.invoiceA());
+        IssueResult result = issue("key-1", TestInvoices.invoiceA());
 
         assertThatThrownBy(() -> invoices.get(UUID.randomUUID(), result.invoiceId()))
                 .isInstanceOf(EmptyResultDataAccessException.class);
@@ -238,8 +239,8 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
     @Test
     void reconcilerResolvesTheInvoiceWithoutAClientRetry() throws SQLException {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
-                .thenThrow(new AuthorityInvoicingException(AuthorityInvoicingException.Reason.UNCERTAIN_RESULT, "timeout"));
-        IssueResult uncertain = issue("clave-1", TestInvoices.invoiceA());
+                .thenThrow(new AuthorityInvoicingException(AuthorityInvoicingException.Reason.UNCERTAIN_RESULT, Message.of("wsfe.callFailed", "FECAESolicitar")));
+        IssueResult uncertain = issue("key-1", TestInvoices.invoiceA());
         when(wsfe.query(any(), any(), anyInt(), any(), anyLong())).thenReturn(Optional.of(
                 new RegisteredVoucher(1, 80, TestInvoices.RECEIVER_CUIT, TestInvoices.DATE,
                         new BigDecimal("121.0"), "76451234567890", EXPIRY)));

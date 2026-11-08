@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.authority.wsaa;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.INVALID_RESPONSE;
 
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
@@ -26,7 +27,7 @@ public class LoginTicketResponseParser {
         try {
             Element root = readDocument(xml).getDocumentElement();
             if (!"loginTicketResponse".equals(root.getNodeName())) {
-                throw invalid("WSAA devolvió un documento inesperado", null);
+                throw invalid(Message.of("wsaa.response.unexpectedDocument"), null);
             }
             return new AccessTicket(
                     text(root, "token"),
@@ -34,10 +35,10 @@ public class LoginTicketResponseParser {
                     OffsetDateTime.parse(text(root, "generationTime")).toInstant(),
                     OffsetDateTime.parse(text(root, "expirationTime")).toInstant());
         } catch (SAXException | IOException | ParserConfigurationException e) {
-            throw invalid("El ticket de WSAA no es un XML válido", e);
+            throw invalid(Message.of("wsaa.ticket.invalidXml"), e);
         } catch (DateTimeParseException | IllegalArgumentException e) {
             // The cause is omitted: it could include ticket content
-            throw invalid("El ticket de WSAA tiene datos inválidos", null);
+            throw invalid(Message.of("wsaa.ticket.invalidData"), null);
         }
     }
 
@@ -56,12 +57,12 @@ public class LoginTicketResponseParser {
     private String text(Element root, String label) {
         var nodes = root.getElementsByTagName(label);
         if (nodes.getLength() != 1) {
-            throw invalid("Al ticket de WSAA le falta el campo " + label, null);
+            throw invalid(Message.of("wsaa.ticket.missingField", label), null);
         }
         return nodes.item(0).getTextContent().trim();
     }
 
-    private AuthorityAuthenticationException invalid(String message, Throwable cause) {
+    private AuthorityAuthenticationException invalid(Message message, Throwable cause) {
         return new AuthorityAuthenticationException(INVALID_RESPONSE, message, cause);
     }
 }

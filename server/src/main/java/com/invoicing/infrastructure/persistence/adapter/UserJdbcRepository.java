@@ -1,5 +1,7 @@
 package com.invoicing.infrastructure.persistence.adapter;
 
+import com.invoicing.domain.message.Messages;
+import java.util.Locale;
 import com.invoicing.application.port.in.ManageAccountUseCase.Profile;
 import com.invoicing.application.port.out.EmailAlreadyRegisteredException;
 import com.invoicing.application.port.out.UserRepository;
@@ -28,7 +30,7 @@ public class UserJdbcRepository implements UserRepository {
 
     @Override
     @Transactional
-    public Profile registerCompany(String company, String name, String email, String passwordHash) {
+    public Profile registerCompany(String company, String name, String email, String passwordHash, Locale locale) {
         UUID tenantId = jdbc.sql("INSERT INTO tenants (legal_name, contact_email) VALUES (:company, :email) RETURNING id")
                 .param("company", company)
                 .param("email", email)
@@ -36,17 +38,18 @@ public class UserJdbcRepository implements UserRepository {
                 .single();
         try {
             UUID userId = jdbc.sql("""
-                            INSERT INTO users (tenant_id, email, name, password_hash)
-                            VALUES (:tenant, :email, :name, :hash)
+                            INSERT INTO users (tenant_id, email, name, password_hash, locale)
+                            VALUES (:tenant, :email, :name, :hash, :locale)
                             RETURNING id
                             """)
                     .param("tenant", tenantId)
                     .param("email", email)
                     .param("name", name)
                     .param("hash", passwordHash)
+                    .param("locale", locale.toLanguageTag())
                     .query(UUID.class)
                     .single();
-            return new Profile(userId, name, email, tenantId, company, false);
+            return new Profile(userId, name, email, tenantId, company, false, locale);
         } catch (DuplicateKeyException e) {
             // The transaction rolls back: the company is not created either
             throw new EmailAlreadyRegisteredException();
@@ -86,8 +89,12 @@ public class UserJdbcRepository implements UserRepository {
     }
 
     @Override
-    public void registerLogin(UUID userId) {
-        jdbc.sql("UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = now() WHERE id = :id")
+    public void registerLogin(UUID userId, Locale locale) {
+        jdbc.sql("""
+                        UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = now(), locale = :locale
+                        WHERE id = :id
+                        """)
+                .param("locale", locale.toLanguageTag())
                 .param("id", userId)
                 .update();
     }
@@ -128,11 +135,12 @@ public class UserJdbcRepository implements UserRepository {
     }
 
     private static final String SELECT_PROFILE = """
-            SELECT u.id, u.name, u.email, u.tenant_id, t.legal_name, u.email_verified_at IS NOT NULL AS verified
+            SELECT u.id, u.name, u.email, u.tenant_id, t.legal_name, u.email_verified_at IS NOT NULL AS verified, u.locale
             FROM users u JOIN tenants t ON t.id = u.tenant_id""";
 
     private static Profile profile(java.sql.ResultSet rs, int row) throws java.sql.SQLException {
         return new Profile(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("email"),
-                rs.getObject("tenant_id", UUID.class), rs.getString("legal_name"), rs.getBoolean("verified"));
+                rs.getObject("tenant_id", UUID.class), rs.getString("legal_name"), rs.getBoolean("verified"),
+                Messages.supported(rs.getString("locale")));
     }
 }

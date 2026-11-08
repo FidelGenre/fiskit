@@ -32,17 +32,17 @@ public class AccountNotifier {
         String token = RandomTokens.next(VERIFICATION_PREFIX);
         tokens.create(profile.userId(), Purpose.VERIFY_EMAIL, AuthenticateApiKeyService.sha256(token),
                 clock.instant().plus(VERIFICATION_VALIDITY));
-        outbox.enqueue(templates.verification(profile.email(), profile.name(), token));
+        outbox.enqueue(templates.verification(profile.email(), profile.name(), token, profile.locale()));
     }
 
     void sendReset(Profile profile) {
         String token = RandomTokens.next(RESET_PREFIX);
         tokens.create(profile.userId(), Purpose.RESET_PASSWORD, AuthenticateApiKeyService.sha256(token),
                 clock.instant().plus(RESET_VALIDITY));
-        outbox.enqueue(templates.reset(profile.email(), profile.name(), token));
+        outbox.enqueue(templates.reset(profile.email(), profile.name(), token, profile.locale()));
     }
 
     void notifyPasswordChanged(Profile profile) {
-        outbox.enqueue(templates.passwordChanged(profile.email(), profile.name()));
+        outbox.enqueue(templates.passwordChanged(profile.email(), profile.name(), profile.locale()));
     }
 }

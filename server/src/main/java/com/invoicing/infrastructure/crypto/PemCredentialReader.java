@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.crypto;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL;
 
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
@@ -57,18 +58,18 @@ public class PemCredentialReader {
                 }
             }
         } catch (IOException | CertificateException | RuntimeException e) {
-            throw invalid("El certificado no es un PEM X.509 válido", e);
+            throw invalid(Message.of("pem.certificate.invalid"), e);
         }
-        throw invalid("El archivo no contiene un certificado X.509", null);
+        throw invalid(Message.of("pem.certificate.missing"), null);
     }
 
     void validateValidity(X509Certificate certificate) {
         try {
             certificate.checkValidity(Date.from(clock.instant()));
         } catch (CertificateExpiredException e) {
-            throw invalid("El certificado venció el " + certificate.getNotAfter().toInstant(), e);
+            throw invalid(Message.of("pem.certificate.expired", certificate.getNotAfter().toInstant()), e);
         } catch (CertificateNotYetValidException e) {
-            throw invalid("El certificado es válido desde el " + certificate.getNotBefore().toInstant(), e);
+            throw invalid(Message.of("pem.certificate.notYetValid", certificate.getNotBefore().toInstant()), e);
         }
     }
 
@@ -84,25 +85,25 @@ public class PemCredentialReader {
                     return converter.getPrivateKey(info);
                 }
                 if (object instanceof PEMEncryptedKeyPair || object instanceof PKCS8EncryptedPrivateKeyInfo) {
-                    throw invalid("La clave privada tiene passphrase; debe subirse sin ella", null);
+                    throw invalid(Message.of("pem.key.passphrase"), null);
                 }
             }
         } catch (AuthorityAuthenticationException e) {
             throw e;
         } catch (IOException | RuntimeException e) {
             // The cause is not included: its message could contain part of the key
-            throw invalid("La clave privada no es un PEM válido", null);
+            throw invalid(Message.of("pem.key.invalid"), null);
         }
-        throw invalid("El archivo no contiene una clave privada", null);
+        throw invalid(Message.of("pem.key.missing"), null);
     }
 
     void validateMatch(X509Certificate certificate, PrivateKey key) {
         if (!(certificate.getPublicKey() instanceof RSAPublicKey publicKey)
                 || !(key instanceof RSAPrivateKey privateKey)) {
-            throw invalid("La autoridad fiscal requiere certificado y clave RSA", null);
+            throw invalid(Message.of("pem.rsaRequired"), null);
         }
         if (!publicKey.getModulus().equals(privateKey.getModulus())) {
-            throw invalid("La clave privada no corresponde al certificado", null);
+            throw invalid(Message.of("pem.key.mismatch"), null);
         }
     }
 
@@ -110,7 +111,7 @@ public class PemCredentialReader {
         return new PEMParser(new StringReader(new String(pem, StandardCharsets.UTF_8)));
     }
 
-    private AuthorityAuthenticationException invalid(String message, Throwable cause) {
+    private AuthorityAuthenticationException invalid(Message message, Throwable cause) {
         return new AuthorityAuthenticationException(INVALID_CREDENTIAL, message, cause);
     }
 

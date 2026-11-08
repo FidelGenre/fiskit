@@ -1,5 +1,6 @@
 package com.invoicing.application.port.out;
 
+import java.util.Locale;
 import com.invoicing.application.port.in.ManageAccountUseCase.Profile;
 import java.time.Instant;
 import java.util.Optional;
@@ -14,7 +15,7 @@ public interface UserRepository {
      * @param email already normalized (trimmed and lowercase)
      * @throws EmailAlreadyRegisteredException if the email already exists
      */
-    Profile registerCompany(String company, String name, String email, String passwordHash);
+    Profile registerCompany(String company, String name, String email, String passwordHash, Locale locale);
 
     Optional<LoginUser> findForLogin(String email);
 
@@ -25,7 +26,8 @@ public interface UserRepository {
     void registerFailure(UUID userId, int maxFailures, Instant lockUntil);
 
     /** Resets the failed attempts and stores the login date. */
-    void registerLogin(UUID userId);
+    /** Resets the failed attempts and stores the language of the browser used to log in. */
+    void registerLogin(UUID userId, Locale locale);
 
     Optional<Profile> profile(UUID userId);
 
@@ -42,7 +44,7 @@ public interface UserRepository {
 
         @Override
         public String toString() {
-            return "UsuarioParaIngreso[id=" + id + ", activo=" + active + "]";
+            return "LoginUser[id=" + id + ", active=" + active + "]";
         }
     }
 }

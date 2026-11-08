@@ -3,9 +3,10 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { startSession } from "@/app/auth-actions";
-import { Notice } from "@/components/auth/auth-shell";
+import { Notice } from "@/components/auth/notice";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { useMessages } from "@/components/i18n/i18n-provider";
 
 export function LoginForm({
   destination,
@@ -17,6 +18,7 @@ export function LoginForm({
   passwordChanged: boolean;
 }) {
   const [status, action, sending] = useActionState(startSession, undefined);
+  const { t } = useMessages();
 
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -25,12 +27,12 @@ export function LoginForm({
         <Notice tone="error">{status.error}</Notice>
       ) : (
         <>
-          {sessionExpired && <Notice tone="info">Tu sesión venció. Ingresá de nuevo para continuar.</Notice>}
-          {passwordChanged && <Notice tone="info">Listo, ya podés ingresar con tu contraseña nueva.</Notice>}
+          {sessionExpired && <Notice tone="info">{t.auth.login.sessionExpired}</Notice>}
+          {passwordChanged && <Notice tone="info">{t.auth.login.passwordChanged}</Notice>}
         </>
       )}
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t.common.email}</Label>
         <Input
           id="email"
           name="email"
@@ -43,15 +45,15 @@ export function LoginForm({
       </div>
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between">
-          <Label htmlFor="password">Contraseña</Label>
+          <Label htmlFor="password">{t.common.password}</Label>
           <Link href="/forgot-password" className="text-[12px] text-muted underline-offset-4 hover:text-foreground hover:underline">
-            ¿Olvidaste tu contraseña?
+            {t.auth.login.forgot}
           </Link>
         </div>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
       <Button type="submit" disabled={sending} className="mt-2 justify-center">
-        {sending ? "Ingresando…" : "Ingresar"}
+        {sending ? t.auth.login.submitting : t.auth.login.submit}
       </Button>
     </form>
   );

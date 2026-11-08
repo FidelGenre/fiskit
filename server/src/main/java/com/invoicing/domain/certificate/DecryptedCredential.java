@@ -21,6 +21,6 @@ public record DecryptedCredential(
 
     @Override
     public String toString() {
-        return "CredencialDescifrada[id=" + id + ", tenantId=" + tenantId + ", ambiente=" + environment + "]";
+        return "DecryptedCredential[id=" + id + ", tenantId=" + tenantId + ", environment=" + environment + "]";
     }
 }

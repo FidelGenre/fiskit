@@ -1,9 +1,9 @@
 -- =============================================================================
--- V2: espera obligatoria entre pedidos fallidos a WSAA
+-- V2: mandatory wait between failed WSAA requests
 --
--- La especificacion de WSAA exige no pedir un TA durante 60 segundos tras
--- wsaa.* o wsn.unavailable, y no volver a pedirlo tras cualquier otro error
--- hasta corregir la causa. Se persiste para que valga en todas las instancias.
+-- The WSAA specification requires not requesting a TA for 60 seconds after
+-- wsaa.* or wsn.unavailable, and not requesting it again after any other error
+-- until the cause is fixed. It is persisted so it applies to every instance.
 -- =============================================================================
 CREATE TABLE wsaa_backoffs (
     credential_id uuid        NOT NULL,
@@ -31,4 +31,4 @@ ALTER TABLE wsaa_backoffs FORCE  ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON wsaa_backoffs
     USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON wsaa_backoffs TO facturacion_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON wsaa_backoffs TO invoicing_app;

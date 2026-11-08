@@ -6,16 +6,20 @@ import type { ReactNode } from "react";
 import { BookOpen, KeyRound, LayoutGrid, PlugZap, ScrollText, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
+import { useMessages } from "@/components/i18n/i18n-provider";
+import type { Messages } from "@/lib/i18n/messages";
 
 export { Logo };
 
-const NAVIGATION = [
-  { href: "/dashboard", label: "Overview", icon: LayoutGrid },
-  { href: "/dashboard/connect", label: "Conectar con ARCA", icon: PlugZap },
-  { href: "/dashboard/keys", label: "API Keys", icon: KeyRound },
-  { href: "/dashboard/credentials", label: "Certificados", icon: ShieldCheck },
-  { href: "/dashboard/logs", label: "Logs", icon: ScrollText },
-] as const;
+function navigation(t: Messages) {
+  return [
+    { href: "/dashboard", label: t.dashboard.nav.overview, icon: LayoutGrid },
+    { href: "/dashboard/connect", label: t.dashboard.nav.connect, icon: PlugZap },
+    { href: "/dashboard/keys", label: t.dashboard.nav.keys, icon: KeyRound },
+    { href: "/dashboard/credentials", label: t.dashboard.nav.credentials, icon: ShieldCheck },
+    { href: "/dashboard/logs", label: t.dashboard.nav.logs, icon: ScrollText },
+  ];
+}
 
 function active(pathname: string, href: string) {
   return href === "/dashboard" ? pathname === href : pathname.startsWith(href);
@@ -24,14 +28,15 @@ function active(pathname: string, href: string) {
 /** @param company card with the session's company; rendered on the server */
 export function Sidebar({ company }: { company: ReactNode }) {
   const pathname = usePathname();
+  const { t } = useMessages();
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background md:flex">
       <div className="flex h-14 items-center border-b border-border px-4">
         <Logo />
       </div>
-      <nav className="flex flex-1 flex-col gap-0.5 p-3" aria-label="Secciones">
-        <p className="px-2 pb-2 pt-1 text-[11px] font-medium uppercase tracking-wider text-subtle">Desarrolladores</p>
-        {NAVIGATION.map(({ href, label, icon: Icon }) => {
+      <nav className="flex flex-1 flex-col gap-0.5 p-3" aria-label={t.common.sections}>
+        <p className="px-2 pb-2 pt-1 text-[11px] font-medium uppercase tracking-wider text-subtle">{t.dashboard.developers}</p>
+        {navigation(t).map(({ href, label, icon: Icon }) => {
           const isActive = active(pathname, href);
           return (
             <Link
@@ -58,7 +63,7 @@ export function Sidebar({ company }: { company: ReactNode }) {
           className="flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground"
         >
           <BookOpen className="h-4 w-4 text-subtle" />
-          Referencia de la API
+          {t.common.apiReference}
         </a>
         {company}
       </div>
@@ -69,9 +74,10 @@ export function Sidebar({ company }: { company: ReactNode }) {
 /** Horizontal navigation for narrow screens, where the sidebar does not fit. */
 export function MobileNav() {
   const pathname = usePathname();
+  const { t } = useMessages();
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-border px-4 py-2 md:hidden" aria-label="Secciones">
-      {NAVIGATION.map(({ href, label, icon: Icon }) => (
+    <nav className="flex gap-1 overflow-x-auto border-b border-border px-4 py-2 md:hidden" aria-label={t.common.sections}>
+      {navigation(t).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}

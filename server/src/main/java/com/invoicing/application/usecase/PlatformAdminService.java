@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.AdminSession;
 import com.invoicing.application.port.in.PlatformAdminUseCase;
 import com.invoicing.application.port.in.InvalidCredentialsException;
@@ -88,7 +89,7 @@ public class PlatformAdminService implements PlatformAdminUseCase {
     @Override
     public AdminProfile profile(AdminSession session) {
         return admins.profile(session.adminId())
-                .orElseThrow(() -> new ResourceNotFoundException("No existe el admin de la sesión"));
+                .orElseThrow(() -> new ResourceNotFoundException(Message.of("admin.session.missing")));
     }
 
     @Override
@@ -105,7 +106,7 @@ public class PlatformAdminService implements PlatformAdminUseCase {
 
     @Override
     public AdminCompany suspend(AdminSession session, UUID companyId, String reason) {
-        String detail = ManageAccountService.text(reason, "reason", "el motivo de la suspensión", 3, 500);
+        String detail = ManageAccountService.text(reason, "reason", "admin.field.suspensionReason", 3, 500);
         return changeStatus(session, companyId, CompanyStatus.ACTIVE, CompanyStatus.SUSPENDED, ACTION_SUSPEND,
                 detail);
     }
@@ -124,11 +125,11 @@ public class PlatformAdminService implements PlatformAdminUseCase {
     @Override
     public boolean createInitialAdmin(String email, String name, String password) {
         String normalized = ManageAccountService.isValidEmail(email);
-        String clean = ManageAccountService.text(name, "name", "el nombre del admin", 1, 100);
+        String clean = ManageAccountService.text(name, "name", "admin.field.name", 1, 100);
         ManageAccountService.validatePassword(password);
         if (password.length() < MIN_PASSWORD) {
             throw new InvalidDataException("password",
-                    "La contraseña del admin debe tener al menos " + MIN_PASSWORD + " caracteres");
+                    Message.of("admin.password.tooShort", MIN_PASSWORD));
         }
         return admins.createIfMissing(normalized, clean, hash.hash(password));
     }
@@ -141,7 +142,7 @@ public class PlatformAdminService implements PlatformAdminUseCase {
             CompanyStatus next, String action, String detail) {
         Instant from = monthStart();
         AdminCompany company = platform.company(companyId, from)
-                .orElseThrow(() -> new ResourceNotFoundException("No existe la empresa"));
+                .orElseThrow(() -> new ResourceNotFoundException(Message.of("admin.company.notFound")));
         if (platform.changeStatus(companyId, current, next)) {
             platform.registerAction(session.adminId(), action, companyId, detail);
             return platform.company(companyId, from).orElse(company);

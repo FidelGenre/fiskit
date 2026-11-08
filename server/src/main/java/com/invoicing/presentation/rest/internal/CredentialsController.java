@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.internal;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.InvalidDataException;
 import com.invoicing.application.port.in.ManageCredentialsUseCase;
@@ -55,7 +56,7 @@ public class CredentialsController {
         try {
             return file.getBytes();
         } catch (IOException e) {
-            throw new InvalidDataException(field, "No se pudo leer el archivo " + field);
+            throw new InvalidDataException(field, Message.of("file.unreadable", field));
         }
     }
 }

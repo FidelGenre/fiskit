@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 
 class PlatformAdminServiceTest {
 
-    private static final String PASSWORD = "contraseña-del-admin";
+    private static final String PASSWORD = "the-admin-password";
     private static final Duration DURATION = Duration.ofHours(8);
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-11-08T12:00:00Z"));
@@ -39,15 +39,15 @@ class PlatformAdminServiceTest {
     @Test
     void initialAdminIsCreatedOnceAndNeverOverwritten() {
         assertThat(admins.byEmail).containsOnlyKeys("admin@fiskit.test");
-        assertThat(service.createInitialAdmin("admin@fiskit.test", "Otro", "otra-contraseña-larga")).isFalse();
+        assertThat(service.createInitialAdmin("admin@fiskit.test", "Other", "another-long-password")).isFalse();
         assertThat(admins.byEmail.get("admin@fiskit.test").hash).isEqualTo("hash:" + PASSWORD);
     }
 
     @Test
     void adminPasswordHasAtLeastTwelveCharacters() {
-        assertThatThrownBy(() -> service.createInitialAdmin("otro@fiskit.test", "Otro", "once-carac"))
+        assertThatThrownBy(() -> service.createInitialAdmin("other@fiskit.test", "Other", "once-carac"))
                 .isInstanceOf(InvalidDataException.class);
-        assertThatThrownBy(() -> service.createInitialAdmin("no-es-email", "Otro", PASSWORD))
+        assertThatThrownBy(() -> service.createInitialAdmin("no-es-email", "Other", PASSWORD))
                 .isInstanceOf(InvalidDataException.class);
     }
 
@@ -67,12 +67,12 @@ class PlatformAdminServiceTest {
     @Test
     void adminLoginIsAlsoLockedOnBruteForce() {
         for (int i = 0; i < LoginGuard.MAX_FAILURES; i++) {
-            assertThatThrownBy(() -> service.startSession("admin@fiskit.test", "incorrecta"))
+            assertThatThrownBy(() -> service.startSession("admin@fiskit.test", "wrong-password"))
                     .isInstanceOf(InvalidCredentialsException.class);
         }
         assertThatThrownBy(() -> service.startSession("admin@fiskit.test", PASSWORD))
                 .isInstanceOf(AccountLockedException.class);
-        assertThatThrownBy(() -> service.startSession("nadie@fiskit.test", PASSWORD))
+        assertThatThrownBy(() -> service.startSession("nobody@fiskit.test", PASSWORD))
                 .isInstanceOf(InvalidCredentialsException.class);
     }
 
@@ -92,7 +92,7 @@ class PlatformAdminServiceTest {
                 .isInstanceOf(InvalidDataException.class);
         assertThat(service.suspend(admin, company, "Uso indebido").status()).isEqualTo(CompanyStatus.SUSPENDED);
         // Repeating changes nothing and does not clutter the audit log
-        service.suspend(admin, company, "Otra vez");
+        service.suspend(admin, company, "Again");
 
         assertThat(platform.actions).singleElement().satisfies(a -> {
             assertThat(a.action()).isEqualTo("SUSPEND_COMPANY");

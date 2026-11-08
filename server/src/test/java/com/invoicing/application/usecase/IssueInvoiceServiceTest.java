@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -80,7 +81,7 @@ class IssueInvoiceServiceTest {
     void issuesWithTheNumberAfterTheLastAuthorized() {
         authorityApproves();
 
-        IssueResult result = issue("clave-1");
+        IssueResult result = issue("key-1");
 
         assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         assertThat(result.number()).isEqualTo(42);
@@ -92,11 +93,11 @@ class IssueInvoiceServiceTest {
 
     @Test
     void authorityRejectionIsAResultAndReleasesTheNumber() {
-        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Documento del receptor inválido"));
+        List<AuthorityMessage> errors = List.of(new AuthorityMessage(10013, "Invalid receiver document"));
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(false, null, null, List.of(), errors));
 
-        IssueResult result = issue("clave-1");
+        IssueResult result = issue("key-1");
 
         assertThat(result.status()).isEqualTo(InvoiceStatus.REJECTED);
         assertThat(result.number()).isNull();
@@ -107,9 +108,9 @@ class IssueInvoiceServiceTest {
     @Test
     void repeatingWithTheSameKeyReturnsTheResultWithoutCallingTheAuthority() {
         authorityApproves();
-        IssueResult first = issue("clave-1");
+        IssueResult first = issue("key-1");
 
-        IssueResult second = issue("clave-1");
+        IssueResult second = issue("key-1");
 
         assertThat(second).isEqualTo(first);
         verify(wsfe).requestCae(any(), any(), any(), anyLong());
@@ -118,19 +119,19 @@ class IssueInvoiceServiceTest {
     @Test
     void sameKeyWithOtherDataIsAConflict() {
         authorityApproves();
-        issue("clave-1");
+        issue("key-1");
 
         assertThatThrownBy(() -> service.issue(CONTEXT,
-                new IssueInvoiceCommand("clave-1", TestInvoices.invoiceA(new BigDecimal("200.00")))))
+                new IssueInvoiceCommand("key-1", TestInvoices.invoiceA(new BigDecimal("200.00")))))
                 .isInstanceOf(IdempotencyConflictException.class);
     }
 
     @Test
     void ifTheResponseIsLostItIsLeftToReconcileWithItsNumber() {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
-                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, "timeout"));
+                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, Message.of("wsfe.callFailed", "FECAESolicitar")));
 
-        IssueResult result = issue("clave-1");
+        IssueResult result = issue("key-1");
 
         assertThat(result.status()).isEqualTo(InvoiceStatus.RECONCILING);
         assertThat(invoices.invoices.get(result.invoiceId()).number()).isEqualTo(42);
@@ -139,13 +140,13 @@ class IssueInvoiceServiceTest {
     @Test
     void retryingAnInvoiceTheAuthorityAuthorizedRecoversItWithoutIssuingAnother() {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
-                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, "timeout"));
-        issue("clave-1");
+                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, Message.of("wsfe.callFailed", "FECAESolicitar")));
+        issue("key-1");
         when(wsfe.query(any(), any(), eq(1), eq(VoucherKind.INVOICE_A), eq(42L)))
                 .thenReturn(Optional.of(new RegisteredVoucher(42, 80, TestInvoices.RECEIVER_CUIT,
                         TestInvoices.DATE, new BigDecimal("121.0"), "76451234567890", EXPIRY)));
 
-        IssueResult result = issue("clave-1");
+        IssueResult result = issue("key-1");
 
         assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         assertThat(result.number()).isEqualTo(42);
@@ -156,12 +157,12 @@ class IssueInvoiceServiceTest {
     @Test
     void retryingAnInvoiceTheAuthorityDidNotRecordIssuesItAgain() {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
-                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, "timeout"))
+                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, Message.of("wsfe.callFailed", "FECAESolicitar")))
                 .thenReturn(approved());
-        issue("clave-1");
+        issue("key-1");
         when(wsfe.query(any(), any(), anyInt(), any(), anyLong())).thenReturn(Optional.empty());
 
-        IssueResult result = issue("clave-1");
+        IssueResult result = issue("key-1");
 
         assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         assertThat(invoices.history).contains("RECONCILING->PENDING");
@@ -170,15 +171,15 @@ class IssueInvoiceServiceTest {
     @Test
     void ifAnotherVoucherUsedTheNumberThatCaeIsNotAssigned() {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
-                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, "timeout"))
+                .thenThrow(new AuthorityInvoicingException(Reason.UNCERTAIN_RESULT, Message.of("wsfe.callFailed", "FECAESolicitar")))
                 .thenReturn(approved());
-        issue("clave-1");
+        issue("key-1");
         when(wsfe.query(any(), any(), anyInt(), any(), anyLong()))
                 .thenReturn(Optional.of(new RegisteredVoucher(42, 80, 20111111112L,
                         TestInvoices.DATE, new BigDecimal("999.00"), "11111111111111", EXPIRY)));
         when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(42L);
 
-        IssueResult result = issue("clave-1");
+        IssueResult result = issue("key-1");
 
         assertThat(result.number()).isEqualTo(43);
         assertThat(result.cae()).isEqualTo("76451234567890");
@@ -187,9 +188,9 @@ class IssueInvoiceServiceTest {
     @Test
     void ifWsaaFailsNothingIsSentAndTheInvoiceStaysPending() {
         when(authentication.getTicket(any(), any())).thenThrow(new AuthorityAuthenticationException(
-                AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL, "cms.cert.expired", "expired", null));
+                AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL, "cms.cert.expired", Message.of("pem.certificate.expired", "2026-01-01"), null));
 
-        assertThatThrownBy(() -> issue("clave-1")).isInstanceOf(AuthorityAuthenticationException.class);
+        assertThatThrownBy(() -> issue("key-1")).isInstanceOf(AuthorityAuthenticationException.class);
 
         verifyNoInteractions(wsfe);
         assertThat(invoices.invoices.values()).singleElement()
@@ -201,14 +202,14 @@ class IssueInvoiceServiceTest {
     void authorityInternalErrorOnCaeReleasesTheNumberAndAllowsRetry() {
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenThrow(new AuthorityInvoicingException(Reason.AUTHORITY_UNAVAILABLE,
-                        List.of(new AuthorityMessage(501, "Error interno")), "internal", null))
+                        List.of(new AuthorityMessage(501, "Internal error")), Message.of("wsfe.internalError", "FECAESolicitar"), null))
                 .thenReturn(approved());
 
-        assertThatThrownBy(() -> issue("clave-1"))
+        assertThatThrownBy(() -> issue("key-1"))
                 .isInstanceOfSatisfying(AuthorityInvoicingException.class, e -> assertThat(e.retryable()).isTrue());
         assertThat(invoices.history).endsWith("PROCESSING->PENDING");
 
-        assertThat(issue("clave-1").status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+        assertThat(issue("key-1").status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         verify(wsfe, never()).query(any(), any(), anyInt(), any(), anyLong());
     }
 

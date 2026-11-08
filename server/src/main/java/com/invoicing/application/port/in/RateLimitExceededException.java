@@ -1,14 +1,16 @@
 package com.invoicing.application.port.in;
 
+import com.invoicing.domain.message.LocalizedException;
+import com.invoicing.domain.message.Message;
 import java.time.Duration;
 
 /** A rate limit was exceeded. */
-public class RateLimitExceededException extends RuntimeException {
+public class RateLimitExceededException extends LocalizedException {
 
     private final Duration retryAfter;
 
     public RateLimitExceededException(Duration retryAfter) {
-        super("Demasiados pedidos. Probá de nuevo en " + readableSeconds(retryAfter) + ".");
+        super(Message.of("rateLimit.exceeded", readableSeconds(retryAfter)));
         this.retryAfter = retryAfter;
     }
 
@@ -16,8 +18,8 @@ public class RateLimitExceededException extends RuntimeException {
         return retryAfter;
     }
 
-    private static String readableSeconds(Duration duration) {
+    private static Message readableSeconds(Duration duration) {
         long seconds = Math.max(1, duration.toSeconds());
-        return seconds < 120 ? seconds + " segundos" : Math.ceilDiv(seconds, 60) + " minutos";
+        return seconds < 120 ? Message.of("duration.seconds", seconds) : Message.of("duration.minutes", Math.ceilDiv(seconds, 60));
     }
 }

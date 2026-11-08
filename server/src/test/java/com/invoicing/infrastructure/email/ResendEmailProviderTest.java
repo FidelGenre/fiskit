@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /** Against a local HTTP server that mimics the Resend API. */
 class ResendEmailProviderTest {
 
-    private static final Email EMAIL = new Email("ana@acme.com", "Hola", "text", "<p>html</p>");
+    private static final Email EMAIL = new Email("ana@acme.com", "Hello", "text", "<p>html</p>");
 
     private HttpServer server;
     private final AtomicReference<String> authorization = new AtomicReference<>();
@@ -54,13 +54,13 @@ class ResendEmailProviderTest {
 
     @Test
     void sendsWithTheKeyIdempotencyAndSender() {
-        assertThat(provider().send(EMAIL, "id-de-la-cola")).isEqualTo("re_abc");
+        assertThat(provider().send(EMAIL, "queue-id")).isEqualTo("re_abc");
 
         assertThat(authorization.get()).isEqualTo("Bearer re_key");
-        assertThat(idempotency.get()).isEqualTo("id-de-la-cola");
+        assertThat(idempotency.get()).isEqualTo("queue-id");
         assertThat(body.get()).contains("\"from\":\"Fiskit <no-reply@fiskit.ar>\"")
                 .contains("\"to\":[\"ana@acme.com\"]")
-                .contains("\"subject\":\"Hola\"");
+                .contains("\"subject\":\"Hello\"");
     }
 
     @Test

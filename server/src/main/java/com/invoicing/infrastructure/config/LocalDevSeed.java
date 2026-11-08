@@ -41,7 +41,7 @@ public class LocalDevSeed implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         jdbc.sql("""
                         INSERT INTO tenants (id, legal_name, contact_email)
-                        VALUES (:id, 'Empresa Demo S.A.', :email)
+                        VALUES (:id, 'Demo Company Inc.', :email)
                         ON CONFLICT (id) DO NOTHING
                         """)
                 .param("id", DEMO_TENANT)

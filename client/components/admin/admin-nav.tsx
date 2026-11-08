@@ -4,18 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building2, History } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const SECTIONS = [
-  { href: "/admin", label: "Empresas", icon: Building2 },
-  { href: "/admin/activity", label: "Actividad", icon: History },
-] as const;
+import { useMessages } from "@/components/i18n/i18n-provider";
 
 /** Admin panel tabs. */
 export function AdminNav() {
   const pathname = usePathname();
+  const { t } = useMessages();
+  const sections = [
+    { href: "/admin", label: t.admin.nav.companies, icon: Building2 },
+    { href: "/admin/activity", label: t.admin.nav.activity, icon: History },
+  ];
   return (
-    <nav className="flex gap-1 overflow-x-auto" aria-label="Secciones del admin">
-      {SECTIONS.map(({ href, label, icon: Icon }) => {
+    <nav className="flex gap-1 overflow-x-auto" aria-label={t.admin.nav.label}>
+      {sections.map(({ href, label, icon: Icon }) => {
         const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
         return (
           <Link

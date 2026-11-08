@@ -1,5 +1,6 @@
 package com.invoicing.domain.invoice;
 
+import com.invoicing.domain.message.Message;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -22,7 +23,7 @@ public record Amounts(
 
     public Amounts {
         if (total == null) {
-            throw new InvalidInvoiceException("amounts.total", "El importe total es obligatorio");
+            throw new InvalidInvoiceException("amounts.total", Message.of("invoice.total.required"));
         }
         total = money("amounts.total", total);
         untaxed = money("amounts.untaxed", untaxed);
@@ -34,7 +35,7 @@ public record Amounts(
         BigDecimal sum = untaxed.add(net).add(exempt).add(otherTaxes).add(vat);
         if (sum.compareTo(total) != 0) {
             throw new InvalidInvoiceException("amounts.total",
-                    "El total (" + total + ") debe ser la suma de no gravado, neto, exento, tributos e IVA (" + sum + ")");
+                    Message.of("invoice.total.sum", total, sum));
         }
     }
 
@@ -43,12 +44,12 @@ public record Amounts(
             return BigDecimal.ZERO.setScale(2);
         }
         if (value.signum() < 0) {
-            throw new InvalidInvoiceException(field, "El importe no puede ser negativo");
+            throw new InvalidInvoiceException(field, Message.of("invoice.amount.negative"));
         }
         try {
             return value.setScale(2, RoundingMode.UNNECESSARY);
         } catch (ArithmeticException e) {
-            throw new InvalidInvoiceException(field, "El importe admite como máximo 2 decimales");
+            throw new InvalidInvoiceException(field, Message.of("invoice.amount.decimals"));
         }
     }
 }

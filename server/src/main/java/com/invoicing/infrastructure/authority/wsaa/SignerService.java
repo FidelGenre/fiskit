@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.authority.wsaa;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.application.port.out.AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL;
 
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
@@ -54,7 +55,7 @@ public class SignerService {
                     new CMSProcessableByteArray(xml.getBytes(StandardCharsets.UTF_8)), true);
             return Base64.getEncoder().encodeToString(signed.getEncoded("DER"));
         } catch (OperatorCreationException | CertificateEncodingException | CMSException | IOException e) {
-            throw new AuthorityAuthenticationException(INVALID_CREDENTIAL, "No se pudo firmar el pedido de acceso", e);
+            throw new AuthorityAuthenticationException(INVALID_CREDENTIAL, Message.of("wsaa.sign.failed"), e);
         }
     }
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { backendJson, errorMessage } from "./backend";
+import { requestMessages } from "./i18n/request";
 import type { Account } from "./types";
 
 /**
@@ -11,7 +12,7 @@ export const currentAccount = cache(async (): Promise<Account | null> => {
   try {
     return await backendJson<Account>("account");
   } catch (e) {
-    errorMessage(e);
+    errorMessage(e, await requestMessages());
     return null;
   }
 });

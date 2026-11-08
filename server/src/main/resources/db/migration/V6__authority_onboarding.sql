@@ -1,11 +1,11 @@
 -- =============================================================================
--- V6: asistente de conexión con la autoridad fiscal
+-- V6: tax authority connection wizard
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- credential_requests: clave privada generada por nosotros mientras la empresa
--- tramita el certificado. Cuando sube el certificado se usa esta clave y la fila
--- se borra. Mismo cifrado de sobre que credentials.
+-- credential_requests: private key we generate while the company obtains the
+-- certificate. When it uploads the certificate this key is used and the row is
+-- deleted. Same envelope encryption as credentials.
 -- -----------------------------------------------------------------------------
 CREATE TABLE credential_requests (
     id                     uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -24,7 +24,7 @@ CREATE TABLE credential_requests (
 );
 
 -- -----------------------------------------------------------------------------
--- authority_settings: valores por defecto de cada empresa y ambiente
+-- authority_settings: defaults for each company and environment
 -- -----------------------------------------------------------------------------
 CREATE TABLE authority_settings (
     tenant_id              uuid        NOT NULL REFERENCES tenants (id),
@@ -45,4 +45,4 @@ CREATE POLICY tenant_isolation ON credential_requests
 CREATE POLICY tenant_isolation ON authority_settings
     USING (tenant_id = current_tenant_id()) WITH CHECK (tenant_id = current_tenant_id());
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON credential_requests, authority_settings TO facturacion_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON credential_requests, authority_settings TO invoicing_app;

@@ -23,8 +23,8 @@ public class OpenApiConfiguration {
                 .info(new Info()
                         .title(productName)
                         .version("v1")
-                        .description("Facturación electrónica con JSON. Autenticación: "
-                                + "Authorization: Bearer sk_test_... (homologación) o sk_live_... (producción)."))
+                        .description("Electronic invoicing with JSON. Authentication: "
+                                + "Authorization: Bearer sk_test_... (testing) or sk_live_... (production)."))
                 .components(new Components().addSecuritySchemes("apiKey",
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer")))
                 .addSecurityItem(new SecurityRequirement().addList("apiKey"));

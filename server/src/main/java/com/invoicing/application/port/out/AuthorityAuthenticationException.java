@@ -1,7 +1,9 @@
 package com.invoicing.application.port.out;
 
+import com.invoicing.domain.message.LocalizedException;
+import com.invoicing.domain.message.Message;
 /** Failure to obtain an access ticket. The reason does not depend on the SOAP transport. */
-public class AuthorityAuthenticationException extends RuntimeException {
+public class AuthorityAuthenticationException extends LocalizedException {
 
     public enum Reason {
         /** Certificate or key invalid, expired or rejected by the tax authority. */
@@ -31,15 +33,15 @@ public class AuthorityAuthenticationException extends RuntimeException {
     private final Reason reason;
     private final String authorityCode;
 
-    public AuthorityAuthenticationException(Reason reason, String message) {
+    public AuthorityAuthenticationException(Reason reason, Message message) {
         this(reason, null, message, null);
     }
 
-    public AuthorityAuthenticationException(Reason reason, String message, Throwable cause) {
+    public AuthorityAuthenticationException(Reason reason, Message message, Throwable cause) {
         this(reason, null, message, cause);
     }
 
-    public AuthorityAuthenticationException(Reason reason, String authorityCode, String message, Throwable cause) {
+    public AuthorityAuthenticationException(Reason reason, String authorityCode, Message message, Throwable cause) {
         super(message, cause);
         this.reason = reason;
         this.authorityCode = authorityCode;

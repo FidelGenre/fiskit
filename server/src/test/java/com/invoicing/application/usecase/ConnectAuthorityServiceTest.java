@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -62,11 +63,11 @@ class ConnectAuthorityServiceTest {
     @Test
     void generatesTheRequestAndStoresTheKeyWithExpiry() {
         byte[] key = "key".getBytes();
-        when(generator.generate(20111111112L, "Mi Empresa SA", "fiskit"))
+        when(generator.generate(20111111112L, "My Company Inc", "fiskit"))
                 .thenReturn(new GeneratedRequest("CSR".getBytes(), key));
 
         CertificateRequest request = service.generateRequest(SESSION,
-                new GenerateRequestCommand(Environment.LIVE, "20-11111111-2", "  Mi Empresa SA ", "fiskit"));
+                new GenerateRequestCommand(Environment.LIVE, "20-11111111-2", "  My Company Inc ", "fiskit"));
 
         assertThat(request.csrPem()).isEqualTo("CSR");
         assertThat(request.fileName()).isEqualTo("fiskit-20111111112.csr");
@@ -76,10 +77,10 @@ class ConnectAuthorityServiceTest {
 
     @Test
     void rejectsInvalidDataBeforeGeneratingKeys() {
-        assertField(new GenerateRequestCommand(Environment.TEST, "20111111113", "Empresa", "alias"), "cuit");
+        assertField(new GenerateRequestCommand(Environment.TEST, "20111111113", "Company", "alias"), "cuit");
         assertField(new GenerateRequestCommand(Environment.TEST, "20111111112", "  ", "alias"), "company_name");
-        assertField(new GenerateRequestCommand(Environment.TEST, "20111111112", "Empresa", "con espacio"), "alias");
-        assertField(new GenerateRequestCommand(null, "20111111112", "Empresa", "alias"), "environment");
+        assertField(new GenerateRequestCommand(Environment.TEST, "20111111112", "Company", "con espacio"), "alias");
+        assertField(new GenerateRequestCommand(null, "20111111112", "Company", "alias"), "environment");
         verifyNoInteractions(generator, requests);
     }
 
@@ -100,13 +101,13 @@ class ConnectAuthorityServiceTest {
     void unauthorizedServiceExplainsWhereToAuthorizeIt() {
         when(credentials.getActive(SESSION.tenantId(), Environment.LIVE)).thenReturn(CREDENTIAL);
         when(authentication.getTicket(CREDENTIAL, AuthorityService.WSFE)).thenThrow(new AuthorityAuthenticationException(
-                AuthorityAuthenticationException.Reason.SERVICE_NOT_AUTHORIZED, "coe.notAuthorized", "no", null));
+                AuthorityAuthenticationException.Reason.SERVICE_NOT_AUTHORIZED, "coe.notAuthorized", Message.of("authority.serviceNotAuthorized"), null));
 
         ConnectionResult result = service.testConnection(SESSION, Environment.LIVE);
 
         ConnectionStep step = result.steps().get(1);
         assertThat(step.status()).isEqualTo(StepStatus.ERROR);
-        assertThat(step.detail()).contains("Administrador de Relaciones");
+        assertThat(step.detail().english()).contains("Administrador de Relaciones");
         assertThat(step.authorityCode()).isEqualTo("coe.notAuthorized");
         assertThat(result.steps().get(2).status()).isEqualTo(StepStatus.SKIPPED);
     }
@@ -144,12 +145,12 @@ class ConnectAuthorityServiceTest {
         withTicket(Environment.LIVE);
         when(invoicing.pointsOfSale(TICKET, CREDENTIAL)).thenThrow(new AuthorityInvoicingException(
                 AuthorityInvoicingException.Reason.AUTHENTICATION_REJECTED,
-                List.of(new AuthorityMessage(600, "No aparecio CUIT")), "rejection", null));
+                List.of(new AuthorityMessage(600, "CUIT not found")), Message.of("wsfe.authRejected", "FEParamGetPtosVenta"), null));
 
         ConnectionResult result = service.testConnection(SESSION, Environment.LIVE);
 
         assertThat(result.successful()).isFalse();
-        assertThat(result.steps().get(2).detail()).contains("20111111112").contains("delegarle");
+        assertThat(result.steps().get(2).detail().english()).contains("20111111112").contains("delegate");
         assertThat(result.steps().get(2).authorityCode()).isEqualTo("600");
     }
 

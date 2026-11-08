@@ -16,7 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
-    static final String INVALID_KEY = ApiKeyAuthenticationFilter.class.getName() + ".invalida";
+    static final String INVALID_KEY = ApiKeyAuthenticationFilter.class.getName() + ".invalid";
     private static final String PREFIX = "Bearer ";
 
     private final AuthenticateApiKeyUseCase authenticate;

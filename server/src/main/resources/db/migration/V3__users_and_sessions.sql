@@ -1,28 +1,24 @@
 -- =============================================================================
--- V3: usuarios del dashboard y sus sesiones
---
--- Igual que api_keys, estas tablas no tienen RLS: el login resuelve el usuario
--- (y con él el tenant) antes de conocerlo. Cada consulta del dashboard que las
--- usa filtra por usuario o por tenant de forma explícita.
+-- V3: dashboard users and their sessions
 --
 -- Users and sessions of the dashboard. Like api_keys they have no RLS because
 -- login resolves the user (and its tenant) before the tenant is known.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- users: personas que entran al dashboard. Hoy cada empresa tiene un único
--- dueño (OWNER); los roles adicionales quedan para más adelante.
+-- users: people who log into the dashboard. Today each company has a single
+-- owner (OWNER); more roles are left for later.
 -- -----------------------------------------------------------------------------
 CREATE TABLE users (
     id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id       uuid        NOT NULL REFERENCES tenants (id),
-    email           text        NOT NULL CHECK (email = lower(email)),  -- se guarda normalizado
+    email           text        NOT NULL CHECK (email = lower(email)),  -- stored normalized
     name            text        NOT NULL,
-    password_hash   text        NOT NULL,                               -- Argon2id, formato PHC
+    password_hash   text        NOT NULL,                               -- Argon2id, PHC format
     role            text        NOT NULL DEFAULT 'OWNER' CHECK (role IN ('OWNER')),
     status          text        NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DISABLED')),
-    failed_logins   integer     NOT NULL DEFAULT 0,                     -- intentos fallidos seguidos
-    locked_until    timestamptz,                                        -- bloqueo por fuerza bruta
+    failed_logins   integer     NOT NULL DEFAULT 0,                     -- consecutive failed attempts
+    locked_until    timestamptz,                                        -- brute-force lockout
     last_login_at   timestamptz,
     created_at      timestamptz NOT NULL DEFAULT now(),
     updated_at      timestamptz NOT NULL DEFAULT now()
@@ -36,8 +32,8 @@ CREATE TRIGGER trg_users_updated_at
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- -----------------------------------------------------------------------------
--- user_sessions: sesiones del dashboard. El token es opaco y aleatorio; solo
--- se guarda su SHA-256, así una copia de la base no permite entrar.
+-- user_sessions: dashboard sessions. The token is opaque and random; only
+-- its SHA-256 is stored, so a copy of the database does not let anyone in.
 -- -----------------------------------------------------------------------------
 CREATE TABLE user_sessions (
     id          uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -51,7 +47,7 @@ CREATE TABLE user_sessions (
 CREATE INDEX idx_user_sessions_user ON user_sessions (user_id);
 
 -- -----------------------------------------------------------------------------
--- Permisos del rol de la aplicación
+-- Privileges of the application role
 -- -----------------------------------------------------------------------------
-GRANT SELECT, INSERT, UPDATE         ON users         TO facturacion_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON user_sessions TO facturacion_app;
+GRANT SELECT, INSERT, UPDATE         ON users         TO invoicing_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON user_sessions TO invoicing_app;

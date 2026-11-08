@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.internal;
 
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceEvent;
 import com.invoicing.application.port.in.DashboardQueryUseCase.DashboardSummary;
 import com.invoicing.application.port.in.ManageApiKeysUseCase.ApiKeySummary;
@@ -25,7 +26,7 @@ final class InternalDtos {
         if ("live".equals(value)) {
             return Environment.LIVE;
         }
-        throw new InvalidDataException("environment", "El ambiente debe ser test o live");
+        throw new InvalidDataException("environment", Message.of("environment.invalid"));
     }
 
     static String environmentCode(Environment environment) {

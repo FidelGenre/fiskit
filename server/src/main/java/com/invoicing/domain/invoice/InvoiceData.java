@@ -1,5 +1,6 @@
 package com.invoicing.domain.invoice;
 
+import com.invoicing.domain.message.Message;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -27,7 +28,7 @@ public record InvoiceData(
 
     public InvoiceData {
         if (pointOfSale < 1 || pointOfSale > 99_999) {
-            throw new InvalidInvoiceException("pointOfSale", "El punto de venta debe estar entre 1 y 99999");
+            throw new InvalidInvoiceException("pointOfSale", Message.of("pointOfSale.range"));
         }
         required("type", type);
         required("concept", concept);
@@ -41,16 +42,16 @@ public record InvoiceData(
         validatePeriod(concept, servicePeriod);
         validateVat(type, amounts, vatBreakdown);
         if (amounts.otherTaxes().signum() > 0) {
-            throw new InvalidInvoiceException("amounts.otherTaxes", "Los tributos todavía no están soportados");
+            throw new InvalidInvoiceException("amounts.otherTaxes", Message.of("invoice.otherTaxes.unsupported"));
         }
     }
 
     private static void validatePeriod(InvoiceConcept concept, ServicePeriod period) {
         if (concept.includesServices() && period == null) {
-            throw new InvalidInvoiceException("servicePeriod", "El período es obligatorio cuando hay servicios");
+            throw new InvalidInvoiceException("servicePeriod", Message.of("invoice.servicePeriod.required"));
         }
         if (!concept.includesServices() && period != null) {
-            throw new InvalidInvoiceException("servicePeriod", "El período solo se informa para servicios");
+            throw new InvalidInvoiceException("servicePeriod", Message.of("invoice.servicePeriod.onlyServices"));
         }
     }
 
@@ -59,22 +60,22 @@ public record InvoiceData(
             if (!rates.isEmpty() || amounts.vat().signum() != 0
                     || amounts.untaxed().signum() != 0 || amounts.exempt().signum() != 0) {
                 throw new InvalidInvoiceException("amounts",
-                        "Los comprobantes C no discriminan IVA: solo admiten importe neto");
+                        Message.of("invoice.typeC.noVat"));
             }
             return;
         }
         if (amounts.net().signum() > 0 && rates.isEmpty()) {
-            throw new InvalidInvoiceException("vatBreakdown", "Hay importe neto gravado sin alícuotas de IVA");
+            throw new InvalidInvoiceException("vatBreakdown", Message.of("invoice.vat.missing"));
         }
         if (new HashSet<>(rates.stream().map(VatLine::rate).toList()).size() != rates.size()) {
-            throw new InvalidInvoiceException("vatBreakdown", "Cada tasa de IVA se informa una sola vez");
+            throw new InvalidInvoiceException("vatBreakdown", Message.of("invoice.vat.duplicateRate"));
         }
         if (sum(rates, VatLine::taxableBase).compareTo(amounts.net()) != 0) {
             throw new InvalidInvoiceException("vatBreakdown",
-                    "La suma de las bases imponibles debe ser igual al importe neto");
+                    Message.of("invoice.vat.baseSum"));
         }
         if (sum(rates, VatLine::amount).compareTo(amounts.vat()) != 0) {
-            throw new InvalidInvoiceException("vatBreakdown", "La suma de los importes de IVA debe ser igual al IVA");
+            throw new InvalidInvoiceException("vatBreakdown", Message.of("invoice.vat.amountSum"));
         }
     }
 
@@ -84,7 +85,7 @@ public record InvoiceData(
 
     private static void required(String field, Object value) {
         if (value == null) {
-            throw new InvalidInvoiceException(field, "El campo " + field + " es obligatorio");
+            throw new InvalidInvoiceException(field, Message.of("field.required", field));
         }
     }
 }

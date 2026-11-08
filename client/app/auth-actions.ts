@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { backendFetch } from "@/lib/backend";
 import { clientIp } from "@/lib/client-ip";
+import { requestMessages } from "@/lib/i18n/request";
 import { deleteSession, saveSession } from "@/lib/session";
 import type { ApiError, SessionResponse } from "@/lib/types";
 
@@ -84,7 +85,7 @@ async function openSession(path: string, body: Record<string, string>) {
   try {
     response = await postInternal(path, body);
   } catch {
-    return connectionError();
+    return await connectionError();
   }
   if (!response.ok) return await errorOf(response);
   const session = (await response.json()) as SessionResponse;
@@ -98,7 +99,7 @@ async function send(path: string, body: Record<string, string> | undefined) {
     const response = await postInternal(path, body);
     return response.ok ? undefined : await errorOf(response);
   } catch {
-    return connectionError();
+    return await connectionError();
   }
 }
 
@@ -114,11 +115,12 @@ async function postInternal(path: string, body: Record<string, string> | undefin
 
 async function errorOf(response: Response) {
   const error = ((await response.json().catch(() => null)) as ApiError | null)?.error;
-  return { error: error?.message ?? `El servidor respondió ${response.status}`, field: error?.param };
+  const t = await requestMessages();
+  return { error: error?.message ?? t.common.serverResponded(response.status), field: error?.param };
 }
 
-function connectionError() {
-  return { error: "No se pudo conectar con el servidor. Probá de nuevo en unos minutos." };
+async function connectionError() {
+  return { error: (await requestMessages()).common.serverUnreachable };
 }
 
 function text(data: FormData, field: string) {

@@ -1,5 +1,7 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.domain.message.Messages;
+import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.InvalidCredentialsException;
 import com.invoicing.application.port.in.InvalidDataException;
@@ -52,18 +54,19 @@ public class ManageAccountService implements ManageAccountUseCase {
 
     @Override
     public StartedSession register(RegisterAccountCommand command) {
-        String company = text(command.company(), "company_name", "el nombre de la empresa", 2, 200);
-        String name = text(command.name(), "name", "tu nombre", 1, 100);
+        String company = text(command.company(), "company_name", "account.field.companyName", 2, 200);
+        String name = text(command.name(), "name", "account.field.name", 1, 100);
         String email = isValidEmail(command.email());
         validatePassword(command.password());
-        Profile profile = users.registerCompany(company, name, email, hash.hash(command.password()));
+        Profile profile = users.registerCompany(company, name, email, hash.hash(command.password()),
+                Messages.supported(command.locale()));
         // The verification email is queued; it is retried if the provider fails
         notifier.sendVerification(profile);
         return openSession(profile);
     }
 
     @Override
-    public StartedSession startSession(String email, String password) {
+    public StartedSession startSession(String email, String password, Locale locale) {
         String normalized = normalize(email);
         boolean tooLong = password != null && password.length() > MAX_PASSWORD;
         Optional<LoginUser> found = normalized.isEmpty() || tooLong
@@ -71,7 +74,7 @@ public class ManageAccountService implements ManageAccountUseCase {
                 : users.findForLogin(normalized);
         UUID userId = control.verify(found, tooLong ? "" : password, users::registerFailure);
 
-        users.registerLogin(userId);
+        users.registerLogin(userId, Messages.supported(locale));
         Profile profile = users.profile(userId).orElseThrow(InvalidCredentialsException::new);
         return openSession(profile);
     }
@@ -86,7 +89,7 @@ public class ManageAccountService implements ManageAccountUseCase {
     @Override
     public Profile profile(DashboardSession session) {
         return users.profile(session.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("No existe el usuario de la sesión"));
+                .orElseThrow(() -> new ResourceNotFoundException(Message.of("account.session.userMissing")));
     }
 
     @Override
@@ -107,21 +110,21 @@ public class ManageAccountService implements ManageAccountUseCase {
     static void validatePassword(String password) {
         if (password == null || password.length() < MIN_PASSWORD) {
             throw new InvalidDataException("password",
-                    "La contraseña debe tener al menos " + MIN_PASSWORD + " caracteres");
+                    Message.of("password.tooShort", MIN_PASSWORD));
         }
         if (password.length() > MAX_PASSWORD) {
             throw new InvalidDataException("password",
-                    "La contraseña admite hasta " + MAX_PASSWORD + " caracteres");
+                    Message.of("password.tooLong", MAX_PASSWORD));
         }
     }
 
     static String text(String value, String field, String description, int minimum, int maximum) {
         String clean = value == null ? "" : value.strip();
         if (clean.length() < minimum) {
-            throw new InvalidDataException(field, "Completá " + description);
+            throw new InvalidDataException(field, Message.of("field.fillIn", Message.of(description)));
         }
         if (clean.length() > maximum) {
-            throw new InvalidDataException(field, "El campo admite hasta " + maximum + " caracteres");
+            throw new InvalidDataException(field, Message.of("field.maxLength", maximum));
         }
         return clean;
     }
@@ -129,7 +132,7 @@ public class ManageAccountService implements ManageAccountUseCase {
     static String isValidEmail(String value) {
         String email = normalize(value);
         if (email.length() > 254 || !EMAIL.matcher(email).matches()) {
-            throw new InvalidDataException("email", "El email no es válido");
+            throw new InvalidDataException("email", Message.of("email.invalid"));
         }
         return email;
     }

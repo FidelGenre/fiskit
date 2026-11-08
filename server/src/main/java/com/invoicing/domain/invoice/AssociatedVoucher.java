@@ -1,5 +1,6 @@
 package com.invoicing.domain.invoice;
 
+import com.invoicing.domain.message.Message;
 import java.time.LocalDate;
 
 /**
@@ -13,16 +14,16 @@ public record AssociatedVoucher(
 
     public AssociatedVoucher {
         if (type == null) {
-            throw new InvalidInvoiceException("associatedVouchers.type", "El tipo es obligatorio");
+            throw new InvalidInvoiceException("associatedVouchers.type", Message.of("invoice.associated.type.required"));
         }
         if (pointOfSale < 1 || pointOfSale > 99_999) {
-            throw new InvalidInvoiceException("associatedVouchers.pointOfSale", "El punto de venta no es válido");
+            throw new InvalidInvoiceException("associatedVouchers.pointOfSale", Message.of("invoice.associated.pointOfSale.invalid"));
         }
         if (number < 1) {
-            throw new InvalidInvoiceException("associatedVouchers.number", "El número no es válido");
+            throw new InvalidInvoiceException("associatedVouchers.number", Message.of("invoice.associated.number.invalid"));
         }
         if (issuerCuit != null && !Cuit.isValid(issuerCuit)) {
-            throw new InvalidInvoiceException("associatedVouchers.issuerCuit", "El CUIT no es válido");
+            throw new InvalidInvoiceException("associatedVouchers.issuerCuit", Message.of("cuit.invalid"));
         }
     }
 }

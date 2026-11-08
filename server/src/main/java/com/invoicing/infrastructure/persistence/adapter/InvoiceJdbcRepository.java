@@ -148,7 +148,7 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
     public Invoice assignNumber(UUID tenantId, UUID invoiceId, long number) {
         return transition(tenantId, invoiceId, Set.of(PENDING), PROCESSING,
                 "voucher_number = :number", parameters("number", number),
-                "FECAESolicitar", null, "Número asignado: " + number);
+                "FECAESolicitar", null, "Number assigned: " + number);
     }
 
     @Override
@@ -256,7 +256,7 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
                     .single();
             if (!allowed.contains(previous)) {
                 throw new IllegalStateException(
-                        "Transición no permitida para la factura " + invoiceId + ": " + previous + " a " + next);
+                        "Transition not allowed for invoice " + invoiceId + ": " + previous + " to " + next);
             }
             String sets = assignments == null ? "" : ", " + assignments;
             jdbc.sql("UPDATE invoices SET status = :status" + sets + " WHERE id = :id")

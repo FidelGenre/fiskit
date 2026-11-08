@@ -1,11 +1,14 @@
 package com.invoicing.application.usecase;
 
 import com.invoicing.application.port.out.EmailOutboxPort.Email;
+import com.invoicing.domain.message.Message;
+import com.invoicing.domain.message.Messages;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Account email texts, as HTML and plain text. The HTML is simple (tables, inline styles) because
- * many mail clients do not support modern CSS.
+ * Account emails, as HTML and plain text, in the person's language (texts in i18n/messages). The HTML is
+ * simple (tables, inline styles) because many mail clients do not support modern CSS.
  */
 public class EmailTemplates {
 
@@ -22,37 +25,31 @@ public class EmailTemplates {
         this.dashboardUrl = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
-    Email verification(String recipient, String name, String token) {
-        String link = dashboardUrl + "/verify-email?token=" + token;
-        return build(recipient, "Confirmá tu email en " + product, name,
-                "Para terminar de crear tu cuenta, confirmá que este email es tuyo.",
-                "Confirmar email", link,
-                "El enlace vence en 48 horas. Si no creaste una cuenta, ignorá este mensaje.");
+    Email verification(String recipient, String name, String token, Locale locale) {
+        return build(recipient, name, "email.verification", dashboardUrl + "/verify-email?token=" + token, locale);
     }
 
-    Email reset(String recipient, String name, String token) {
-        String link = dashboardUrl + "/reset-password?token=" + token;
-        return build(recipient, "Elegí una contraseña nueva en " + product, name,
-                "Recibimos un pedido para cambiar la contraseña de tu cuenta.",
-                "Elegir contraseña nueva", link,
-                "El enlace vence en 1 hora y sirve una sola vez. Si no lo pediste, ignorá este mensaje: "
-                        + "tu contraseña no cambia.");
+    Email reset(String recipient, String name, String token, Locale locale) {
+        return build(recipient, name, "email.reset", dashboardUrl + "/reset-password?token=" + token, locale);
     }
 
-    Email passwordChanged(String recipient, String name) {
-        return build(recipient, "Cambiaste tu contraseña en " + product, name,
-                "La contraseña de tu cuenta se cambió y cerramos todas las sesiones abiertas.",
-                "Iniciar sesión", dashboardUrl + "/login",
-                "Si no fuiste vos, respondé a este email cuanto antes.");
+    Email passwordChanged(String recipient, String name, Locale locale) {
+        return build(recipient, name, "email.passwordChanged", dashboardUrl + "/login", locale);
     }
 
-    private Email build(String recipient, String subject, String name, String intro, String action, String link,
-            String pie) {
-        String greeting = "Hola " + name + ",";
-        String text = greeting + "\n\n" + intro + "\n\n" + action + ": " + link + "\n\n" + pie + "\n\n" + product;
+    /** @param kind prefix of the subject, intro, action and footer keys in i18n/messages */
+    private Email build(String recipient, String name, String kind, String link, Locale locale) {
+        Locale language = Messages.supported(locale);
+        String subject = Message.of(kind + ".subject", product).in(language);
+        String intro = Message.of(kind + ".intro").in(language);
+        String action = Message.of(kind + ".action").in(language);
+        String footer = Message.of(kind + ".footer").in(language);
+        String greeting = Message.of("email.greeting", name).in(language);
+        String linkFallback = Message.of("email.linkFallback").in(language);
+        String text = greeting + "\n\n" + intro + "\n\n" + action + ": " + link + "\n\n" + footer + "\n\n" + product;
         String html = """
                 <!doctype html>
-                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+                <html lang="%s"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
                 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
                 <tr><td align="center">
                 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
@@ -60,13 +57,13 @@ public class EmailTemplates {
                 <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
                 <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
                 <tr><td style="padding-bottom:24px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a;padding-bottom:16px">Si el botón no funciona, copiá este enlace:<br><span style="word-break:break-all">%s</span></td></tr>
+                <tr><td style="font-size:13px;line-height:19px;color:#71717a;padding-bottom:16px">%s<br><span style="word-break:break-all">%s</span></td></tr>
                 <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
                 </table>
                 </td></tr></table>
                 </body></html>
-                """.formatted(html(product), html(greeting), html(intro), html(link), html(action), html(link),
-                html(pie));
+                """.formatted(language.getLanguage(), html(product), html(greeting), html(intro), html(link),
+                html(action), html(linkFallback), html(link), html(footer));
         return new Email(recipient, subject, text, html);
     }
 

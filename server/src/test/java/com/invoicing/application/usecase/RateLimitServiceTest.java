@@ -47,7 +47,7 @@ class RateLimitServiceTest {
         assertThat(excedido.remaining()).isZero();
         assertThat(excedido.restart()).isEqualTo(Duration.ofSeconds(40));
         assertThatThrownBy(excedido::require).isInstanceOf(RateLimitExceededException.class)
-                .hasMessageContaining("40 segundos");
+                .hasMessageContaining("40 seconds");
     }
 
     @Test

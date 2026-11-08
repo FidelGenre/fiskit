@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.error;
 
+import com.invoicing.domain.message.Message;
 import static com.invoicing.presentation.rest.error.ApiErrors.AUTHORITY;
 import static com.invoicing.presentation.rest.error.ApiErrors.API;
 import static com.invoicing.presentation.rest.error.ApiErrors.AUTHENTICATION;
@@ -65,7 +66,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidInvoiceException.class)
     ResponseEntity<ApiError.Envelope> invalidInvoice(InvalidInvoiceException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "parameter_invalid",
-                e.getMessage(), InvoiceApiMapper.apiField(e.field()));
+                e.text(), InvoiceApiMapper.apiField(e.field()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -75,7 +76,7 @@ public class ApiExceptionHandler {
         boolean missing = field != null && "NotNull".equals(field.getCode());
         return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 missing ? "parameter_missing" : "parameter_invalid",
-                missing ? "Falta el campo obligatorio " + param : "El campo " + param + " no es válido", param);
+                Message.of(missing ? "request.field.missing" : "request.field.invalid", param), param);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -84,20 +85,20 @@ public class ApiExceptionHandler {
         String param = jackson == null ? null : path(jackson);
         if (jackson instanceof UnrecognizedPropertyException) {
             return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "parameter_unknown",
-                    "El campo " + param + " no existe", param);
+                    Message.of("request.field.unknown", param), param);
         }
         if (param != null && !param.isEmpty()) {
             return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "parameter_invalid",
-                    "El campo " + param + " tiene un valor o tipo inválido", param);
+                    Message.of("request.field.badValue", param), param);
         }
         return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "invalid_json",
-                "El cuerpo de la petición no es un JSON válido", null);
+                Message.of("request.json.invalid"), null);
     }
 
     @ExceptionHandler(InvalidDataException.class)
     ResponseEntity<ApiError.Envelope> invalidData(InvalidDataException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "parameter_invalid",
-                e.getMessage(), e.field());
+                e.text(), e.field());
     }
 
     @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
@@ -106,30 +107,30 @@ public class ApiExceptionHandler {
                 ? part.getRequestPartName()
                 : ((MissingServletRequestParameterException) e).getParameterName();
         return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "parameter_missing",
-                "Falta el campo obligatorio " + param, param);
+                Message.of("request.field.missing", param), param);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ApiError.Envelope> fileTooLarge(MaxUploadSizeExceededException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "file_too_large",
-                "Cada archivo admite hasta 64 KB", null);
+                Message.of("request.file.tooLarge"), null);
     }
 
     @ExceptionHandler(CredentialNotConfiguredException.class)
     ResponseEntity<ApiError.Envelope> missingCredential(CredentialNotConfiguredException e, HttpServletRequest request) {
-        return errors.response(request, HttpStatus.BAD_REQUEST, AUTHORITY, "credentials_missing", e.getMessage(), null);
+        return errors.response(request, HttpStatus.BAD_REQUEST, AUTHORITY, "credentials_missing", e.text(), null);
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ApiError.Envelope> invalidCredentials(InvalidCredentialsException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.UNAUTHORIZED, AUTHENTICATION, "invalid_credentials",
-                e.getMessage(), null);
+                e.text(), null);
     }
 
     @ExceptionHandler(AccountLockedException.class)
     ResponseEntity<ApiError.Envelope> accountLocked(AccountLockedException e, HttpServletRequest request) {
         ResponseEntity<ApiError.Envelope> response = errors.response(request, HttpStatus.TOO_MANY_REQUESTS,
-                AUTHENTICATION, "account_locked", e.getMessage(), null);
+                AUTHENTICATION, "account_locked", e.text(), null);
         return ResponseEntity.status(response.getStatusCode())
                 .headers(response.getHeaders())
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, e.remaining().toSeconds())))
@@ -139,7 +140,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(RateLimitExceededException.class)
     ResponseEntity<ApiError.Envelope> limitExceeded(RateLimitExceededException e, HttpServletRequest request) {
         ResponseEntity<ApiError.Envelope> response = errors.response(request, HttpStatus.TOO_MANY_REQUESTS,
-                RATE_LIMIT, "rate_limited", e.getMessage(), null);
+                RATE_LIMIT, "rate_limited", e.text(), null);
         return ResponseEntity.status(response.getStatusCode())
                 .headers(response.getHeaders())
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, e.retryAfter().toSeconds())))
@@ -148,57 +149,57 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
     ResponseEntity<ApiError.Envelope> emailRegistered(EmailAlreadyRegisteredException e, HttpServletRequest request) {
-        return errors.response(request, HttpStatus.CONFLICT, INVALID_REQUEST, "email_taken", e.getMessage(), "email");
+        return errors.response(request, HttpStatus.CONFLICT, INVALID_REQUEST, "email_taken", e.text(), "email");
     }
 
     @ExceptionHandler(InvalidTokenException.class)
     ResponseEntity<ApiError.Envelope> invalidToken(InvalidTokenException e, HttpServletRequest request) {
-        return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "token_invalid", e.getMessage(),
+        return errors.response(request, HttpStatus.BAD_REQUEST, INVALID_REQUEST, "token_invalid", e.text(),
                 "token");
     }
 
     @ExceptionHandler(EmailNotVerifiedException.class)
     ResponseEntity<ApiError.Envelope> emailNotVerified(EmailNotVerifiedException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.FORBIDDEN, INVALID_REQUEST, "email_not_verified",
-                e.getMessage(), null);
+                e.text(), null);
     }
 
     @ExceptionHandler(IdempotencyConflictException.class)
     ResponseEntity<ApiError.Envelope> idempotency(IdempotencyConflictException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.CONFLICT, IDEMPOTENCY, "idempotency_key_reused",
-                e.getMessage(), "Idempotency-Key");
+                e.text(), "Idempotency-Key");
     }
 
     @ExceptionHandler({InvoiceNotFoundException.class, ResourceNotFoundException.class,
             MethodArgumentTypeMismatchException.class, NoResourceFoundException.class})
     ResponseEntity<ApiError.Envelope> noFound(Exception e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.NOT_FOUND, INVALID_REQUEST, "resource_missing",
-                "El recurso solicitado no existe", null);
+                Message.of("request.notFound"), null);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     ResponseEntity<ApiError.Envelope> method(HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.METHOD_NOT_ALLOWED, INVALID_REQUEST, "method_not_allowed",
-                "Método " + e.getMethod() + " no permitido en esta ruta", null);
+                Message.of("request.method.notAllowed", e.getMethod()), null);
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     ResponseEntity<ApiError.Envelope> mediaType(HttpMediaTypeNotSupportedException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.UNSUPPORTED_MEDIA_TYPE, INVALID_REQUEST,
-                "unsupported_media_type", "El cuerpo debe enviarse como application/json", null);
+                "unsupported_media_type", Message.of("request.mediaType"), null);
     }
 
     @ExceptionHandler(AuthorityAuthenticationException.class)
     ResponseEntity<ApiError.Envelope> wsaa(AuthorityAuthenticationException e, HttpServletRequest request) {
         return switch (e.reason()) {
-            case INVALID_CREDENTIAL -> authorityNotRetryable(request, "certificate_invalid", e.getMessage(), List.of());
+            case INVALID_CREDENTIAL -> authorityNotRetryable(request, "certificate_invalid", e.text(), List.of());
             case SERVICE_NOT_AUTHORIZED -> authorityNotRetryable(request, "service_not_authorized",
-                    "El certificado no tiene autorizado el servicio de facturación electrónica en la autoridad fiscal", List.of());
-            case REQUEST_REJECTED -> authorityNotRetryable(request, "authority_auth_rejected", e.getMessage(), List.of());
+                    Message.of("authority.serviceNotAuthorized"), List.of());
+            case REQUEST_REJECTED -> authorityNotRetryable(request, "authority_auth_rejected", e.text(), List.of());
             case INVALID_RESPONSE -> errors.response(request, HttpStatus.BAD_GATEWAY, AUTHORITY, "authority_bad_response",
-                    "La autoridad fiscal devolvió una respuesta que no se pudo interpretar", null);
+                    Message.of("authority.badResponse"), null);
             case AUTHORITY_UNAVAILABLE, TICKET_ALREADY_ISSUED -> authorityUnavailable(request,
-                    "La autenticación con la autoridad fiscal no está disponible en este momento");
+                    Message.of("authority.authUnavailable"));
         };
     }
 
@@ -206,35 +207,35 @@ public class ApiExceptionHandler {
     ResponseEntity<ApiError.Envelope> wsfe(AuthorityInvoicingException e, HttpServletRequest request) {
         List<AuthorityMessage> fromAuthority = e.errors().stream().map(m -> new AuthorityMessage(m.code(), m.message())).toList();
         return switch (e.reason()) {
-            case AUTHENTICATION_REJECTED -> authorityNotRetryable(request, "authority_auth_rejected", e.getMessage(), fromAuthority);
-            case REQUEST_REJECTED -> authorityNotRetryable(request, "authority_request_rejected", e.getMessage(), fromAuthority);
+            case AUTHENTICATION_REJECTED -> authorityNotRetryable(request, "authority_auth_rejected", e.text(), fromAuthority);
+            case REQUEST_REJECTED -> authorityNotRetryable(request, "authority_request_rejected", e.text(), fromAuthority);
             case INVALID_RESPONSE -> errors.response(request, HttpStatus.BAD_GATEWAY, AUTHORITY, "authority_bad_response",
-                    "La autoridad fiscal devolvió una respuesta que no se pudo interpretar", null);
+                    Message.of("authority.badResponse"), null);
             case NUMBERING_BUSY -> withRetry(errors.response(request, HttpStatus.SERVICE_UNAVAILABLE, API,
-                    "numbering_busy", e.getMessage(), null));
+                    "numbering_busy", e.text(), null));
             case AUTHORITY_UNAVAILABLE, UNCERTAIN_RESULT -> authorityUnavailable(request,
-                    "La facturación de la autoridad fiscal no está disponible en este momento");
+                    Message.of("authority.invoicingUnavailable"));
         };
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError.Envelope> unexpected(Exception e, HttpServletRequest request) {
-        log.error("Error inesperado en {} {} requestId={}",
+        log.error("Unexpected error in {} {} requestId={}",
                 request.getMethod(), request.getRequestURI(), RequestIdFilter.of(request), e);
         return errors.response(request, HttpStatus.INTERNAL_SERVER_ERROR, API, "internal_error",
-                "Error interno. Informá el Request-Id a soporte.", null);
+                Message.of("internal.error"), null);
     }
 
     /** Tax authority errors the client must fix (certificate, authorization, data): 400. */
     private ResponseEntity<ApiError.Envelope> authorityNotRetryable(
-            HttpServletRequest request, String code, String message, List<AuthorityMessage> fromAuthority) {
+            HttpServletRequest request, String code, Message message, List<AuthorityMessage> fromAuthority) {
         return errors.response(request, HttpStatus.BAD_REQUEST, AUTHORITY, code, message, null, fromAuthority, null);
     }
 
     /** Nothing was issued: the client can retry with the same Idempotency-Key. */
-    private ResponseEntity<ApiError.Envelope> authorityUnavailable(HttpServletRequest request, String message) {
+    private ResponseEntity<ApiError.Envelope> authorityUnavailable(HttpServletRequest request, Message message) {
         return withRetry(errors.response(request, HttpStatus.SERVICE_UNAVAILABLE, AUTHORITY, "authority_unavailable",
-                message + ". Reintentá con la misma Idempotency-Key.", null));
+                message, null));
     }
 
     private static ResponseEntity<ApiError.Envelope> withRetry(ResponseEntity<ApiError.Envelope> response) {

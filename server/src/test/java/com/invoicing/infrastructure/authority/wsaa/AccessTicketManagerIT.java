@@ -1,5 +1,6 @@
 package com.invoicing.infrastructure.authority.wsaa;
 
+import com.invoicing.domain.message.Message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -80,21 +81,21 @@ class AccessTicketManagerIT extends PostgresIntegrationTest {
 
     @Test
     void requestsTheTicketOnceAndReusesItWhileValid() throws Exception {
-        authorityIssues("TOKEN-SECRETO", "SIGN-SECRETO", START);
+        authorityIssues("SECRET-TOKEN", "SECRET-SIGN", START);
 
         AccessTicket first = get();
         clockAt(START.plus(Duration.ofHours(11)));
         AccessTicket second = get();
 
-        assertThat(first.token()).isEqualTo("TOKEN-SECRETO");
-        assertThat(second.sign()).isEqualTo("SIGN-SECRETO");
+        assertThat(first.token()).isEqualTo("SECRET-TOKEN");
+        assertThat(second.sign()).isEqualTo("SECRET-SIGN");
         assertThat(second.expiresAt()).isEqualTo(first.expiresAt());
         verify(client, times(1)).loginCms(any(), anyString());
     }
 
     @Test
     void storesTokenAndSignEncrypted() throws Exception {
-        authorityIssues("TOKEN-SECRETO", "SIGN-SECRETO", START);
+        authorityIssues("SECRET-TOKEN", "SECRET-SIGN", START);
 
         get();
 
@@ -104,22 +105,22 @@ class AccessTicketManagerIT extends PostgresIntegrationTest {
             query.setObject(1, credential.id());
             try (ResultSet row = query.executeQuery()) {
                 assertThat(row.next()).isTrue();
-                assertThat(new String(row.getBytes(1), StandardCharsets.ISO_8859_1)).doesNotContain("TOKEN-SECRETO");
-                assertThat(new String(row.getBytes(2), StandardCharsets.ISO_8859_1)).doesNotContain("SIGN-SECRETO");
+                assertThat(new String(row.getBytes(1), StandardCharsets.ISO_8859_1)).doesNotContain("SECRET-TOKEN");
+                assertThat(new String(row.getBytes(2), StandardCharsets.ISO_8859_1)).doesNotContain("SECRET-SIGN");
             }
         }
     }
 
     @Test
     void renewsWhenTheTicketExpired() {
-        authorityIssues("VIEJO", "S", START);
+        authorityIssues("OLD", "S", START);
         get();
 
         Instant after = START.plus(Duration.ofHours(12)).plusSeconds(1);
         clockAt(after);
-        authorityIssues("NUEVO", "S", after);
+        authorityIssues("NEW", "S", after);
 
-        assertThat(get().token()).isEqualTo("NUEVO");
+        assertThat(get().token()).isEqualTo("NEW");
         verify(client, times(2)).loginCms(any(), anyString());
     }
 
@@ -150,7 +151,7 @@ class AccessTicketManagerIT extends PostgresIntegrationTest {
     @Test
     void afterATransientErrorWaits60Seconds() {
         when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
-                Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", "Fuera de servicio", null));
+                Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", Message.of("wsaa.unreachable"), null));
 
         assertFails(Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable");
         clockAt(START.plusSeconds(59));
@@ -159,15 +160,15 @@ class AccessTicketManagerIT extends PostgresIntegrationTest {
 
         clockAt(START.plusSeconds(61));
         reset(client);
-        authorityIssues("RECUPERADO", "S", START.plusSeconds(61));
+        authorityIssues("RECOVERED", "S", START.plusSeconds(61));
 
-        assertThat(get().token()).isEqualTo("RECUPERADO");
+        assertThat(get().token()).isEqualTo("RECOVERED");
     }
 
     @Test
     void afterAPermanentErrorDoesNotRetryEvenWithMoreRequests() {
         when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
-                Reason.INVALID_CREDENTIAL, "cms.cert.untrusted", "Certificado no confiable", null));
+                Reason.INVALID_CREDENTIAL, "cms.cert.untrusted", Message.of("pem.certificate.invalid"), null));
 
         assertFails(Reason.INVALID_CREDENTIAL, "cms.cert.untrusted");
         clockAt(START.plus(Duration.ofMinutes(14)));
@@ -179,22 +180,22 @@ class AccessTicketManagerIT extends PostgresIntegrationTest {
     @Test
     void ifTheAuthorityAlreadyIssuedATicketWeDoNotHaveReportsTheReason() {
         when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
-                Reason.TICKET_ALREADY_ISSUED, "coe.alreadyAuthenticated", "Ya posee TA", null));
+                Reason.TICKET_ALREADY_ISSUED, "coe.alreadyAuthenticated", Message.of("wsaa.rejected", "Already has a TA"), null));
 
         assertFails(Reason.TICKET_ALREADY_ISSUED, "coe.alreadyAuthenticated");
     }
 
     @Test
     void withinTheMarginUsesThePreviousTicketIfWsaaFails() {
-        authorityIssues("ANTERIOR", "S", START);
+        authorityIssues("PREVIOUS", "S", START);
         get();
 
         clockAt(START.plus(Duration.ofHours(12)).minusSeconds(30));
         when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
-                Reason.TICKET_ALREADY_ISSUED, "coe.alreadyAuthenticated", "Ya posee TA", null));
+                Reason.TICKET_ALREADY_ISSUED, "coe.alreadyAuthenticated", Message.of("wsaa.rejected", "Already has a TA"), null));
 
-        assertThat(get().token()).isEqualTo("ANTERIOR");
-        assertThat(get().token()).isEqualTo("ANTERIOR");
+        assertThat(get().token()).isEqualTo("PREVIOUS");
+        assertThat(get().token()).isEqualTo("PREVIOUS");
         verify(client, times(2)).loginCms(any(), anyString());
     }
 

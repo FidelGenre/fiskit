@@ -44,8 +44,9 @@ que autoriza la factura). La experiencia apunta a ser como la de Stripe: claves 
 | 12. Admin de la plataforma | Panel `/admin` para operar Fiskit: todas las empresas, suspender y reactivar, y registro de auditoría. |
 | 13. Despliegue sin cortes | Apagado ordenado, sondas de salud, Dockerfiles, protección contra versiones mezcladas en el dashboard y CI. |
 | 14. Conectar con ARCA | Asistente en el panel: genera la clave y el pedido de certificado, guía los pasos en ARCA, prueba la conexión y guarda el punto de venta por defecto. |
+| 15. Inglés y español | Panel, emails y errores de la API en el idioma del navegador (`Accept-Language`), inglés por defecto. |
 
-Estado de las pruebas: **203 tests unitarios y 54 de integración** (contra PostgreSQL real con
+Estado de las pruebas: **223 tests unitarios y 54 de integración** (contra PostgreSQL real con
 Testcontainers). Todavía **no se probó contra la autoridad fiscal real con un certificado válido**:
 quedó para la etapa final de testing.
 
@@ -80,16 +81,26 @@ reemplaza un adaptador de infraestructura sin tocar las reglas del negocio. Y la
 se puede probar sin levantar nada.
 
 Convención de nombres: todo el código (clases, métodos, variables, comentarios, tests y logs) está en **inglés**.
-La API pública y la base de datos usan inglés en snake_case, como las APIs internacionales. Lo que ve el usuario
-final queda en español: las pantallas del panel, los emails y los mensajes de error de la API. Los roles de la
-base (`facturacion_app`, `facturacion_owner`) conservan su nombre porque están en migraciones ya aplicadas.
+La API pública y la base de datos usan inglés en snake_case, como las APIs internacionales. Lo que leen las personas
+(pantallas del panel, emails y mensajes de error de la API) sale en inglés o en español según el navegador.
+
+Idiomas:
+- **API y emails:** los textos están en `server/src/main/resources/i18n/messages.properties` (inglés, el
+  predeterminado) y `messages_es.properties`. Los errores llevan una clave (`Message`) y se traducen con el
+  `Accept-Language` del pedido (`Content-Language` indica cuál se usó). Los emails de cada persona salen en el
+  idioma del navegador con el que se registró o ingresó por última vez (`users.locale`). Un test verifica que
+  los dos archivos tengan las mismas claves y que exista cada clave usada en el código.
+- **Panel:** los textos están en `client/lib/i18n/messages/en.ts` y `es.ts` (TypeScript falla si falta uno).
+  Todas las páginas están bajo `app/[lang]`; el proxy elige el idioma según el navegador y reescribe la URL,
+  así las direcciones no llevan prefijo (`/dashboard`) y cada idioma sigue siendo una página estática.
+- Los mensajes que vienen de ARCA (observaciones y errores de una factura) se muestran como los manda ARCA, en español.
 
 ### Cliente: Next.js
 
 | Carpeta | Qué contiene |
 |---|---|
-| `client/app/page.tsx` | Landing pública |
-| `client/app/dashboard/` | Panel: Overview, Conectar con ARCA, API Keys, Certificados, Logs |
+| `client/app/[lang]/page.tsx` | Landing pública |
+| `client/app/[lang]/dashboard/` | Panel: Overview, Conectar con ARCA, API Keys, Certificados, Logs |
 | `client/app/api/internal/` | Proxy hacia la API interna del servidor (agrega el token interno) |
 | `client/components/` | Componentes de UI (estilo shadcn), del panel y de la landing |
 | `client/lib/` | Acceso al backend, tipos, utilidades y el nombre del producto |

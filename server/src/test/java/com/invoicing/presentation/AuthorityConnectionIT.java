@@ -61,8 +61,8 @@ class AuthorityConnectionIT extends PostgresIntegrationTest {
                         .header("X-Internal-Token", INTERNAL_TOKEN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"company_name": "Empresa T", "name": "N", "email": "%s@t.test",
-                                 "password": "contraseña-de-prueba"}""".formatted(UUID.randomUUID())))
+                                {"company_name": "Company T", "name": "N", "email": "%s@t.test",
+                                 "password": "test-password-long"}""".formatted(UUID.randomUUID())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         tenant = UUID.fromString(JsonPath.read(response, "$.account.company_id"));
@@ -74,7 +74,7 @@ class AuthorityConnectionIT extends PostgresIntegrationTest {
         String response = mvc.perform(internal(post("/internal/authority/certificate-requests")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"environment": "test", "cuit": "20-11111111-2", "company_name": "Empresa T",
+                                {"environment": "test", "cuit": "20-11111111-2", "company_name": "Company T",
                                  "alias": "fiskit"}""")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.filename").value("fiskit-20111111112.csr"))
@@ -156,7 +156,7 @@ class AuthorityConnectionIT extends PostgresIntegrationTest {
         generator.initialize(2048);
         KeyPair ca = generator.generateKeyPair();
         Instant now = Instant.now();
-        var holder = new X509v3CertificateBuilder(new X500Name("CN=Autoridad de prueba"), BigInteger.TWO,
+        var holder = new X509v3CertificateBuilder(new X500Name("CN=Test Authority"), BigInteger.TWO,
                 Date.from(now.minus(Duration.ofMinutes(1))), Date.from(now.plus(Duration.ofDays(730))),
                 csr.getSubject(), csr.getSubjectPublicKeyInfo())
                 .build(new JcaContentSignerBuilder("SHA256withRSA").build(ca.getPrivate()));
