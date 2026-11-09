@@ -1,6 +1,5 @@
 "use client";
 
-import { API_DOCS_URL } from "@/lib/public-api";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
@@ -20,6 +19,7 @@ export function Navbar() {
     { href: "/#pricing", label: n.pricing },
     { href: "/#faq", label: n.faq },
     { href: "/guide", label: n.guide },
+    { href: "/developers", label: n.developers },
   ];
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label={n.main}>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={n.main}>
           {links.map((link) => (
             <a
               key={link.href}
@@ -51,17 +51,9 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
-          <a
-            href={API_DOCS_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground"
-          >
-            {n.docs}
-          </a>
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <LanguageSwitch className="mr-1" />
           <Link href="/login" className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground">
             {n.login}
@@ -76,7 +68,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="grid h-9 w-9 place-items-center rounded-md text-muted hover:text-foreground md:hidden"
+          className="grid h-9 w-9 place-items-center rounded-md text-muted hover:text-foreground lg:hidden"
           aria-label={open ? n.closeMenu : n.openMenu}
           aria-expanded={open}
           onClick={() => setOpen((a) => !a)}
@@ -86,7 +78,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <nav className="border-t border-border px-4 pb-4 pt-2 md:hidden" aria-label={n.main}>
+        <nav className="border-t border-border px-4 pb-4 pt-2 lg:hidden" aria-label={n.main}>
           {links.map((link) => (
             <a
               key={link.href}

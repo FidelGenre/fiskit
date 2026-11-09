@@ -4,7 +4,9 @@ import { ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/dashboard/copy-button";
 import { PRODUCT_NAME } from "@/lib/brand";
-import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
+import { CodeTabs } from "@/components/marketing/code-tabs";
+import { createInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
+import { API_DOCS_URL, CONTACT_EMAIL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
 import fiskitRequestImage from "@/public/guide/fiskit-1-pedido.png";
 import fiskitCopyImage from "@/public/guide/fiskit-2-pedido-listo.png";
@@ -27,56 +29,6 @@ import authorizationImage from "@/public/guide/wsass-4-autorizacion.png";
 /** ARCA pages. WSASS only opens after logging in to ARCA. */
 const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
 const WSASS_URL = "https://wsass-homo.afip.gob.ar/wsass/portal/main.aspx";
-
-const BODY = `{
-  "point_of_sale": 1,
-  "voucher_type": "invoice_c",
-  "concept": "products",
-  "receiver": { "document_type": "final_consumer", "document_number": 0, "vat_condition_id": 5 },
-  "amounts": { "total": 100, "net": 100 }
-}`;
-
-const CURL = `curl ${PUBLIC_API_URL}/v1/invoices \\
-  -H "Authorization: Bearer $FISKIT_API_KEY" \\
-  -H "Idempotency-Key: order-1001" \\
-  -H "Content-Type: application/json" \\
-  -d '${BODY.replace(/\n\s*/g, " ")}'`;
-
-const NODE = `const response = await fetch("${PUBLIC_API_URL}/v1/invoices", {
-  method: "POST",
-  headers: {
-    Authorization: \`Bearer \${process.env.FISKIT_API_KEY}\`,
-    "Idempotency-Key": "order-1001",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    point_of_sale: 1,
-    voucher_type: "invoice_c",
-    concept: "products",
-    receiver: { document_type: "final_consumer", document_number: 0, vat_condition_id: 5 },
-    amounts: { total: 100, net: 100 },
-  }),
-});
-const invoice = await response.json();
-console.log(invoice.status, invoice.cae);`;
-
-const PYTHON = `import os, requests
-
-invoice = requests.post(
-    "${PUBLIC_API_URL}/v1/invoices",
-    headers={
-        "Authorization": f"Bearer {os.environ['FISKIT_API_KEY']}",
-        "Idempotency-Key": "order-1001",
-    },
-    json={
-        "point_of_sale": 1,
-        "voucher_type": "invoice_c",
-        "concept": "products",
-        "receiver": {"document_type": "final_consumer", "document_number": 0, "vat_condition_id": 5},
-        "amounts": {"total": 100, "net": 100},
-    },
-).json()
-print(invoice["status"], invoice["cae"])`;
 
 const RESPONSE = `{
   "id": "20e0287c-eba4-4e17-803a-e60a4561298f",
@@ -279,9 +231,7 @@ export async function Guide() {
           <p>
             <Rich text={g.invoice.text} />
           </p>
-          <Code title="curl" code={CURL} />
-          <Code title="Node.js" code={NODE} />
-          <Code title="Python" code={PYTHON} />
+          <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceC, "order-1001")} title={g.invoice.title} />
           <Code title={g.invoice.response} code={RESPONSE} />
           <p className="text-sm">
             {g.invoice.reference} <ExternalLink href={API_DOCS_URL}>{g.invoice.referenceLink}</ExternalLink>

@@ -18,6 +18,7 @@ export async function Footer() {
     {
       title: f.developers,
       links: [
+        { href: "/developers", text: f.developerGuide },
         { href: API_DOCS_URL, text: f.apiReference },
         { href: "/guide", text: f.gettingStarted },
         { href: "/dashboard/logs", text: f.logs },
