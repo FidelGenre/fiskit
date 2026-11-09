@@ -1,4 +1,4 @@
-# Guía del proyecto: Fiskit
+# Guía del proyecto: FisKit
 
 > English version: [GUIDE.en.md](GUIDE.en.md)
 
@@ -6,7 +6,7 @@ Esta guía explica qué es el producto, qué construimos hasta ahora, cómo est�
 cómo funciona cada parte. Sirve tanto para entender el estado del proyecto como para que una persona
 nueva pueda empezar a trabajar en él.
 
-El producto se llama **Fiskit** (fiscal + kit). En el código se usan a propósito nombres genéricos (`invoicing`,
+El producto se llama **FisKit** (fiscal + kit). En el código se usan a propósito nombres genéricos (`invoicing`,
 `app`) y el nombre visible se define en un solo lugar (ver [Nombre del producto](#nombre-del-producto)).
 
 ---
@@ -41,7 +41,7 @@ que autoriza la factura). La experiencia apunta a ser como la de Stripe: claves 
 | 9. Cuentas | Alta de empresas, login con contraseña (Argon2id), bloqueo por fuerza bruta, sesiones opacas en cookie httpOnly y cierre de sesión. |
 | 10. Límites de uso | Rate limiting de la API pública por empresa y ambiente, y de login y alta por IP, con contadores compartidos en PostgreSQL. |
 | 11. Emails | Verificación del email y recuperación de contraseña con enlaces de un solo uso. Envío con Resend a través de una cola con reintentos. |
-| 12. Admin de la plataforma | Panel `/admin` para operar Fiskit: todas las empresas, suspender y reactivar, y registro de auditoría. |
+| 12. Admin de la plataforma | Panel `/admin` para operar FisKit: todas las empresas, suspender y reactivar, y registro de auditoría. |
 | 13. Despliegue sin cortes | Apagado ordenado, sondas de salud, Dockerfiles, protección contra versiones mezcladas en el dashboard y CI. |
 | 14. Conectar con ARCA | Asistente en el panel: genera la clave y el pedido de certificado, guía los pasos en ARCA, prueba la conexión y guarda el punto de venta por defecto. |
 | 15. Español e inglés | Web y panel en español por defecto con selector ES / EN; emails en el idioma de cada persona; errores de la API pública siempre en inglés. |
@@ -222,14 +222,14 @@ en `/login`) y un admin de la plataforma (`admin@example.com` / `admin-local-123
   servidor lo toma. Cada envío usa el id de la cola como `Idempotency-Key`, así un reintento nunca
   manda el email dos veces. Al enviarse se borra el contenido (tenía el enlace).
 - **Proveedor:** `APP_EMAIL_PROVIDER=resend` con `RESEND_API_KEY` y `APP_EMAIL_FROM` (por ejemplo
-  `Fiskit <no-reply@fiskit.com.ar>`; el dominio tiene que estar verificado en Resend). Las respuestas van a `APP_EMAIL_REPLY_TO`
+  `FisKit <no-reply@fiskit.com.ar>`; el dominio tiene que estar verificado en Resend). Las respuestas van a `APP_EMAIL_REPLY_TO`
   (por defecto `fiskitcontact@gmail.com`). En local se usa `log`: los emails no se envían y su texto, con el enlace, aparece en el log del backend.
 - **Enlaces de los emails:** apuntan a `APP_DASHBOARD_URL` (en producción, la URL pública del
   dashboard).
 
 ### 4.7 Admin de la plataforma
 
-Un panel aparte (`/admin`) para quien opera Fiskit, no para las empresas:
+Un panel aparte (`/admin`) para quien opera FisKit, no para las empresas:
 
 - **Empresas:** todas, con su dueño, si verificó el email, facturas live del mes, claves activas y
   último ingreso. Búsqueda por nombre o email.

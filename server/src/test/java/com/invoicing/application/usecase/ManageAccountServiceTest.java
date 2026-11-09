@@ -52,7 +52,7 @@ class ManageAccountServiceTest {
     @BeforeEach
     void prepare() {
         AccountNotifier notifier = new AccountNotifier(new InMemoryTokens(), outbox,
-                new EmailTemplates("Fiskit", "https://app.fiskit.test"), clock);
+                new EmailTemplates("FisKit", "https://app.fiskit.test"), clock);
         service = new ManageAccountService(users, sessions, hash, notifier, clock, SESSION_DURATION);
     }
 
@@ -84,7 +84,7 @@ class ManageAccountServiceTest {
                 new RegisterAccountCommand("Acme", "Ana", "ana@acme.com", PASSWORD, Locale.forLanguageTag("es-AR")));
 
         assertThat(session.profile().locale()).isEqualTo(Locale.forLanguageTag("es"));
-        assertThat(outbox.sent.getLast().subject()).isEqualTo("Confirmá tu email en Fiskit");
+        assertThat(outbox.sent.getLast().subject()).isEqualTo("Confirmá tu email en FisKit");
 
         service.startSession("ana@acme.com", PASSWORD, Locale.FRENCH);
         assertThat(users.byEmail.get("ana@acme.com").profile().locale()).isEqualTo(Locale.ENGLISH);

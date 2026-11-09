@@ -71,14 +71,14 @@ springdoc:
 
 app:
   # Product display name
-  product-name: ${APP_PRODUCT_NAME:Fiskit}
+  product-name: ${APP_PRODUCT_NAME:FisKit}
   # Public dashboard URL; email links point there
   dashboard-url: ${APP_DASHBOARD_URL:http://localhost:3000}
   email:
     # log: only writes to the log (development). resend: sends with Resend (production)
     provider: ${APP_EMAIL_PROVIDER:log}
     # The sender's domain must be verified in Resend
-    from: ${APP_EMAIL_FROM:Fiskit <no-reply@fiskit.com.ar>}
+    from: ${APP_EMAIL_FROM:FisKit <no-reply@fiskit.com.ar>}
     # Replies go here, since the sender is no-reply
     reply-to: ${APP_EMAIL_REPLY_TO:fiskitcontact@gmail.com}
     resend-api-key: ${RESEND_API_KEY:}

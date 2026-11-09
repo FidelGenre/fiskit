@@ -1,4 +1,4 @@
-# Fiskit
+# FisKit
 
 API REST de facturación electrónica argentina con JSON, más el panel de desarrolladores.
 *REST API for Argentine electronic invoicing with JSON, plus the developer dashboard.*

@@ -33,7 +33,7 @@ class PlatformAdminServiceTest {
     @BeforeEach
     void prepare() {
         service = new PlatformAdminService(admins, platform, new FakeHasher(), clock, DURATION);
-        service.createInitialAdmin(" Admin@Fiskit.test ", "Fidel", PASSWORD);
+        service.createInitialAdmin(" Admin@FisKit.test ", "Fidel", PASSWORD);
     }
 
     @Test

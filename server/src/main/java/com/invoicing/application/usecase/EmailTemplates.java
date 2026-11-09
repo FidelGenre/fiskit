@@ -16,7 +16,7 @@ public class EmailTemplates {
     private final String dashboardUrl;
 
     /**
-     * @param product visible product name (for example Fiskit)
+     * @param product visible product name (for example FisKit)
      * @param dashboardUrl public dashboard URL, without trailing slash; links point there
      */
     public EmailTemplates(String product, String dashboardUrl) {

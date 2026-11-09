@@ -34,7 +34,7 @@ class AccountRecoveryServiceTest {
     @BeforeEach
     void prepare() {
         AccountNotifier notifier = new AccountNotifier(tokens, outbox,
-                new EmailTemplates("Fiskit", "https://app.fiskit.test/"), clock);
+                new EmailTemplates("FisKit", "https://app.fiskit.test/"), clock);
         service = new AccountRecoveryService(users, sessions, tokens, new FakeHasher(), notifier, clock);
         users.registerCompany("Acme", "Ana", "ana@acme.com", "hash:old-password", Locale.ENGLISH);
         ana = users.byEmail.get("ana@acme.com");

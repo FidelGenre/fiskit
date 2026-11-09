@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
  * Email delivery.
  *
  * @param provider {@code log} only writes to the log (development); {@code resend} sends with Resend
- * @param from sender, for example {@code Fiskit <no-reply@fiskit.com.ar>}; the domain must be
+ * @param from sender, for example {@code FisKit <no-reply@fiskit.com.ar>}; the domain must be
  *     verified in Resend
  * @param replyTo where replies go (the sender is no-reply); optional
  * @param resendApiKey Resend API key (starts with re_); required with provider resend
@@ -21,7 +21,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("app.email")
 public record EmailProperties(
         @NotNull @DefaultValue("log") Provider provider,
-        @NotBlank @DefaultValue("Fiskit <no-reply@fiskit.com.ar>") String from,
+        @NotBlank @DefaultValue("FisKit <no-reply@fiskit.com.ar>") String from,
         String replyTo,
         String resendApiKey,
         @DefaultValue("false") boolean logBody) {

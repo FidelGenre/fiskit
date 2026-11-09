@@ -49,7 +49,7 @@ class ResendEmailProviderTest {
 
     private ResendEmailProvider provider() {
         return new ResendEmailProvider("http://127.0.0.1:" + server.getAddress().getPort(), "re_key",
-                "Fiskit <no-reply@fiskit.com.ar>", "help@acme.com");
+                "FisKit <no-reply@fiskit.com.ar>", "help@acme.com");
     }
 
     @Test
@@ -58,7 +58,7 @@ class ResendEmailProviderTest {
 
         assertThat(authorization.get()).isEqualTo("Bearer re_key");
         assertThat(idempotency.get()).isEqualTo("queue-id");
-        assertThat(body.get()).contains("\"from\":\"Fiskit <no-reply@fiskit.com.ar>\"")
+        assertThat(body.get()).contains("\"from\":\"FisKit <no-reply@fiskit.com.ar>\"")
                 .contains("\"to\":[\"ana@acme.com\"]")
                 .contains("\"reply_to\":\"help@acme.com\"")
                 .contains("\"subject\":\"Hello\"");

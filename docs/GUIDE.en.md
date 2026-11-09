@@ -1,4 +1,4 @@
-# Project guide: Fiskit
+# Project guide: FisKit
 
 > Versión en español: [GUIA.es.md](GUIA.es.md)
 
@@ -6,7 +6,7 @@ This guide explains what the product is, what we have built so far, how the code
 each part works. It is meant both to understand the state of the project and to help a new person
 start working on it.
 
-The product is called **Fiskit** (fiscal + kit). The code deliberately uses generic names (`invoicing`, `app`), and
+The product is called **FisKit** (fiscal + kit). The code deliberately uses generic names (`invoicing`, `app`), and
 the visible name is defined in a single place (see [Product name](#product-name)).
 
 ---
@@ -41,7 +41,7 @@ keys, clear errors, idempotency and a developer dashboard.
 | 9. Accounts | Company sign-up, password login (Argon2id), brute-force lockout, opaque sessions in an httpOnly cookie, and logout. |
 | 10. Rate limits | Public API rate limiting per company and environment, plus login and sign-up per IP, with counters shared in PostgreSQL. |
 | 11. Emails | Email verification and password reset with single-use links. Sent with Resend through a queue with retries. |
-| 12. Platform admin | `/admin` panel to operate Fiskit: every company, suspend and reactivate, and an audit log. |
+| 12. Platform admin | `/admin` panel to operate FisKit: every company, suspend and reactivate, and an audit log. |
 | 13. Zero-downtime deploys | Graceful shutdown, health probes, Dockerfiles, version-skew protection in the dashboard, and CI. |
 | 14. Connect to ARCA | Dashboard wizard: generates the key and the certificate request, walks through the steps on ARCA, tests the connection and stores the default point of sale. |
 | 15. Spanish and English | Website and dashboard in Spanish by default with an ES / EN switch; emails in each person's language; public API errors always in English. |
@@ -219,14 +219,14 @@ platform admin (`admin@example.com` / `admin-local-1234`, at `/admin`).
   outbox id as `Idempotency-Key`, so a retry never sends the email twice. Once sent, the body (which
   had the link) is deleted.
 - **Provider:** `APP_EMAIL_PROVIDER=resend` with `RESEND_API_KEY` and `APP_EMAIL_FROM` (e.g.
-  `Fiskit <no-reply@fiskit.com.ar>`; the domain must be verified in Resend). Replies go to `APP_EMAIL_REPLY_TO`
+  `FisKit <no-reply@fiskit.com.ar>`; the domain must be verified in Resend). Replies go to `APP_EMAIL_REPLY_TO`
   (default `fiskitcontact@gmail.com`). Locally it uses `log`:
   nothing is sent and the text, with the link, shows up in the backend log.
 - **Email links** point to `APP_DASHBOARD_URL` (in production, the public dashboard URL).
 
 ### 4.7 Platform admin
 
-A separate panel (`/admin`) for whoever operates Fiskit, not for companies:
+A separate panel (`/admin`) for whoever operates FisKit, not for companies:
 
 - **Companies:** all of them, with owner, whether the email is verified, live invoices this month,
   active keys and last login. Search by name or email.

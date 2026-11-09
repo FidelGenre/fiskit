@@ -8,13 +8,13 @@ import org.junit.jupiter.api.Test;
 
 class EmailTemplatesTest {
 
-    private final EmailTemplates templates = new EmailTemplates("Fiskit", "https://app.fiskit.test/");
+    private final EmailTemplates templates = new EmailTemplates("FisKit", "https://app.fiskit.test/");
 
     @Test
     void linkPointsToTheDashboardWithoutDoubleSlash() {
         Email email = templates.verification("ana@acme.com", "Ana", "vfy_abc", Locale.ENGLISH);
 
-        assertThat(email.subject()).isEqualTo("Confirm your email on Fiskit");
+        assertThat(email.subject()).isEqualTo("Confirm your email on FisKit");
         assertThat(email.text()).contains("https://app.fiskit.test/verify-email?token=vfy_abc");
         assertThat(email.html()).contains("href=\"https://app.fiskit.test/verify-email?token=vfy_abc\"");
     }
@@ -32,7 +32,7 @@ class EmailTemplatesTest {
     void spanishEmailUsesSpanishTexts() {
         Email email = templates.verification("ana@acme.com", "Ana", "vfy_abc", Locale.forLanguageTag("es-AR"));
 
-        assertThat(email.subject()).isEqualTo("Confirmá tu email en Fiskit");
+        assertThat(email.subject()).isEqualTo("Confirmá tu email en FisKit");
         assertThat(email.text()).startsWith("Hola Ana,");
         assertThat(email.html()).contains("<html lang=\"es\">").contains("Si el botón no funciona");
     }
@@ -41,7 +41,7 @@ class EmailTemplatesTest {
     void unsupportedLanguageFallsBackToEnglish() {
         Email email = templates.verification("ana@acme.com", "Ana", "vfy_abc", Locale.FRENCH);
 
-        assertThat(email.subject()).isEqualTo("Confirm your email on Fiskit");
+        assertThat(email.subject()).isEqualTo("Confirm your email on FisKit");
         assertThat(email.html()).contains("<html lang=\"en\">");
     }
 
