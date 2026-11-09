@@ -9,7 +9,7 @@ kill_timeout = 40  # Spring waits up to 30 s for in-flight requests (graceful sh
   dockerfile = "Dockerfile"
 
 [env]
-  APP_EMAIL_PROVIDER = "log"
+  APP_EMAIL_PROVIDER = "resend"
   DB_POOL_SIZE = "10"
 
 [http_service]
