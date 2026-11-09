@@ -502,7 +502,7 @@ export const en = {
       extraInvoice: (price: string) => `Past the limit you keep issuing: ${price} per extra invoice`,
       stopsAtLimit: "Issuing pauses at the limit until next month",
       footnote:
-        "Prices in Argentine pesos. Every plan includes unlimited testing, every voucher type and automatic reconciliation. We email you at 80% and 100% of the limit.",
+        "Prices in Argentine pesos (ARS); the dollar amount is only a reference. Every plan includes unlimited testing, every voucher type and automatic reconciliation. We email you at 80% and 100% of the limit.",
       plans: {
         free: {
           name: "Free",

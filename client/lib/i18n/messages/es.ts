@@ -501,7 +501,7 @@ export const es: Messages = {
       extraInvoice: (price) => `Si te pasás, seguís facturando: ${price} cada factura extra`,
       stopsAtLimit: "Al llegar al límite se pausa la emisión hasta el mes siguiente",
       footnote:
-        "Precios en pesos argentinos. Todos los planes incluyen pruebas ilimitadas, todos los comprobantes y reconciliación automática. Te avisamos por email al 80% y al 100% del límite.",
+        "Precios en pesos argentinos (ARS); el valor en dólares es solo una referencia. Todos los planes incluyen pruebas ilimitadas, todos los comprobantes y reconciliación automática. Te avisamos por email al 80% y al 100% del límite.",
       plans: {
         free: {
           name: "Gratis",

@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { getMessages } from "@/lib/i18n/server";
-import { PLAN_CODES, PLANS, formatCount, formatPesos } from "@/lib/plans";
+import { PLAN_CODES, PLANS, approximateUsd, formatCount, formatPesos } from "@/lib/plans";
 import { CONTACT_EMAIL } from "@/lib/public-api";
 
 function Header({ label, title, description }: { label: string; title: string; description: string }) {
@@ -196,7 +196,8 @@ export async function Pricing() {
       code,
       ...texts,
       price,
-      perMonth: plan.price !== null && plan.price > 0,
+      paid: plan.price !== null && plan.price > 0,
+      usd: plan.price !== null && plan.price > 0 ? approximateUsd(plan.price) : null,
       includes: [...limits, ...texts.includes],
       href: code === "enterprise" ? `mailto:${CONTACT_EMAIL}` : "/signup",
       highlighted: code === "starter",
@@ -224,8 +225,9 @@ export async function Pricing() {
             <h3 className="text-sm font-medium text-muted">{plan.name}</h3>
             <p className="mt-3 text-3xl font-semibold tracking-tight">
               {plan.price}
-              {plan.perMonth && <span className="ml-1 text-sm font-normal text-subtle">{p.perMonth}</span>}
+              {plan.paid && <span className="ml-1 text-sm font-normal text-subtle">ARS {p.perMonth}</span>}
             </p>
+            {plan.usd && <p className="mt-0.5 text-xs text-subtle">{plan.usd}</p>}
             <p className="mt-1 text-sm text-subtle">{plan.detail}</p>
             <ul className="mb-8 mt-6 space-y-2.5 text-sm">
               {plan.includes.map((item) => (
