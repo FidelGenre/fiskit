@@ -586,8 +586,8 @@ export const es: Messages = {
       steps: [
         "En {product}, paso 1: poné tu CUIT y un alias (solo letras y números, por ejemplo {miempresa}), tocá {Generar} y después {Copiar el pedido}.",
         "Entrá a ARCA con tu CUIT y clave fiscal.",
-        "Andá a {Administrador de Relaciones de Clave Fiscal} → {Adherir servicio} → logo de ARCA → {Servicios interactivos} → {WSASS - Autogestión Certificados Homologación} (casi al final, en la W) → {Confirmar}.",
-        "Cerrá sesión en ARCA y volvé a entrar. Abrí {WSASS} desde tus servicios.",
+        "En el buscador de ARCA escribí {Administrador de Relaciones} y abrilo. Tocá {Adherir servicio} → logo de ARCA → {Servicios interactivos} → {WSASS - Autogestión Certificados Homologación} (casi al final, en la W) → {Confirmar}.",
+        "Cerrá sesión en ARCA y volvé a entrar. Escribí {WSASS} en el buscador y abrilo.",
         "En WSASS → {Nuevo Certificado}: como nombre poné tu alias, pegá el pedido y tocá {Crear DN y obtener certificado}.",
         "Copiá todo el texto de {Resultado} (desde -----BEGIN CERTIFICATE----- hasta -----END CERTIFICATE-----) y pegalo en el paso 3 de {product}.",
         "En WSASS → {Crear autorización a servicio}: elegí tu alias, tu CUIT como representado y {wsfe - Facturación Electrónica}.",
@@ -596,6 +596,12 @@ export const es: Messages = {
       arcaLink: "Entrar a ARCA",
       wsassLink: "Abrir WSASS (después de entrar a ARCA)",
       images: {
+        login: "Pantalla de ingreso de ARCA, con el campo CUIT marcado",
+        home: "Inicio de ARCA, con el buscador marcado",
+        searchRelations: "Buscador con Administrador de Relaciones de Clave Fiscal marcado",
+        adhere: "Administrador de Relaciones, con el botón Adherir servicio marcado",
+        categories: "ARCA abierto, con Servicios Interactivos marcado",
+        searchWsass: "Buscador con WSASS marcado",
         organisms: "Lista de organismos en Adherir servicio, con el logo de ARCA marcado",
         wsass: "Lista de Servicios interactivos, con WSASS marcado",
         confirm: "Formulario Incorporar nueva Relación, con el botón Confirmar marcado",

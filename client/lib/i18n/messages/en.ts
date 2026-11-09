@@ -587,8 +587,8 @@ export const en = {
       steps: [
         "In {product}, step 1: enter your CUIT and an alias (letters and numbers only, for example {mycompany}), tap {Generate} and then {Copy the request}.",
         "Log in to ARCA with your CUIT and tax password.",
-        "Go to {Administrador de Relaciones de Clave Fiscal} → {Adherir servicio} → ARCA logo → {Servicios interactivos} → {WSASS - Autogestión Certificados Homologación} (near the end, under W) → {Confirmar}.",
-        "Log out of ARCA and back in. Open {WSASS} from your services.",
+        "In ARCA's search box type {Administrador de Relaciones} and open it. Tap {Adherir servicio} → ARCA logo → {Servicios interactivos} → {WSASS - Autogestión Certificados Homologación} (near the end, under W) → {Confirmar}.",
+        "Log out of ARCA and back in. Type {WSASS} in the search box and open it.",
         "In WSASS → {Nuevo Certificado}: enter your alias as the name, paste the request and tap {Crear DN y obtener certificado}.",
         "Copy the whole text under {Resultado} (from -----BEGIN CERTIFICATE----- to -----END CERTIFICATE-----) and paste it in step 3 of {product}.",
         "In WSASS → {Crear autorización a servicio}: choose your alias, your CUIT as the represented party and {wsfe - Facturación Electrónica}.",
@@ -597,6 +597,12 @@ export const en = {
       arcaLink: "Log in to ARCA",
       wsassLink: "Open WSASS (after logging in to ARCA)",
       images: {
+        login: "ARCA login screen, with the CUIT field marked",
+        home: "ARCA home, with the search box marked",
+        searchRelations: "Search box with Administrador de Relaciones de Clave Fiscal marked",
+        adhere: "Administrador de Relaciones, with the Adherir servicio button marked",
+        categories: "ARCA expanded, with Servicios Interactivos marked",
+        searchWsass: "Search box with WSASS marked",
         organisms: "List of agencies in Adherir servicio, with the ARCA logo marked",
         wsass: "Servicios interactivos list, with WSASS marked",
         confirm: "Incorporar nueva Relación form, with the Confirmar button marked",

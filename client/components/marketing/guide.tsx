@@ -6,6 +6,12 @@ import { CopyButton } from "@/components/dashboard/copy-button";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
+import loginImage from "@/public/guide/arca-0-login.png";
+import homeImage from "@/public/guide/arca-0-inicio.png";
+import searchRelationsImage from "@/public/guide/arca-0-buscar-relaciones.png";
+import adhereImage from "@/public/guide/arca-0-adherir.png";
+import categoriesImage from "@/public/guide/arca-1b-categorias.png";
+import searchWsassImage from "@/public/guide/arca-4-buscar-wsass.png";
 import organismsImage from "@/public/guide/arca-1-organismos.png";
 import wsassImage from "@/public/guide/arca-2-wsass.png";
 import confirmImage from "@/public/guide/arca-3-confirmar.png";
@@ -222,12 +228,22 @@ export async function Guide() {
           <Numbered
             items={g.arca.steps}
             shots={{
+              1: [
+                { src: loginImage, alt: g.arca.images.login },
+                { src: homeImage, alt: g.arca.images.home },
+              ],
               2: [
+                { src: searchRelationsImage, alt: g.arca.images.searchRelations },
+                { src: adhereImage, alt: g.arca.images.adhere },
                 { src: organismsImage, alt: g.arca.images.organisms },
+                { src: categoriesImage, alt: g.arca.images.categories },
                 { src: wsassImage, alt: g.arca.images.wsass },
                 { src: confirmImage, alt: g.arca.images.confirm },
               ],
-              3: [{ src: menuImage, alt: g.arca.images.menu }],
+              3: [
+                { src: searchWsassImage, alt: g.arca.images.searchWsass },
+                { src: menuImage, alt: g.arca.images.menu },
+              ],
               4: [{ src: newCertificateImage, alt: g.arca.images.newCertificate }],
               5: [{ src: resultImage, alt: g.arca.images.result }],
               6: [{ src: authorizationImage, alt: g.arca.images.authorization }],
