@@ -15,10 +15,11 @@ export function Navbar() {
   const { t } = useMessages();
   const n = t.marketing.nav;
   const links = [
-    { href: "#product", label: n.product },
-    { href: "#how-it-works", label: n.howItWorks },
-    { href: "#pricing", label: n.pricing },
-    { href: "#faq", label: n.faq },
+    { href: "/#product", label: n.product },
+    { href: "/#how-it-works", label: n.howItWorks },
+    { href: "/#pricing", label: n.pricing },
+    { href: "/#faq", label: n.faq },
+    { href: "/guide", label: n.guide },
   ];
 
   useEffect(() => {

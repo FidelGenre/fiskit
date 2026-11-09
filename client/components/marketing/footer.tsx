@@ -10,8 +10,8 @@ export async function Footer() {
     {
       title: f.product,
       links: [
-        { href: "#product", text: f.features },
-        { href: "#pricing", text: f.pricing },
+        { href: "/#product", text: f.features },
+        { href: "/#pricing", text: f.pricing },
         { href: "/dashboard", text: f.dashboard },
       ],
     },
@@ -19,14 +19,15 @@ export async function Footer() {
       title: f.developers,
       links: [
         { href: API_DOCS_URL, text: f.apiReference },
-        { href: "#how-it-works", text: f.gettingStarted },
+        { href: "/guide", text: f.gettingStarted },
         { href: "/dashboard/logs", text: f.logs },
       ],
     },
     {
       title: f.help,
       links: [
-        { href: "#faq", text: f.faq },
+        { href: "/guide", text: f.guide },
+        { href: "/#faq", text: f.faq },
         { href: `mailto:${CONTACT_EMAIL}`, text: CONTACT_EMAIL },
       ],
     },

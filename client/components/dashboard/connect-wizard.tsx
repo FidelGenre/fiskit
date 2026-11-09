@@ -428,18 +428,39 @@ function Instructions({ production, alias }: { production: boolean; alias: strin
           </li>
         ))}
       </ol>
-      <a
-        href="https://www.arca.gob.ar/"
-        target="_blank"
-        rel="noreferrer"
-        className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-foreground underline-offset-4 hover:underline"
-      >
-        {t.connect.instructions.goToArca}
-        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-      </a>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+        <a
+          href="https://auth.afip.gob.ar/contribuyente_/login.xhtml"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-[13px] text-foreground underline-offset-4 hover:underline"
+        >
+          {t.connect.instructions.goToArca}
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+        </a>
+        <Link
+          href="/guide"
+          target="_blank"
+          className="inline-flex items-center gap-1.5 text-[13px] text-foreground underline-offset-4 hover:underline"
+        >
+          {t.connect.instructions.fullGuide}
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+        </Link>
+      </div>
       <p className="mt-2 text-xs text-subtle">{t.connect.instructions.menusMayVary}</p>
     </div>
   );
+}
+
+/** Catches the usual mistakes before sending: the request instead of the certificate, or random text. */
+export function certificateTextProblem(text: string, t: Messages): string | null {
+  if (text.includes("BEGIN CERTIFICATE REQUEST") || text.includes("BEGIN NEW CERTIFICATE REQUEST")) {
+    return t.connect.upload.isRequest;
+  }
+  if (!text.includes("-----BEGIN CERTIFICATE-----")) {
+    return t.connect.upload.notACertificate;
+  }
+  return null;
 }
 
 function CertificateStep({
@@ -453,20 +474,40 @@ function CertificateStep({
   activeCredential: Credential | null;
   onUploaded: (credential: Credential) => void;
 }) {
+  // In testing ARCA shows the certificate as text (WSASS); in production it is a file download
+  const [mode, setMode] = useState<"paste" | "file">(environment === "test" ? "paste" : "file");
   const [certificate, setCertificate] = useState<File | null>(null);
+  const [pasted, setPasted] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const { locale, t } = useMessages();
+  const ready = mode === "paste" ? pasted.trim() !== "" : certificate !== null;
 
   async function upload(event: FormEvent) {
     event.preventDefault();
-    if (!certificate || !pendingRequest) return;
+    if (!ready || !pendingRequest) return;
+    let file = certificate;
+    if (mode === "paste") {
+      const problem = certificateTextProblem(pasted, t);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+      file = new File([pasted.trim() + "\n"], "certificate.crt", { type: "application/x-x509-ca-cert" });
+    } else if (file) {
+      const problem = certificateTextProblem(await file.text(), t);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
+    if (!file) return;
     setSending(true);
     setError(null);
     const data = new FormData();
     data.set("environment", environment);
     data.set("cuit", pendingRequest.cuit);
-    data.set("certificate", certificate);
+    data.set("certificate", file);
     try {
       const response = await fetch("/api/internal/credentials", { method: "POST", body: data });
       const body = await response.json();
@@ -475,6 +516,7 @@ function CertificateStep({
         return;
       }
       setCertificate(null);
+      setPasted("");
       onUploaded(body as Credential);
     } catch {
       setError(t.common.serverUnreachableShort);
@@ -492,19 +534,77 @@ function CertificateStep({
       )}
       {pendingRequest ? (
         <form onSubmit={upload} className="flex flex-col gap-4" noValidate>
-          <Dropzone
-            label={t.connect.upload.label(formatCuit(pendingRequest.cuit))}
-            help={t.credentials.certificateHelp}
-            extensions={[".crt", ".pem", ".cer"]}
-            file={certificate}
-            error={error}
-            onFileChange={(file, e) => {
-              setCertificate(file);
-              setError(e);
-            }}
-          />
+          <div
+            role="radiogroup"
+            aria-label={t.connect.upload.modeLabel}
+            className="flex h-8 w-fit items-center rounded-md border border-border bg-surface p-0.5"
+          >
+            {(["paste", "file"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={mode === option}
+                onClick={() => {
+                  setMode(option);
+                  setError(null);
+                }}
+                className={cn(
+                  "flex h-full items-center rounded-[5px] px-3 text-xs font-medium transition-colors",
+                  mode === option
+                    ? "bg-surface-raised text-foreground shadow-[0_0_0_1px_var(--border-strong)]"
+                    : "text-muted hover:text-foreground",
+                )}
+              >
+                {option === "paste" ? t.connect.upload.pasteMode : t.connect.upload.fileMode}
+              </button>
+            ))}
+          </div>
+          {mode === "paste" ? (
+            <div>
+              <Label htmlFor="certificate-text" className="mb-2">
+                {t.connect.upload.pasteLabel(formatCuit(pendingRequest.cuit))}
+              </Label>
+              <textarea
+                id="certificate-text"
+                value={pasted}
+                onChange={(e) => {
+                  setPasted(e.target.value);
+                  setError(null);
+                }}
+                rows={8}
+                spellCheck={false}
+                autoComplete="off"
+                placeholder={t.connect.upload.pastePlaceholder}
+                aria-invalid={error ? true : undefined}
+                aria-describedby="certificate-text-help"
+                className={cn(
+                  "w-full resize-y rounded-md border border-border bg-background px-3 py-2 font-mono text-xs leading-relaxed text-foreground placeholder:text-subtle",
+                  "transition-colors hover:border-border-strong focus-visible:border-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25",
+                  "aria-[invalid=true]:border-critical/70",
+                )}
+              />
+              {error ? (
+                <p className="mt-1.5 text-xs text-critical" role="alert">{error}</p>
+              ) : (
+                <p id="certificate-text-help" className="mt-1.5 text-xs text-subtle">{t.connect.upload.pasteHelp}</p>
+              )}
+            </div>
+          ) : (
+            <Dropzone
+              label={t.connect.upload.label(formatCuit(pendingRequest.cuit))}
+              help={t.credentials.certificateHelp}
+              extensions={[".crt", ".pem", ".cer"]}
+              file={certificate}
+              error={error}
+              onFileChange={(file, e) => {
+                setCertificate(file);
+                setError(e);
+              }}
+            />
+          )}
           <div className="flex justify-end">
-            <Button type="submit" disabled={!certificate || sending}>
+            <Button type="submit" disabled={!ready || sending}>
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               {activeCredential ? t.connect.upload.replace : t.connect.upload.save}
             </Button>

@@ -1,0 +1,257 @@
+import Link from "next/link";
+import { ArrowUpRight, Check } from "lucide-react";
+import type { ReactNode } from "react";
+import { CopyButton } from "@/components/dashboard/copy-button";
+import { PRODUCT_NAME } from "@/lib/brand";
+import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
+import { getMessages } from "@/lib/i18n/server";
+
+/** ARCA pages. WSASS only opens after logging in to ARCA. */
+const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
+const WSASS_URL = "https://wsass-homo.afip.gob.ar/wsass/portal/main.aspx";
+
+const BODY = `{
+  "point_of_sale": 1,
+  "voucher_type": "invoice_c",
+  "concept": "products",
+  "receiver": { "document_type": "final_consumer", "document_number": 0, "vat_condition_id": 5 },
+  "amounts": { "total": 100, "net": 100 }
+}`;
+
+const CURL = `curl ${PUBLIC_API_URL}/v1/invoices \\
+  -H "Authorization: Bearer $FISKIT_API_KEY" \\
+  -H "Idempotency-Key: order-1001" \\
+  -H "Content-Type: application/json" \\
+  -d '${BODY.replace(/\n\s*/g, " ")}'`;
+
+const NODE = `const response = await fetch("${PUBLIC_API_URL}/v1/invoices", {
+  method: "POST",
+  headers: {
+    Authorization: \`Bearer \${process.env.FISKIT_API_KEY}\`,
+    "Idempotency-Key": "order-1001",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    point_of_sale: 1,
+    voucher_type: "invoice_c",
+    concept: "products",
+    receiver: { document_type: "final_consumer", document_number: 0, vat_condition_id: 5 },
+    amounts: { total: 100, net: 100 },
+  }),
+});
+const invoice = await response.json();
+console.log(invoice.status, invoice.cae);`;
+
+const PYTHON = `import os, requests
+
+invoice = requests.post(
+    "${PUBLIC_API_URL}/v1/invoices",
+    headers={
+        "Authorization": f"Bearer {os.environ['FISKIT_API_KEY']}",
+        "Idempotency-Key": "order-1001",
+    },
+    json={
+        "point_of_sale": 1,
+        "voucher_type": "invoice_c",
+        "concept": "products",
+        "receiver": {"document_type": "final_consumer", "document_number": 0, "vat_condition_id": 5},
+        "amounts": {"total": 100, "net": 100},
+    },
+).json()
+print(invoice["status"], invoice["cae"])`;
+
+const RESPONSE = `{
+  "id": "20e0287c-eba4-4e17-803a-e60a4561298f",
+  "status": "authorized",
+  "point_of_sale": 1,
+  "voucher_type": "invoice_c",
+  "number": 1,
+  "cae": "86451064578686",
+  "cae_due_date": "2026-11-19"
+}`;
+
+/** Renders {text} in bold and replaces {product} with the brand. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\{([^}]+)\}/).map((part, i) =>
+        i % 2 === 0 ? (
+          part
+        ) : part === "product" ? (
+          PRODUCT_NAME
+        ) : (
+          <strong key={i} className="font-medium text-foreground">
+            {part}
+          </strong>
+        ),
+      )}
+    </>
+  );
+}
+
+function Code({ title, code }: { title: string; code: string }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="flex items-center justify-between border-b border-border py-1 pl-4 pr-1">
+        <span className="font-mono text-xs text-subtle">{title}</span>
+        <CopyButton value={code} />
+      </div>
+      <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-muted">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
+    >
+      {children}
+      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+    </a>
+  );
+}
+
+function InternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+      {children} →
+    </Link>
+  );
+}
+
+function Step({ number, word, title, children }: { number: number; word: string; title: string; children: ReactNode }) {
+  return (
+    <section className="relative grid gap-4 border-t border-border py-10 sm:grid-cols-[9rem_1fr]" aria-labelledby={`step-${number}`}>
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-subtle">
+        {word} {number}
+      </p>
+      <div className="min-w-0">
+        <h2 id={`step-${number}`} className="text-xl font-semibold tracking-tight">
+          {title}
+        </h2>
+        <div className="mt-3 flex flex-col gap-4 text-[15px] leading-relaxed text-muted">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+function Numbered({ items }: { items: string[] }) {
+  return (
+    <ol className="flex flex-col gap-3">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border bg-surface font-mono text-[11px] text-subtle">
+            {String.fromCharCode(97 + i)}
+          </span>
+          <span className="min-w-0">
+            <Rich text={item} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export async function Guide() {
+  const { t } = await getMessages();
+  const g = t.guide;
+  return (
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-16 sm:px-6">
+      <header className="max-w-2xl">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{g.label}</p>
+        <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight">{g.title}</h1>
+        <p className="mt-4 text-pretty text-muted">{g.description}</p>
+      </header>
+
+      <div className="mt-10 rounded-xl border border-border bg-surface p-6">
+        <h2 className="text-sm font-medium">{g.how.title}</h2>
+        <ul className="mt-4 flex flex-col gap-3">
+          {g.how.items.map((item, i) => (
+            <li key={i} className="flex gap-3 text-[15px] leading-relaxed text-muted">
+              <Check className="mt-1 h-4 w-4 shrink-0 text-good" aria-hidden />
+              <span>
+                <Rich text={item} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-12">
+        <Step number={1} word={g.stepWord} title={g.account.title}>
+          <p>{g.account.text}</p>
+          <InternalLink href="/signup">{g.account.link}</InternalLink>
+        </Step>
+
+        <Step number={2} word={g.stepWord} title={g.arca.title}>
+          <p>
+            <Rich text={g.arca.text} />
+          </p>
+          <Numbered items={g.arca.steps} />
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <ExternalLink href={ARCA_LOGIN_URL}>{g.arca.arcaLink}</ExternalLink>
+            <ExternalLink href={WSASS_URL}>{g.arca.wsassLink}</ExternalLink>
+          </div>
+        </Step>
+
+        <Step number={3} word={g.stepWord} title={g.key.title}>
+          <p>
+            <Rich text={g.key.text} />
+          </p>
+          <InternalLink href="/dashboard/keys">{g.key.link}</InternalLink>
+        </Step>
+
+        <Step number={4} word={g.stepWord} title={g.invoice.title}>
+          <p>
+            <Rich text={g.invoice.text} />
+          </p>
+          <Code title="curl" code={CURL} />
+          <Code title="Node.js" code={NODE} />
+          <Code title="Python" code={PYTHON} />
+          <Code title={g.invoice.response} code={RESPONSE} />
+          <p className="text-sm">
+            {g.invoice.reference} <ExternalLink href={API_DOCS_URL}>{g.invoice.referenceLink}</ExternalLink>
+          </p>
+        </Step>
+
+        <Step number={5} word={g.stepWord} title={g.live.title}>
+          <p>
+            <Rich text={g.live.text} />
+          </p>
+          <Numbered items={g.live.steps} />
+          <ExternalLink href={ARCA_LOGIN_URL}>{g.arca.arcaLink}</ExternalLink>
+        </Step>
+      </div>
+
+      <section className="mt-6 border-t border-border pt-10" aria-labelledby="problems">
+        <h2 id="problems" className="text-xl font-semibold tracking-tight">
+          {g.problems.title}
+        </h2>
+        <div className="mt-6 divide-y divide-border rounded-xl border border-border">
+          {g.problems.items.map((item) => (
+            <details key={item.q} className="group px-5 py-4">
+              <summary className="cursor-pointer list-none text-[15px] font-medium marker:hidden">
+                <span className="mr-2 inline-block text-subtle transition-transform group-open:rotate-90">›</span>
+                {item.q}
+              </summary>
+              <p className="mt-2 pl-4 text-[15px] leading-relaxed text-muted">{item.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-8 text-sm text-muted">
+          {g.help(CONTACT_EMAIL).split(CONTACT_EMAIL)[0]}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-accent hover:underline">
+            {CONTACT_EMAIL}
+          </a>
+          {g.help(CONTACT_EMAIL).split(CONTACT_EMAIL)[1]}
+        </p>
+      </section>
+    </div>
+  );
+}
