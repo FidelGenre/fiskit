@@ -595,6 +595,16 @@ export const es: Messages = {
       ],
       arcaLink: "Entrar a ARCA",
       wsassLink: "Abrir WSASS (después de entrar a ARCA)",
+      images: {
+        organisms: "Lista de organismos en Adherir servicio, con el logo de ARCA marcado",
+        wsass: "Lista de Servicios interactivos, con WSASS marcado",
+        confirm: "Formulario Incorporar nueva Relación, con el botón Confirmar marcado",
+        menu: "Menú de WSASS, con Nuevo Certificado marcado",
+        newCertificate: "Formulario Crear DN y certificado: alias, pedido pegado y el botón marcado",
+        result: "Recuadro Resultado con el certificado para copiar",
+        authorization: "Formulario Crear autorización con wsfe elegido y el botón marcado",
+      },
+      sampleData: "Capturas con datos de ejemplo. Los menús de ARCA pueden cambiar un poco.",
     },
     key: {
       title: "Creá una clave de API",

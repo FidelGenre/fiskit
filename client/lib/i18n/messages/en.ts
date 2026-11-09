@@ -596,6 +596,16 @@ export const en = {
       ],
       arcaLink: "Log in to ARCA",
       wsassLink: "Open WSASS (after logging in to ARCA)",
+      images: {
+        organisms: "List of agencies in Adherir servicio, with the ARCA logo marked",
+        wsass: "Servicios interactivos list, with WSASS marked",
+        confirm: "Incorporar nueva Relación form, with the Confirmar button marked",
+        menu: "WSASS menu, with Nuevo Certificado marked",
+        newCertificate: "Crear DN y certificado form: alias, request pasted and the button marked",
+        result: "Resultado box with the certificate to copy",
+        authorization: "Crear autorización form with wsfe selected and the button marked",
+      },
+      sampleData: "Screenshots with sample data. ARCA menus may change a little.",
     },
     key: {
       title: "Create an API key",

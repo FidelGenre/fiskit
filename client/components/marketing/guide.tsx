@@ -1,3 +1,4 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
@@ -5,6 +6,13 @@ import { CopyButton } from "@/components/dashboard/copy-button";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
+import organismsImage from "@/public/guide/arca-1-organismos.png";
+import wsassImage from "@/public/guide/arca-2-wsass.png";
+import confirmImage from "@/public/guide/arca-3-confirmar.png";
+import menuImage from "@/public/guide/wsass-1-menu.png";
+import newCertificateImage from "@/public/guide/wsass-2-nuevo.png";
+import resultImage from "@/public/guide/wsass-3-resultado.png";
+import authorizationImage from "@/public/guide/wsass-4-autorizacion.png";
 
 /** ARCA pages. WSASS only opens after logging in to ARCA. */
 const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
@@ -141,7 +149,24 @@ function Step({ number, word, title, children }: { number: number; word: string;
   );
 }
 
-function Numbered({ items }: { items: string[] }) {
+type Shot = { src: StaticImageData; alt: string };
+
+/** ARCA screenshot (with sample data) with a red frame where to click. */
+function Screenshot({ shot }: { shot: Shot }) {
+  return (
+    // Images are exported at 2x; showing them at 75% of their real size keeps the same text size in all of them
+    <figure
+      className="mt-3 w-fit max-w-full overflow-hidden rounded-lg border border-border bg-white"
+      style={{ width: Math.min(560, Math.round((shot.src.width / 2) * 0.75)) }}
+    >
+      <a href={shot.src.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
+        <Image src={shot.src} alt={shot.alt} sizes="560px" className="h-auto w-full" placeholder="blur" />
+      </a>
+    </figure>
+  );
+}
+
+function Numbered({ items, shots = {} }: { items: string[]; shots?: Record<number, Shot[]> }) {
   return (
     <ol className="flex flex-col gap-3">
       {items.map((item, i) => (
@@ -149,9 +174,10 @@ function Numbered({ items }: { items: string[] }) {
           <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border bg-surface font-mono text-[11px] text-subtle">
             {String.fromCharCode(97 + i)}
           </span>
-          <span className="min-w-0">
+          <div className="min-w-0 flex-1">
             <Rich text={item} />
-          </span>
+            {shots[i]?.map((shot) => <Screenshot key={shot.alt} shot={shot} />)}
+          </div>
         </li>
       ))}
     </ol>
@@ -193,7 +219,21 @@ export async function Guide() {
           <p>
             <Rich text={g.arca.text} />
           </p>
-          <Numbered items={g.arca.steps} />
+          <Numbered
+            items={g.arca.steps}
+            shots={{
+              2: [
+                { src: organismsImage, alt: g.arca.images.organisms },
+                { src: wsassImage, alt: g.arca.images.wsass },
+                { src: confirmImage, alt: g.arca.images.confirm },
+              ],
+              3: [{ src: menuImage, alt: g.arca.images.menu }],
+              4: [{ src: newCertificateImage, alt: g.arca.images.newCertificate }],
+              5: [{ src: resultImage, alt: g.arca.images.result }],
+              6: [{ src: authorizationImage, alt: g.arca.images.authorization }],
+            }}
+          />
+          <p className="text-xs text-subtle">{g.arca.sampleData}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <ExternalLink href={ARCA_LOGIN_URL}>{g.arca.arcaLink}</ExternalLink>
             <ExternalLink href={WSASS_URL}>{g.arca.wsassLink}</ExternalLink>
