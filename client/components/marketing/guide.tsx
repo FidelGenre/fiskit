@@ -6,6 +6,10 @@ import { CopyButton } from "@/components/dashboard/copy-button";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
+import fiskitRequestImage from "@/public/guide/fiskit-1-pedido.png";
+import fiskitCopyImage from "@/public/guide/fiskit-2-pedido-listo.png";
+import fiskitPasteImage from "@/public/guide/fiskit-3-pegar.png";
+import fiskitTestImage from "@/public/guide/fiskit-4-prueba.png";
 import loginImage from "@/public/guide/arca-0-login.png";
 import homeImage from "@/public/guide/arca-0-inicio.png";
 import searchRelationsImage from "@/public/guide/arca-0-buscar-relaciones.png";
@@ -228,6 +232,10 @@ export async function Guide() {
           <Numbered
             items={g.arca.steps}
             shots={{
+              0: [
+                { src: fiskitRequestImage, alt: g.arca.images.fiskitRequest },
+                { src: fiskitCopyImage, alt: g.arca.images.fiskitCopy },
+              ],
               1: [
                 { src: loginImage, alt: g.arca.images.login },
                 { src: homeImage, alt: g.arca.images.home },
@@ -245,8 +253,12 @@ export async function Guide() {
                 { src: menuImage, alt: g.arca.images.menu },
               ],
               4: [{ src: newCertificateImage, alt: g.arca.images.newCertificate }],
-              5: [{ src: resultImage, alt: g.arca.images.result }],
+              5: [
+                { src: resultImage, alt: g.arca.images.result },
+                { src: fiskitPasteImage, alt: g.arca.images.fiskitPaste },
+              ],
               6: [{ src: authorizationImage, alt: g.arca.images.authorization }],
+              7: [{ src: fiskitTestImage, alt: g.arca.images.fiskitTest }],
             }}
           />
           <p className="text-xs text-subtle">{g.arca.sampleData}</p>

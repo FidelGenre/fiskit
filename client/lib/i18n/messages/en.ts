@@ -597,6 +597,10 @@ export const en = {
       arcaLink: "Log in to ARCA",
       wsassLink: "Open WSASS (after logging in to ARCA)",
       images: {
+        fiskitRequest: "FisKit step 1 with CUIT, alias and company name, and the Generate button marked",
+        fiskitCopy: "Request generated in FisKit, with the copy button marked",
+        fiskitPaste: "FisKit step 3 with the certificate pasted",
+        fiskitTest: "FisKit connection test with all three checks green",
         login: "ARCA login screen, with the CUIT field marked",
         home: "ARCA home, with the search box marked",
         searchRelations: "Search box with Administrador de Relaciones de Clave Fiscal marked",

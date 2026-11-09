@@ -596,6 +596,10 @@ export const es: Messages = {
       arcaLink: "Entrar a ARCA",
       wsassLink: "Abrir WSASS (después de entrar a ARCA)",
       images: {
+        fiskitRequest: "Paso 1 de FisKit con CUIT, alias y razón social, y el botón Generar marcado",
+        fiskitCopy: "Pedido generado en FisKit, con el botón de copiar marcado",
+        fiskitPaste: "Paso 3 de FisKit con el certificado pegado",
+        fiskitTest: "Prueba de conexión de FisKit con los tres pasos en verde",
         login: "Pantalla de ingreso de ARCA, con el campo CUIT marcado",
         home: "Inicio de ARCA, con el buscador marcado",
         searchRelations: "Buscador con Administrador de Relaciones de Clave Fiscal marcado",
