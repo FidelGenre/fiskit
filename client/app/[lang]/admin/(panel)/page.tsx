@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { Building2, Search } from "lucide-react";
 import { CompanyActions } from "@/components/admin/company-actions";
+import { PlanSelect } from "@/components/admin/plan-select";
+import { formatCount } from "@/lib/plans";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { StatTile } from "@/components/dashboard/stat-tile";
@@ -98,6 +100,7 @@ async function Companies({ searchParams }: { searchParams: PageProps<"/[lang]/ad
                 <th className="px-5 py-3 font-medium">{c.columns.company}</th>
                 <th className="px-5 py-3 font-medium">{c.columns.owner}</th>
                 <th className="px-5 py-3 font-medium">{c.columns.status}</th>
+                <th className="px-5 py-3 font-medium">{c.columns.plan}</th>
                 <th className="px-5 py-3 text-right font-medium">{c.columns.monthInvoices}</th>
                 <th className="px-5 py-3 text-right font-medium">{c.columns.keys}</th>
                 <th className="px-5 py-3 font-medium">{c.columns.lastLogin}</th>
@@ -122,6 +125,10 @@ async function Companies({ searchParams }: { searchParams: PageProps<"/[lang]/ad
                   </td>
                   <td className="px-5 py-3">
                     <Badge tone={TONES[company.status]}>{c.statuses[company.status]}</Badge>
+                  </td>
+                  <td className="px-5 py-3">
+                    <PlanSelect id={company.id} name={company.name} plan={company.plan} quota={company.monthly_quota} />
+                    <p className="mt-1 text-subtle">{t.admin.actions.perMonth(formatCount(company.monthly_quota, locale))}</p>
                   </td>
                   <td className="px-5 py-3 text-right tabular-nums">
                     {formatNumber(company.invoices_this_month, locale)}

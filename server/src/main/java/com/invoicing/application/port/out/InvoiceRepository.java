@@ -27,6 +27,9 @@ public interface InvoiceRepository {
      */
     Invoice register(TenantContext context, UUID credentialId, String idempotencyKey, InvoiceData data);
 
+    /** The invoice created earlier with that idempotency key, in the request's environment. */
+    Optional<Invoice> findByIdempotencyKey(TenantContext context, String idempotencyKey);
+
     Invoice get(UUID tenantId, UUID invoiceId);
 
     /** The tenant's invoice, only if it belongs to the request's environment. */

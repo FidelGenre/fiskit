@@ -48,6 +48,8 @@ import com.invoicing.application.port.out.AuthoritySettingsRepository;
 import com.invoicing.application.port.out.CertificateRequestGeneratorPort;
 import com.invoicing.application.port.out.CertificateRequestRepository;
 import com.invoicing.application.usecase.ConnectAuthorityService;
+import com.invoicing.application.port.out.QuotaRepository;
+import com.invoicing.application.usecase.InvoiceQuota;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -66,8 +68,21 @@ public class UseCaseConfiguration {
             AuthorityAuthenticationPort authentication,
             AuthorityInvoicingPort wsfe,
             InvoiceRepository invoices,
-            NumberingLockPort lock) {
-        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock);
+            NumberingLockPort lock,
+            InvoiceQuota quota) {
+        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota);
+    }
+
+    @Bean
+    public EmailTemplates emailTemplates(@Value("${app.product-name}") String product,
+            @Value("${app.dashboard-url}") String dashboardUrl) {
+        return new EmailTemplates(product, dashboardUrl);
+    }
+
+    @Bean
+    public InvoiceQuota invoiceQuota(QuotaRepository quotas, UserRepository users, EmailOutboxPort outbox,
+            EmailTemplates templates, Clock clock) {
+        return new InvoiceQuota(quotas, users, outbox, templates, clock);
     }
 
     @Bean
@@ -106,8 +121,8 @@ public class UseCaseConfiguration {
 
     @Bean
     public AccountNotifier accountNotifier(EmailTokenRepository tokens, EmailOutboxPort outbox, Clock clock,
-            @Value("${app.product-name}") String product, @Value("${app.dashboard-url}") String dashboardUrl) {
-        return new AccountNotifier(tokens, outbox, new EmailTemplates(product, dashboardUrl), clock);
+            EmailTemplates templates) {
+        return new AccountNotifier(tokens, outbox, templates, clock);
     }
 
     @Bean
@@ -149,7 +164,7 @@ public class UseCaseConfiguration {
     }
 
     @Bean
-    public DashboardQueryUseCase dashboardQueryUseCase(DashboardRepository dashboard, Clock clock, DashboardProperties properties) {
-        return new DashboardQueryService(dashboard, clock, properties.monthlyQuota());
+    public DashboardQueryUseCase dashboardQueryUseCase(DashboardRepository dashboard, Clock clock, QuotaRepository quotas) {
+        return new DashboardQueryService(dashboard, clock, quotas);
     }
 }

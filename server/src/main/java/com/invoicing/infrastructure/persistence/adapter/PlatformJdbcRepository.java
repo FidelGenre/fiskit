@@ -1,6 +1,8 @@
 package com.invoicing.infrastructure.persistence.adapter;
 
 import com.invoicing.application.port.in.PlatformAdminUseCase.AdminAction;
+import com.invoicing.domain.billing.Plan;
+import com.invoicing.domain.billing.Subscription;
 import com.invoicing.application.port.in.PlatformAdminUseCase.AdminCompany;
 import com.invoicing.application.port.in.PlatformAdminUseCase.CompanyStatus;
 import com.invoicing.application.port.in.PlatformAdminUseCase.PlatformSummary;
@@ -28,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class PlatformJdbcRepository implements PlatformRepository {
 
     private static final String SELECT_COMPANY = """
-            SELECT t.id, t.legal_name, t.contact_email, t.status, t.created_at,
+            SELECT t.id, t.legal_name, t.contact_email, t.status, t.created_at, t.plan, t.custom_monthly_quota,
                    u.name AS owner_name, u.email AS owner_email, u.email_verified_at IS NOT NULL AS verified,
                    u.last_login_at,
                    (SELECT count(*) FROM api_keys k WHERE k.tenant_id = t.id AND k.revoked_at IS NULL
@@ -105,6 +107,15 @@ public class PlatformJdbcRepository implements PlatformRepository {
     }
 
     @Override
+    public boolean changePlan(UUID companyId, Subscription subscription) {
+        return jdbc.sql("UPDATE tenants SET plan = :plan, custom_monthly_quota = :quota WHERE id = :id")
+                .param("plan", subscription.plan().code())
+                .param("quota", subscription.customQuota())
+                .param("id", companyId)
+                .update() == 1;
+    }
+
+    @Override
     public void registerAction(UUID adminId, String action, UUID companyId, String detail) {
         jdbc.sql("INSERT INTO admin_audit_log (admin_id, action, tenant_id, details) VALUES (:admin, :action, :company, :detail)")
                 .param("admin", adminId)
@@ -144,7 +155,8 @@ public class PlatformJdbcRepository implements PlatformRepository {
                 rs.getString("contact_email"), CompanyStatus.from(rs.getString("status")), instant(rs, "created_at"),
                 rs.getString("owner_name"), rs.getString("owner_email"), rs.getBoolean("verified"),
                 instant(rs, "last_login_at"), rs.getLong("api_keys"), rs.getLong("monthly_invoices"),
-                rs.getLong("total_invoices"));
+                rs.getLong("total_invoices"), new Subscription(Plan.from(rs.getString("plan")),
+                        rs.getObject("custom_monthly_quota", Integer.class)));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

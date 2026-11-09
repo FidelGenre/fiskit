@@ -1,3 +1,5 @@
+import type { PlanCode } from "@/lib/plans";
+
 export type Environment = "test" | "live";
 
 export type ApiError = {
@@ -13,6 +15,7 @@ export type Summary = {
   invoices_in_progress: number;
   success_rate: number | null;
   success_rate_previous: number | null;
+  plan: PlanCode;
   monthly_quota: number;
 };
 
@@ -91,12 +94,14 @@ export type AdminCompany = {
   active_api_keys: number;
   invoices_this_month: number;
   invoices_total: number;
+  plan: PlanCode;
+  monthly_quota: number;
 };
 
 export type AdminActivity = {
   id: number;
   admin_email: string;
-  action: "login" | "suspend_company" | "reactivate_company";
+  action: "login" | "suspend_company" | "reactivate_company" | "change_plan";
   company_id: string | null;
   company_name: string | null;
   details: string | null;

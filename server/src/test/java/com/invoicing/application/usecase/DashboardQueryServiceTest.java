@@ -6,6 +6,8 @@ import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceEvent;
 import com.invoicing.application.port.in.DashboardQueryUseCase.DashboardSummary;
 import com.invoicing.application.port.out.DashboardRepository;
+import com.invoicing.domain.billing.Plan;
+import com.invoicing.domain.billing.Subscription;
 import com.invoicing.domain.certificate.Environment;
 import java.time.Clock;
 import java.time.Instant;
@@ -35,11 +37,14 @@ class DashboardQueryServiceTest {
         }
     };
 
+    private final InMemoryQuotas quotas = new InMemoryQuotas();
+
     @Test
     void comparesTheCurrentMonthWithTheSameSpanOfThePreviousMonthInArgentinaTime() {
         // November 7, 12:00 in Argentina (UTC-3)
         Instant now = Instant.parse("2026-11-07T15:00:00Z");
-        var service = new DashboardQueryService(repository, Clock.fixed(now, ZoneOffset.UTC), 1000);
+        quotas.subscription = new Subscription(Plan.PRO, null);
+        var service = new DashboardQueryService(repository, Clock.fixed(now, ZoneOffset.UTC), quotas);
 
         DashboardSummary summary = service.summary(SESSION, Environment.LIVE);
 
@@ -52,14 +57,15 @@ class DashboardQueryServiceTest {
         assertThat(summary.successRate()).isEqualTo(0.9);
         assertThat(summary.successRatePreviousPeriod()).isEqualTo(0.5);
         assertThat(summary.inProgress()).isEqualTo(2);
-        assertThat(summary.monthlyQuota()).isEqualTo(1000);
+        assertThat(summary.plan()).isEqualTo(Plan.PRO);
+        assertThat(summary.monthlyQuota()).isEqualTo(3000);
     }
 
     @Test
     void previousSpanDoesNotExceedAShorterPreviousMonth() {
         // March 31: February has 28 days
         Instant now = Instant.parse("2026-03-31T20:00:00Z");
-        var service = new DashboardQueryService(repository, Clock.fixed(now, ZoneOffset.UTC), 1000);
+        var service = new DashboardQueryService(repository, Clock.fixed(now, ZoneOffset.UTC), quotas);
 
         service.summary(SESSION, Environment.TEST);
 
@@ -80,13 +86,13 @@ class DashboardQueryServiceTest {
             }
         };
 
-        assertThat(new DashboardQueryService(empty, Clock.systemUTC(), 10).summary(SESSION, Environment.LIVE).successRate())
+        assertThat(new DashboardQueryService(empty, Clock.systemUTC(), quotas).summary(SESSION, Environment.LIVE).successRate())
                 .isNull();
     }
 
     @Test
     void capsTheEventLimit() {
-        var service = new DashboardQueryService(repository, Clock.systemUTC(), 10);
+        var service = new DashboardQueryService(repository, Clock.systemUTC(), quotas);
 
         service.events(SESSION, Environment.LIVE, 10_000);
         service.events(SESSION, Environment.LIVE, 0);

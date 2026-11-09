@@ -8,6 +8,7 @@ import com.invoicing.application.port.out.UserRepository;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
@@ -113,6 +114,14 @@ public class UserJdbcRepository implements UserRepository {
                 .param("email", email)
                 .query(UserJdbcRepository::profile)
                 .optional();
+    }
+
+    @Override
+    public List<Profile> activeProfilesOfCompany(UUID tenantId) {
+        return jdbc.sql(SELECT_PROFILE + " WHERE u.tenant_id = :tenantId AND u.status = 'ACTIVE' AND t.status = 'ACTIVE'")
+                .param("tenantId", tenantId)
+                .query(UserJdbcRepository::profile)
+                .list();
     }
 
     @Override

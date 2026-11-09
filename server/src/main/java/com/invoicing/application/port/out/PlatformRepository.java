@@ -4,6 +4,7 @@ import com.invoicing.application.port.in.PlatformAdminUseCase.AdminAction;
 import com.invoicing.application.port.in.PlatformAdminUseCase.AdminCompany;
 import com.invoicing.application.port.in.PlatformAdminUseCase.CompanyStatus;
 import com.invoicing.application.port.in.PlatformAdminUseCase.PlatformSummary;
+import com.invoicing.domain.billing.Subscription;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +26,9 @@ public interface PlatformRepository {
 
     /** Changes the status only if it is currently {@code current}. @return true if it changed */
     boolean changeStatus(UUID companyId, CompanyStatus current, CompanyStatus next);
+
+    /** @return true if it changed */
+    boolean changePlan(UUID companyId, Subscription subscription);
 
     void registerAction(UUID adminId, String action, UUID companyId, String detail);
 

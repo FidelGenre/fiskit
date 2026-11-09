@@ -53,6 +53,11 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
     }
 
     @Override
+    public java.util.Optional<Invoice> findByIdempotencyKey(TenantContext context, String idempotencyKey) {
+        return java.util.Optional.ofNullable(byKey.get(idempotencyKey)).map(invoices::get);
+    }
+
+    @Override
     public Invoice get(UUID tenantId, UUID invoiceId) {
         return invoices.get(invoiceId);
     }

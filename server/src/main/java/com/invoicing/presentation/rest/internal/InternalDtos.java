@@ -61,12 +61,12 @@ final class InternalDtos {
     @JsonNaming(SnakeCaseStrategy.class)
     record SummaryResponse(String environment, Instant periodStart, long invoicesAuthorized,
             long invoicesAuthorizedPrevious, long invoicesRejected, long invoicesInProgress, Double successRate,
-            Double successRatePrevious, long monthlyQuota) {
+            Double successRatePrevious, String plan, long monthlyQuota) {
 
         static SummaryResponse from(DashboardSummary r) {
             return new SummaryResponse(environmentCode(r.environment()), r.periodStart(), r.authorized(),
                     r.authorizedPreviousPeriod(), r.rejected(), r.inProgress(), r.successRate(),
-                    r.successRatePreviousPeriod(), r.monthlyQuota());
+                    r.successRatePreviousPeriod(), r.plan().code().toLowerCase(java.util.Locale.ROOT), r.monthlyQuota());
         }
     }
 

@@ -1,6 +1,8 @@
 package com.invoicing.application.usecase;
 
 import com.invoicing.domain.message.Message;
+import com.invoicing.domain.billing.Plan;
+import com.invoicing.domain.billing.Subscription;
 import com.invoicing.application.command.AdminSession;
 import com.invoicing.application.port.in.PlatformAdminUseCase;
 import com.invoicing.application.port.in.InvalidCredentialsException;
@@ -35,6 +37,7 @@ public class PlatformAdminService implements PlatformAdminUseCase {
     static final String ACTION_LOGIN = "LOGIN";
     static final String ACTION_SUSPEND = "SUSPEND_COMPANY";
     static final String ACTION_REACTIVATE = "REACTIVATE_COMPANY";
+    static final String ACTION_CHANGE_PLAN = "CHANGE_PLAN";
 
     private final AdminRepository admins;
     private final PlatformRepository platform;
@@ -138,6 +141,31 @@ public class PlatformAdminService implements PlatformAdminUseCase {
      * Changes only if the company is in the expected status; if it already has the new one, it does
      * nothing and logs nothing (clicking again does not clutter the audit log).
      */
+    @Override
+    public AdminCompany changePlan(AdminSession session, UUID companyId, String plan, Integer customQuota) {
+        Plan next;
+        try {
+            next = Plan.from(plan == null ? "" : plan.trim());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidDataException("plan", Message.of("admin.plan.invalid"));
+        }
+        if (customQuota != null && (next != Plan.ENTERPRISE || customQuota <= 0)) {
+            throw new InvalidDataException("custom_monthly_quota", Message.of("admin.plan.customQuota"));
+        }
+        Subscription subscription = new Subscription(next, customQuota);
+        Instant from = monthStart();
+        AdminCompany company = platform.company(companyId, from)
+                .orElseThrow(() -> new ResourceNotFoundException(Message.of("admin.company.notFound")));
+        if (company.subscription().equals(subscription)) {
+            return company;
+        }
+        platform.changePlan(companyId, subscription);
+        platform.registerAction(session.adminId(), ACTION_CHANGE_PLAN, companyId,
+                company.subscription().plan().code() + " -> " + next.code()
+                        + (customQuota == null ? "" : " (" + customQuota + ")"));
+        return platform.company(companyId, from).orElse(company);
+    }
+
     private AdminCompany changeStatus(AdminSession session, UUID companyId, CompanyStatus current,
             CompanyStatus next, String action, String detail) {
         Instant from = monthStart();

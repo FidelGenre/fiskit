@@ -16,6 +16,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { getMessages } from "@/lib/i18n/server";
+import { PLAN_CODES, PLANS, formatCount, formatPesos } from "@/lib/plans";
+import { CONTACT_EMAIL } from "@/lib/public-api";
 
 function Header({ label, title, description }: { label: string; title: string; description: string }) {
   return (
@@ -180,25 +182,33 @@ export async function HowItWorks() {
 /* ---------------------------------------------------------------- Pricing */
 
 export async function Pricing() {
-  const { t } = await getMessages();
+  const { locale, t } = await getMessages();
   const p = t.marketing.pricing;
-  // The amounts are a business decision: fill them in the dictionaries once decided
-  const plans = [
-    { name: "Test", ...p.plans.test, highlighted: false },
-    { name: "Startup", ...p.plans.startup, highlighted: true },
-    { ...p.plans.enterprise, highlighted: false },
-  ];
+  const plans = PLAN_CODES.map((code) => {
+    const plan = PLANS[code];
+    const texts = p.plans[code];
+    const price = plan.price === null ? p.plans.enterprise.price : formatPesos(plan.price, locale);
+    const limits: string[] = [];
+    if (plan.quota !== null) limits.push(p.invoicesPerMonth(formatCount(plan.quota, locale)));
+    if (plan.extraInvoice !== null) limits.push(p.extraInvoice(formatPesos(plan.extraInvoice, locale)));
+    else if (plan.quota !== null) limits.push(p.stopsAtLimit);
+    return {
+      code,
+      ...texts,
+      price,
+      perMonth: plan.price !== null && plan.price > 0,
+      includes: [...limits, ...texts.includes],
+      href: code === "enterprise" ? `mailto:${CONTACT_EMAIL}` : "/signup",
+      highlighted: code === "starter",
+    };
+  });
   return (
     <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
-      <Header
-        label={p.label}
-        title={p.title}
-        description={p.description}
-      />
-      <div className="mt-12 grid gap-4 lg:grid-cols-3">
+      <Header label={p.label} title={p.title} description={p.description} />
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => (
           <div
-            key={plan.name}
+            key={plan.code}
             className={cn(
               "relative flex flex-col rounded-xl border p-6",
               plan.highlighted
@@ -208,13 +218,16 @@ export async function Pricing() {
           >
             {plan.highlighted && (
               <span className="absolute -top-3 left-6 rounded-full border border-accent/40 bg-background px-2.5 py-0.5 text-[11px] font-medium text-foreground">
-                {p.mostChosen}
+                {p.recommended}
               </span>
             )}
             <h3 className="text-sm font-medium text-muted">{plan.name}</h3>
-            <p className="mt-3 text-3xl font-semibold tracking-tight">{plan.price}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight">
+              {plan.price}
+              {plan.perMonth && <span className="ml-1 text-sm font-normal text-subtle">{p.perMonth}</span>}
+            </p>
             <p className="mt-1 text-sm text-subtle">{plan.detail}</p>
-            <ul className="mt-6 space-y-2.5 text-sm">
+            <ul className="mb-8 mt-6 space-y-2.5 text-sm">
               {plan.includes.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-good" aria-hidden />
@@ -223,9 +236,9 @@ export async function Pricing() {
               ))}
             </ul>
             <Link
-              href="/signup"
+              href={plan.href}
               className={cn(
-                "mt-8 inline-flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all active:scale-[0.98]",
+                "mt-auto inline-flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all active:scale-[0.98]",
                 plan.highlighted
                   ? "bg-foreground text-background hover:bg-foreground/90"
                   : "border border-border text-foreground hover:border-border-strong hover:bg-surface-raised",
@@ -236,6 +249,7 @@ export async function Pricing() {
           </div>
         ))}
       </div>
+      <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-subtle">{p.footnote}</p>
     </section>
   );
 }

@@ -1,6 +1,8 @@
 package com.invoicing.application.usecase;
 
 import com.invoicing.application.port.out.EmailOutboxPort.Email;
+import com.invoicing.domain.billing.Plan;
+import com.invoicing.domain.billing.Subscription;
 import com.invoicing.domain.message.Message;
 import com.invoicing.domain.message.Messages;
 import java.util.Locale;
@@ -37,11 +39,28 @@ public class EmailTemplates {
         return build(recipient, name, "email.passwordChanged", dashboardUrl + "/login", locale);
     }
 
-    /** @param kind prefix of the subject, intro, action and footer keys in i18n/messages */
+    /**
+     * Warning that the CUIT used 80% (or all) of the month's live invoices.
+     *
+     * @param full the quota was reached; the free plan stopped issuing, paid plans bill the extra ones
+     */
+    Email quota(String recipient, String name, Subscription subscription, long used, boolean full, Locale locale) {
+        String kind = !full ? "email.quotaWarning"
+                : subscription.plan() == Plan.FREE ? "email.quotaReachedFree" : "email.quotaReachedPaid";
+        return build(recipient, name, kind, dashboardUrl + "/dashboard",
+                Message.of(kind + ".intro", used, subscription.monthlyQuota()), locale);
+    }
+
     private Email build(String recipient, String name, String kind, String link, Locale locale) {
+        return build(recipient, name, kind, link, Message.of(kind + ".intro"), locale);
+    }
+
+    /** @param kind prefix of the subject, action and footer keys in i18n/messages */
+    private Email build(String recipient, String name, String kind, String link, Message introMessage,
+            Locale locale) {
         Locale language = Messages.supported(locale);
         String subject = Message.of(kind + ".subject", product).in(language);
-        String intro = Message.of(kind + ".intro").in(language);
+        String intro = introMessage.in(language);
         String action = Message.of(kind + ".action").in(language);
         String footer = Message.of(kind + ".footer").in(language);
         String greeting = Message.of("email.greeting", name).in(language);

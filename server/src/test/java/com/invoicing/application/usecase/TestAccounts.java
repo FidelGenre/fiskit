@@ -138,6 +138,12 @@ final class TestAccounts {
         }
 
         @Override
+        public List<Profile> activeProfilesOfCompany(UUID tenantId) {
+            return byEmail.values().stream().filter(u -> u.active).map(User::profile)
+                    .filter(p -> p.tenantId().equals(tenantId)).toList();
+        }
+
+        @Override
         public void markEmailVerified(UUID userId) {
             byId(userId).verified = true;
         }
@@ -311,6 +317,7 @@ final class TestAccounts {
 
         final Map<UUID, CompanyStatus> companies = new HashMap<>();
         final List<Action> actions = new ArrayList<>();
+        final Map<UUID, com.invoicing.domain.billing.Subscription> plans = new HashMap<>();
         String lastSearch;
         Instant lastFrom;
 
@@ -340,7 +347,8 @@ final class TestAccounts {
             return status == null
                     ? Optional.empty()
                     : Optional.of(new AdminCompany(companyId, "Company", "e@e.test", status, Instant.EPOCH, "Ana",
-                            "ana@e.test", true, null, 0, 0, 0));
+                            "ana@e.test", true, null, 0, 0, 0,
+                            plans.getOrDefault(companyId, com.invoicing.domain.billing.Subscription.free())));
         }
 
         @Override
@@ -349,6 +357,12 @@ final class TestAccounts {
                 return false;
             }
             companies.put(companyId, next);
+            return true;
+        }
+
+        @Override
+        public boolean changePlan(UUID companyId, com.invoicing.domain.billing.Subscription subscription) {
+            plans.put(companyId, subscription);
             return true;
         }
 

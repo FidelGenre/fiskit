@@ -1,6 +1,7 @@
 package com.invoicing.application.port.in;
 
 import com.invoicing.application.command.DashboardSession;
+import com.invoicing.domain.billing.Plan;
 import com.invoicing.domain.certificate.Environment;
 import com.invoicing.domain.invoice.VoucherKind;
 import java.time.Instant;
@@ -17,7 +18,8 @@ public interface DashboardQueryUseCase {
 
     /**
      * @param successRate authorized over authorized plus rejected, from 0 to 1; null if there were none
-     * @param monthlyQuota invoices included in the plan per month
+     * @param plan the company's subscription plan
+     * @param monthlyQuota live invoices included in the plan per month and CUIT
      */
     record DashboardSummary(
             Environment environment,
@@ -28,6 +30,7 @@ public interface DashboardQueryUseCase {
             long inProgress,
             Double successRate,
             Double successRatePreviousPeriod,
+            Plan plan,
             long monthlyQuota) {
     }
 

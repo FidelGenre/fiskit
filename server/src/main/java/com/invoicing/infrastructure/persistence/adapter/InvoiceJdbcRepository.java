@@ -130,6 +130,16 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
     }
 
     @Override
+    public Optional<Invoice> findByIdempotencyKey(TenantContext context, String idempotencyKey) {
+        return transactions.executeInNewTransaction(context.tenantId(), () -> jdbc
+                .sql("SELECT " + COLUMNS + " FROM invoices WHERE environment = :environment AND idempotency_key = :key")
+                .param("environment", context.environment().name())
+                .param("key", idempotencyKey)
+                .query(this::map)
+                .optional());
+    }
+
+    @Override
     public Invoice get(UUID tenantId, UUID invoiceId) {
         return transactions.executeInNewTransaction(tenantId, () -> read(invoiceId));
     }

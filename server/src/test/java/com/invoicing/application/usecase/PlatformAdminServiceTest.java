@@ -84,6 +84,25 @@ class PlatformAdminServiceTest {
     }
 
     @Test
+    void changingThePlanValidatesItAndAuditsTheChange() {
+        AdminSession admin = new AdminSession(admins.byEmail.get("admin@fiskit.test").id);
+        UUID company = platform.addCompany();
+
+        assertThatThrownBy(() -> service.changePlan(admin, company, "gold", null))
+                .isInstanceOf(InvalidDataException.class);
+        assertThatThrownBy(() -> service.changePlan(admin, company, "pro", 5_000))
+                .isInstanceOf(InvalidDataException.class);
+        assertThat(service.changePlan(admin, company, "pro", null).subscription().monthlyQuota()).isEqualTo(3_000);
+        assertThat(service.changePlan(admin, company, "ENTERPRISE", 20_000).subscription().monthlyQuota())
+                .isEqualTo(20_000);
+        // Repeating changes nothing and does not clutter the audit log
+        service.changePlan(admin, company, "enterprise", 20_000);
+
+        assertThat(platform.actions).extracting(InMemoryPlatform.Action::detail)
+                .containsExactly("FREE -> PRO", "PRO -> ENTERPRISE (20000)");
+    }
+
+    @Test
     void suspendingRequiresAReasonAndAuditsTheAction() {
         AdminSession admin = new AdminSession(admins.byEmail.get("admin@fiskit.test").id);
         UUID company = platform.addCompany();

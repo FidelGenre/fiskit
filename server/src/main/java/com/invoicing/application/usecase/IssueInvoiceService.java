@@ -4,6 +4,7 @@ import com.invoicing.application.command.TenantContext;
 import com.invoicing.application.command.IssueInvoiceCommand;
 import com.invoicing.application.port.in.IssueInvoiceUseCase;
 import com.invoicing.application.port.in.IssueResult;
+import com.invoicing.application.port.in.QuotaExceededException;
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
 import com.invoicing.application.port.out.AuthorityAuthenticationPort;
 import com.invoicing.application.port.out.NumberingLockPort;
@@ -18,6 +19,7 @@ import com.invoicing.domain.certificate.AccessTicket;
 import com.invoicing.domain.invoice.InvoiceData;
 import com.invoicing.domain.invoice.InvoiceStatus;
 import com.invoicing.domain.invoice.Invoice;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -36,24 +38,38 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
     private final InvoiceRepository invoices;
     private final NumberingLockPort lock;
     private final Reconciler reconciler;
+    private final InvoiceQuota quota;
 
     public IssueInvoiceService(
             CredentialPort credentials,
             AuthorityAuthenticationPort authentication,
             AuthorityInvoicingPort wsfe,
             InvoiceRepository invoices,
-            NumberingLockPort lock) {
+            NumberingLockPort lock,
+            InvoiceQuota quota) {
         this.credentials = credentials;
         this.authentication = authentication;
         this.wsfe = wsfe;
         this.invoices = invoices;
         this.lock = lock;
         this.reconciler = new Reconciler(wsfe, invoices);
+        this.quota = quota;
     }
 
     @Override
     public IssueResult issue(TenantContext context, IssueInvoiceCommand command) {
         DecryptedCredential credential = credentials.getActive(context.tenantId(), context.environment());
+        try {
+            quota.checkCanIssue(context, credential.id());
+        } catch (QuotaExceededException e) {
+            // A retry of an invoice that already finished still gets its result
+            Optional<Invoice> previous = command.idempotencyKey() == null ? Optional.empty()
+                    : invoices.findByIdempotencyKey(context, command.idempotencyKey());
+            if (previous.isPresent() && previous.get().status().isFinal()) {
+                return IssueResult.from(previous.get());
+            }
+            throw e;
+        }
         Invoice invoice = invoices.register(context, credential.id(), command.idempotencyKey(), command.data());
         if (invoice.status().isFinal()) {
             return IssueResult.from(invoice);
@@ -65,6 +81,9 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
 
         Invoice result = lock.runWithLock(
                 context.tenantId(), numberingKey(issue), () -> process(issue, ticket));
+        if (result.status() == InvoiceStatus.AUTHORIZED) {
+            quota.afterIssue(context, credential.id());
+        }
         return IssueResult.from(result);
     }
 

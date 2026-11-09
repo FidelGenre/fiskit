@@ -104,7 +104,6 @@ app:
   panel:
     # Secret shared with the dashboard server (at least 32 characters)
     internal-token: ${APP_INTERNAL_TOKEN}
-    monthly-quota: ${APP_MONTHLY_QUOTA:1000}
     # Lifetime of a dashboard session; after it expires the user must log in again
     session-duration: ${APP_SESSION_DURATION:7d}
   # Fixed-window rate limits

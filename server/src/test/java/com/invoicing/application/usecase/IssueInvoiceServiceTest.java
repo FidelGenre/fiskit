@@ -60,6 +60,8 @@ class IssueInvoiceServiceTest {
     private final AuthorityInvoicingPort wsfe = mock(AuthorityInvoicingPort.class);
     private final InMemoryInvoiceRepository invoices = new InMemoryInvoiceRepository();
     private final List<String> lockedKeys = new ArrayList<>();
+    private final InMemoryQuotas quotas = new InMemoryQuotas();
+    private final List<com.invoicing.application.port.out.EmailOutboxPort.Email> emails = new ArrayList<>();
     private IssueInvoiceService service;
 
     @BeforeEach
@@ -72,7 +74,9 @@ class IssueInvoiceServiceTest {
                 return action.get();
             }
         };
-        service = new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock);
+        InvoiceQuota quota = new InvoiceQuota(quotas, new TestAccounts.InMemoryUsers(), emails::add,
+                new EmailTemplates("FisKit", "https://fiskit.test"), java.time.Clock.systemUTC());
+        service = new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota);
         when(authentication.getTicket(any(), any())).thenReturn(TICKET);
         when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(41L);
     }
@@ -211,6 +215,51 @@ class IssueInvoiceServiceTest {
 
         assertThat(issue("key-1").status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         verify(wsfe, never()).query(any(), any(), anyInt(), any(), anyLong());
+    }
+
+    @Test
+    void freePlanAtTheQuotaRejectsANewLiveInvoiceBeforeCallingTheAuthority() {
+        quotas.usage = 50;
+        TenantContext live = new TenantContext(CONTEXT.tenantId(), Environment.LIVE);
+
+        assertThatThrownBy(() -> service.issue(live, new IssueInvoiceCommand("key-1", DATA)))
+                .isInstanceOf(com.invoicing.application.port.in.QuotaExceededException.class);
+        assertThat(invoices.invoices).isEmpty();
+        verifyNoInteractions(wsfe);
+    }
+
+    @Test
+    void freePlanAtTheQuotaStillReturnsAnInvoiceThatAlreadyFinished() {
+        authorityApproves();
+        TenantContext live = new TenantContext(CONTEXT.tenantId(), Environment.LIVE);
+        IssueResult first = service.issue(live, new IssueInvoiceCommand("key-1", DATA));
+        quotas.usage = 50;
+
+        IssueResult retry = service.issue(live, new IssueInvoiceCommand("key-1", DATA));
+
+        assertThat(retry.invoiceId()).isEqualTo(first.invoiceId());
+        assertThat(retry.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+    }
+
+    @Test
+    void paidPlansKeepIssuingPastTheQuota() {
+        authorityApproves();
+        quotas.subscription = new com.invoicing.domain.billing.Subscription(com.invoicing.domain.billing.Plan.STARTER, null);
+        quotas.usage = 900;
+
+        IssueResult result = service.issue(new TenantContext(CONTEXT.tenantId(), Environment.LIVE),
+                new IssueInvoiceCommand("key-1", DATA));
+
+        assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+    }
+
+    @Test
+    void testInvoicesAreNeverLimited() {
+        authorityApproves();
+        quotas.usage = 10_000;
+
+        assertThat(issue("key-1").status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+        assertThat(quotas.usageQueries).isEmpty();
     }
 
     private IssueResult issue(String key) {

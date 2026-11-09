@@ -128,11 +128,15 @@ export const es: Messages = {
       remove: (name) => `Quitar ${name}`,
     },
     quota: {
-      title: "Cuota mensual del plan",
+      title: (plan) => `Plan ${plan} · facturas reales del mes`,
       meter: "Uso de la cuota mensual",
       usage: (used, quota) => `${used} de ${quota} facturas`,
-      exceeded: "Cuota superada",
       nearLimit: "Cerca del límite",
+      exceededFree: "Llegaste al límite: las nuevas facturas reales se rechazan hasta el mes que viene",
+      exceededPaid: "Superaste el límite: seguís emitiendo y las facturas extra se cobran aparte",
+      testUnlimited: "Las facturas de prueba son ilimitadas",
+      liveIncluded: (quota) => `Tu plan incluye ${quota} facturas reales por mes y CUIT`,
+      seePlans: "Ver planes",
     },
     change: { same: "sin cambios", up: "aumentó", down: "disminuyó" },
   },
@@ -356,6 +360,7 @@ export const es: Messages = {
         company: "Empresa",
         owner: "Dueño",
         status: "Estado",
+        plan: "Plan",
         monthInvoices: "Facturas del mes",
         keys: "Claves",
         lastLogin: "Último ingreso",
@@ -377,13 +382,19 @@ export const es: Messages = {
       confirm: "Confirmar",
       invalidCompany: "Empresa inválida",
       serverUnreachable: "No se pudo conectar con el servidor.",
+      planLabel: (name) => `Plan de ${name}`,
+      customQuotaLabel: (name) => `Cuota mensual a medida de ${name}`,
+      customQuotaPlaceholder: "Cuota",
+      savePlan: "Guardar",
+      savingPlan: "Guardando…",
+      perMonth: (quota) => `${quota} por mes`,
     },
     activity: {
       title: "Actividad",
       description: "Qué hizo cada admin y cuándo. Este registro no se puede editar ni borrar.",
       empty: "Sin actividad todavía",
       columns: { date: "Fecha", admin: "Admin", action: "Acción", company: "Empresa", reason: "Motivo" },
-      actions: { login: "Ingreso", suspend_company: "Suspendió", reactivate_company: "Reactivó" },
+      actions: { login: "Ingreso", suspend_company: "Suspendió", reactivate_company: "Reactivó", change_plan: "Cambió el plan" },
     },
   },
   marketing: {
@@ -482,27 +493,39 @@ export const es: Messages = {
     },
     pricing: {
       label: "Precios",
-      title: "Pagás cuando facturás en serio",
-      description: "La homologación es gratis. Producción se cobra por volumen mensual.",
-      mostChosen: "Más elegido",
+      title: "Gratis para empezar, barato cuando crecés",
+      description: "Las pruebas son siempre gratis e ilimitadas. Las facturas reales se cuentan por CUIT y mes calendario.",
+      recommended: "Recomendado",
+      perMonth: "/ mes",
+      invoicesPerMonth: (count) => `${count} facturas reales por mes`,
+      extraInvoice: (price) => `Si te pasás, seguís facturando: ${price} cada factura extra`,
+      stopsAtLimit: "Al llegar al límite se pausa la emisión hasta el mes siguiente",
+      footnote:
+        "Precios en pesos argentinos. Todos los planes incluyen pruebas ilimitadas, todos los comprobantes y reconciliación automática. Te avisamos por email al 80% y al 100% del límite.",
       plans: {
-        test: {
-          price: "Gratis",
-          detail: "Para integrar y probar",
-          includes: ["Homologación de ARCA ilimitada", "Claves sk_test", "Panel de desarrolladores", "Logs de cada factura"],
+        free: {
+          name: "Gratis",
+          detail: "Para empezar a facturar",
+          includes: ["Pruebas ilimitadas con claves sk_test", "1 CUIT", "Facturas, notas de débito y crédito A, B y C"],
           cta: "Empezar gratis",
         },
-        startup: {
-          price: "A definir",
-          detail: "Hasta 1.000 facturas por mes",
-          includes: ["Todo lo de Test", "Claves sk_live de producción", "Reconciliación automática", "Soporte por email"],
+        starter: {
+          name: "Inicial",
+          detail: "Para un comercio chico",
+          includes: ["Todo lo del plan Gratis", "Soporte por email"],
+          cta: "Empezar",
+        },
+        pro: {
+          name: "Pro",
+          detail: "Para cuando crece el volumen",
+          includes: ["Todo lo del plan Inicial", "Soporte prioritario"],
           cta: "Empezar",
         },
         enterprise: {
           name: "Empresa",
           price: "A medida",
-          detail: "Volumen alto y varios CUIT",
-          includes: ["Todo lo de Startup", "Volumen a medida", "Varios CUIT por cuenta", "Acuerdo de nivel de servicio"],
+          detail: "Mucho volumen y varios CUIT",
+          includes: ["Varios CUIT por cuenta", "Volumen y precio a medida", "Acuerdo de nivel de servicio"],
           cta: "Hablemos",
         },
       },
@@ -531,6 +554,11 @@ export const es: Messages = {
           question: "¿Ya está contemplada la RG 5616?",
           answer:
             "Sí. La condición frente al IVA del receptor (CondicionIVAReceptorId) es un campo obligatorio de la API, así que tus facturas ya salen con el dato.",
+        },
+        {
+          question: "¿Qué pasa si llego al límite de mi plan?",
+          answer:
+            "Te avisamos por email al 80% y al 100%. En el plan gratis, las nuevas facturas reales se rechazan con error 402 hasta el mes siguiente o hasta que mejores el plan. Los planes pagos siguen emitiendo y las facturas extra se cobran aparte. Las de prueba nunca cuentan.",
         },
         {
           question: "¿Cómo protegen mi certificado?",
@@ -764,6 +792,7 @@ export const es: Messages = {
           ["400", "credentials_missing", "No conectaste ARCA en este ambiente. Hacelo desde el panel."],
           ["401", "api_key_missing / api_key_invalid", "Falta la clave o no es válida (o fue revocada)."],
           ["403", "email_not_verified", "Confirmá el email de la cuenta para usar claves live."],
+          ["402", "monthly_quota_exceeded", "El CUIT llegó a las facturas reales del plan gratis este mes. Mejorá el plan o esperá al mes siguiente."],
           ["404", "resource_missing", "No existe una factura con ese id en este ambiente."],
           ["409", "idempotency_key_reused", "Usaste la misma Idempotency-Key con otro cuerpo."],
           ["429", "rate_limited", "Superaste el límite de pedidos. Esperá lo que indica el header X-RateLimit-Reset."],
@@ -772,7 +801,7 @@ export const es: Messages = {
       },
       limits: {
         title: "Límites",
-        text: "600 pedidos por minuto con claves live y 300 con claves test, por empresa. Cada respuesta trae {X-RateLimit-Limit}, {X-RateLimit-Remaining} y {X-RateLimit-Reset}.",
+        text: "Facturas reales por mes según tu plan, contadas por CUIT (las de prueba no cuentan). Además, 600 pedidos por minuto con claves live y 300 con claves test, por empresa. Cada respuesta trae {X-RateLimit-Limit}, {X-RateLimit-Remaining} y {X-RateLimit-Reset}.",
       },
       checklist: {
         title: "Antes de pasar a producción",

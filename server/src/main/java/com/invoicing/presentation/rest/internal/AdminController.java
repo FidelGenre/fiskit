@@ -85,12 +85,22 @@ public class AdminController {
         return CompanyResponse.from(platform.reactivate(session, id));
     }
 
+    @PostMapping(path = "/companies/{id}/plan", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public CompanyResponse changePlan(@AuthenticationPrincipal AdminSession session, @PathVariable UUID id,
+            @RequestBody PlanRequest payload) {
+        return CompanyResponse.from(platform.changePlan(session, id, payload.plan(), payload.customMonthlyQuota()));
+    }
+
     @GetMapping("/activity")
     public List<ActivityResponse> activity() {
         return platform.activity().stream().map(ActivityResponse::from).toList();
     }
 
     record SuspendRequest(String reason) {
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record PlanRequest(String plan, Integer customMonthlyQuota) {
     }
 
     record AdminResponse(String id, String name, String email) {
@@ -117,12 +127,13 @@ public class AdminController {
     @JsonNaming(SnakeCaseStrategy.class)
     record CompanyResponse(String id, String name, String contactEmail, String status, Instant createdAt,
             String ownerName, String ownerEmail, boolean emailVerified, Instant lastLoginAt, long activeApiKeys,
-            long invoicesThisMonth, long invoicesTotal) {
+            long invoicesThisMonth, long invoicesTotal, String plan, int monthlyQuota) {
 
         static CompanyResponse from(AdminCompany e) {
             return new CompanyResponse(e.id().toString(), e.name(), e.emailContact(),
                     e.status().code().toLowerCase(java.util.Locale.ROOT), e.created(), e.owner(), e.emailOwner(),
-                    e.emailVerified(), e.lastLoginAt(), e.activeApiKeys(), e.monthlyInvoices(), e.totalInvoices());
+                    e.emailVerified(), e.lastLoginAt(), e.activeApiKeys(), e.monthlyInvoices(), e.totalInvoices(),
+                    e.subscription().plan().code().toLowerCase(java.util.Locale.ROOT), e.subscription().monthlyQuota());
         }
     }
 

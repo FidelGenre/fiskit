@@ -129,11 +129,15 @@ export const en = {
       remove: (name: string) => `Remove ${name}`,
     },
     quota: {
-      title: "Plan monthly quota",
+      title: (plan: string) => `${plan} plan · real invoices this month`,
       meter: "Monthly quota usage",
       usage: (used: string, quota: string) => `${used} of ${quota} invoices`,
-      exceeded: "Quota exceeded",
       nearLimit: "Near the limit",
+      exceededFree: "Limit reached: new real invoices are rejected until next month",
+      exceededPaid: "Limit exceeded: you keep issuing and the extra invoices are billed",
+      testUnlimited: "Test invoices are unlimited",
+      liveIncluded: (quota: string) => `Your plan includes ${quota} real invoices per month and CUIT`,
+      seePlans: "See plans",
     },
     change: { same: "no change", up: "increased", down: "decreased" },
   },
@@ -357,6 +361,7 @@ export const en = {
         company: "Company",
         owner: "Owner",
         status: "Status",
+        plan: "Plan",
         monthInvoices: "Invoices this month",
         keys: "Keys",
         lastLogin: "Last login",
@@ -378,13 +383,19 @@ export const en = {
       confirm: "Confirm",
       invalidCompany: "Invalid company",
       serverUnreachable: "Could not connect to the server.",
+      planLabel: (name: string) => `Plan of ${name}`,
+      customQuotaLabel: (name: string) => `Custom monthly quota of ${name}`,
+      customQuotaPlaceholder: "Quota",
+      savePlan: "Save",
+      savingPlan: "Saving…",
+      perMonth: (quota: string) => `${quota} per month`,
     },
     activity: {
       title: "Activity",
       description: "What each admin did and when. This log cannot be edited or deleted.",
       empty: "No activity yet",
       columns: { date: "Date", admin: "Admin", action: "Action", company: "Company", reason: "Reason" },
-      actions: { login: "Login", suspend_company: "Suspended", reactivate_company: "Reactivated" },
+      actions: { login: "Login", suspend_company: "Suspended", reactivate_company: "Reactivated", change_plan: "Changed plan" },
     },
   },
   marketing: {
@@ -483,27 +494,39 @@ export const en = {
     },
     pricing: {
       label: "Pricing",
-      title: "You pay when you invoice for real",
-      description: "Testing is free. Production is charged by monthly volume.",
-      mostChosen: "Most popular",
+      title: "Free to start, cheap when you grow",
+      description: "Testing is always free and unlimited. Real invoices are counted per CUIT and calendar month.",
+      recommended: "Recommended",
+      perMonth: "/ month",
+      invoicesPerMonth: (count: string) => `${count} real invoices per month`,
+      extraInvoice: (price: string) => `Past the limit you keep issuing: ${price} per extra invoice`,
+      stopsAtLimit: "Issuing pauses at the limit until next month",
+      footnote:
+        "Prices in Argentine pesos. Every plan includes unlimited testing, every voucher type and automatic reconciliation. We email you at 80% and 100% of the limit.",
       plans: {
-        test: {
-          price: "Free",
-          detail: "To integrate and test",
-          includes: ["Unlimited ARCA testing", "sk_test keys", "Developer dashboard", "Logs for every invoice"],
+        free: {
+          name: "Free",
+          detail: "To start invoicing",
+          includes: ["Unlimited testing with sk_test keys", "1 CUIT", "Invoices, debit and credit notes A, B and C"],
           cta: "Start for free",
         },
-        startup: {
-          price: "To be defined",
-          detail: "Up to 1,000 invoices per month",
-          includes: ["Everything in Test", "sk_live production keys", "Automatic reconciliation", "Email support"],
+        starter: {
+          name: "Starter",
+          detail: "For a small business",
+          includes: ["Everything in Free", "Email support"],
+          cta: "Get started",
+        },
+        pro: {
+          name: "Pro",
+          detail: "For growing volume",
+          includes: ["Everything in Starter", "Priority support"],
           cta: "Get started",
         },
         enterprise: {
           name: "Enterprise",
           price: "Custom",
           detail: "High volume and several CUITs",
-          includes: ["Everything in Startup", "Custom volume", "Several CUITs per account", "Service level agreement"],
+          includes: ["Several CUITs per account", "Custom volume and price", "Service level agreement"],
           cta: "Let's talk",
         },
       },
@@ -532,6 +555,11 @@ export const en = {
           question: "Is RG 5616 already covered?",
           answer:
             "Yes. The receiver's VAT condition (CondicionIVAReceptorId) is a required field of the API, so your invoices already include it.",
+        },
+        {
+          question: "What happens when I reach my plan's limit?",
+          answer:
+            "We email you at 80% and at 100%. On the free plan, new real invoices are rejected with error 402 until next month or until you upgrade. Paid plans keep issuing and the extra invoices are billed separately. Test invoices never count.",
         },
         {
           question: "How do you protect my certificate?",
@@ -765,6 +793,7 @@ export const en = {
           ["400", "credentials_missing", "ARCA is not connected in this environment. Do it from the dashboard."],
           ["401", "api_key_missing / api_key_invalid", "The key is missing, invalid or revoked."],
           ["403", "email_not_verified", "Confirm the account email to use live keys."],
+          ["402", "monthly_quota_exceeded", "The CUIT used this month's real invoices of the free plan. Upgrade the plan or wait for next month."],
           ["404", "resource_missing", "No invoice with that id in this environment."],
           ["409", "idempotency_key_reused", "You used the same Idempotency-Key with another body."],
           ["429", "rate_limited", "Too many requests. Wait until the X-RateLimit-Reset header says."],
@@ -773,7 +802,7 @@ export const en = {
       },
       limits: {
         title: "Limits",
-        text: "600 requests per minute with live keys and 300 with test keys, per company. Every response has {X-RateLimit-Limit}, {X-RateLimit-Remaining} and {X-RateLimit-Reset}.",
+        text: "Real invoices per month according to your plan, counted per CUIT (test invoices do not count). Also, 600 requests per minute with live keys and 300 with test keys, per company. Every response has {X-RateLimit-Limit}, {X-RateLimit-Remaining} and {X-RateLimit-Reset}.",
       },
       checklist: {
         title: "Before going live",

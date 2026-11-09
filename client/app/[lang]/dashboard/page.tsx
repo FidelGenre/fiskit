@@ -80,7 +80,12 @@ async function Overview() {
         detail={finished === 0 ? t.overview.noneFinished : t.overview.finished(formatNumber(finished, locale))}
       />
 
-      <QuotaMeter used={summary.invoices_authorized} quota={summary.monthly_quota} />
+      <QuotaMeter
+        used={summary.invoices_authorized}
+        quota={summary.monthly_quota}
+        plan={summary.plan}
+        environment={environment}
+      />
 
       <FirstSteps environment={environment} hasCertificate={hasCertificate} hasKey={hasKey} t={t} />
 

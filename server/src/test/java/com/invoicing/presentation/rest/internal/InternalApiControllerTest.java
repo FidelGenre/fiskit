@@ -207,14 +207,15 @@ class InternalApiControllerTest {
     @Test
     void returnsTheDashboardSummary() throws Exception {
         when(dashboard.summary(SESSION, Environment.LIVE)).thenReturn(new DashboardSummary(Environment.LIVE,
-                Instant.parse("2026-11-01T03:00:00Z"), 9, 3, 1, 2, 0.9, 0.5, 1000));
+                Instant.parse("2026-11-01T03:00:00Z"), 9, 3, 1, 2, 0.9, 0.5, com.invoicing.domain.billing.Plan.STARTER, 500));
 
         mvc.perform(authenticated(get("/internal/dashboard/summary")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.environment").value("live"))
                 .andExpect(jsonPath("$.invoices_authorized").value(9))
                 .andExpect(jsonPath("$.success_rate").value(0.9))
-                .andExpect(jsonPath("$.monthly_quota").value(1000));
+                .andExpect(jsonPath("$.monthly_quota").value(500))
+                .andExpect(jsonPath("$.plan").value("starter"));
     }
 
     private <T extends org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder<?>> T authenticated(T payload) {

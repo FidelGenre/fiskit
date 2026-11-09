@@ -1,6 +1,7 @@
 package com.invoicing.application.port.in;
 
 import com.invoicing.application.command.AdminSession;
+import com.invoicing.domain.billing.Subscription;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +39,15 @@ public interface PlatformAdminUseCase {
 
     /** @throws ResourceNotFoundException if the company does not exist */
     AdminCompany reactivate(AdminSession session, UUID companyId);
+
+    /**
+     * Changes the company's plan. Audited.
+     *
+     * @param customQuota monthly quota, only for the enterprise plan; null uses the plan's default
+     * @throws InvalidDataException if the plan or the quota are not valid
+     * @throws ResourceNotFoundException if the company does not exist
+     */
+    AdminCompany changePlan(AdminSession session, UUID companyId, String plan, Integer customQuota);
 
     List<AdminAction> activity();
 
@@ -93,7 +103,7 @@ public interface PlatformAdminUseCase {
      */
     record AdminCompany(UUID id, String name, String emailContact, CompanyStatus status, Instant created,
             String owner, String emailOwner, boolean emailVerified, Instant lastLoginAt,
-            long activeApiKeys, long monthlyInvoices, long totalInvoices) {
+            long activeApiKeys, long monthlyInvoices, long totalInvoices, Subscription subscription) {
     }
 
     record AdminAction(long id, String adminEmail, String action, UUID companyId, String company, String detail,

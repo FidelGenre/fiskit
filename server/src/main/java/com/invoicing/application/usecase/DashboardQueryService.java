@@ -4,6 +4,8 @@ import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.DashboardQueryUseCase;
 import com.invoicing.application.port.out.DashboardRepository;
 import com.invoicing.application.port.out.DashboardRepository.Count;
+import com.invoicing.application.port.out.QuotaRepository;
+import com.invoicing.domain.billing.Subscription;
 import com.invoicing.domain.certificate.Environment;
 import java.time.Clock;
 import java.time.Duration;
@@ -19,12 +21,12 @@ public class DashboardQueryService implements DashboardQueryUseCase {
 
     private final DashboardRepository dashboard;
     private final Clock clock;
-    private final long monthlyQuota;
+    private final QuotaRepository quotas;
 
-    public DashboardQueryService(DashboardRepository dashboard, Clock clock, long monthlyQuota) {
+    public DashboardQueryService(DashboardRepository dashboard, Clock clock, QuotaRepository quotas) {
         this.dashboard = dashboard;
         this.clock = clock;
-        this.monthlyQuota = monthlyQuota;
+        this.quotas = quotas;
     }
 
     @Override
@@ -41,8 +43,9 @@ public class DashboardQueryService implements DashboardQueryUseCase {
         // and database clocks never match exactly, and a just-created invoice could be left out
         Count current = dashboard.count(session.tenantId(), environment, monthStart.toInstant(), monthStart.plusMonths(1).toInstant());
         Count previous = dashboard.count(session.tenantId(), environment, previousMonthStart.toInstant(), previousSpanEnd);
+        Subscription subscription = quotas.subscription(session.tenantId());
         return new DashboardSummary(environment, monthStart.toInstant(), current.authorized(), previous.authorized(),
-                current.rejected(), current.inProgress(), successRate(current), successRate(previous), monthlyQuota);
+                current.rejected(), current.inProgress(), successRate(current), successRate(previous), subscription.plan(), subscription.monthlyQuota());
     }
 
     @Override

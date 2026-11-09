@@ -3,6 +3,7 @@ package com.invoicing.application.port.out;
 import java.util.Locale;
 import com.invoicing.application.port.in.ManageAccountUseCase.Profile;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,6 +34,9 @@ public interface UserRepository {
 
     /** @param email already normalized. @return empty if it does not exist or the user or company is inactive */
     Optional<Profile> activeProfileByEmail(String email);
+
+    /** Active users of an active company, to send them account notices. */
+    List<Profile> activeProfilesOfCompany(UUID tenantId);
 
     void markEmailVerified(UUID userId);
 

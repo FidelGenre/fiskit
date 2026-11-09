@@ -14,6 +14,7 @@ import com.invoicing.application.port.in.InvalidDataException;
 import com.invoicing.application.port.in.EmailNotVerifiedException;
 import com.invoicing.application.port.in.InvalidTokenException;
 import com.invoicing.application.port.in.InvoiceNotFoundException;
+import com.invoicing.application.port.in.QuotaExceededException;
 import com.invoicing.application.port.in.RateLimitExceededException;
 import com.invoicing.application.port.in.ResourceNotFoundException;
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
@@ -135,6 +136,13 @@ public class ApiExceptionHandler {
                 .headers(response.getHeaders())
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, e.remaining().toSeconds())))
                 .body(response.getBody());
+    }
+
+    /** 402: the request is valid but the plan does not include more live invoices this month. */
+    @ExceptionHandler(QuotaExceededException.class)
+    ResponseEntity<ApiError.Envelope> quotaExceeded(QuotaExceededException e, HttpServletRequest request) {
+        return errors.response(request, HttpStatus.PAYMENT_REQUIRED, INVALID_REQUEST, "monthly_quota_exceeded",
+                e.text(), null);
     }
 
     @ExceptionHandler(RateLimitExceededException.class)

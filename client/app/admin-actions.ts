@@ -50,7 +50,16 @@ export async function reactivateCompany(_previous: AdminFormState, data: FormDat
   return changeStatus(text(data, "id"), "reactivate", undefined);
 }
 
-async function changeStatus(id: string, action: "suspend" | "reactivate", body: object | undefined) {
+export async function changePlan(_previous: AdminFormState, data: FormData): Promise<AdminFormState> {
+  const quota = text(data, "custom_monthly_quota").trim();
+  const plan = text(data, "plan");
+  return changeStatus(text(data, "id"), "plan", {
+    plan,
+    custom_monthly_quota: plan === "enterprise" && quota ? Number(quota) : null,
+  });
+}
+
+async function changeStatus(id: string, action: "suspend" | "reactivate" | "plan", body: object | undefined) {
   // The id goes into the path: only a UUID is accepted
   const t = await requestMessages();
   if (!/^[0-9a-f-]{36}$/.test(id)) return { error: t.admin.actions.invalidCompany };
