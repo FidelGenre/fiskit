@@ -137,7 +137,7 @@ export const es: Messages = {
       exceededPaid: "Superaste el límite: seguís emitiendo y las facturas extra se cobran aparte",
       testUnlimited: "Las facturas de prueba son ilimitadas",
       liveIncluded: (quota) => `Tu plan incluye ${quota} facturas reales por mes y CUIT`,
-      seePlans: "Ver planes",
+      seePlans: "Ver mi plan y pagos",
     },
     change: { same: "sin cambios", up: "aumentó", down: "disminuyó" },
   },
@@ -326,6 +326,7 @@ export const es: Messages = {
     keep: (plan) => `Seguir con ${plan}`,
     choose: (plan) => `Pasar a ${plan}`,
     backToFree: "Volver al plan Gratis",
+    cancelSubscription: "Cancelar suscripción",
     subscribeSummary: (price) => `Pagás ${price} por mes con Mercado Pago, desde hoy. Podés cancelar cuando quieras.`,
     upgradeSummary: (charge, date, price) =>
       `Pagás ${charge} hoy (la diferencia por los días que quedan) y desde el ${date}, ${price} por mes. El plan nuevo se activa apenas se aprueba el pago.`,

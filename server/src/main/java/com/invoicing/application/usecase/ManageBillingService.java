@@ -207,10 +207,13 @@ public class ManageBillingService implements ManageBillingUseCase {
         if (type == null || id == null || id.isBlank()) {
             return;
         }
+        // An id the provider does not know (for example a simulated notification) is ignored
         switch (type) {
-            case "subscription_preapproval" -> subscriptionChanged(gateway.subscription(id));
-            case "subscription_authorized_payment" -> recurringPayment(gateway.recurringPayment(id));
-            case "payment" -> payment(gateway.payment(id));
+            case "subscription_preapproval" -> Optional.ofNullable(gateway.subscription(id))
+                    .ifPresent(this::subscriptionChanged);
+            case "subscription_authorized_payment" -> Optional.ofNullable(gateway.recurringPayment(id))
+                    .ifPresent(this::recurringPayment);
+            case "payment" -> Optional.ofNullable(gateway.payment(id)).ifPresent(this::payment);
             default -> log.debug("Ignored billing notification {} {}", type, id);
         }
     }

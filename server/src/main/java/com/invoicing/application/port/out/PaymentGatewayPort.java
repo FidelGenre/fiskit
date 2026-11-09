@@ -21,11 +21,13 @@ public interface PaymentGatewayPort {
     /** Creates a one-time payment. */
     Checkout createPayment(String reference, String title, BigDecimal amount, String payerEmail, String backUrl);
 
+    /** @return null if the provider does not know that id */
     ProviderSubscription subscription(String id);
 
+    /** @return null if the provider does not know that id */
     ProviderPayment payment(String id);
 
-    /** A monthly charge of a subscription. */
+    /** A monthly charge of a subscription. @return null if the provider does not know that id */
     ProviderPayment recurringPayment(String id);
 
     /** The new amount applies from the next charge. */

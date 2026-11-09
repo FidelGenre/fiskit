@@ -171,6 +171,15 @@ class ManageBillingServiceTest {
     }
 
     @Test
+    void notificationsForIdsTheProviderDoesNotKnowAreIgnored() {
+        service.handleNotification("payment", "123456");
+        service.handleNotification("subscription_preapproval", "unknown");
+        service.handleNotification("subscription_authorized_payment", "unknown");
+
+        assertThat(billing.plan).isEqualTo(Plan.FREE);
+    }
+
+    @Test
     void enterpriseIsByContactAndPaymentsMayBeOff() {
         assertThatThrownBy(() -> service.changePlan(session, Plan.ENTERPRISE, null))
                 .isInstanceOf(InvalidDataException.class);

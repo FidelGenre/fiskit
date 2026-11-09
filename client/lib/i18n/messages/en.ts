@@ -138,7 +138,7 @@ export const en = {
       exceededPaid: "Limit exceeded: you keep issuing and the extra invoices are billed",
       testUnlimited: "Test invoices are unlimited",
       liveIncluded: (quota: string) => `Your plan includes ${quota} real invoices per month and CUIT`,
-      seePlans: "See plans",
+      seePlans: "See my plan and billing",
     },
     change: { same: "no change", up: "increased", down: "decreased" },
   },
@@ -327,6 +327,7 @@ export const en = {
     keep: (plan: string) => `Keep ${plan}`,
     choose: (plan: string) => `Move to ${plan}`,
     backToFree: "Back to the Free plan",
+    cancelSubscription: "Cancel subscription",
     subscribeSummary: (price: string) => `You pay ${price} per month with Mercado Pago, starting today. Cancel anytime.`,
     upgradeSummary: (charge: string, date: string, price: string) =>
       `You pay ${charge} today (the difference for the days left) and ${price} per month from ${date}. The new plan starts as soon as the payment is approved.`,

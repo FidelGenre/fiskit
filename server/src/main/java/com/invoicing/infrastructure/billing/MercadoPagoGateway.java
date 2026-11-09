@@ -14,6 +14,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -81,6 +82,9 @@ public class MercadoPagoGateway implements PaymentGatewayPort {
     @Override
     public ProviderSubscription subscription(String id) {
         Map<String, Object> s = get("/preapproval/" + id);
+        if (s == null) {
+            return null;
+        }
         return new ProviderSubscription(text(s, "id"), text(s, "external_reference"), text(s, "status"),
                 instant(text(s, "next_payment_date")));
     }
@@ -88,6 +92,9 @@ public class MercadoPagoGateway implements PaymentGatewayPort {
     @Override
     public ProviderPayment payment(String id) {
         Map<String, Object> p = get("/v1/payments/" + id);
+        if (p == null) {
+            return null;
+        }
         return new ProviderPayment(text(p, "id"), text(p, "external_reference"), "approved".equals(text(p, "status")),
                 amount(p.get("transaction_amount")), null);
     }
@@ -95,6 +102,9 @@ public class MercadoPagoGateway implements PaymentGatewayPort {
     @Override
     public ProviderPayment recurringPayment(String id) {
         Map<String, Object> p = get("/authorized_payments/" + id);
+        if (p == null) {
+            return null;
+        }
         Object payment = p.get("payment");
         String paymentStatus = payment instanceof Map<?, ?> map && map.get("status") != null
                 ? map.get("status").toString() : null;
@@ -127,8 +137,13 @@ public class MercadoPagoGateway implements PaymentGatewayPort {
         http.put().uri(path).contentType(MediaType.APPLICATION_JSON).body(body).retrieve().toBodilessEntity();
     }
 
+    /** @return null if Mercado Pago does not know that id */
     private Map<String, Object> get(String path) {
-        return http.get().uri(path).retrieve().body(JSON);
+        try {
+            return http.get().uri(path).retrieve().body(JSON);
+        } catch (HttpClientErrorException.NotFound e) {
+            return null;
+        }
     }
 
     private static String text(Map<String, Object> json, String field) {

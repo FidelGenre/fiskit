@@ -150,8 +150,21 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
               {isCurrent && overview.plan_at_period_end && (
                 <p className="mt-2 text-xs text-warning">{b.scheduled(name(overview.plan_at_period_end), periodEnd)}</p>
               )}
+              {isCurrent && subscribed && !overview.plan_at_period_end && (
+                <button
+                  type="button"
+                  className="mt-3 w-fit text-xs text-muted underline underline-offset-4 hover:text-critical disabled:opacity-50"
+                  disabled={!overview.payments_available}
+                  onClick={() => {
+                    setError(null);
+                    setSelected("free");
+                  }}
+                >
+                  {b.cancelSubscription}
+                </button>
+              )}
               <div className="mt-auto pt-5">
-                {(!isCurrent || canKeep) && (
+                {(!isCurrent || canKeep) && !(code === "free" && subscribed) && (
                   <Button
                     variant={code === "free" ? "ghost" : "secondary"}
                     className="w-full"
