@@ -57,7 +57,8 @@ public class SecurityConfiguration {
             throws Exception {
         stateless(http)
                 .authorizeHttpRequests(rules -> rules
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
+                                "/webhooks/mercadopago")
                         .permitAll()
                         .requestMatchers("/v1/**").authenticated()
                         .anyRequest().denyAll())

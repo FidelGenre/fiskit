@@ -1,0 +1,52 @@
+package com.invoicing.infrastructure.billing;
+
+import com.invoicing.application.port.in.ManageBillingUseCase;
+import com.invoicing.application.port.out.BillingRepository;
+import com.invoicing.application.port.out.PaymentGatewayPort;
+import com.invoicing.application.port.out.QuotaRepository;
+import com.invoicing.application.port.out.UserRepository;
+import com.invoicing.application.usecase.ManageBillingService;
+import com.invoicing.domain.billing.Plan;
+import java.time.Clock;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+
+@Configuration(proxyBeanMethods = false)
+@EnableScheduling
+@EnableConfigurationProperties(BillingProperties.class)
+public class BillingConfiguration {
+
+    private final ManageBillingUseCase scheduledBilling;
+
+    public BillingConfiguration(@org.springframework.context.annotation.Lazy ManageBillingUseCase billing) {
+        this.scheduledBilling = billing;
+    }
+
+    @Bean
+    public PaymentGatewayPort paymentGateway(BillingProperties properties) {
+        return properties.enabled()
+                ? new MercadoPagoGateway(properties.apiUrl(), properties.accessToken(), properties.notificationUrl())
+                : new DisabledPaymentGateway();
+    }
+
+    @Bean
+    public ManageBillingUseCase manageBillingUseCase(PaymentGatewayPort gateway, BillingRepository billing,
+            QuotaRepository quotas, UserRepository users, Clock clock, BillingProperties properties,
+            @Value("${app.product-name}") String product, @Value("${app.dashboard-url}") String dashboardUrl) {
+        String base = dashboardUrl.endsWith("/") ? dashboardUrl.substring(0, dashboardUrl.length() - 1) : dashboardUrl;
+        return new ManageBillingService(gateway, billing, quotas, users, clock,
+                Map.of(Plan.STARTER, properties.priceStarter(), Plan.PRO, properties.pricePro()),
+                product, base + "/dashboard/billing", properties.enabled());
+    }
+
+    /** Downgrades and cancellations whose paid period ended. Idempotent, so several servers are harmless. */
+    @Scheduled(fixedDelayString = "PT15M", initialDelayString = "PT2M")
+    void applyScheduledChanges() {
+        scheduledBilling.applyScheduledChanges();
+    }
+}

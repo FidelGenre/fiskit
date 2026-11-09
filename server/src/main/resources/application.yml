@@ -82,6 +82,15 @@ app:
     # Replies go here, since the sender is no-reply
     reply-to: ${APP_EMAIL_REPLY_TO:fiskitcontact@gmail.com}
     resend-api-key: ${RESEND_API_KEY:}
+  billing:
+    # Mercado Pago seller access token; empty turns online payments off (plans changed from /admin)
+    access-token: ${MP_ACCESS_TOKEN:}
+    # Secret of the webhook signature, from the Mercado Pago application
+    webhook-secret: ${MP_WEBHOOK_SECRET:}
+    notification-url: ${APP_BILLING_NOTIFICATION_URL:}
+    # Monthly prices in pesos; keep them in sync with client/lib/plans.ts
+    price-starter: ${APP_PRICE_STARTER:13000}
+    price-pro: ${APP_PRICE_PRO:30000}
   admin:
     # Admin sessions are shorter than company sessions
     session-duration: ${APP_ADMIN_SESSION_DURATION:8h}

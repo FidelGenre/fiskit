@@ -15,6 +15,7 @@ import com.invoicing.application.port.in.EmailNotVerifiedException;
 import com.invoicing.application.port.in.InvalidTokenException;
 import com.invoicing.application.port.in.InvoiceNotFoundException;
 import com.invoicing.application.port.in.QuotaExceededException;
+import com.invoicing.application.port.in.BillingUnavailableException;
 import com.invoicing.application.port.in.RateLimitExceededException;
 import com.invoicing.application.port.in.ResourceNotFoundException;
 import com.invoicing.application.port.out.AuthorityAuthenticationException;
@@ -143,6 +144,15 @@ public class ApiExceptionHandler {
     ResponseEntity<ApiError.Envelope> quotaExceeded(QuotaExceededException e, HttpServletRequest request) {
         return errors.response(request, HttpStatus.PAYMENT_REQUIRED, INVALID_REQUEST, "monthly_quota_exceeded",
                 e.text(), null);
+    }
+
+    @ExceptionHandler(BillingUnavailableException.class)
+    ResponseEntity<ApiError.Envelope> billingUnavailable(BillingUnavailableException e, HttpServletRequest request) {
+        if (e.getCause() != null) {
+            log.error("Payment provider error in {} {} requestId={}", request.getMethod(), request.getRequestURI(),
+                    request.getAttribute(RequestIdFilter.ATTRIBUTE), e.getCause());
+        }
+        return errors.response(request, HttpStatus.SERVICE_UNAVAILABLE, API, "billing_unavailable", e.text(), null);
     }
 
     @ExceptionHandler(RateLimitExceededException.class)

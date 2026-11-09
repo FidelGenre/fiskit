@@ -19,6 +19,16 @@ export type Summary = {
   monthly_quota: number;
 };
 
+export type BillingOverview = {
+  plan: PlanCode;
+  payments_available: boolean;
+  prices: Partial<Record<PlanCode, number>>;
+  upgrade_charges: Partial<Record<PlanCode, number>>;
+  current_period_end: string | null;
+  plan_at_period_end: PlanCode | null;
+  payer_email: string | null;
+};
+
 export type ApiKey = {
   id: string;
   name: string;

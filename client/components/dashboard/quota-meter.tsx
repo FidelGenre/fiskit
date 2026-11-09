@@ -26,7 +26,7 @@ export async function QuotaMeter({
   const q = t.dashboard.quota;
   const planName = t.marketing.pricing.plans[plan].name;
   const plansLink = (
-    <Link href="/#pricing" className="mt-auto pt-3 text-xs text-muted underline-offset-4 hover:text-foreground hover:underline">
+    <Link href="/dashboard/billing" className="mt-auto pt-3 text-xs text-muted underline-offset-4 hover:text-foreground hover:underline">
       {q.seePlans}
     </Link>
   );

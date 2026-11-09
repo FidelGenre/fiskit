@@ -40,6 +40,9 @@ public abstract class PostgresIntegrationTest {
         entry.add("spring.datasource.password", () -> APP_PASSWORD);
         entry.add("spring.flyway.user", POSTGRES::getUsername);
         entry.add("spring.flyway.password", POSTGRES::getPassword);
+        // Every test class with its own doubles keeps its own context and pool open: small pools keep
+        // them all under the container's connection limit
+        entry.add("spring.datasource.hikari.maximum-pool-size", () -> "5");
         entry.add("app.crypto.kek-id", () -> "test-v1");
         entry.add("app.crypto.kek-base64", () -> TEST_KEK);
         entry.add("app.crypto.cuit-hmac-key-base64", () -> TEST_KEK);

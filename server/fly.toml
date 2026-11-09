@@ -10,6 +10,8 @@ kill_timeout = 40  # Spring waits up to 30 s for in-flight requests (graceful sh
 
 [env]
   APP_EMAIL_PROVIDER = "resend"
+  # Mercado Pago posts payment notifications here; payments stay off until MP_ACCESS_TOKEN is set
+  APP_BILLING_NOTIFICATION_URL = "https://api.fiskit.com.ar/webhooks/mercadopago"
   DB_POOL_SIZE = "10"
 
 [http_service]
