@@ -222,8 +222,8 @@ en `/login`) y un admin de la plataforma (`admin@example.com` / `admin-local-123
   servidor lo toma. Cada envío usa el id de la cola como `Idempotency-Key`, así un reintento nunca
   manda el email dos veces. Al enviarse se borra el contenido (tenía el enlace).
 - **Proveedor:** `APP_EMAIL_PROVIDER=resend` con `RESEND_API_KEY` y `APP_EMAIL_FROM` (por ejemplo
-  `Fiskit <no-reply@fiskit.ar>`; el dominio tiene que estar verificado en Resend). En local se usa
-  `log`: los emails no se envían y su texto, con el enlace, aparece en el log del backend.
+  `Fiskit <no-reply@fiskit.com.ar>`; el dominio tiene que estar verificado en Resend). Las respuestas van a `APP_EMAIL_REPLY_TO`
+  (por defecto `fiskitcontact@gmail.com`). En local se usa `log`: los emails no se envían y su texto, con el enlace, aparece en el log del backend.
 - **Enlaces de los emails:** apuntan a `APP_DASHBOARD_URL` (en producción, la URL pública del
   dashboard).
 
@@ -446,7 +446,7 @@ el logo, la landing, los títulos y la documentación OpenAPI.
 
 ### Pendientes
 
-1. **Resend en producción:** crear la cuenta, verificar el dominio (`fiskit.ar`) y cargar
+1. **Resend en producción:** crear la cuenta, verificar el dominio (`fiskit.com.ar`) y cargar
    `RESEND_API_KEY`.
 2. **Invitar a otras personas de la empresa** y verificación en dos pasos (2FA), empezando por el admin.
 3. **Prueba real con la autoridad fiscal** usando un certificado de homologación, y confirmar si

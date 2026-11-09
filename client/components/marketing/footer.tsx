@@ -1,4 +1,4 @@
-import { API_DOCS_URL } from "@/lib/public-api";
+import { API_DOCS_URL, CONTACT_EMAIL } from "@/lib/public-api";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getMessages } from "@/lib/i18n/server";
@@ -23,7 +23,13 @@ export async function Footer() {
         { href: "/dashboard/logs", text: f.logs },
       ],
     },
-    { title: f.help, links: [{ href: "#faq", text: f.faq }] },
+    {
+      title: f.help,
+      links: [
+        { href: "#faq", text: f.faq },
+        { href: `mailto:${CONTACT_EMAIL}`, text: CONTACT_EMAIL },
+      ],
+    },
   ];
   return (
     <footer className="border-t border-border">

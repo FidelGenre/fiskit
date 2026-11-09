@@ -3,6 +3,7 @@ package com.invoicing.infrastructure.email;
 import com.invoicing.application.port.out.EmailOutboxPort.Email;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
@@ -22,8 +23,10 @@ public class ResendEmailProvider implements EmailProvider {
 
     private final RestClient http;
     private final String sender;
+    private final String replyTo;
 
-    public ResendEmailProvider(String urlBase, String apiKey, String sender) {
+    /** @param replyTo address replies go to; null or blank to leave the sender */
+    public ResendEmailProvider(String urlBase, String apiKey, String sender, String replyTo) {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
         factory.setReadTimeout(Duration.ofSeconds(15));
@@ -33,16 +36,20 @@ public class ResendEmailProvider implements EmailProvider {
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                 .build();
         this.sender = sender;
+        this.replyTo = replyTo == null || replyTo.isBlank() ? null : replyTo.strip();
     }
 
     @Override
     public String send(Email email, String idempotencyKey) {
-        Map<String, Object> body = Map.of(
-                "from", sender,
-                "to", List.of(email.recipient()),
-                "subject", email.subject(),
-                "html", email.html(),
-                "text", email.text());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("from", sender);
+        body.put("to", List.of(email.recipient()));
+        if (replyTo != null) {
+            body.put("reply_to", replyTo);
+        }
+        body.put("subject", email.subject());
+        body.put("html", email.html());
+        body.put("text", email.text());
         try {
             Response response = http.post()
                     .uri("/emails")

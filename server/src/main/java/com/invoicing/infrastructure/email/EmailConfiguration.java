@@ -20,7 +20,8 @@ public class EmailConfiguration {
     EmailProvider emailProvider(EmailProperties properties, Environment environment,
             @Value("${app.email.resend-url:" + ResendEmailProvider.DEFAULT_URL + "}") String urlResend) {
         if (properties.provider() == EmailProperties.Provider.RESEND) {
-            return new ResendEmailProvider(urlResend, properties.resendApiKey(), properties.from());
+            return new ResendEmailProvider(urlResend, properties.resendApiKey(), properties.from(),
+                    properties.replyTo());
         }
         if (!Arrays.asList(environment.getActiveProfiles()).contains("local")) {
             // Outside local, the log provider means nobody receives emails

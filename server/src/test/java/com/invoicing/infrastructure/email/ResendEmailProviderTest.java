@@ -49,7 +49,7 @@ class ResendEmailProviderTest {
 
     private ResendEmailProvider provider() {
         return new ResendEmailProvider("http://127.0.0.1:" + server.getAddress().getPort(), "re_key",
-                "Fiskit <no-reply@fiskit.ar>");
+                "Fiskit <no-reply@fiskit.com.ar>", "help@acme.com");
     }
 
     @Test
@@ -58,9 +58,17 @@ class ResendEmailProviderTest {
 
         assertThat(authorization.get()).isEqualTo("Bearer re_key");
         assertThat(idempotency.get()).isEqualTo("queue-id");
-        assertThat(body.get()).contains("\"from\":\"Fiskit <no-reply@fiskit.ar>\"")
+        assertThat(body.get()).contains("\"from\":\"Fiskit <no-reply@fiskit.com.ar>\"")
                 .contains("\"to\":[\"ana@acme.com\"]")
+                .contains("\"reply_to\":\"help@acme.com\"")
                 .contains("\"subject\":\"Hello\"");
+    }
+
+    @Test
+    void withoutReplyToTheFieldIsLeftOut() {
+        new ResendEmailProvider("http://127.0.0.1:" + server.getAddress().getPort(), "re_key", "a@b.c", " ")
+                .send(EMAIL, "x");
+        assertThat(body.get()).doesNotContain("reply_to");
     }
 
     @Test
@@ -77,7 +85,7 @@ class ResendEmailProviderTest {
     @Test
     void invalidSenderIsNotRetried() {
         status = 403;
-        response = "{\"message\":\"The fiskit.ar domain is not verified\"}";
+        response = "{\"message\":\"The fiskit.com.ar domain is not verified\"}";
         assertThatThrownBy(() -> provider().send(EMAIL, "x"))
                 .isInstanceOfSatisfying(SendFailedException.class, e -> {
                     assertThat(e.retryable()).isFalse();
@@ -87,7 +95,7 @@ class ResendEmailProviderTest {
 
     @Test
     void connectionFailureIsRetried() {
-        ResendEmailProvider down = new ResendEmailProvider("http://127.0.0.1:1", "re_key", "a@b.c");
+        ResendEmailProvider down = new ResendEmailProvider("http://127.0.0.1:1", "re_key", "a@b.c", null);
         assertThatThrownBy(() -> down.send(EMAIL, "x"))
                 .isInstanceOfSatisfying(SendFailedException.class, e -> assertThat(e.retryable()).isTrue());
     }

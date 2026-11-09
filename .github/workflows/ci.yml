@@ -40,3 +40,24 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm run build
+
+  # Backend deploy to Fly.io, only from main and only if the backend tests passed.
+  # The dashboard deploys on its own through Vercel's Git integration.
+  deploy-server:
+    name: Deploy backend to Fly.io
+    needs: server
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One deploy at a time; a newer push waits instead of cancelling a deploy halfway
+    concurrency:
+      group: deploy-server
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

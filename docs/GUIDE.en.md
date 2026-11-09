@@ -219,7 +219,8 @@ platform admin (`admin@example.com` / `admin-local-1234`, at `/admin`).
   outbox id as `Idempotency-Key`, so a retry never sends the email twice. Once sent, the body (which
   had the link) is deleted.
 - **Provider:** `APP_EMAIL_PROVIDER=resend` with `RESEND_API_KEY` and `APP_EMAIL_FROM` (e.g.
-  `Fiskit <no-reply@fiskit.ar>`; the domain must be verified in Resend). Locally it uses `log`:
+  `Fiskit <no-reply@fiskit.com.ar>`; the domain must be verified in Resend). Replies go to `APP_EMAIL_REPLY_TO`
+  (default `fiskitcontact@gmail.com`). Locally it uses `log`:
   nothing is sent and the text, with the link, shows up in the backend log.
 - **Email links** point to `APP_DASHBOARD_URL` (in production, the public dashboard URL).
 
@@ -440,7 +441,7 @@ the logo, the landing page, the titles and the OpenAPI docs.
 
 ### Pending
 
-1. **Resend in production:** create the account, verify the domain (`fiskit.ar`) and set
+1. **Resend in production:** create the account, verify the domain (`fiskit.com.ar`) and set
    `RESEND_API_KEY`.
 2. **Invite teammates** and two-factor authentication (2FA), starting with the admin.
 3. **Real test against the tax authority** with a testing certificate, and confirm whether it accepts
