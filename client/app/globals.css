@@ -82,6 +82,13 @@ pre::-webkit-scrollbar-thumb {
 pre::-webkit-scrollbar-thumb:hover {
   background: var(--subtle);
 }
+/* A row of tabs scrolls by swiping; a bar there only gets in the way */
+[role="tablist"].overflow-x-auto {
+  scrollbar-width: none;
+}
+[role="tablist"].overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
 
 /* Soft entrance for the hero; disabled when the user asked for reduced motion */
 @keyframes enter {
