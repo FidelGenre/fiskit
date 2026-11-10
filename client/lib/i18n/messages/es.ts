@@ -705,6 +705,18 @@ export const es: Messages = {
         "{Punto de venta:} en {Administración de puntos de venta y domicilios}, creá uno para web services: \"RECE para aplicativo y web services\" (responsable inscripto) o \"Factura Electrónica - Monotributo - Web Services\" (monotributo). Elegilo en el paso 5.",
         "Creá una clave {sk_live_} y cambiala en tu software. Nada más cambia: el mismo pedido funciona.",
       ],
+      images: {
+        certSearch: "Buscador de ARCA con Administración de Certificados Digitales marcado",
+        certList: "Lista de certificados, con el botón Agregar alias marcado",
+        certAdd: "Formulario de nuevo certificado con el alias, el archivo .csr y el botón Agregar alias marcados",
+        relationNew: "Nueva relación en el Administrador de Relaciones, con el botón Buscar del servicio marcado",
+        relationArca: "Lista de organismos con ARCA y WebServices marcado",
+        relationService: "Lista de web services con Facturación Electrónica marcado",
+        relationRepresentative: "Nueva relación con Facturación Electrónica elegida y el botón Buscar del representante marcado",
+        posCompany: "Gestión de puntos de venta, con la empresa a representar marcada",
+        posMenu: "Menú de puntos de venta con A/B/M de puntos de venta marcado",
+        posAdd: "Lista de puntos de venta vacía con el botón Agregar marcado",
+      },
     },
     problems: {
       title: "Problemas comunes",

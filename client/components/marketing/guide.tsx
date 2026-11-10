@@ -25,6 +25,16 @@ import menuImage from "@/public/guide/wsass-1-menu.png";
 import newCertificateImage from "@/public/guide/wsass-2-nuevo.png";
 import resultImage from "@/public/guide/wsass-3-resultado.png";
 import authorizationImage from "@/public/guide/wsass-4-autorizacion.png";
+import certSearchImage from "@/public/guide/cert-1-buscar.png";
+import certListImage from "@/public/guide/cert-2-lista.png";
+import certAddImage from "@/public/guide/cert-3-agregar.png";
+import relationNewImage from "@/public/guide/rel-1-nueva.png";
+import relationArcaImage from "@/public/guide/rel-2-arca.png";
+import relationServiceImage from "@/public/guide/rel-3-wsfe.png";
+import relationRepresentativeImage from "@/public/guide/rel-4-representante.png";
+import posCompanyImage from "@/public/guide/pv-1-empresa.png";
+import posMenuImage from "@/public/guide/pv-2-menu.png";
+import posAddImage from "@/public/guide/pv-3-agregar.png";
 
 /** ARCA pages. WSASS only opens after logging in to ARCA. */
 const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
@@ -242,7 +252,27 @@ export async function Guide() {
           <p>
             <Rich text={g.live.text} />
           </p>
-          <Numbered items={g.live.steps} />
+          <Numbered
+            items={g.live.steps}
+            shots={{
+              0: [
+                { src: certSearchImage, alt: g.live.images.certSearch },
+                { src: certListImage, alt: g.live.images.certList },
+                { src: certAddImage, alt: g.live.images.certAdd },
+              ],
+              1: [
+                { src: relationNewImage, alt: g.live.images.relationNew },
+                { src: relationArcaImage, alt: g.live.images.relationArca },
+                { src: relationServiceImage, alt: g.live.images.relationService },
+                { src: relationRepresentativeImage, alt: g.live.images.relationRepresentative },
+              ],
+              2: [
+                { src: posCompanyImage, alt: g.live.images.posCompany },
+                { src: posMenuImage, alt: g.live.images.posMenu },
+                { src: posAddImage, alt: g.live.images.posAdd },
+              ],
+            }}
+          />
           <ExternalLink href={ARCA_LOGIN_URL}>{g.arca.arcaLink}</ExternalLink>
         </Step>
       </div>

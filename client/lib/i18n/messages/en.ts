@@ -707,6 +707,18 @@ export const en = {
         "{Point of sale:} in {Administración de puntos de venta y domicilios}, create one for web services: \"RECE para aplicativo y web services\" (registered VAT taxpayer) or \"Factura Electrónica - Monotributo - Web Services\" (monotributo). Choose it in step 5.",
         "Create an {sk_live_} key and switch it in your software. Nothing else changes: the same request works.",
       ],
+      images: {
+        certSearch: "ARCA search with Administración de Certificados Digitales marked",
+        certList: "Certificate list, with the Agregar alias button marked",
+        certAdd: "New certificate form with the alias, the .csr file and the Agregar alias button marked",
+        relationNew: "New relation in the Administrador de Relaciones, with the service Buscar button marked",
+        relationArca: "List of agencies with ARCA and WebServices marked",
+        relationService: "List of web services with Facturación Electrónica marked",
+        relationRepresentative: "New relation with Facturación Electrónica chosen and the representative Buscar button marked",
+        posCompany: "Point of sale management, with the company to represent marked",
+        posMenu: "Point of sale menu with A/B/M de puntos de venta marked",
+        posAdd: "Empty list of points of sale with the Agregar button marked",
+      },
     },
     problems: {
       title: "Common problems",
