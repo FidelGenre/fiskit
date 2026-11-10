@@ -260,19 +260,19 @@ export const es: Messages = {
     instructions: {
       certificateLive: [
         "Abrí {Administración de Certificados Digitales}. Si no aparece, sumalo desde el Administrador de Relaciones de Clave Fiscal.",
-        "Tocá {Agregar alias}, escribí [alias], subí el archivo .csr y tocá {Agregar alias}.",
-        "Entrá en {Ver} al lado de [alias] y descargá el certificado con el ícono de {Descargar}.",
+        "Tocá {Agregar alias}, escribí el alias que elegiste en el paso 1 ([alias]), subí el archivo .csr y tocá {Agregar alias}.",
+        "Entrá en {Ver} al lado de tu alias y descargá el certificado con el ícono de {Descargar}.",
       ],
       certificateTest: [
         "En el {Administrador de Relaciones de Clave Fiscal}, tocá {Adherir servicio}, después el logo de ARCA, después {Servicios interactivos}, y elegí {WSASS - Autogestión Certificados Homologación} (casi al final, en la W). Si ya lo tenés, saltá este paso.",
-        "Cerrá sesión en ARCA y volvé a entrar, abrí WSASS y entrá en {Nuevo Certificado}. Como nombre poné [alias] y pegá el pedido (el botón de copiar del paso 1). Copiá el certificado que aparece en Resultado (empieza con -----BEGIN CERTIFICATE-----) y pegalo en el paso 3. Si WSASS dice que el alias ya existe, usá {Agregar certificado a alias}.",
+        "Cerrá sesión en ARCA y volvé a entrar, abrí WSASS y entrá en {Nuevo Certificado}. Como nombre poné el alias que elegiste en el paso 1 ([alias]) y pegá el pedido (el botón de copiar del paso 1). Copiá el certificado que aparece en Resultado (empieza con -----BEGIN CERTIFICATE-----) y pegalo en el paso 3. Si WSASS dice que el alias ya existe, usá {Agregar certificado a alias}.",
       ],
       enableLive: [
-        "{Permiso:} en el {Administrador de Relaciones de Clave Fiscal} → {Nueva Relación} → ARCA → {WebServices} → {Facturación Electrónica}. En Representante elegí el computador fiscal [alias] y tocá {Confirmar}.",
+        "{Permiso:} en el {Administrador de Relaciones de Clave Fiscal} → {Nueva Relación} → ARCA → {WebServices} → {Facturación Electrónica}. En Computador Fiscal elegí tu alias ([alias]) y tocá {Confirmar}.",
         '{Punto de venta:} en {Administración de puntos de venta y domicilios} → {A/B/M de puntos de venta} → {Agregar}. En Sistema elegí "Factura Electrónica - Monotributo - Web Services" si sos monotributista, o "RECE para aplicativo y web services" si sos responsable inscripto.',
       ],
       enableTest: [
-        "En WSASS, entrá en {Crear autorización a servicio}: elegí [alias], tu CUIT como representado y el servicio `wsfe`.",
+        "En WSASS, entrá en {Crear autorización a servicio}: elegí tu alias ([alias]), tu CUIT como representado y el servicio `wsfe`.",
         "En homologación no hace falta crear un punto de venta: podés usar cualquier número, por ejemplo el 1.",
       ],
       goToArca: "Ir a ARCA",
