@@ -26,6 +26,11 @@ public enum VoucherKind {
         return code;
     }
 
+    /** Type A vouchers go to a VAT-registered company: the receiver must be identified. */
+    public boolean requiresIdentifiedReceiver() {
+        return letter == 'A';
+    }
+
     /** Type C vouchers do not itemize VAT. */
     public boolean itemizesVat() {
         return letter != 'C';

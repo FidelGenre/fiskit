@@ -1,5 +1,6 @@
 package com.invoicing.presentation.rest.v1.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -12,36 +13,71 @@ import tools.jackson.databind.annotation.JsonNaming;
  * Body of POST /v1/invoices, in snake_case. Only the presence of fields is validated here; the tax
  * rules are applied by the domain.
  *
+ * <p>Only voucher_type and amounts.total are always required; the rest has defaults for the most common
+ * case, and sending it explicitly works as always.
+ *
  * @param pointOfSale if omitted, the default point of sale configured in the dashboard
+ * @param concept if omitted, products
  * @param date if omitted, today's date in Argentina
+ * @param receiver if omitted, a final consumer without identification (not allowed for type A)
  */
 @JsonNaming(SnakeCaseStrategy.class)
 public record CreateInvoiceRequest(
+        @Schema(description = "ARCA point of sale for web services. If omitted, the default one chosen in the dashboard.", example = "1")
         Integer pointOfSale,
+        @Schema(description = "Voucher type: A to a VAT-registered company, B to a final consumer or monotributista, C if you are a monotributista.", example = "invoice_c")
         @NotNull VoucherType voucherType,
-        @NotNull Concept concept,
+        @Schema(description = "What is being invoiced. If omitted, products. Services require service_period.", example = "products")
+        Concept concept,
+        @Schema(description = "Voucher date, YYYY-MM-DD. If omitted, today in Argentina.", example = "2026-11-10")
         LocalDate date,
-        @NotNull @Valid Receiver receiver,
+        @Schema(description = "Who receives the voucher. If omitted, a final consumer without identification (not allowed for type A).")
+        @Valid Receiver receiver,
         @NotNull @Valid Amounts amounts,
+        @Schema(description = "VAT by rate, for types A and B. Not needed if you send amounts.vat_rate.")
         List<@NotNull @Valid VatItem> vatBreakdown,
+        @Schema(description = "Billed period, required for services.")
         @Valid ServicePeriod servicePeriod,
+        @Schema(description = "Only for vouchers in a foreign currency. If omitted, Argentine pesos.")
         @Valid Currency currency,
+        @Schema(description = "For credit and debit notes: the voucher they modify.")
         List<@NotNull @Valid AssociatedVoucher> associatedVouchers) {
 
-    /** @param vatConditionId the tax authority's CondicionIVAReceptorId (RG 5616) */
+    /**
+     * @param documentNumber may be omitted for final_consumer
+     * @param vatConditionId the tax authority's CondicionIVAReceptorId (RG 5616); may be omitted for dni and
+     *     final_consumer, which are final consumers (5)
+     */
     @JsonNaming(SnakeCaseStrategy.class)
     public record Receiver(
-            @NotNull DocumentType documentType, @NotNull Long documentNumber, @NotNull Integer vatConditionId) {
+            @Schema(description = "Type of the receiver's document.", example = "dni")
+            @NotNull DocumentType documentType,
+            @Schema(description = "Document number without dashes. Not needed for final_consumer.", example = "30111222")
+            Long documentNumber,
+            @Schema(description = "ARCA's receiver VAT condition (RG 5616): 1 VAT-registered, 4 exempt, 5 final consumer, 6 monotributista. If omitted for dni or final_consumer, 5.", example = "5")
+            Integer vatConditionId) {
     }
 
+    /**
+     * @param vatRate shortcut instead of net, vat and vat_breakdown: with only the total and this rate,
+     *     the API computes the taxed net, the VAT and the breakdown. Types A and B only
+     */
     @JsonNaming(SnakeCaseStrategy.class)
     public record Amounts(
+            @Schema(description = "Voucher total. With only the total (and vat_rate for A and B) the API computes the rest.", example = "1500")
             @NotNull BigDecimal total,
+            @Schema(description = "Untaxed amount (ImpTotConc). Types A and B.")
             BigDecimal untaxed,
+            @Schema(description = "Taxed net (ImpNeto). For type C, equal to the total.")
             BigDecimal net,
+            @Schema(description = "Exempt amount (ImpOpEx). Types A and B.")
             BigDecimal exempt,
+            @Schema(description = "Other taxes (ImpTrib). Not supported yet: send 0 or omit it.")
             BigDecimal otherTaxes,
-            BigDecimal vat) {
+            @Schema(description = "Total VAT (ImpIVA). Types A and B.")
+            BigDecimal vat,
+            @Schema(description = "Shortcut for types A and B: send only total and this rate, and the API computes net, vat and vat_breakdown.", example = "21")
+            VatRate vatRate) {
     }
 
     @JsonNaming(SnakeCaseStrategy.class)

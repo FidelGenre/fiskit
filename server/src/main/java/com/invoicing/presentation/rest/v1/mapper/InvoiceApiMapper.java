@@ -9,6 +9,14 @@ import com.invoicing.domain.invoice.AuthorityMessage;
 import com.invoicing.domain.invoice.Currency;
 import com.invoicing.domain.invoice.ServicePeriod;
 import com.invoicing.domain.invoice.Receiver;
+import com.invoicing.domain.invoice.DocumentKind;
+import com.invoicing.domain.invoice.InvalidInvoiceException;
+import com.invoicing.domain.invoice.InvoiceConcept;
+import com.invoicing.domain.invoice.VatRateKind;
+import com.invoicing.domain.invoice.VoucherKind;
+import com.invoicing.domain.message.Message;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import com.invoicing.presentation.rest.v1.dto.CreateInvoiceRequest;
 import com.invoicing.presentation.rest.v1.dto.InvoiceResponse;
 import com.invoicing.presentation.rest.v1.dto.VoucherType;
@@ -26,6 +34,9 @@ import org.springframework.stereotype.Component;
 public class InvoiceApiMapper {
 
     private static final ZoneId ARGENTINA = ZoneId.of("America/Argentina/Buenos_Aires");
+    /** CondicionIVAReceptorId of a final consumer (RG 5616). */
+    static final int FINAL_CONSUMER_CONDITION = 5;
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     /** Path of each domain field in the public JSON, to report errors with the name the client sees. */
     private static final Map<String, String> API_FIELDS = Map.ofEntries(
@@ -44,6 +55,7 @@ public class InvoiceApiMapper {
             Map.entry("amounts.exempt", "amounts.exempt"),
             Map.entry("amounts.otherTaxes", "amounts.other_taxes"),
             Map.entry("amounts.vat", "amounts.vat"),
+            Map.entry("amounts.vatRate", "amounts.vat_rate"),
             Map.entry("vatBreakdown", "vat_breakdown"),
             Map.entry("vatBreakdown.rate", "vat_breakdown.rate"),
             Map.entry("vatBreakdown.taxableBase", "vat_breakdown.taxable_base"),
@@ -66,18 +78,44 @@ public class InvoiceApiMapper {
 
     /** @throws com.invoicing.domain.invoice.InvalidInvoiceException if the data breaks the tax rules */
     public InvoiceData toInvoiceData(CreateInvoiceRequest payload, int pointOfSale) {
-        CreateInvoiceRequest.Receiver receiver = payload.receiver();
+        VoucherKind type = payload.voucherType().toDomain();
         CreateInvoiceRequest.Amounts amounts = payload.amounts();
+        List<VatLine> breakdown = list(payload.vatBreakdown(),
+                vat -> new VatLine(vat.rate().toDomain(), vat.taxableBase(), vat.amount()));
+        Amounts domainAmounts;
+        if (amounts == null) {
+            throw new InvalidInvoiceException("amounts", Message.of("field.required", "amounts"));
+        } else if (onlyTotal(amounts, breakdown) && amounts.total() != null) {
+            // The shortcut: the API derives the rest from the total
+            if (!type.itemizesVat()) {
+                if (amounts.vatRate() != null) {
+                    throw new InvalidInvoiceException("amounts.vatRate", Message.of("invoice.typeC.noVat"));
+                }
+                domainAmounts = new Amounts(amounts.total(), null, amounts.total(), null, null, null);
+            } else if (amounts.vatRate() == null) {
+                throw new InvalidInvoiceException("amounts.vatRate", Message.of("invoice.vatRate.required"));
+            } else {
+                VatRateKind rate = amounts.vatRate().toDomain();
+                BigDecimal net = amounts.total().multiply(HUNDRED)
+                        .divide(HUNDRED.add(rate.percentage()), 2, RoundingMode.HALF_UP);
+                BigDecimal vat = amounts.total().subtract(net);
+                domainAmounts = new Amounts(amounts.total(), null, net, null, null, vat);
+                breakdown = List.of(new VatLine(rate, net, vat));
+            }
+        } else if (amounts.vatRate() != null) {
+            throw new InvalidInvoiceException("amounts.vatRate", Message.of("invoice.vatRate.withDetail"));
+        } else {
+            domainAmounts = new Amounts(amounts.total(), amounts.untaxed(), amounts.net(), amounts.exempt(),
+                    amounts.otherTaxes(), amounts.vat());
+        }
         return new InvoiceData(
                 pointOfSale,
-                payload.voucherType().toDomain(),
-                payload.concept().toDomain(),
+                type,
+                payload.concept() == null ? InvoiceConcept.PRODUCTS : payload.concept().toDomain(),
                 payload.date() != null ? payload.date() : LocalDate.now(clock.withZone(ARGENTINA)),
-                new Receiver(receiver.documentType().toDomain(), receiver.documentNumber(), receiver.vatConditionId()),
-                new Amounts(amounts.total(), amounts.untaxed(), amounts.net(), amounts.exempt(),
-                        amounts.otherTaxes(), amounts.vat()),
-                list(payload.vatBreakdown(),
-                        vat -> new VatLine(vat.rate().toDomain(), vat.taxableBase(), vat.amount())),
+                receiver(payload.receiver(), type),
+                domainAmounts,
+                breakdown,
                 payload.servicePeriod() == null ? null : new ServicePeriod(
                         payload.servicePeriod().from(), payload.servicePeriod().to(),
                         payload.servicePeriod().paymentDueDate()),
@@ -86,6 +124,35 @@ public class InvoiceApiMapper {
                 list(payload.associatedVouchers(), voucher -> new AssociatedVoucher(
                         voucher.voucherType().toDomain(), voucher.pointOfSale(), voucher.number(),
                         voucher.issuerCuit(), voucher.date())));
+    }
+
+    /** Without a receiver, a final consumer; dni and final_consumer default to the final consumer condition. */
+    private static Receiver receiver(CreateInvoiceRequest.Receiver receiver, VoucherKind type) {
+        if (receiver == null) {
+            if (type.requiresIdentifiedReceiver()) {
+                throw new InvalidInvoiceException("receiver", Message.of("receiver.requiredForA"));
+            }
+            return new Receiver(DocumentKind.FINAL_CONSUMER, 0, FINAL_CONSUMER_CONDITION);
+        }
+        DocumentKind kind = receiver.documentType().toDomain();
+        boolean finalConsumer = kind == DocumentKind.FINAL_CONSUMER || kind == DocumentKind.DNI;
+        Long number = receiver.documentNumber() != null ? receiver.documentNumber()
+                : kind == DocumentKind.FINAL_CONSUMER ? Long.valueOf(0) : null;
+        Integer condition = receiver.vatConditionId() != null ? receiver.vatConditionId()
+                : finalConsumer ? Integer.valueOf(FINAL_CONSUMER_CONDITION) : null;
+        if (number == null) {
+            throw new InvalidInvoiceException("receiver.documentNumber",
+                    Message.of("field.required", "receiver.document_number"));
+        }
+        if (condition == null) {
+            throw new InvalidInvoiceException("receiver.vatConditionId", Message.of("receiver.vatCondition.required"));
+        }
+        return new Receiver(kind, number, condition);
+    }
+
+    private static boolean onlyTotal(CreateInvoiceRequest.Amounts amounts, List<VatLine> breakdown) {
+        return amounts.net() == null && amounts.vat() == null && amounts.untaxed() == null
+                && amounts.exempt() == null && amounts.otherTaxes() == null && breakdown.isEmpty();
     }
 
     public InvoiceResponse toResponse(IssueResult result) {

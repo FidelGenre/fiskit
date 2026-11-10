@@ -230,6 +230,68 @@ class InvoiceControllerTest {
     }
 
     @Test
+    void theMinimalInvoiceCIsToAFinalConsumerForProducts() throws Exception {
+        when(settings.defaultPointOfSale(CONTEXT.tenantId(), Environment.TEST)).thenReturn(Optional.of(1));
+        when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.AUTHORIZED, List.of()));
+
+        create("""
+                {"voucher_type": "invoice_c", "amounts": {"total": 1500}}
+                """, "key-1").andExpect(status().isOk());
+
+        ArgumentCaptor<IssueInvoiceCommand> command = ArgumentCaptor.forClass(IssueInvoiceCommand.class);
+        verify(issueInvoice).issue(eq(CONTEXT), command.capture());
+        var data = command.getValue().data();
+        assertThat(data.concept()).isEqualTo(com.invoicing.domain.invoice.InvoiceConcept.PRODUCTS);
+        assertThat(data.receiver()).isEqualTo(new com.invoicing.domain.invoice.Receiver(
+                com.invoicing.domain.invoice.DocumentKind.FINAL_CONSUMER, 0, 5));
+        assertThat(data.amounts().net()).isEqualByComparingTo("1500");
+        assertThat(data.vatBreakdown()).isEmpty();
+    }
+
+    @Test
+    void withTheVatRateTheApiComputesNetVatAndBreakdown() throws Exception {
+        when(settings.defaultPointOfSale(CONTEXT.tenantId(), Environment.TEST)).thenReturn(Optional.of(1));
+        when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.AUTHORIZED, List.of()));
+
+        create("""
+                {"voucher_type": "invoice_b", "receiver": {"document_type": "dni", "document_number": 30111222},
+                 "amounts": {"total": 100, "vat_rate": "21"}}
+                """, "key-1").andExpect(status().isOk());
+
+        ArgumentCaptor<IssueInvoiceCommand> command = ArgumentCaptor.forClass(IssueInvoiceCommand.class);
+        verify(issueInvoice).issue(eq(CONTEXT), command.capture());
+        var data = command.getValue().data();
+        assertThat(data.receiver().vatConditionId()).isEqualTo(5);
+        assertThat(data.amounts().net()).isEqualByComparingTo("82.64");
+        assertThat(data.amounts().vat()).isEqualByComparingTo("17.36");
+        assertThat(data.vatBreakdown()).singleElement().satisfies(line -> {
+            assertThat(line.taxableBase()).isEqualByComparingTo("82.64");
+            assertThat(line.amount()).isEqualByComparingTo("17.36");
+        });
+    }
+
+    @Test
+    void theShortcutsExplainWhatIsMissing() throws Exception {
+        when(settings.defaultPointOfSale(any(), any())).thenReturn(Optional.of(1));
+
+        create("""
+                {"voucher_type": "invoice_b", "amounts": {"total": 121}}
+                """, "key-1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.param").value("amounts.vat_rate"));
+        create("""
+                {"voucher_type": "invoice_a", "amounts": {"total": 121, "vat_rate": "21"}}
+                """, "key-2")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.param").value("receiver"));
+        create("""
+                {"voucher_type": "invoice_b", "amounts": {"total": 121, "net": 100, "vat": 21, "vat_rate": "21"}}
+                """, "key-3")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.param").value("amounts.vat_rate"));
+    }
+
+    @Test
     void withoutPointOfSaleOrDefaultTheFieldIsReported() throws Exception {
         when(settings.defaultPointOfSale(any(), any())).thenReturn(Optional.empty());
 

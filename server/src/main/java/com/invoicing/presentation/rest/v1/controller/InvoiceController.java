@@ -1,5 +1,12 @@
 package com.invoicing.presentation.rest.v1.controller;
 
+import com.invoicing.presentation.rest.error.ApiError;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.TenantContext;
 import com.invoicing.application.command.IssueInvoiceCommand;
@@ -29,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(path = "/v1/invoices", produces = MediaType.APPLICATION_JSON_VALUE)
+@Tag(name = "Invoices", description = "Issue electronic vouchers with ARCA and query them.")
 public class InvoiceController {
 
     private final IssueInvoiceUseCase issueInvoice;
@@ -55,9 +63,31 @@ public class InvoiceController {
      *   <li>400: invalid data or tax authority rejection; the error includes the authority's reasons and the invoice.
      * </ul>
      */
+    @Operation(operationId = "createInvoice", summary = "Issue an invoice",
+            description = """
+                    Requests the CAE from ARCA and returns the authorized voucher with its number.
+
+                    Only `voucher_type` and `amounts.total` are always required. Without `receiver` the voucher                     goes to a final consumer, without `concept` it is for products, and without `point_of_sale` the                     default one from the dashboard is used. For types A and B, send `amounts.vat_rate` and the API                     computes the net, the VAT and the breakdown; or send them yourself for full control.
+
+                    Minimal invoice C: `{"voucher_type": "invoice_c", "amounts": {"total": 1500}}`""")
+    @ApiResponse(responseCode = "200", description = "Authorized: it has number and CAE.",
+            content = @Content(schema = @Schema(implementation = InvoiceResponse.class)))
+    @ApiResponse(responseCode = "202", description = "ARCA did not answer yet; query it with GET or repeat the "
+            + "request with the same Idempotency-Key.",
+            content = @Content(schema = @Schema(implementation = InvoiceResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid data, or ARCA rejected it (error.authority_errors "
+            + "has its reasons).", content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
+    @ApiResponse(responseCode = "401", description = "Missing or invalid API key.",
+            content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
+    @ApiResponse(responseCode = "402", description = "The CUIT reached its monthly quota of live invoices.",
+            content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
+    @ApiResponse(responseCode = "409", description = "Same Idempotency-Key with a different body.",
+            content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> create(
             @AuthenticationPrincipal TenantContext context,
+            @Parameter(description = "Unique per invoice, for example your sale id. Retrying with the same key "
+                    + "returns the same invoice and never issues a duplicate.", example = "sale-8812")
             @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateInvoiceRequest payload,
             HttpServletRequest request) {
@@ -82,6 +112,12 @@ public class InvoiceController {
                         Message.of("invoice.pointOfSale.missing")));
     }
 
+    @Operation(operationId = "getInvoice", summary = "Get an invoice",
+            description = "Its current status. Use it to follow a 202 until it is final.")
+    @ApiResponse(responseCode = "200", description = "The invoice.",
+            content = @Content(schema = @Schema(implementation = InvoiceResponse.class)))
+    @ApiResponse(responseCode = "404", description = "It does not exist in this environment.",
+            content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
     @GetMapping("/{id}")
     public InvoiceResponse get(@AuthenticationPrincipal TenantContext context, @PathVariable UUID id) {
         return mapper.toResponse(getInvoice.get(context, id));
