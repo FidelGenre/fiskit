@@ -47,7 +47,7 @@ class RegistrySoapClientTest {
     void aCompanyRegisteredForVat() {
         PersonaReturn persona = new PersonaReturn();
         persona.setDatosGenerales(general("JURIDICA", "ACME SA", null, null));
-        persona.setDatosRegimenGeneral(regime(30, "ACTIVO"));
+        persona.setDatosRegimenGeneral(regime(30, "AC"));
 
         Taxpayer taxpayer = RegistrySoapClient.toTaxpayer(30712345671L, persona);
 
@@ -67,7 +67,7 @@ class RegistrySoapClientTest {
 
         PersonaReturn dropped = new PersonaReturn();
         dropped.setDatosGenerales(general("FISICA", null, "GOMEZ", "ANA"));
-        dropped.setDatosRegimenGeneral(regime(30, "BAJA"));
+        dropped.setDatosRegimenGeneral(regime(30, "BD"));
         assertThat(RegistrySoapClient.toTaxpayer(27123456780L, dropped).vatCondition())
                 .isEqualTo(Taxpayer.VatCondition.NOT_REGISTERED);
 

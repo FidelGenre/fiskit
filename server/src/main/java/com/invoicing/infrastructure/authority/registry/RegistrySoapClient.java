@@ -111,7 +111,8 @@ public class RegistrySoapClient implements TaxpayerRegistryPort {
         } else if (persona.getDatosRegimenGeneral() != null) {
             List<Integer> taxes = Stream.ofNullable(persona.getDatosRegimenGeneral().getImpuesto())
                     .flatMap(List::stream)
-                    .filter(tax -> tax.getEstadoImpuesto() == null || "ACTIVO".equalsIgnoreCase(tax.getEstadoImpuesto()))
+                    // Active taxes come as "AC" (or "ACTIVO"); dropped ones as "BD" (baja definitiva) or "BAJA"
+                    .filter(tax -> tax.getEstadoImpuesto() == null || !tax.getEstadoImpuesto().toUpperCase(Locale.ROOT).startsWith("B"))
                     .map(Impuesto::getIdImpuesto)
                     .toList();
             if (taxes.contains(VAT)) {
