@@ -359,6 +359,7 @@ function Row({
             <EmailInvoiceButton
               invoiceId={invoice.id}
               environment={environment}
+              voucher={`${t.invoices.kinds[kind]} ${letter} ${number}`}
               label={t.invoices.emailPdf(
                 `${t.invoices.kinds[kind]} ${letter} ${number}`,
               )}
