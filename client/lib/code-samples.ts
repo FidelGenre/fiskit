@@ -1,9 +1,16 @@
 import { PUBLIC_API_URL } from "@/lib/public-api";
 
 /** Languages shown in the code tabs, in tab order. */
-export const SAMPLE_LANGUAGES = ["curl", "node", "python", "php"] as const;
+export const SAMPLE_LANGUAGES = ["curl", "node", "python", "php", "csharp", "java"] as const;
 export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
-export const SAMPLE_LABELS: Record<SampleLanguage, string> = { curl: "curl", node: "Node.js", python: "Python", php: "PHP" };
+export const SAMPLE_LABELS: Record<SampleLanguage, string> = {
+  curl: "curl",
+  node: "Node.js",
+  python: "Python",
+  php: "PHP",
+  csharp: "C#",
+  java: "Java",
+};
 
 export type Samples = Record<SampleLanguage, string>;
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -76,6 +83,8 @@ curl_setopt_array($ch, [
 ]);
 $invoice = json_decode(curl_exec($ch), true);
 echo $invoice['status'] . ' ' . ($invoice['cae'] ?? '');`,
+    csharp: csharpCreate(url, body, idempotencyKey),
+    java: javaCreate(url, body, idempotencyKey),
   };
 }
 
@@ -101,6 +110,8 @@ curl_setopt_array($ch, [
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . getenv('FISKIT_API_KEY')],
 ]);
 $invoice = json_decode(curl_exec($ch), true);`,
+    csharp: csharpGet(url),
+    java: javaGet(url),
   };
 }
 
@@ -245,5 +256,140 @@ class FiskitService
 // When the payment is confirmed:
 //   $invoice = (new FiskitService())->issueInvoice($sale->id, $sale->total);
 //   $sale->update(['invoice_id' => $invoice['id'], 'cae' => $invoice['cae'] ?? null]);`,
+    csharp: csharpService(url),
+    java: javaService(url),
   };
+}
+
+/** JSON for a C# raw string literal or a Java text block, indented to sit inside the call. */
+function jsonBlock(body: Json, spaces: number): string {
+  return JSON.stringify(body, null, 2)
+    .split("\n")
+    .map((line) => " ".repeat(spaces) + line)
+    .join("\n");
+}
+
+function csharpCreate(url: string, body: Json, idempotencyKey: string): string {
+  return `using System.Net.Http.Headers;
+using System.Text;
+
+using var http = new HttpClient();
+http.DefaultRequestHeaders.Authorization =
+    new AuthenticationHeaderValue("Bearer", Environment.GetEnvironmentVariable("FISKIT_API_KEY"));
+
+var request = new HttpRequestMessage(HttpMethod.Post, "${url}");
+request.Headers.Add("Idempotency-Key", "${idempotencyKey}");
+request.Content = new StringContent("""
+${jsonBlock(body, 4)}
+    """, Encoding.UTF8, "application/json");
+
+var response = await http.SendAsync(request);
+Console.WriteLine(await response.Content.ReadAsStringAsync());`;
+}
+
+function javaCreate(url: string, body: Json, idempotencyKey: string): string {
+  return `import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+var request = HttpRequest.newBuilder(URI.create("${url}"))
+    .header("Authorization", "Bearer " + System.getenv("FISKIT_API_KEY"))
+    .header("Idempotency-Key", "${idempotencyKey}")
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString("""
+${jsonBlock(body, 8)}
+        """))
+    .build();
+
+var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.body());`;
+}
+
+function csharpGet(url: string): string {
+  return `using var http = new HttpClient();
+http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+    "Bearer", Environment.GetEnvironmentVariable("FISKIT_API_KEY"));
+var invoice = await http.GetStringAsync("${url}");`;
+}
+
+function javaGet(url: string): string {
+  return `var request = HttpRequest.newBuilder(URI.create("${url}"))
+    .header("Authorization", "Bearer " + System.getenv("FISKIT_API_KEY"))
+    .build();
+var invoice = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body();`;
+}
+
+function csharpService(url: string): string {
+  return `// Services/FiskitService.cs
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+public class FiskitService
+{
+    private static readonly HttpClient Http = new();
+    private const string Url = "${url}";
+
+    /// <summary>Issues the invoice of a paid sale. Retrying with the same sale never duplicates it.</summary>
+    public async Task<JsonElement> IssueInvoiceAsync(string saleId, decimal total)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, Url)
+        {
+            Content = JsonContent.Create(new { voucher_type = "invoice_c", amounts = new { total } }),
+        };
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", Environment.GetEnvironmentVariable("FISKIT_API_KEY"));
+        request.Headers.Add("Idempotency-Key", $"sale-{saleId}");
+
+        var response = await Http.SendAsync(request);
+        var invoice = await response.Content.ReadFromJsonAsync<JsonElement>();
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException(invoice.GetProperty("error").GetProperty("message").GetString());
+        return invoice; // status "authorized" has number and cae; "pending" is finished in the background
+    }
+}
+
+// When the payment is confirmed:
+//   var invoice = await fiskit.IssueInvoiceAsync(sale.Id, sale.Total);
+//   sale.InvoiceId = invoice.GetProperty("id").GetString();`;
+}
+
+function javaService(url: string): string {
+  return `// src/main/java/com/example/billing/FiskitService.java
+package com.example.billing;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class FiskitService {
+
+    private static final String URL = "${url}";
+    private final HttpClient http = HttpClient.newHttpClient();
+
+    /** Issues the invoice of a paid sale. Retrying with the same sale never duplicates it. */
+    public String issueInvoice(String saleId, BigDecimal total) throws IOException, InterruptedException {
+        var body = """
+            {"voucher_type": "invoice_c", "amounts": {"total": %s}}
+            """.formatted(total.toPlainString());
+        var request = HttpRequest.newBuilder(URI.create(URL))
+            .header("Authorization", "Bearer " + System.getenv("FISKIT_API_KEY"))
+            .header("Idempotency-Key", "sale-" + saleId)
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build();
+        var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IllegalStateException(response.body());
+        }
+        return response.body(); // JSON: read status, id and cae with your JSON library (for example Jackson)
+    }
+}
+
+// When the payment is confirmed:
+//   String invoice = fiskit.issueInvoice(sale.getId(), sale.getTotal());`;
 }

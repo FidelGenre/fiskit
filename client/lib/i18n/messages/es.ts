@@ -666,6 +666,8 @@ export const es: Messages = {
       guide: "Guía paso a paso",
       developerGuide: "Guía para desarrolladores",
       disclaimer: "Servicio independiente, sin afiliación con ARCA (ex AFIP), organismo del Estado argentino.",
+      madeBy: "Hecho en Argentina por",
+      portfolio: "Portfolio",
     },
   },
   guide: {
@@ -805,7 +807,7 @@ export const es: Messages = {
         text: "Facturás siempre desde tu servidor, nunca desde el navegador ni desde una app: la clave tiene que quedar oculta.",
         items: [
           "{La clave,} en una variable de entorno: en desarrollo, en el archivo {.env}; en producción, en las variables de entorno de tu hosting. Nunca escrita en el código ni subida al repositorio: agregá {.env} a tu {.gitignore}.",
-          "{El código,} en un archivo propio que se encarga de facturar, por ejemplo {src/services/fiskit.js}, {billing/fiskit.py} o {app/Services/FiskitService.php}.",
+          "{El código,} en un archivo propio que se encarga de facturar, por ejemplo {src/services/fiskit.js}, {billing/fiskit.py}, {app/Services/FiskitService.php}, {Services/FiskitService.cs} o {FiskitService.java}.",
           "{Cuándo:} llamalo cuando la venta queda confirmada, por ejemplo cuando se acredita el pago. Usá el id de la venta como {Idempotency-Key}: si reintentás, nunca se duplica.",
           "{Qué guardar:} el {id} y el {cae} de la respuesta, junto a la venta en tu base de datos. Si llega {pending}, guardá el id y consultala más tarde.",
         ],

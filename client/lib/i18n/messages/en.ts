@@ -669,6 +669,8 @@ export const en = {
       guide: "Step-by-step guide",
       developerGuide: "Developer guide",
       disclaimer: "Independent service, not affiliated with ARCA (formerly AFIP), an agency of the Argentine government.",
+      madeBy: "Made in Argentina by",
+      portfolio: "Portfolio",
     },
   },
   guide: {
@@ -808,7 +810,7 @@ export const en = {
         text: "Always invoice from your server, never from the browser or an app: the key must stay hidden.",
         items: [
           "{The key,} in an environment variable: in development, in the {.env} file; in production, in your hosting's environment variables. Never written in the code or pushed to the repository: add {.env} to your {.gitignore}.",
-          "{The code,} in a file of its own that handles invoicing, for example {src/services/fiskit.js}, {billing/fiskit.py} or {app/Services/FiskitService.php}.",
+          "{The code,} in a file of its own that handles invoicing, for example {src/services/fiskit.js}, {billing/fiskit.py}, {app/Services/FiskitService.php}, {Services/FiskitService.cs} or {FiskitService.java}.",
           "{When:} call it once the sale is confirmed, for example when the payment is credited. Use the sale id as the {Idempotency-Key}: retrying never duplicates it.",
           "{What to store:} the {id} and the {cae} from the response, next to the sale in your database. If it comes back {pending}, store the id and look it up later.",
         ],

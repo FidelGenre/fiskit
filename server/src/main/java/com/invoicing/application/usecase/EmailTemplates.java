@@ -113,7 +113,7 @@ public class EmailTemplates {
                 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
                 <tr><td align="center">
                 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px">%s</td></tr>
+                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px"><img src="%s/brand/icon-dark.png" width="28" height="28" alt="" style="vertical-align:middle;border:0;margin-right:10px">%s</td></tr>
                 <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
                 <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
                 <tr><td style="padding-bottom:24px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
@@ -122,7 +122,7 @@ public class EmailTemplates {
                 </table>
                 </td></tr></table>
                 </body></html>
-                """.formatted(language.getLanguage(), html(product), html(greeting), html(intro), html(link),
+                """.formatted(language.getLanguage(), html(dashboardUrl), html(product), html(greeting), html(intro), html(link),
                 html(action), html(linkFallback), html(link), html(footer));
         return new Email(recipient, subject, text, html);
     }
