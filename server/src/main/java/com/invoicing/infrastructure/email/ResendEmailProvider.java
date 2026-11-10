@@ -44,12 +44,18 @@ public class ResendEmailProvider implements EmailProvider {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("from", sender);
         body.put("to", List.of(email.recipient()));
-        if (replyTo != null) {
+        if (email.replyTo() != null) {
+            body.put("reply_to", email.replyTo());
+        } else if (replyTo != null) {
             body.put("reply_to", replyTo);
         }
         body.put("subject", email.subject());
         body.put("html", email.html());
         body.put("text", email.text());
+        if (email.attachment() != null) {
+            body.put("attachments", List.of(Map.of("filename", email.attachment().fileName(),
+                    "content", java.util.Base64.getEncoder().encodeToString(email.attachment().content()))));
+        }
         try {
             Response response = http.post()
                     .uri("/emails")

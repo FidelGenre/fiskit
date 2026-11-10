@@ -463,6 +463,8 @@ export const en = {
     clear: "Clear",
     columns: { date: "Date", voucher: "Voucher", receiver: "Receiver", total: "Total", status: "Status", cae: "CAE", pdf: "PDF" },
     downloadPdf: (voucher: string) => `Download the PDF of ${voucher}`,
+    emailPdf: (voucher: string) => `Email ${voucher}`,
+    email: { prompt: "Which email should we send it to?", send: "Send by email", sent: "Sent" },
     profileMissing: "To show your company name and address on the PDF, fill in your invoice details.",
     profileMissingLink: "Fill in details",
     kinds: { invoice: "Invoice", credit_note: "Credit note", debit_note: "Debit note" },
@@ -933,7 +935,8 @@ export const en = {
         text: "Every authorized invoice has its PDF ready to send to your customer, in the ARCA layout, with the CAE and the mandatory QR code. Your company details (name, address, VAT condition) are filled in once in the dashboard, under Connect with ARCA.",
         extras: "Optionally add data that only goes on the PDF; ARCA does not receive it and it does not change the amounts:",
         items: [
-          "{receiver.name}, {receiver.address} and {receiver.email}: who buys. Without {document_type} it is still a final consumer.",
+          "{receiver.name} and {receiver.address}: who buys. Without {document_type} it is still a final consumer.",
+          "{receiver.email}: once authorized, we email the PDF to your customer (replies go to you). To send it again: POST /v1/invoices/{id}/email.",
           "{items}: the voucher lines, with {description}, {quantity} (1 by default) and {unit_price}.",
           "{notes}: free text, for example the order number.",
         ],

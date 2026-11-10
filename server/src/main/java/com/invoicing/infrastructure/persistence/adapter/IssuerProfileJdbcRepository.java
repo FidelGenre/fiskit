@@ -39,6 +39,15 @@ public class IssuerProfileJdbcRepository implements IssuerProfileRepository {
     }
 
     @Override
+    public Optional<String> contactEmail(UUID tenantId) {
+        return transactions.executeInNewTransaction(tenantId, () -> jdbc
+                .sql("SELECT contact_email FROM tenants WHERE id = :tenantId")
+                .param("tenantId", tenantId)
+                .query(String.class)
+                .optional());
+    }
+
+    @Override
     public void save(UUID tenantId, IssuerProfile profile) {
         transactions.executeInNewTransaction(tenantId, () -> jdbc.sql("""
                         INSERT INTO issuer_profiles (tenant_id, legal_name, trade_name, address, vat_condition,

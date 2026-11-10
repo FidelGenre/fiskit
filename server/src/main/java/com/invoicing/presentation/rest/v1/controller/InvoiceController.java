@@ -144,4 +144,29 @@ public class InvoiceController {
     public ResponseEntity<byte[]> pdf(@AuthenticationPrincipal TenantContext context, @PathVariable UUID id) {
         return PdfResponses.of(documents.pdf(context, id));
     }
+
+    @Operation(operationId = "emailInvoice", summary = "Email the invoice to the customer",
+            description = """
+                    Sends the PDF to your customer, from FisKit with replies going to your account email. Without
+                    a body it uses receiver.email from the invoice. Invoices issued with receiver.email are emailed
+                    automatically once authorized; use this to send them again or to another address (up to 5
+                    emails per invoice).""")
+    @ApiResponse(responseCode = "202", description = "Queued; it is sent within seconds.")
+    @ApiResponse(responseCode = "400", description = "Not authorized, no valid address, or the limit was reached.",
+            content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
+    @ApiResponse(responseCode = "404", description = "It does not exist in this environment.",
+            content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))
+    @PostMapping(path = "/{id}/email")
+    public ResponseEntity<EmailSent> email(@AuthenticationPrincipal TenantContext context, @PathVariable UUID id,
+            @RequestBody(required = false) EmailRequest payload) {
+        String to = documents.email(context, id, payload == null ? null : payload.email());
+        return ResponseEntity.accepted().body(new EmailSent(to));
+    }
+
+    /** @param email if omitted, receiver.email from the invoice */
+    public record EmailRequest(@Schema(example = "juan@example.com") String email) {
+    }
+
+    public record EmailSent(String email) {
+    }
 }

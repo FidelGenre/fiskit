@@ -42,6 +42,21 @@ public class DocumentsController {
                 new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment)), id));
     }
 
+    @org.springframework.web.bind.annotation.PostMapping(path = "/invoices/{id}/email", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmailSent> email(@AuthenticationPrincipal DashboardSession session, @PathVariable UUID id,
+            @RequestParam(name = "environment", defaultValue = "live") String environment,
+            @RequestBody EmailRequest payload) {
+        String to = documents.email(new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment)),
+                id, payload.email());
+        return ResponseEntity.accepted().body(new EmailSent(to));
+    }
+
+    record EmailRequest(String email) {
+    }
+
+    record EmailSent(String email) {
+    }
+
     /** The company's data; every field null if it was never filled in. */
     @GetMapping("/issuer-profile")
     public ProfileResponse profile(@AuthenticationPrincipal DashboardSession session) {

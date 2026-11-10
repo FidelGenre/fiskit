@@ -21,7 +21,7 @@ const ALLOWED = [
   /^webhooks$/,
   /^webhooks\/(test|live)$/,
   /^webhooks\/(test|live)\/(test|rotate-secret|delete)$/,
-  /^documents\/invoices\/[0-9a-f-]{36}\/pdf$/,
+  /^documents\/invoices\/[0-9a-f-]{36}\/(pdf|email)$/,
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {

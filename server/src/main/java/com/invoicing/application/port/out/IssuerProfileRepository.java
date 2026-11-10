@@ -10,4 +10,7 @@ public interface IssuerProfileRepository {
     Optional<IssuerProfile> find(UUID tenantId);
 
     void save(UUID tenantId, IssuerProfile profile);
+
+    /** The company's contact email, where its customers' replies go. */
+    Optional<String> contactEmail(UUID tenantId);
 }

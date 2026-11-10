@@ -460,6 +460,8 @@ export const es: Messages = {
     clear: "Limpiar",
     columns: { date: "Fecha", voucher: "Comprobante", receiver: "Receptor", total: "Total", status: "Estado", cae: "CAE", pdf: "PDF" },
     downloadPdf: (voucher) => `Descargar PDF de ${voucher}`,
+    emailPdf: (voucher) => `Enviar por email ${voucher}`,
+    email: { prompt: "¿A qué email se la mandamos?", send: "Enviar por email", sent: "Enviada" },
     profileMissing: "Para que el PDF muestre tu razón social y domicilio, completá los datos para la factura.",
     profileMissingLink: "Completar datos",
     kinds: { invoice: "Factura", credit_note: "Nota de crédito", debit_note: "Nota de débito" },
@@ -930,7 +932,8 @@ export const es: Messages = {
         text: "Cada factura autorizada tiene su PDF listo para mandarle a tu cliente, con el diseño de ARCA, el CAE y el código QR obligatorio. Tus datos (razón social, domicilio, condición frente al IVA) se cargan una vez en el panel, en Conectar con ARCA.",
         extras: "Opcionalmente sumá datos que solo van al PDF; ARCA no los recibe y no cambian los montos:",
         items: [
-          "{receiver.name}, {receiver.address} y {receiver.email}: quién compra. Sin {document_type} sigue siendo consumidor final.",
+          "{receiver.name} y {receiver.address}: quién compra. Sin {document_type} sigue siendo consumidor final.",
+          "{receiver.email}: al autorizarse, le mandamos el PDF por email a tu cliente (las respuestas te llegan a vos). Para reenviarla: POST /v1/invoices/{id}/email.",
           "{items}: las líneas del comprobante, con {description}, {quantity} (por defecto 1) y {unit_price}.",
           "{notes}: un texto libre, por ejemplo el número de pedido.",
         ],

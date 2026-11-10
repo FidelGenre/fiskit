@@ -172,6 +172,23 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
     }
 
     @Override
+    public void recordEmail(UUID tenantId, UUID invoiceId, String recipient) {
+        transactions.executeInNewTransaction(tenantId, () -> {
+            registerEvent(tenantId, invoiceId, "EMAIL_QUEUED", null, null, null, null, recipient);
+            return null;
+        });
+    }
+
+    @Override
+    public int emailsSent(UUID tenantId, UUID invoiceId) {
+        return transactions.executeInNewTransaction(tenantId, () -> jdbc
+                .sql("SELECT count(*) FROM invoice_logs WHERE invoice_id = :id AND event_type = 'EMAIL_QUEUED'")
+                .param("id", invoiceId)
+                .query(Integer.class)
+                .single());
+    }
+
+    @Override
     public Optional<StoredInvoice> findStored(TenantContext context, UUID invoiceId) {
         return transactions.executeInNewTransaction(context.tenantId(), () -> jdbc
                 .sql("SELECT " + COLUMNS + """

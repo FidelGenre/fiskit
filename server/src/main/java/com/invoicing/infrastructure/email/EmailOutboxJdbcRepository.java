@@ -21,11 +21,17 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
 
     @Override
     public void enqueue(Email email) {
-        jdbc.sql("INSERT INTO email_outbox (recipient, subject, body_text, body_html) VALUES (:recipient, :subject, :text, :html)")
+        jdbc.sql("""
+                        INSERT INTO email_outbox (recipient, subject, body_text, body_html, reply_to, attachment_name, attachment)
+                        VALUES (:recipient, :subject, :text, :html, :replyTo, :attachmentName, :attachment)
+                        """)
                 .param("recipient", email.recipient())
                 .param("subject", email.subject())
                 .param("text", email.text())
                 .param("html", email.html())
+                .param("replyTo", email.replyTo())
+                .param("attachmentName", email.attachment() == null ? null : email.attachment().fileName())
+                .param("attachment", email.attachment() == null ? null : email.attachment().content())
                 .update();
     }
 
@@ -43,12 +49,14 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
                             ORDER BY next_attempt_at
                             LIMIT :count
                             FOR UPDATE SKIP LOCKED)
-                        RETURNING id, recipient, subject, body_text, body_html, attempts
+                        RETURNING id, recipient, subject, body_text, body_html, reply_to, attachment_name, attachment, attempts
                         """)
                 .param("lease", lease.toSeconds())
                 .param("count", count)
                 .query((rs, row) -> new Pending(rs.getObject("id", UUID.class), new Email(rs.getString("recipient"),
-                        rs.getString("subject"), rs.getString("body_text"), rs.getString("body_html")),
+                        rs.getString("subject"), rs.getString("body_text"), rs.getString("body_html"),
+                        rs.getString("reply_to"), rs.getString("attachment_name") == null ? null
+                                : new EmailOutboxPort.Attachment(rs.getString("attachment_name"), rs.getBytes("attachment"))),
                         rs.getInt("attempts")))
                 .list();
     }
@@ -57,7 +65,7 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
     void markSent(UUID id, String providerId) {
         jdbc.sql("""
                         UPDATE email_outbox SET status = 'SENT', sent_at = now(), provider_id = :provider,
-                            body_text = NULL, body_html = NULL, last_error = NULL
+                            body_text = NULL, body_html = NULL, attachment = NULL, last_error = NULL
                         WHERE id = :id
                         """)
                 .param("provider", providerId)
@@ -75,7 +83,7 @@ public class EmailOutboxJdbcRepository implements EmailOutboxPort {
 
     void markFailed(UUID id, String error) {
         jdbc.sql("""
-                        UPDATE email_outbox SET status = 'FAILED', last_error = :error, body_text = NULL, body_html = NULL
+                        UPDATE email_outbox SET status = 'FAILED', last_error = :error, body_text = NULL, body_html = NULL, attachment = NULL
                         WHERE id = :id
                         """)
                 .param("error", error)

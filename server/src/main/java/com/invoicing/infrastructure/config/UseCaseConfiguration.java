@@ -77,8 +77,9 @@ public class UseCaseConfiguration {
             InvoiceRepository invoices,
             NumberingLockPort lock,
             InvoiceQuota quota,
-            Clock clock) {
-        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota, clock);
+            Clock clock,
+            InvoiceDocumentService documents) {
+        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota, clock, documents);
     }
 
     @Bean
@@ -112,9 +113,9 @@ public class UseCaseConfiguration {
     }
 
     @Bean
-    public InvoiceDocumentUseCase invoiceDocumentUseCase(InvoiceRepository invoices, CredentialPort credentials,
-            IssuerProfileRepository profiles, InvoicePdfPort pdf) {
-        return new InvoiceDocumentService(invoices, credentials, profiles, pdf);
+    public InvoiceDocumentService invoiceDocumentService(InvoiceRepository invoices, CredentialPort credentials,
+            IssuerProfileRepository profiles, InvoicePdfPort pdf, EmailOutboxPort outbox, EmailTemplates templates) {
+        return new InvoiceDocumentService(invoices, credentials, profiles, pdf, outbox, templates);
     }
 
     @Bean

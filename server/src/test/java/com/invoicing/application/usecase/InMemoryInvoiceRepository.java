@@ -68,6 +68,18 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
         return java.util.Optional.ofNullable(invoices.get(invoiceId));
     }
 
+    final Map<UUID, Integer> emails = new HashMap<>();
+
+    @Override
+    public void recordEmail(UUID tenantId, UUID invoiceId, String recipient) {
+        emails.merge(invoiceId, 1, Integer::sum);
+    }
+
+    @Override
+    public int emailsSent(UUID tenantId, UUID invoiceId) {
+        return emails.getOrDefault(invoiceId, 0);
+    }
+
     final Map<UUID, java.time.Instant> retries = new HashMap<>();
 
     @Override

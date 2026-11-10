@@ -5,13 +5,19 @@ import { Download, FileText, Search } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
+import { EmailInvoiceButton } from "@/components/dashboard/email-invoice-button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { backendJson, errorMessage } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
-import type { Environment, InvoicePage, InvoiceRow, IssuerProfile } from "@/lib/types";
+import type {
+  Environment,
+  InvoicePage,
+  InvoiceRow,
+  IssuerProfile,
+} from "@/lib/types";
 import { formatCuit, formatDate } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Messages } from "@/lib/i18n/messages";
@@ -21,7 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.invoices.title };
 }
 
-const TONES: Record<string, "neutral" | "good" | "warning" | "critical" | "accent"> = {
+const TONES: Record<
+  string,
+  "neutral" | "good" | "warning" | "critical" | "accent"
+> = {
   pending: "neutral",
   processing: "accent",
   authorized: "good",
@@ -32,7 +41,11 @@ const TONES: Record<string, "neutral" | "good" | "warning" | "critical" | "accen
 
 type Filters = Record<string, string | string[] | undefined>;
 
-export default function InvoicesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default function InvoicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <>
       <Suspense fallback={<Skeleton className="h-24" />}>
@@ -47,7 +60,9 @@ export default function InvoicesPage({ searchParams }: { searchParams: Promise<R
 
 async function Header() {
   const { t } = await getMessages();
-  return <PageHeader title={t.invoices.title} description={t.invoices.description} />;
+  return (
+    <PageHeader title={t.invoices.title} description={t.invoices.description} />
+  );
 }
 
 function one(value: string | string[] | undefined) {
@@ -55,7 +70,11 @@ function one(value: string | string[] | undefined) {
 }
 
 async function List({ searchParams }: { searchParams: Promise<Filters> }) {
-  const [environment, { locale, t }, raw] = await Promise.all([currentEnvironment(), getMessages(), searchParams]);
+  const [environment, { locale, t }, raw] = await Promise.all([
+    currentEnvironment(),
+    getMessages(),
+    searchParams,
+  ]);
   const filters = {
     q: one(raw.q)?.trim() ?? "",
     status: one(raw.status) ?? "",
@@ -63,7 +82,10 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
     to: one(raw.to) ?? "",
     page: Math.max(0, Number(one(raw.page)) || 0),
   };
-  const query = new URLSearchParams({ environment, page: String(filters.page) });
+  const query = new URLSearchParams({
+    environment,
+    page: String(filters.page),
+  });
   if (filters.q) query.set("q", filters.q);
   if (filters.status) query.set("status", filters.status);
   if (/^\d{4}-\d{2}-\d{2}$/.test(filters.from)) query.set("from", filters.from);
@@ -79,7 +101,9 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  const filtered = Boolean(filters.q || filters.status || filters.from || filters.to);
+  const filtered = Boolean(
+    filters.q || filters.status || filters.from || filters.to,
+  );
   const pageLink = (page: number) => {
     const next = new URLSearchParams();
     if (filters.q) next.set("q", filters.q);
@@ -93,9 +117,15 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_9.5rem_9.5rem_auto]">
+      <form
+        method="get"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_9.5rem_9.5rem_auto]"
+      >
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" aria-hidden />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
+            aria-hidden
+          />
           <Input
             name="q"
             defaultValue={filters.q}
@@ -115,8 +145,20 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
           <option value="rejected">{t.invoices.statusRejected}</option>
           <option value="in_progress">{t.invoices.statusInProgress}</option>
         </select>
-        <Input type="date" name="from" defaultValue={filters.from} aria-label={t.invoices.from} title={t.invoices.from} />
-        <Input type="date" name="to" defaultValue={filters.to} aria-label={t.invoices.to} title={t.invoices.to} />
+        <Input
+          type="date"
+          name="from"
+          defaultValue={filters.from}
+          aria-label={t.invoices.from}
+          title={t.invoices.from}
+        />
+        <Input
+          type="date"
+          name="to"
+          defaultValue={filters.to}
+          aria-label={t.invoices.to}
+          title={t.invoices.to}
+        />
         <div className="flex gap-2">
           <button
             type="submit"
@@ -125,27 +167,39 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
             {t.invoices.search}
           </button>
           {filtered && (
-            <Link href="/dashboard/invoices" className="inline-flex h-9 items-center rounded-md px-3 text-sm text-muted hover:text-foreground">
+            <Link
+              href="/dashboard/invoices"
+              className="inline-flex h-9 items-center rounded-md px-3 text-sm text-muted hover:text-foreground"
+            >
               {t.invoices.clear}
             </Link>
           )}
         </div>
       </form>
 
-      {profile && !profile.legal_name && result.invoices.some((invoice) => invoice.status === "authorized") && (
-        <p className="rounded-md border border-border bg-surface px-4 py-3 text-[13px] text-muted">
-          {t.invoices.profileMissing}{" "}
-          <Link href="/dashboard/connect#invoice-details" className="font-medium text-foreground underline-offset-4 hover:underline">
-            {t.invoices.profileMissingLink}
-          </Link>
-        </p>
-      )}
+      {profile &&
+        !profile.legal_name &&
+        result.invoices.some((invoice) => invoice.status === "authorized") && (
+          <p className="rounded-md border border-border bg-surface px-4 py-3 text-[13px] text-muted">
+            {t.invoices.profileMissing}{" "}
+            <Link
+              href="/dashboard/connect#invoice-details"
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              {t.invoices.profileMissingLink}
+            </Link>
+          </p>
+        )}
 
       {result.invoices.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 px-6 py-16 text-center">
           <FileText className="h-5 w-5 text-subtle" aria-hidden />
-          <p className="text-sm font-medium">{filtered ? t.invoices.noResults : t.invoices.emptyTitle}</p>
-          <p className="text-[13px] text-muted">{filtered ? t.invoices.noResultsHelp : t.invoices.emptyHelp}</p>
+          <p className="text-sm font-medium">
+            {filtered ? t.invoices.noResults : t.invoices.emptyTitle}
+          </p>
+          <p className="text-[13px] text-muted">
+            {filtered ? t.invoices.noResultsHelp : t.invoices.emptyHelp}
+          </p>
         </Card>
       ) : (
         <Card className="overflow-hidden">
@@ -153,12 +207,24 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
             <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead className="border-b border-border text-xs text-subtle">
                 <tr>
-                  <th className="px-5 py-3 font-medium">{t.invoices.columns.date}</th>
-                  <th className="px-5 py-3 font-medium">{t.invoices.columns.voucher}</th>
-                  <th className="px-5 py-3 font-medium">{t.invoices.columns.receiver}</th>
-                  <th className="px-5 py-3 text-right font-medium">{t.invoices.columns.total}</th>
-                  <th className="px-5 py-3 font-medium">{t.invoices.columns.status}</th>
-                  <th className="px-5 py-3 font-medium">{t.invoices.columns.cae}</th>
+                  <th className="px-5 py-3 font-medium">
+                    {t.invoices.columns.date}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
+                    {t.invoices.columns.voucher}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
+                    {t.invoices.columns.receiver}
+                  </th>
+                  <th className="px-5 py-3 text-right font-medium">
+                    {t.invoices.columns.total}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
+                    {t.invoices.columns.status}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
+                    {t.invoices.columns.cae}
+                  </th>
                   <th className="px-5 py-3 font-medium">
                     <span className="sr-only">{t.invoices.columns.pdf}</span>
                   </th>
@@ -166,7 +232,13 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
               </thead>
               <tbody className="divide-y divide-border">
                 {result.invoices.map((invoice) => (
-                  <Row key={invoice.id} invoice={invoice} environment={environment} locale={locale} t={t} />
+                  <Row
+                    key={invoice.id}
+                    invoice={invoice}
+                    environment={environment}
+                    locale={locale}
+                    t={t}
+                  />
                 ))}
               </tbody>
             </table>
@@ -175,17 +247,28 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
       )}
 
       {(filters.page > 0 || result.has_more) && (
-        <nav className="flex items-center justify-between text-sm" aria-label={t.invoices.pages}>
+        <nav
+          className="flex items-center justify-between text-sm"
+          aria-label={t.invoices.pages}
+        >
           {filters.page > 0 ? (
-            <Link href={pageLink(filters.page - 1)} className="text-muted hover:text-foreground">
+            <Link
+              href={pageLink(filters.page - 1)}
+              className="text-muted hover:text-foreground"
+            >
               ← {t.invoices.newer}
             </Link>
           ) : (
             <span />
           )}
-          <span className="text-xs text-subtle">{t.invoices.page(filters.page + 1)}</span>
+          <span className="text-xs text-subtle">
+            {t.invoices.page(filters.page + 1)}
+          </span>
           {result.has_more ? (
-            <Link href={pageLink(filters.page + 1)} className="text-muted hover:text-foreground">
+            <Link
+              href={pageLink(filters.page + 1)}
+              className="text-muted hover:text-foreground"
+            >
               {t.invoices.older} →
             </Link>
           ) : (
@@ -197,15 +280,28 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
   );
 }
 
-function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environment: Environment; locale: Locale; t: Messages }) {
+function Row({
+  invoice,
+  environment,
+  locale,
+  t,
+}: {
+  invoice: InvoiceRow;
+  environment: Environment;
+  locale: Locale;
+  t: Messages;
+}) {
   const statuses: Record<string, string> = t.logs.statuses;
   const [kind, letter] = splitType(invoice.voucher_type);
-  const number = invoice.number === null
-    ? `${pad(invoice.point_of_sale, 4)}-…`
-    : `${pad(invoice.point_of_sale, 4)}-${pad(invoice.number, 8)}`;
+  const number =
+    invoice.number === null
+      ? `${pad(invoice.point_of_sale, 4)}-…`
+      : `${pad(invoice.point_of_sale, 4)}-${pad(invoice.number, 8)}`;
   return (
     <tr className="align-top transition-colors hover:bg-surface-raised/60">
-      <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">{formatDate(`${invoice.date}T12:00:00Z`, locale)}</td>
+      <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">
+        {formatDate(`${invoice.date}T12:00:00Z`, locale)}
+      </td>
       <td className="whitespace-nowrap px-5 py-3">
         <span className="text-foreground">
           {t.invoices.kinds[kind]} {letter}
@@ -217,9 +313,13 @@ function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environ
           t.invoices.finalConsumer
         ) : (
           <>
-            <span className="mr-1.5 text-xs uppercase text-subtle">{invoice.receiver_document_type}</span>
+            <span className="mr-1.5 text-xs uppercase text-subtle">
+              {invoice.receiver_document_type}
+            </span>
             <span className="font-mono">
-              {invoice.receiver_document_type === "dni" ? invoice.receiver_document_number : formatCuit(invoice.receiver_document_number)}
+              {invoice.receiver_document_type === "dni"
+                ? invoice.receiver_document_number
+                : formatCuit(invoice.receiver_document_number)}
             </span>
           </>
         )}
@@ -228,8 +328,14 @@ function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environ
         {money(invoice.total, invoice.currency, locale)}
       </td>
       <td className="px-5 py-3">
-        <Badge tone={TONES[invoice.status] ?? "neutral"}>{statuses[invoice.status] ?? invoice.status}</Badge>
-        {invoice.error && <p className="mt-1 max-w-[260px] text-xs text-critical line-clamp-2">{invoice.error}</p>}
+        <Badge tone={TONES[invoice.status] ?? "neutral"}>
+          {statuses[invoice.status] ?? invoice.status}
+        </Badge>
+        {invoice.error && (
+          <p className="mt-1 max-w-[260px] text-xs text-critical line-clamp-2">
+            {invoice.error}
+          </p>
+        )}
       </td>
       <td className="whitespace-nowrap px-5 py-3">
         {invoice.cae ? (
@@ -237,7 +343,9 @@ function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environ
             <span className="font-mono text-foreground">{invoice.cae}</span>
             {invoice.cae_due_date && (
               <p className="mt-0.5 text-xs text-subtle">
-                {t.invoices.caeDue(formatDate(`${invoice.cae_due_date}T12:00:00Z`, locale))}
+                {t.invoices.caeDue(
+                  formatDate(`${invoice.cae_due_date}T12:00:00Z`, locale),
+                )}
               </p>
             )}
           </>
@@ -247,16 +355,27 @@ function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environ
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-right">
         {invoice.status === "authorized" && (
-          <a
-            href={`/api/internal/documents/invoices/${invoice.id}/pdf?environment=${environment}`}
-            target="_blank"
-            rel="noopener"
-            aria-label={t.invoices.downloadPdf(`${t.invoices.kinds[kind]} ${letter} ${number}`)}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden />
-            PDF
-          </a>
+          <div className="flex items-center justify-end gap-1.5">
+            <EmailInvoiceButton
+              invoiceId={invoice.id}
+              environment={environment}
+              label={t.invoices.emailPdf(
+                `${t.invoices.kinds[kind]} ${letter} ${number}`,
+              )}
+            />
+            <a
+              href={`/api/internal/documents/invoices/${invoice.id}/pdf?environment=${environment}`}
+              target="_blank"
+              rel="noopener"
+              aria-label={t.invoices.downloadPdf(
+                `${t.invoices.kinds[kind]} ${letter} ${number}`,
+              )}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              PDF
+            </a>
+          </div>
         )}
       </td>
     </tr>
@@ -264,7 +383,9 @@ function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environ
 }
 
 /** invoice_c → ["invoice", "C"]; credit_note_b → ["credit_note", "B"]. */
-function splitType(type: string): ["invoice" | "credit_note" | "debit_note", string] {
+function splitType(
+  type: string,
+): ["invoice" | "credit_note" | "debit_note", string] {
   const letter = type.slice(-1).toUpperCase();
   const kind = type.slice(0, -2) as "invoice" | "credit_note" | "debit_note";
   return [kind, letter];
@@ -276,9 +397,12 @@ function pad(value: number, size: number) {
 
 /** Server-rendered only, so Intl is safe here (no hydration). */
 function money(amount: number | string, currency: string, locale: Locale) {
-  const value = Number(amount).toLocaleString(locale === "es" ? "es-AR" : "en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const value = Number(amount).toLocaleString(
+    locale === "es" ? "es-AR" : "en-US",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
   return currency === "PES" ? `$ ${value}` : `${currency} ${value}`;
 }

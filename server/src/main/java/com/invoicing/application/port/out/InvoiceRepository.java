@@ -42,6 +42,12 @@ public interface InvoiceRepository {
      */
     void saveDetails(UUID tenantId, UUID invoiceId, PrintDetails details);
 
+    /** Records in the history that the voucher was emailed to {@code recipient}. */
+    void recordEmail(UUID tenantId, UUID invoiceId, String recipient);
+
+    /** How many times the voucher was emailed. */
+    int emailsSent(UUID tenantId, UUID invoiceId);
+
     /** The invoice with the data it was issued with, to print it. */
     Optional<StoredInvoice> findStored(TenantContext context, UUID invoiceId);
 

@@ -327,6 +327,37 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
                 "20-99999999-5", "IVA Responsable Inscripto", "SIN VALIDEZ FISCAL");
     }
 
+    @Test
+    void anInvoiceWithTheCustomerEmailIsEmailedWithThePdfAndCanBeResentUpToTheLimit() throws Exception {
+        when(wsfe.requestCae(any(), any(), any(), anyLong())).thenReturn(new CaeResponse(true, "76451234567890",
+                EXPIRY, List.of(), List.of()));
+        when(credentials.cuitOf(any(), any())).thenReturn(20999999995L);
+        String customer = "cliente-" + UUID.randomUUID() + "@example.com";
+        var details = new com.invoicing.domain.invoice.PrintDetails("Juan", null, customer, null, null);
+
+        IssueResult result = issueInvoice.issue(context, new IssueInvoiceCommand("key-mail", TestInvoices.invoiceA(), details));
+
+        try (Connection connection = adminConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT subject, reply_to, attachment_name, length(attachment) FROM email_outbox WHERE recipient = ?")) {
+            statement.setString(1, customer);
+            ResultSet rs = statement.executeQuery();
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getString(1)).isEqualTo("Factura A 00001-00000001 de CUIT 20999999995");
+            assertThat(rs.getString(2)).isEqualTo("t@t");
+            assertThat(rs.getString(3)).isEqualTo("factura-a-0001-00000001.pdf");
+            assertThat(rs.getInt(4)).isGreaterThan(1000);
+            assertThat(rs.next()).isFalse();
+        }
+        for (int i = 1; i < 5; i++) {
+            assertThat(documents.email(context, result.invoiceId(), "otro@example.com")).isEqualTo("otro@example.com");
+        }
+        assertThatThrownBy(() -> documents.email(context, result.invoiceId(), null))
+                .isInstanceOf(com.invoicing.application.port.in.InvalidDataException.class);
+        assertThatThrownBy(() -> documents.email(context, result.invoiceId(), "not-an-email"))
+                .isInstanceOf(com.invoicing.application.port.in.InvalidDataException.class);
+    }
+
     @Autowired
     private com.invoicing.application.port.out.WebhookRepository webhooks;
 

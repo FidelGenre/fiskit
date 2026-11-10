@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.application.port.out.EmailOutboxPort.Attachment;
 import com.invoicing.application.port.out.EmailOutboxPort.Email;
 import com.invoicing.domain.billing.Plan;
 import com.invoicing.domain.billing.Subscription;
@@ -90,6 +91,36 @@ public class EmailTemplates {
                 : DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US));
         return build(recipient, name, "email.overageDue", dashboardUrl + "/dashboard/billing",
                 Message.of("email.overageDue.intro", month, number.format(extraInvoices), total, due), locale);
+    }
+
+    /**
+     * A company's voucher for its customer, with the PDF attached. Always in Spanish, the language of the
+     * voucher; it carries the company's name, not the product's, and replies go to the company.
+     *
+     * @param receiverName null if the invoice does not have it
+     * @param replyTo the company's contact email; null to leave the platform's default
+     */
+    Email customerInvoice(String recipient, String issuerName, String receiverName, String voucher, String total,
+            String cae, Attachment pdf, String replyTo) {
+        String greeting = receiverName == null ? "Hola," : "Hola, " + receiverName + ":";
+        String intro = issuerName + " te envía la " + voucher + " por " + total + ". La encontrás adjunta en PDF.";
+        String footer = "Comprobante electrónico autorizado por ARCA, CAE " + cae + ". Enviado con " + product + ".";
+        String text = greeting + "\n\n" + intro + "\n\n" + footer;
+        String html = """
+                <!doctype html>
+                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+                <tr><td align="center">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
+                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
+                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
+                </table>
+                </td></tr></table>
+                </body></html>
+                """.formatted(html(issuerName), html(greeting), html(intro), html(footer));
+        return new Email(recipient, voucher + " de " + issuerName, text, html, replyTo, pdf);
     }
 
     private Email build(String recipient, String name, String kind, String link, Locale locale) {

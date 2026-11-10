@@ -16,6 +16,15 @@ public interface InvoiceDocumentUseCase {
      */
     Document pdf(TenantContext context, UUID invoiceId);
 
+    /**
+     * Emails the voucher PDF to the customer, from the platform with replies to the company.
+     *
+     * @param recipient null to use the email the invoice was issued with
+     * @return the address it was sent to
+     * @throws InvalidDataException if there is no valid address, or the invoice already had too many emails
+     */
+    String email(TenantContext context, UUID invoiceId, String recipient);
+
     Optional<IssuerProfile> profile(UUID tenantId);
 
     /** @throws InvalidDataException if a required field is missing or too long */

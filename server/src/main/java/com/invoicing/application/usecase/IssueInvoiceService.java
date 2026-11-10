@@ -40,6 +40,7 @@ public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUs
     private static final int RETRY_BATCH = 50;
 
     private final Clock clock;
+    private final AuthorizedInvoiceListener listener;
     private final CredentialPort credentials;
     private final AuthorityAuthenticationPort authentication;
     private final AuthorityInvoicingPort wsfe;
@@ -56,6 +57,20 @@ public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUs
             NumberingLockPort lock,
             InvoiceQuota quota,
             Clock clock) {
+        this(credentials, authentication, wsfe, invoices, lock, quota, clock, AuthorizedInvoiceListener.NONE);
+    }
+
+    /** @param listener told after each authorization, for example to email the voucher to the customer */
+    public IssueInvoiceService(
+            CredentialPort credentials,
+            AuthorityAuthenticationPort authentication,
+            AuthorityInvoicingPort wsfe,
+            InvoiceRepository invoices,
+            NumberingLockPort lock,
+            InvoiceQuota quota,
+            Clock clock,
+            AuthorizedInvoiceListener listener) {
+        this.listener = listener;
         this.clock = clock;
         this.credentials = credentials;
         this.authentication = authentication;
@@ -150,6 +165,7 @@ public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUs
                 context.tenantId(), numberingKey(issue), () -> process(issue, ticket));
         if (result.status() == InvoiceStatus.AUTHORIZED) {
             quota.afterIssue(context, credential.id());
+            listener.authorized(context, invoiceId);
         }
         return result;
     }
