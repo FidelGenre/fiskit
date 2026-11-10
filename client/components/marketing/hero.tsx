@@ -1,10 +1,10 @@
-import { API_DOCS_URL } from "@/lib/public-api";
+import { API_DOCS_URL, PUBLIC_API_URL } from "@/lib/public-api";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
 
 const REQUEST = [
-  ["curl", " https://api.your-domain.com/v1/invoices \\"],
+  ["curl", ` ${PUBLIC_API_URL}/v1/invoices \\`],
   ["  -H", ' "Authorization: Bearer sk_live_••••" \\'],
   ["  -H", ' "Idempotency-Key: sale-8812" \\'],
   ["  -d", " '{"],

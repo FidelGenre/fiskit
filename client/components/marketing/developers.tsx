@@ -83,7 +83,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function Table({ head, rows, mono = [0] }: { head: string[]; rows: readonly (readonly string[])[]; mono?: number[] }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full text-left text-sm">
+      <table className="w-full min-w-[560px] text-left text-sm">
         <thead className="bg-surface text-xs text-subtle">
           <tr>
             {head.map((h) => (

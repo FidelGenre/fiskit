@@ -56,6 +56,33 @@ html {
   scroll-behavior: smooth;
 }
 
+/*
+ * Tables and code blocks that scroll sideways show a visible bar: with the thin overlay bars of phones
+ * and Windows it looks as if the content were cut off.
+ */
+.overflow-x-auto,
+pre {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.overflow-x-auto::-webkit-scrollbar,
+pre::-webkit-scrollbar {
+  height: 8px;
+}
+.overflow-x-auto::-webkit-scrollbar-track,
+pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb,
+pre::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb:hover,
+pre::-webkit-scrollbar-thumb:hover {
+  background: var(--subtle);
+}
+
 /* Soft entrance for the hero; disabled when the user asked for reduced motion */
 @keyframes enter {
   from {
