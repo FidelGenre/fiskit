@@ -558,36 +558,40 @@ export const es: Messages = {
       description: "Pensada para equipos que facturan desde su propio software y no quieren mantener una integración SOAP.",
       items: {
         idempotency: {
-          title: "Idempotencia como en Stripe",
-          text: "Mandá el mismo Idempotency-Key cuantas veces quieras: nunca se emite un comprobante duplicado, aunque se corte la conexión a mitad de camino.",
+          title: "Nunca una factura duplicada",
+          text: "Mandás un Idempotency-Key por venta: si se corta la conexión y reintentás, recibís la misma factura, no una nueva.",
         },
         reconciliation: {
-          title: "Reconciliación automática",
-          text: "Si ARCA no responde, consultamos el comprobante antes de reintentar.",
+          title: "Si ARCA se cae, no se pierde nada",
+          text: "Cuando ARCA no responde, verificamos si el comprobante quedó emitido antes de reintentar. Vos solo consultás el estado.",
         },
-        tickets: {
-          title: "Tickets de WSAA reutilizados",
-          text: "Un ticket por certificado cada 12 horas, compartido entre servidores y con las esperas que exige ARCA tras un error.",
-        },
-        encryption: {
-          title: "Certificados cifrados",
-          text: "Tu certificado y tu clave privada se guardan con AES-256-GCM y una clave distinta por empresa.",
+        vat: {
+          title: "Mandás el total, calculamos el IVA",
+          text: "Con el total y la alícuota armamos el neto, el IVA y el desglose. Para facturas C alcanza con el total.",
         },
         numbering: {
-          title: "Numeración sin colisiones",
-          text: "Las emisiones simultáneas del mismo punto de venta se ordenan solas: cada comprobante recibe el número que ARCA espera.",
+          title: "Numeración siempre correcta",
+          text: "Las facturas simultáneas del mismo punto de venta se ordenan solas: cada una recibe el número que ARCA espera.",
         },
         environments: {
-          title: "Test y producción",
-          text: "Claves sk_test para homologación y sk_live para producción, como en cualquier API moderna.",
-        },
-        isolation: {
-          title: "Aislamiento por empresa",
-          text: "Row Level Security en la base: los datos de cada cliente quedan separados en la propia base, no solo en el código.",
+          title: "Probá gratis, sin validez fiscal",
+          text: "Las claves sk_test van a la homologación de ARCA. Para facturar de verdad usás sk_live: el código es el mismo.",
         },
         errors: {
-          title: "Errores legibles",
-          text: "Cada error tiene un código estable, el campo que lo causó y los mensajes originales de ARCA.",
+          title: "Errores que se entienden",
+          text: "Cada error trae un código estable, el campo que lo causó y el mensaje original de ARCA, en JSON y nunca en SOAP.",
+        },
+        tickets: {
+          title: "Sin pelear con la autenticación de ARCA",
+          text: "Pedimos y renovamos los permisos de acceso (tickets de WSAA) por vos, y respetamos las esperas que exige ARCA.",
+        },
+        encryption: {
+          title: "Tus certificados, cifrados",
+          text: "El certificado y la clave privada se guardan cifrados (AES-256-GCM), con una clave distinta por empresa.",
+        },
+        isolation: {
+          title: "Los datos de cada empresa, separados",
+          text: "La propia base de datos impide que una empresa vea los datos de otra (Row Level Security), no solo el código.",
         },
       },
     },

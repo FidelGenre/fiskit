@@ -561,36 +561,40 @@ export const en = {
       description: "Built for teams that invoice from their own software and do not want to maintain a SOAP integration.",
       items: {
         idempotency: {
-          title: "Idempotency like Stripe",
-          text: "Send the same Idempotency-Key as many times as you want: a duplicate voucher is never issued, even if the connection drops halfway.",
+          title: "Never a duplicate invoice",
+          text: "Send one Idempotency-Key per sale: if the connection drops and you retry, you get the same invoice back, not a new one.",
         },
         reconciliation: {
-          title: "Automatic reconciliation",
-          text: "If ARCA does not respond, we check the voucher before retrying.",
+          title: "If ARCA goes down, nothing is lost",
+          text: "When ARCA does not answer, we check whether the voucher was issued before retrying. You only look up the status.",
         },
-        tickets: {
-          title: "Reused WSAA tickets",
-          text: "One ticket per certificate every 12 hours, shared between servers and with the waits ARCA requires after an error.",
-        },
-        encryption: {
-          title: "Encrypted certificates",
-          text: "Your certificate and private key are stored with AES-256-GCM and a different key per company.",
+        vat: {
+          title: "Send the total, we compute the VAT",
+          text: "From the total and the rate we build the net, the VAT and the breakdown. For C invoices the total is enough.",
         },
         numbering: {
-          title: "Collision-free numbering",
-          text: "Simultaneous issues from the same point of sale line up on their own: each voucher gets the number ARCA expects.",
+          title: "Always the right number",
+          text: "Simultaneous invoices on the same point of sale line up on their own: each one gets the number ARCA expects.",
         },
         environments: {
-          title: "Test and production",
-          text: "sk_test keys for testing and sk_live for production, like any modern API.",
-        },
-        isolation: {
-          title: "Per-company isolation",
-          text: "Row Level Security in the database: each customer's data is kept apart in the database itself, not only in the code.",
+          title: "Try it free, without tax validity",
+          text: "sk_test keys go to ARCA's testing environment. To invoice for real you use sk_live: the code is the same.",
         },
         errors: {
-          title: "Readable errors",
-          text: "Every error has a stable code, the field that caused it and ARCA's original messages.",
+          title: "Errors you can understand",
+          text: "Every error has a stable code, the field that caused it and ARCA's original message, in JSON and never in SOAP.",
+        },
+        tickets: {
+          title: "No fighting with ARCA's authentication",
+          text: "We request and renew the access permits (WSAA tickets) for you, and respect the waits ARCA requires.",
+        },
+        encryption: {
+          title: "Your certificates, encrypted",
+          text: "The certificate and the private key are stored encrypted (AES-256-GCM), with a different key per company.",
+        },
+        isolation: {
+          title: "Each company's data, kept apart",
+          text: "The database itself prevents one company from seeing another's data (Row Level Security), not just the code.",
         },
       },
     },

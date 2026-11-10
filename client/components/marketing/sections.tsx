@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Calculator,
   Check,
   FileKey2,
   FlaskConical,
@@ -108,14 +109,15 @@ export async function Features() {
   const { t } = await getMessages();
   const f = t.marketing.features;
   const items: { icon: typeof Zap; title: string; text: string; classes?: string }[] = [
-    { icon: Repeat, ...f.items.idempotency, classes: "md:col-span-2" },
+    { icon: Repeat, ...f.items.idempotency },
     { icon: RefreshCcw, ...f.items.reconciliation },
+    { icon: Calculator, ...f.items.vat },
+    { icon: Layers, ...f.items.numbering },
+    { icon: FlaskConical, ...f.items.environments },
+    { icon: FileKey2, ...f.items.errors },
     { icon: Zap, ...f.items.tickets },
     { icon: LockKeyhole, ...f.items.encryption },
-    { icon: Layers, ...f.items.numbering, classes: "md:col-span-2" },
-    { icon: FlaskConical, ...f.items.environments },
-    { icon: ShieldCheck, ...f.items.isolation, classes: "md:col-span-2" },
-    { icon: FileKey2, ...f.items.errors, classes: "md:col-span-2" },
+    { icon: ShieldCheck, ...f.items.isolation },
   ];
   return (
     <section id="product" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
@@ -124,7 +126,7 @@ export async function Features() {
         title={f.title}
         description={f.description}
       />
-      <div className="mt-12 grid gap-4 md:grid-cols-4">
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(({ icon: Icon, title, text, classes }) => (
           <div
             key={title}
