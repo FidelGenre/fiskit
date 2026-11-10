@@ -79,12 +79,18 @@ export async function Comparison() {
             <span className="text-[13px] text-foreground">{c.withProduct(PRODUCT_NAME)}</span>
             <span className="font-mono text-[11px] text-subtle">REST · JSON</span>
           </div>
-          <pre className="overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
+          <pre className="flex-1 overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
             <code>{`POST /v1/invoices
 {
   "voucher_type": "invoice_b",
-  "receiver": { "document_type": "dni", "document_number": 30111222 },
-  "amounts": { "total": 12100, "vat_rate": "21" }
+  "receiver": {
+    "document_type": "dni",
+    "document_number": 30111222
+  },
+  "amounts": {
+    "total": 12100,
+    "vat_rate": "21"
+  }
 }`}</code>
           </pre>
           <p className="mt-auto border-t border-border px-4 py-3 text-[13px] text-muted">
