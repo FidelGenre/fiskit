@@ -148,10 +148,10 @@ export function serviceSamples(): Samples {
   return {
     curl: `# fiskit.sh: issues the invoice of a sale from a script or a cron job
 # Usage: ./fiskit.sh <sale-id> <total>
-curl ${url} \
-  -H "Authorization: Bearer $FISKIT_API_KEY" \
-  -H "Idempotency-Key: sale-$1" \
-  -H "Content-Type: application/json" \
+curl ${url} \\
+  -H "Authorization: Bearer $FISKIT_API_KEY" \\
+  -H "Idempotency-Key: sale-$1" \\
+  -H "Content-Type: application/json" \\
   -d "{\\"voucher_type\\": \\"invoice_c\\", \\"amounts\\": {\\"total\\": $2}}"`,
     node: `// src/services/fiskit.js
 const FISKIT_URL = "${url}";
