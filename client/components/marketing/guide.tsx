@@ -31,6 +31,7 @@ import certAddImage from "@/public/guide/cert-3-agregar.png";
 import certCreatedImage from "@/public/guide/cert-4-creado.png";
 import certDownloadImage from "@/public/guide/cert-5-descargar.png";
 import relationComputerImage from "@/public/guide/rel-5-computador.png";
+import relationConfirmImage from "@/public/guide/rel-5b-confirmar.png";
 import relationConfirmedImage from "@/public/guide/rel-6-confirmado.png";
 import relationNewImage from "@/public/guide/rel-1-nueva.png";
 import relationArcaImage from "@/public/guide/rel-2-arca.png";
@@ -273,6 +274,7 @@ export async function Guide() {
                 { src: relationServiceImage, alt: g.live.images.relationService },
                 { src: relationRepresentativeImage, alt: g.live.images.relationRepresentative },
                 { src: relationComputerImage, alt: g.live.images.relationComputer },
+                { src: relationConfirmImage, alt: g.live.images.relationConfirm },
                 { src: relationConfirmedImage, alt: g.live.images.relationConfirmed },
               ],
               2: [

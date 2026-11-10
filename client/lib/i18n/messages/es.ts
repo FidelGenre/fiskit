@@ -712,6 +712,7 @@ export const es: Messages = {
         certCreated: "Lista de certificados con el alias creado y el enlace Ver marcado",
         certDownload: "Detalle del certificado válido con el botón Descargar marcado",
         relationComputer: "Selección del representante con el computador fiscal fiskit marcado",
+        relationConfirm: "Nueva relación con el servicio y el representante elegidos, y el botón Confirmar marcado",
         relationConfirmed: "Formulario de autorización de ARCA con el tipo Facturación Electrónica marcado",
         relationNew: "Nueva relación en el Administrador de Relaciones, con el botón Buscar del servicio marcado",
         relationArca: "Lista de organismos con ARCA y WebServices marcado",

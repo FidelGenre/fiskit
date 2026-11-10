@@ -714,6 +714,7 @@ export const en = {
         certCreated: "Certificate list with the new alias and the Ver link marked",
         certDownload: "Valid certificate details with the Descargar button marked",
         relationComputer: "Representative selection with the fiskit computador fiscal marked",
+        relationConfirm: "New relation with the service and the representative chosen, and the Confirmar button marked",
         relationConfirmed: "ARCA authorization form with the Facturación Electrónica type marked",
         relationNew: "New relation in the Administrador de Relaciones, with the service Buscar button marked",
         relationArca: "List of agencies with ARCA and WebServices marked",
