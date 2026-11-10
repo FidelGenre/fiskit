@@ -801,8 +801,13 @@ export const es: Messages = {
         live: "Las claves live solo funcionan con el email de la cuenta confirmado.",
       },
       issue: {
-        title: "Emitir una factura",
-        text: "Un POST a {/v1/invoices}. Si ARCA la autoriza, la respuesta trae el número y el CAE. Este ejemplo es una Factura C (monotributo) a consumidor final.",
+        title: "Tu primera factura en 1 minuto",
+        steps: [
+          "En el panel, conectá ARCA en {homologación} y elegí el punto de venta por defecto (el 1 sirve).",
+          "Creá una clave {sk_test_} en API Keys y guardala como variable de entorno {FISKIT_API_KEY}.",
+          "Mandá este pedido. Es una Factura C (monotributo) por $1.500 a consumidor final:",
+        ],
+        text: "Si ARCA la autoriza, la respuesta trae el número y el CAE. Lo que no mandás lo completa la API: sin {receiver} es a consumidor final, sin {concept} es por productos y sin {point_of_sale} usa el del panel. Todo se puede mandar explícito cuando lo necesites.",
         response: "Respuesta (200)",
       },
       statuses: {
@@ -838,17 +843,18 @@ export const es: Messages = {
         notes: "Para anular o corregir una factura se emite una nota de crédito ({credit_note_a}, {credit_note_b}, {credit_note_c}) o de débito ({debit_note_…}) que la referencia en associated_vouchers. Ante la duda sobre tu caso, consultá con tu contador.",
       },
       examples: {
-        title: "Más ejemplos",
-        invoiceB: "Factura B con IVA 21 % a un consumidor final con DNI",
+        title: "Casos comunes",
+        invoiceB: "Factura B con IVA 21 % a un consumidor final con DNI: mandás el total y la alícuota, y calculamos el IVA",
         invoiceA: "Factura A de servicios a una empresa (requiere el período del servicio)",
         creditNote: "Nota de crédito C que anula la factura C número 1",
+        detailed: "Control total: varias alícuotas, con todos los montos detallados",
       },
       amounts: {
         title: "Montos",
         items: [
-          "{total} es obligatorio y tiene que ser la suma de {untaxed} (no gravado) + {net} (neto gravado) + {exempt} (exento) + {vat} (IVA).",
-          "Comprobantes C: solo {net} y {total}, sin IVA.",
-          "Comprobantes A y B: detallá el IVA en {vat_breakdown}, con una línea por alícuota. La suma de las bases tiene que dar {net} y la suma de los importes, {vat}.",
+          "{total} es lo único obligatorio. En comprobantes C alcanza con el total.",
+          "Comprobantes A y B: mandá {vat_rate} (por ejemplo \"21\") y calculamos {net}, {vat} y {vat_breakdown}.",
+          "Si tenés varias alícuotas o querés control total, mandá los montos vos: {total} tiene que ser {untaxed} (no gravado) + {net} (neto gravado) + {exempt} (exento) + {vat} (IVA), y {vat_breakdown} lleva una línea por alícuota cuyas bases suman {net} y cuyos importes suman {vat}.",
           "Alícuotas: \"0\", \"2.5\", \"5\", \"10.5\", \"21\" y \"27\".",
           "Moneda extranjera: agregá {currency} con {code} (por ejemplo \"DOL\") y {exchange_rate}.",
           "Servicios ({concept}: services o products_and_services): {service_period} es obligatorio, con from, to y payment_due_date.",
@@ -856,6 +862,7 @@ export const es: Messages = {
       },
       receiver: {
         title: "Receptor",
+        defaults: "Sin {receiver}, la factura es a consumidor final sin identificar. Con {dni} o {final_consumer}, si no mandás {vat_condition_id} se toma 5 (consumidor final). Las facturas A siempre llevan receptor con CUIT y su condición.",
         documentTypes: "document_type",
         documentRows: [
           ["cuit", "CUIT (11 dígitos)"],

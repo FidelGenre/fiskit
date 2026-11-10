@@ -10,18 +10,9 @@ const REQUEST = [
   ["  -d", " '{"],
 ] as const;
 
-const BODY = `    "point_of_sale": 3,
-    "voucher_type": "invoice_b",
-    "concept": "products",
-    "receiver": {
-      "document_type": "dni",
-      "document_number": 30111222,
-      "vat_condition_id": 5
-    },
-    "amounts": { "total": 12100, "net": 10000, "vat": 2100 },
-    "vat_breakdown": [
-      { "rate": "21", "taxable_base": 10000, "amount": 2100 }
-    ]
+const BODY = `    "voucher_type": "invoice_b",
+    "receiver": { "document_type": "dni", "document_number": 30111222 },
+    "amounts": { "total": 12100, "vat_rate": "21" }
   }'`;
 
 export async function Hero() {

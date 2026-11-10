@@ -82,12 +82,9 @@ export async function Comparison() {
           <pre className="overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
             <code>{`POST /v1/invoices
 {
-  "point_of_sale": 3,
   "voucher_type": "invoice_b",
-  "receiver": { "document_type": "dni",
-                "document_number": 30111222,
-                "vat_condition_id": 5 },
-  "amounts": { "total": 12100, "net": 10000, "vat": 2100 }
+  "receiver": { "document_type": "dni", "document_number": 30111222 },
+  "amounts": { "total": 12100, "vat_rate": "21" }
 }`}</code>
           </pre>
           <p className="mt-auto border-t border-border px-4 py-3 text-[13px] text-muted">

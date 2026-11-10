@@ -106,36 +106,38 @@ $invoice = json_decode(curl_exec($ch), true);`,
 
 /** The example bodies used across the docs. */
 export const SAMPLE_BODIES = {
+  /** The minimum: the API fills in the final consumer, products and the default point of sale. */
   invoiceC: {
-    point_of_sale: 1,
     voucher_type: "invoice_c",
-    concept: "products",
-    receiver: { document_type: "final_consumer", document_number: 0, vat_condition_id: 5 },
-    amounts: { total: 100, net: 100 },
+    amounts: { total: 1500 },
   },
   invoiceB: {
+    voucher_type: "invoice_b",
+    receiver: { document_type: "dni", document_number: 30123456 },
+    amounts: { total: 121, vat_rate: "21" },
+  },
+  invoiceAServices: {
+    voucher_type: "invoice_a",
+    concept: "services",
+    receiver: { document_type: "cuit", document_number: 30712345671, vat_condition_id: 1 },
+    amounts: { total: 1210, vat_rate: "21" },
+    service_period: { from: "2026-11-01", to: "2026-11-30", payment_due_date: "2026-12-10" },
+  },
+  creditNoteC: {
+    voucher_type: "credit_note_c",
+    amounts: { total: 1500 },
+    associated_vouchers: [{ voucher_type: "invoice_c", point_of_sale: 1, number: 1 }],
+  },
+  /** Every field sent explicitly: full control, for example with several VAT rates. */
+  invoiceBDetailed: {
     point_of_sale: 1,
     voucher_type: "invoice_b",
     concept: "products",
     receiver: { document_type: "dni", document_number: 30123456, vat_condition_id: 5 },
-    amounts: { total: 121, net: 100, vat: 21 },
-    vat_breakdown: [{ rate: "21", taxable_base: 100, amount: 21 }],
-  },
-  invoiceAServices: {
-    point_of_sale: 1,
-    voucher_type: "invoice_a",
-    concept: "services",
-    receiver: { document_type: "cuit", document_number: 30712345671, vat_condition_id: 1 },
-    amounts: { total: 1210, net: 1000, vat: 210 },
-    vat_breakdown: [{ rate: "21", taxable_base: 1000, amount: 210 }],
-    service_period: { from: "2026-11-01", to: "2026-11-30", payment_due_date: "2026-12-10" },
-  },
-  creditNoteC: {
-    point_of_sale: 1,
-    voucher_type: "credit_note_c",
-    concept: "products",
-    receiver: { document_type: "final_consumer", document_number: 0, vat_condition_id: 5 },
-    amounts: { total: 100, net: 100 },
-    associated_vouchers: [{ voucher_type: "invoice_c", point_of_sale: 1, number: 1 }],
+    amounts: { total: 231.5, net: 200, vat: 31.5 },
+    vat_breakdown: [
+      { rate: "21", taxable_base: 100, amount: 21 },
+      { rate: "10.5", taxable_base: 100, amount: 10.5 },
+    ],
   },
 } satisfies Record<string, Json>;

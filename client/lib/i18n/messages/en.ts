@@ -804,8 +804,13 @@ export const en = {
         live: "Live keys only work once the account email is confirmed.",
       },
       issue: {
-        title: "Issue an invoice",
-        text: "A POST to {/v1/invoices}. If ARCA authorizes it, the response has the number and the CAE. This example is an Invoice C (monotributo) to a final consumer.",
+        title: "Your first invoice in 1 minute",
+        steps: [
+          "In the dashboard, connect ARCA in {testing} and choose the default point of sale (1 works).",
+          "Create an {sk_test_} key in API Keys and keep it in the {FISKIT_API_KEY} environment variable.",
+          "Send this request. It is an Invoice C (monotributo) for $1,500 to a final consumer:",
+        ],
+        text: "If ARCA authorizes it, the response has the number and the CAE. What you leave out, the API fills in: without {receiver} it goes to a final consumer, without {concept} it is for products and without {point_of_sale} it uses the dashboard's. You can send any of them explicitly when you need to.",
         response: "Response (200)",
       },
       statuses: {
@@ -841,17 +846,18 @@ export const en = {
         notes: "To cancel or correct an invoice you issue a credit note ({credit_note_a}, {credit_note_b}, {credit_note_c}) or a debit note ({debit_note_…}) that references it in associated_vouchers. If unsure about your case, ask your accountant.",
       },
       examples: {
-        title: "More examples",
-        invoiceB: "Invoice B with 21% VAT to a final consumer with a DNI",
+        title: "Common cases",
+        invoiceB: "Invoice B with 21% VAT to a final consumer with a DNI: send the total and the rate, and we compute the VAT",
         invoiceA: "Invoice A for services to a company (requires the service period)",
         creditNote: "Credit note C that cancels invoice C number 1",
+        detailed: "Full control: several rates, with every amount itemized",
       },
       amounts: {
         title: "Amounts",
         items: [
-          "{total} is required and must be the sum of {untaxed} + {net} (taxed net) + {exempt} + {vat}.",
-          "C vouchers: only {net} and {total}, no VAT.",
-          "A and B vouchers: itemize VAT in {vat_breakdown}, one line per rate. The bases must add up to {net} and the amounts to {vat}.",
+          "{total} is the only required amount. For C vouchers the total is enough.",
+          "A and B vouchers: send {vat_rate} (for example \"21\") and we compute {net}, {vat} and {vat_breakdown}.",
+          "With several rates, or for full control, send the amounts yourself: {total} must be {untaxed} + {net} (taxed net) + {exempt} + {vat}, and {vat_breakdown} has one line per rate whose bases add up to {net} and whose amounts add up to {vat}.",
           "Rates: \"0\", \"2.5\", \"5\", \"10.5\", \"21\" and \"27\".",
           "Foreign currency: add {currency} with {code} (for example \"DOL\") and {exchange_rate}.",
           "Services ({concept}: services or products_and_services): {service_period} is required, with from, to and payment_due_date.",
@@ -859,6 +865,7 @@ export const en = {
       },
       receiver: {
         title: "Receiver",
+        defaults: "Without {receiver}, the invoice goes to an unidentified final consumer. With {dni} or {final_consumer}, if you leave out {vat_condition_id} it is 5 (final consumer). A invoices always need a receiver with its CUIT and VAT status.",
         documentTypes: "document_type",
         documentRows: [
           ["cuit", "CUIT (11 digits)"],

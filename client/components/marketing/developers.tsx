@@ -141,13 +141,13 @@ export async function Developers() {
   const d = t.developers;
   const s = d.sections;
   const toc = [
+    ["issue", s.issue.title],
     ["basics", s.basics.title],
     ["auth", s.auth.title],
-    ["issue", s.issue.title],
+    ["examples", s.examples.title],
+    ["types", s.types.title],
     ["statuses", s.statuses.title],
     ["idempotency", s.idempotency.title],
-    ["types", s.types.title],
-    ["examples", s.examples.title],
     ["amounts", s.amounts.title],
     ["receiver", s.receiver.title],
     ["errors", s.errors.title],
@@ -189,6 +189,26 @@ export async function Developers() {
         </nav>
 
         <div className="min-w-0 max-w-3xl">
+          <Section id="issue" title={s.issue.title}>
+            <ol className="flex flex-col gap-2">
+              {s.issue.steps.map((step, i) => (
+                <li key={step} className="flex gap-3">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border bg-surface font-mono text-[11px] text-subtle">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <Rich text={step} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceC, "order-1001")} title={s.issue.title} />
+            <Code title={s.issue.response} code={AUTHORIZED} />
+            <p>
+              <Rich text={s.issue.text} />
+            </p>
+          </Section>
+
           <Section id="basics" title={s.basics.title}>
             <Bullets items={s.basics.items} />
           </Section>
@@ -201,12 +221,22 @@ export async function Developers() {
             <p className="text-sm">{s.auth.live}</p>
           </Section>
 
-          <Section id="issue" title={s.issue.title}>
-            <p>
-              <Rich text={s.issue.text} />
+          <Section id="examples" title={s.examples.title}>
+            <h3 className="text-base font-medium text-foreground">{s.examples.invoiceB}</h3>
+            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceB, "order-1002")} title={s.examples.invoiceB} />
+            <h3 className="mt-4 text-base font-medium text-foreground">{s.examples.invoiceA}</h3>
+            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceAServices, "order-1003")} title={s.examples.invoiceA} />
+            <h3 className="mt-4 text-base font-medium text-foreground">{s.examples.creditNote}</h3>
+            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.creditNoteC, "refund-1001")} title={s.examples.creditNote} />
+            <h3 className="mt-4 text-base font-medium text-foreground">{s.examples.detailed}</h3>
+            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceBDetailed, "order-1004")} title={s.examples.detailed} />
+          </Section>
+
+          <Section id="types" title={s.types.title}>
+            <Table head={[s.types.columns.type, s.types.columns.issuer, s.types.columns.receiver]} rows={s.types.rows.map(([a, b, c]) => [c, a, b])} />
+            <p className="text-sm">
+              <Rich text={s.types.notes} />
             </p>
-            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceC, "order-1001")} title={s.issue.title} />
-            <Code title={s.issue.response} code={AUTHORIZED} />
           </Section>
 
           <Section id="statuses" title={s.statuses.title}>
@@ -223,27 +253,15 @@ export async function Developers() {
             <Bullets items={s.idempotency.items} />
           </Section>
 
-          <Section id="types" title={s.types.title}>
-            <Table head={[s.types.columns.type, s.types.columns.issuer, s.types.columns.receiver]} rows={s.types.rows.map(([a, b, c]) => [c, a, b])} />
-            <p className="text-sm">
-              <Rich text={s.types.notes} />
-            </p>
-          </Section>
-
-          <Section id="examples" title={s.examples.title}>
-            <h3 className="text-base font-medium text-foreground">{s.examples.invoiceB}</h3>
-            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceB, "order-1002")} title={s.examples.invoiceB} />
-            <h3 className="mt-4 text-base font-medium text-foreground">{s.examples.invoiceA}</h3>
-            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceAServices, "order-1003")} title={s.examples.invoiceA} />
-            <h3 className="mt-4 text-base font-medium text-foreground">{s.examples.creditNote}</h3>
-            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.creditNoteC, "refund-1001")} title={s.examples.creditNote} />
-          </Section>
 
           <Section id="amounts" title={s.amounts.title}>
             <Bullets items={s.amounts.items} />
           </Section>
 
           <Section id="receiver" title={s.receiver.title}>
+            <p>
+              <Rich text={s.receiver.defaults} />
+            </p>
             <h3 className="font-mono text-sm text-foreground">{s.receiver.documentTypes}</h3>
             <Table head={[s.receiver.columns.value, s.receiver.columns.meaning]} rows={s.receiver.documentRows} />
             <h3 className="mt-2 font-mono text-sm text-foreground">{s.receiver.vatConditions}</h3>
