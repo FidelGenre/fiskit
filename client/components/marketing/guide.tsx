@@ -28,6 +28,10 @@ import authorizationImage from "@/public/guide/wsass-4-autorizacion.png";
 import certSearchImage from "@/public/guide/cert-1-buscar.png";
 import certListImage from "@/public/guide/cert-2-lista.png";
 import certAddImage from "@/public/guide/cert-3-agregar.png";
+import certCreatedImage from "@/public/guide/cert-4-creado.png";
+import certDownloadImage from "@/public/guide/cert-5-descargar.png";
+import relationComputerImage from "@/public/guide/rel-5-computador.png";
+import relationConfirmedImage from "@/public/guide/rel-6-confirmado.png";
 import relationNewImage from "@/public/guide/rel-1-nueva.png";
 import relationArcaImage from "@/public/guide/rel-2-arca.png";
 import relationServiceImage from "@/public/guide/rel-3-wsfe.png";
@@ -260,12 +264,16 @@ export async function Guide() {
                 { src: certSearchImage, alt: g.live.images.certSearch },
                 { src: certListImage, alt: g.live.images.certList },
                 { src: certAddImage, alt: g.live.images.certAdd },
+                { src: certCreatedImage, alt: g.live.images.certCreated },
+                { src: certDownloadImage, alt: g.live.images.certDownload },
               ],
               1: [
                 { src: relationNewImage, alt: g.live.images.relationNew },
                 { src: relationArcaImage, alt: g.live.images.relationArca },
                 { src: relationServiceImage, alt: g.live.images.relationService },
                 { src: relationRepresentativeImage, alt: g.live.images.relationRepresentative },
+                { src: relationComputerImage, alt: g.live.images.relationComputer },
+                { src: relationConfirmedImage, alt: g.live.images.relationConfirmed },
               ],
               2: [
                 { src: posCompanyImage, alt: g.live.images.posCompany },
