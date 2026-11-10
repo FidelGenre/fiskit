@@ -20,7 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Mercado Pago notifications. They only say "something changed in X": the use case reads X back from
  * the Mercado Pago API, so a forged notification cannot change a plan. The signature is checked as well
- * when the secret is configured.
+ * when a secret is configured. Several secrets can be given separated by commas: the production
+ * application and the test application of Mercado Pago sign with different ones.
  *
  * <p>Answers 200 once handled; any other answer makes Mercado Pago retry later.
  */
@@ -32,12 +33,13 @@ public class MercadoPagoWebhookController {
     private static final long MAX_AGE_SECONDS = 15 * 60;
 
     private final ManageBillingUseCase billing;
-    private final String secret;
+    private final java.util.List<String> secrets;
 
     public MercadoPagoWebhookController(ManageBillingUseCase billing,
             @Value("${app.billing.webhook-secret:}") String secret) {
         this.billing = billing;
-        this.secret = secret == null ? "" : secret.strip();
+        this.secrets = secret == null ? java.util.List.of()
+                : java.util.Arrays.stream(secret.split(",")).map(String::strip).filter(x -> !x.isEmpty()).toList();
     }
 
     @PostMapping("/webhooks/mercadopago")
@@ -53,7 +55,7 @@ public class MercadoPagoWebhookController {
         if (kind == null || id == null) {
             return ResponseEntity.ok().build();
         }
-        if (!secret.isEmpty() && !validSignature(signature, requestId, id, System.currentTimeMillis() / 1000)) {
+        if (!secrets.isEmpty() && !validSignature(signature, requestId, id, System.currentTimeMillis() / 1000)) {
             log.warn("Mercado Pago notification with an invalid signature: {} {}", kind, id);
             return ResponseEntity.status(401).build();
         }
@@ -98,17 +100,22 @@ public class MercadoPagoWebhookController {
             manifest.append("request-id:").append(requestId).append(';');
         }
         manifest.append("ts:").append(ts).append(';');
+        byte[] received;
         try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] expected = mac.doFinal(manifest.toString().getBytes(StandardCharsets.UTF_8));
-            byte[] received;
-            try {
-                received = HexFormat.of().parseHex(v1);
-            } catch (IllegalArgumentException e) {
-                return false;
+            received = HexFormat.of().parseHex(v1);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        try {
+            for (String secret : secrets) {
+                Mac mac = Mac.getInstance("HmacSHA256");
+                mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+                byte[] expected = mac.doFinal(manifest.toString().getBytes(StandardCharsets.UTF_8));
+                if (MessageDigest.isEqual(expected, received)) {
+                    return true;
+                }
             }
-            return MessageDigest.isEqual(expected, received);
+            return false;
         } catch (java.security.GeneralSecurityException e) {
             throw new IllegalStateException(e);
         }

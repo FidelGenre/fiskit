@@ -137,11 +137,17 @@ public class MercadoPagoGateway implements PaymentGatewayPort {
         http.put().uri(path).contentType(MediaType.APPLICATION_JSON).body(body).retrieve().toBodilessEntity();
     }
 
-    /** @return null if Mercado Pago does not know that id */
+    /**
+     * @return null if Mercado Pago does not know that id or it belongs to another account (for example a
+     *     notification of the test application reaching production). Rate limits are thrown to retry.
+     */
     private Map<String, Object> get(String path) {
         try {
             return http.get().uri(path).retrieve().body(JSON);
-        } catch (HttpClientErrorException.NotFound e) {
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().value() == 429) {
+                throw e;
+            }
             return null;
         }
     }

@@ -42,6 +42,14 @@ class MercadoPagoWebhookControllerTest {
         assertThat(controller.validSignature("ts=" + NOW + ",v1=" + v1, "req-1", "ABC123", NOW)).isTrue();
     }
 
+    @Test
+    void acceptsEitherOfSeveralSecrets() throws Exception {
+        var both = new MercadoPagoWebhookController(mock(ManageBillingUseCase.class), "other-secret, " + SECRET);
+        String v1 = hmac("id:123456;request-id:req-1;ts:" + NOW + ";");
+
+        assertThat(both.validSignature("ts=" + NOW + ",v1=" + v1, "req-1", "123456", NOW)).isTrue();
+    }
+
     private static String hmac(String manifest) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
         mac.init(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
