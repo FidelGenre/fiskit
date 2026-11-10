@@ -178,6 +178,36 @@ class AccessTicketManagerIT extends PostgresIntegrationTest {
     }
 
     @Test
+    void afterAFixAPermanentErrorIsCheckedAgainButNotBeforeTheMinimumWait() {
+        when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
+                Reason.INVALID_CREDENTIAL, "coe.notAuthorized", Message.of("pem.certificate.invalid"), null));
+        assertFails(Reason.INVALID_CREDENTIAL, "coe.notAuthorized");
+
+        clockAt(START.plusSeconds(30));
+        assertThatThrownBy(() -> manager.getTicketAfterFix(credential, AuthorityService.WSFE))
+                .isInstanceOf(AuthorityAuthenticationException.class);
+        verify(client, times(1)).loginCms(any(), anyString());
+
+        clockAt(START.plusSeconds(61));
+        reset(client);
+        authorityIssues("AUTHORIZED", "S", START.plusSeconds(61));
+
+        assertThat(manager.getTicketAfterFix(credential, AuthorityService.WSFE).token()).isEqualTo("AUTHORIZED");
+    }
+
+    @Test
+    void afterAFixATransientErrorStillWaits() {
+        when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
+                Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", Message.of("wsaa.unreachable"), null));
+        assertFails(Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable");
+
+        clockAt(START.plusSeconds(30));
+        assertThatThrownBy(() -> manager.getTicketAfterFix(credential, AuthorityService.WSFE))
+                .isInstanceOf(AuthorityAuthenticationException.class);
+        verify(client, times(1)).loginCms(any(), anyString());
+    }
+
+    @Test
     void ifTheAuthorityAlreadyIssuedATicketWeDoNotHaveReportsTheReason() {
         when(client.loginCms(any(), anyString())).thenThrow(new AuthorityAuthenticationException(
                 Reason.TICKET_ALREADY_ISSUED, "coe.alreadyAuthenticated", Message.of("wsaa.rejected", "Already has a TA"), null));

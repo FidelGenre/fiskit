@@ -68,10 +68,19 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
 
     @Override
     public AccessTicket getTicket(DecryptedCredential credential, AuthorityService service) {
+        return obtain(credential, service, false);
+    }
+
+    @Override
+    public AccessTicket getTicketAfterFix(DecryptedCredential credential, AuthorityService service) {
+        return obtain(credential, service, true);
+    }
+
+    private AccessTicket obtain(DecryptedCredential credential, AuthorityService service, boolean afterFix) {
         long limitNanos = System.nanoTime() + properties.renewalWait().toNanos();
         while (true) {
             Result result = transactions.executeInNewTransaction(
-                    credential.tenantId(), () -> resolve(credential, service));
+                    credential.tenantId(), () -> resolve(credential, service, afterFix));
             switch (result) {
                 case Obtained obtained -> {
                     return obtained.ticket();
@@ -83,7 +92,7 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
         }
     }
 
-    private Result resolve(DecryptedCredential credential, AuthorityService service) {
+    private Result resolve(DecryptedCredential credential, AuthorityService service, boolean afterFix) {
         Optional<AccessTicket> saved = readTicket(credential, service);
         if (isValid(saved)) {
             return new Obtained(saved.get());
@@ -99,7 +108,8 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
 
         Instant now = clock.instant();
         Optional<WsaaBackoff> backoff = repository.findBackoff(credential.id(), service)
-                .filter(e -> now.isBefore(e.until()));
+                .filter(e -> now.isBefore(e.until()))
+                .filter(e -> !(afterFix && canRetryAfterFix(e, now)));
         if (backoff.isPresent()) {
             return useSavedOrFail(saved, backoffError(backoff.get()));
         }
@@ -141,6 +151,18 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
         return saved.filter(ticket -> !ticket.expired(clock.instant()))
                 .<Result>map(Obtained::new)
                 .orElseGet(() -> new Failed(error));
+    }
+
+    /**
+     * A permanent error waits until its cause is fixed; when the person says it is, WSAA is asked again,
+     * but never sooner than the minimum wait between failed requests.
+     */
+    private boolean canRetryAfterFix(WsaaBackoff backoff, Instant now) {
+        if (backoff.reason().retryable()) {
+            return false;
+        }
+        Instant recordedAt = backoff.until().minus(properties.permanentErrorBackoff());
+        return !now.isBefore(recordedAt.plus(properties.transientErrorBackoff()));
     }
 
     private AuthorityAuthenticationException backoffError(WsaaBackoff backoff) {

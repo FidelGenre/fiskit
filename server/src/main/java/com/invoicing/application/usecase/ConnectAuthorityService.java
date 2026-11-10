@@ -102,7 +102,8 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
 
         AccessTicket ticket;
         try {
-            ticket = authentication.getTicket(credential, AuthorityService.WSFE);
+            // The person runs the test after changing something in ARCA: a permanent error is checked again
+            ticket = authentication.getTicketAfterFix(credential, AuthorityService.WSFE);
         } catch (AuthorityAuthenticationException e) {
             steps.add(error("authentication", message(e, environment), e.authorityCode()));
             return failed(steps, "invoicing");

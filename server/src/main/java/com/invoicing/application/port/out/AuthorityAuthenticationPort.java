@@ -13,4 +13,13 @@ public interface AuthorityAuthenticationPort {
      * @throws AuthorityAuthenticationException if no ticket can be obtained
      */
     AccessTicket getTicket(DecryptedCredential credential, AuthorityService service);
+
+    /**
+     * Like {@link #getTicket}, for a person who says they fixed the cause (for example, authorized the
+     * certificate in ARCA): the wait after a permanent error is skipped once at least the minimum wait
+     * between requests has passed. The wait after transient errors is always kept.
+     */
+    default AccessTicket getTicketAfterFix(DecryptedCredential credential, AuthorityService service) {
+        return getTicket(credential, service);
+    }
 }

@@ -100,7 +100,7 @@ class ConnectAuthorityServiceTest {
     @Test
     void unauthorizedServiceExplainsWhereToAuthorizeIt() {
         when(credentials.getActive(SESSION.tenantId(), Environment.LIVE)).thenReturn(CREDENTIAL);
-        when(authentication.getTicket(CREDENTIAL, AuthorityService.WSFE)).thenThrow(new AuthorityAuthenticationException(
+        when(authentication.getTicketAfterFix(CREDENTIAL, AuthorityService.WSFE)).thenThrow(new AuthorityAuthenticationException(
                 AuthorityAuthenticationException.Reason.SERVICE_NOT_AUTHORIZED, "coe.notAuthorized", Message.of("authority.serviceNotAuthorized"), null));
 
         ConnectionResult result = service.testConnection(SESSION, Environment.LIVE);
@@ -168,7 +168,7 @@ class ConnectAuthorityServiceTest {
 
     private void withTicket(Environment environment) {
         when(credentials.getActive(SESSION.tenantId(), environment)).thenReturn(CREDENTIAL);
-        when(authentication.getTicket(CREDENTIAL, AuthorityService.WSFE)).thenReturn(TICKET);
+        when(authentication.getTicketAfterFix(CREDENTIAL, AuthorityService.WSFE)).thenReturn(TICKET);
         when(summaries.list(SESSION.tenantId())).thenReturn(List.of());
     }
 
