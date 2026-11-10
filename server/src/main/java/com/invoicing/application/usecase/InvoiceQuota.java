@@ -43,18 +43,23 @@ public class InvoiceQuota {
         this.clock = clock;
     }
 
-    /** @throws QuotaExceededException if the plan stops at the quota and the CUIT already reached it */
+    /**
+     * @throws QuotaExceededException if the CUIT already reached the quota and the plan stops there, or the
+     *     company has extra invoices of a previous month past due
+     */
     public void checkCanIssue(TenantContext context, UUID credentialId) {
         if (context.environment() != Environment.LIVE) {
             return;
         }
         Subscription subscription = quotas.subscription(context.tenantId());
-        if (!subscription.plan().stopsAtQuota()) {
+        boolean overdue = !subscription.plan().stopsAtQuota()
+                && quotas.hasOverdueOverage(context.tenantId(), clock.instant());
+        if (!subscription.plan().stopsAtQuota() && !overdue) {
             return;
         }
         int quota = subscription.monthlyQuota();
         if (usage(context.tenantId(), credentialId) >= quota) {
-            throw new QuotaExceededException(subscription.plan(), quota);
+            throw new QuotaExceededException(subscription.plan(), quota, overdue);
         }
     }
 

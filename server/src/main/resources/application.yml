@@ -91,6 +91,9 @@ app:
     # Monthly prices in pesos; keep them in sync with client/lib/plans.ts
     price-starter: ${APP_PRICE_STARTER:13000}
     price-pro: ${APP_PRICE_PRO:30000}
+    # Price in pesos of each live invoice past the plan's monthly quota
+    extra-starter: ${APP_EXTRA_STARTER:30}
+    extra-pro: ${APP_EXTRA_PRO:15}
   admin:
     # Admin sessions are shorter than company sessions
     session-duration: ${APP_ADMIN_SESSION_DURATION:8h}

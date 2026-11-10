@@ -7,6 +7,7 @@ import com.invoicing.infrastructure.persistence.tenancy.TenantTransactions;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -51,6 +52,39 @@ public class QuotaJdbcRepository implements QuotaRepository {
                     .query(Long.class)
                     .single();
         });
+    }
+
+    @Override
+    public List<Long> authorizedUsagePerCuit(UUID tenantId, Instant from, Instant to) {
+        return transactions.executeInNewTransaction(tenantId, () -> {
+            jdbc.sql("SELECT set_config('app.quota_check', 'on', true)").query(String.class).single();
+            return jdbc.sql("""
+                            SELECT (SELECT count(*)
+                                    FROM invoices i
+                                    WHERE i.environment = 'LIVE'
+                                      AND i.issuer_cuit_hash = c.cuit_hash
+                                      AND i.created_at >= :from
+                                      AND i.created_at < :to
+                                      AND i.status = 'AUTHORIZED')
+                            FROM (SELECT DISTINCT cuit_hash FROM credentials WHERE environment = 'LIVE') c
+                            """)
+                    .param("from", from.atOffset(ZoneOffset.UTC))
+                    .param("to", to.atOffset(ZoneOffset.UTC))
+                    .query(Long.class)
+                    .list();
+        });
+    }
+
+    @Override
+    public boolean hasOverdueOverage(UUID tenantId, Instant now) {
+        return Boolean.TRUE.equals(jdbc.sql("""
+                        SELECT EXISTS (SELECT 1 FROM overage_charges
+                                       WHERE tenant_id = :id AND status = 'PENDING' AND due_at < :now)
+                        """)
+                .param("id", tenantId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .query(Boolean.class)
+                .single());
     }
 
     @Override

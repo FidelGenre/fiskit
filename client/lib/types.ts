@@ -27,6 +27,19 @@ export type BillingOverview = {
   current_period_end: string | null;
   plan_at_period_end: PlanCode | null;
   payer_email: string | null;
+  /** Price of each live invoice past the quota, per paid plan. */
+  extra_prices: Partial<Record<PlanCode, number>>;
+  /** Extra invoices of closed months not paid yet, oldest first. */
+  pending_overages: PendingOverage[];
+};
+
+export type PendingOverage = {
+  /** Month, as "2026-11". */
+  period: string;
+  extra_invoices: number;
+  amount: number;
+  due_at: string | null;
+  overdue: boolean;
 };
 
 export type ApiKey = {

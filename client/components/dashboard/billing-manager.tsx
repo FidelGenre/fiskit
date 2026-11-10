@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Info } from "lucide-react";
+import { AlertTriangle, Check, Info } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,8 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
   const [payerEmail, setPayerEmail] = useState("");
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
+  const [overageError, setOverageError] = useState<string | null>(null);
   // Back from Mercado Pago: the notification may take a few seconds
   const returned = searchParams.has("preapproval_id") || searchParams.has("payment_id") || searchParams.has("status");
 
@@ -87,6 +89,35 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
     }
   }
 
+  async function payOverage(period: string) {
+    setPaying(period);
+    setOverageError(null);
+    try {
+      const response = await fetch("/api/internal/billing/overage", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ period }),
+      });
+      const body = (await response.json()) as { checkout_url: string } | ApiError;
+      if (!response.ok) {
+        setOverageError((body as ApiError).error?.message ?? b.loadError);
+        return;
+      }
+      window.location.assign((body as { checkout_url: string }).checkout_url);
+    } finally {
+      setPaying(null);
+    }
+  }
+
+  const monthName = (period: string) => {
+    const [year, month] = period.split("-").map(Number);
+    return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(locale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  };
+
   const needsPayment = (target: PlanCode) =>
     target !== "free" &&
     !(target === overview.plan && overview.plan_at_period_end) &&
@@ -110,6 +141,42 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
             </a>
           </span>
         </p>
+      )}
+
+      {overview.pending_overages.length > 0 && (
+        <Card className={cn("flex flex-col gap-3 p-5", overview.pending_overages.some((o) => o.overdue) && "border-critical/50")}>
+          <h2 className="flex items-center gap-2 text-sm font-medium">
+            <AlertTriangle className="h-4 w-4 text-warning" aria-hidden />
+            {b.overageTitle}
+          </h2>
+          {overview.pending_overages.map((overage) => (
+            <div key={overage.period} className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <p className="text-sm">
+                  {b.overageLine(
+                    formatCount(overage.extra_invoices, locale),
+                    monthName(overage.period),
+                    formatPesos(overage.amount, locale),
+                  )}
+                </p>
+                <p className={cn("text-xs", overage.overdue ? "text-critical" : "text-subtle")}>
+                  {overage.overdue ? b.overageOverdue : b.overageDue(formatDate(overage.due_at, locale))}
+                </p>
+              </div>
+              <Button
+                disabled={paying !== null || !overview.payments_available}
+                onClick={() => payOverage(overage.period)}
+              >
+                {paying === overage.period ? b.working : b.payOverage}
+              </Button>
+            </div>
+          ))}
+          {overageError && (
+            <p role="alert" className="text-sm text-critical">
+              {overageError}
+            </p>
+          )}
+        </Card>
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -142,6 +209,11 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
                 <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
                   <Check className="h-4 w-4 text-good" aria-hidden />
                   {b.invoicesPerMonth(formatCount(quota, locale))}
+                </p>
+              )}
+              {overview.extra_prices[code] !== undefined && (
+                <p className="mt-1 text-xs text-subtle">
+                  {b.extraPrice(formatPesos(overview.extra_prices[code] ?? 0, locale))}
                 </p>
               )}
               {isCurrent && subscribed && !overview.plan_at_period_end && (

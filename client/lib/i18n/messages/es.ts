@@ -344,6 +344,12 @@ export const es: Messages = {
     enterprise: "¿Necesitás más volumen o varios CUIT? Armamos un plan a medida.",
     contact: "Escribinos",
     loadError: "No se pudo cargar tu plan",
+    extraPrice: (price) => `Facturas extra: ${price} c/u`,
+    overageTitle: "Facturas extra para pagar",
+    overageLine: (count, month, amount) => `${count} facturas extra en ${month}: ${amount}`,
+    overageDue: (date) => `Vence el ${date}. Si no se paga, la emisión de facturas reales se frena al llegar al límite del plan.`,
+    overageOverdue: "Vencido: la emisión de facturas reales se frena al llegar al límite del plan hasta que lo pagues.",
+    payOverage: "Pagar",
   },
   logs: {
     title: "Logs",
@@ -590,7 +596,7 @@ export const es: Messages = {
         {
           question: "¿Qué pasa si llego al límite de mi plan?",
           answer:
-            "Te avisamos por email al 80% y al 100%. En el plan gratis, las nuevas facturas reales se rechazan con error 402 hasta el mes siguiente o hasta que mejores el plan. Los planes pagos siguen emitiendo y las facturas extra se cobran aparte. Las de prueba nunca cuentan.",
+            "Te avisamos por email al 80% y al 100%. En el plan gratis, las nuevas facturas reales se rechazan con error 402 hasta el mes siguiente o hasta que mejores el plan. Los planes pagos siguen emitiendo: al cerrar el mes te mandamos el total de las facturas extra para pagar con Mercado Pago, con 10 días de plazo. Las de prueba nunca cuentan.",
         },
         {
           question: "¿Cómo protegen mi certificado?",
@@ -825,6 +831,7 @@ export const es: Messages = {
           ["401", "api_key_missing / api_key_invalid", "Falta la clave o no es válida (o fue revocada)."],
           ["403", "email_not_verified", "Confirmá el email de la cuenta para usar claves live."],
           ["402", "monthly_quota_exceeded", "El CUIT llegó a las facturas reales del plan gratis este mes. Mejorá el plan o esperá al mes siguiente."],
+          ["402", "overage_payment_overdue", "El CUIT llegó al límite del plan y hay facturas extra de un mes anterior vencidas. Pagalas en Plan y pagos para seguir emitiendo."],
           ["404", "resource_missing", "No existe una factura con ese id en este ambiente."],
           ["409", "idempotency_key_reused", "Usaste la misma Idempotency-Key con otro cuerpo."],
           ["429", "rate_limited", "Superaste el límite de pedidos. Esperá lo que indica el header X-RateLimit-Reset."],

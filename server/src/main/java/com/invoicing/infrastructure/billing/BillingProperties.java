@@ -16,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
  * @param notificationUrl public URL of the webhook endpoint
  * @param priceStarter monthly price in pesos of the Starter plan
  * @param pricePro monthly price in pesos of the Pro plan
+ * @param extraStarter price in pesos of each live invoice past the Starter quota
+ * @param extraPro price in pesos of each live invoice past the Pro quota
  */
 @Validated
 @ConfigurationProperties("app.billing")
@@ -25,7 +27,9 @@ public record BillingProperties(
         String notificationUrl,
         @NotNull @DefaultValue(MercadoPagoGateway.DEFAULT_URL) String apiUrl,
         @NotNull @Positive @DefaultValue("13000") BigDecimal priceStarter,
-        @NotNull @Positive @DefaultValue("30000") BigDecimal pricePro) {
+        @NotNull @Positive @DefaultValue("30000") BigDecimal pricePro,
+        @NotNull @Positive @DefaultValue("30") BigDecimal extraStarter,
+        @NotNull @Positive @DefaultValue("15") BigDecimal extraPro) {
 
     public boolean enabled() {
         return accessToken != null && !accessToken.isBlank();

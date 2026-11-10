@@ -3,6 +3,7 @@ package com.invoicing.application.port.out;
 import com.invoicing.domain.billing.Subscription;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /** Plans and the live invoice usage they are measured against. */
@@ -15,6 +16,15 @@ public interface QuotaRepository {
      * counted across every company: a second account for the same CUIT shares the quota.
      */
     long liveUsage(UUID tenantId, UUID credentialId, Instant from);
+
+    /**
+     * Authorized live invoices in {@code [from, to)} of each CUIT the company has a live credential for,
+     * counted across every company like {@link #liveUsage}.
+     */
+    List<Long> authorizedUsagePerCuit(UUID tenantId, Instant from, Instant to);
+
+    /** True if the company has extra invoices to pay whose due date already passed. */
+    boolean hasOverdueOverage(UUID tenantId, Instant now);
 
     /**
      * Records that the warning for that threshold was sent.

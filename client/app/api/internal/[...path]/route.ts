@@ -16,6 +16,7 @@ const ALLOWED = [
   /^authority\/(certificate-requests|connection-test)$/,
   /^billing$/,
   /^billing\/plan$/,
+  /^billing\/overage$/,
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {

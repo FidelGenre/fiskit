@@ -142,8 +142,8 @@ public class ApiExceptionHandler {
     /** 402: the request is valid but the plan does not include more live invoices this month. */
     @ExceptionHandler(QuotaExceededException.class)
     ResponseEntity<ApiError.Envelope> quotaExceeded(QuotaExceededException e, HttpServletRequest request) {
-        return errors.response(request, HttpStatus.PAYMENT_REQUIRED, INVALID_REQUEST, "monthly_quota_exceeded",
-                e.text(), null);
+        return errors.response(request, HttpStatus.PAYMENT_REQUIRED, INVALID_REQUEST,
+                e.overdue() ? "overage_payment_overdue" : "monthly_quota_exceeded", e.text(), null);
     }
 
     @ExceptionHandler(BillingUnavailableException.class)

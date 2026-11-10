@@ -5,6 +5,13 @@ import com.invoicing.domain.billing.Plan;
 import com.invoicing.domain.billing.Subscription;
 import com.invoicing.domain.message.Message;
 import com.invoicing.domain.message.Messages;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -13,6 +20,8 @@ import java.util.Objects;
  * simple (tables, inline styles) because many mail clients do not support modern CSS.
  */
 public class EmailTemplates {
+
+    private static final ZoneId ARGENTINA = ZoneId.of("America/Argentina/Buenos_Aires");
 
     private final String product;
     private final String dashboardUrl;
@@ -49,6 +58,25 @@ public class EmailTemplates {
                 : subscription.plan() == Plan.FREE ? "email.quotaReachedFree" : "email.quotaReachedPaid";
         return build(recipient, name, kind, dashboardUrl + "/dashboard",
                 Message.of(kind + ".intro", used, subscription.monthlyQuota()), locale);
+    }
+
+    /**
+     * The month closed with live invoices past the quota: what they cost and until when to pay them.
+     *
+     * @param period first day of the month
+     */
+    Email overage(String recipient, String name, LocalDate period, long extraInvoices, BigDecimal amount,
+            Instant dueAt, Locale locale) {
+        Locale language = Messages.supported(locale);
+        boolean spanish = "es".equals(language.getLanguage());
+        String month = period.format(DateTimeFormatter.ofPattern(spanish ? "MMMM 'de' yyyy" : "MMMM yyyy", language));
+        NumberFormat number = NumberFormat.getIntegerInstance(spanish ? Locale.forLanguageTag("es-AR") : Locale.US);
+        String total = (spanish ? "$ " : "ARS ") + number.format(amount.setScale(0, RoundingMode.CEILING));
+        String due = dueAt.atZone(ARGENTINA).format(spanish
+                ? DateTimeFormatter.ofPattern("d/M/yyyy")
+                : DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US));
+        return build(recipient, name, "email.overageDue", dashboardUrl + "/dashboard/billing",
+                Message.of("email.overageDue.intro", month, number.format(extraInvoices), total, due), locale);
     }
 
     private Email build(String recipient, String name, String kind, String link, Locale locale) {

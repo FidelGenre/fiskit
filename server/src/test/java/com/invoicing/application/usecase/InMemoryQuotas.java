@@ -15,6 +15,7 @@ class InMemoryQuotas implements QuotaRepository {
 
     Subscription subscription = Subscription.free();
     long usage;
+    boolean overdue;
     final List<Instant> usageQueries = new ArrayList<>();
     final Set<String> notices = new HashSet<>();
 
@@ -27,6 +28,16 @@ class InMemoryQuotas implements QuotaRepository {
     public long liveUsage(UUID tenantId, UUID credentialId, Instant from) {
         usageQueries.add(from);
         return usage;
+    }
+
+    @Override
+    public List<Long> authorizedUsagePerCuit(UUID tenantId, Instant from, Instant to) {
+        return List.of(usage);
+    }
+
+    @Override
+    public boolean hasOverdueOverage(UUID tenantId, Instant now) {
+        return overdue;
     }
 
     @Override

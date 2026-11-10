@@ -5,7 +5,10 @@ import com.invoicing.application.port.in.BillingUnavailableException;
 import com.invoicing.application.port.in.InvalidDataException;
 import com.invoicing.application.port.in.ManageBillingUseCase;
 import com.invoicing.application.port.out.BillingRepository;
+import com.invoicing.application.port.out.BillingRepository.OverageCharge;
+import com.invoicing.application.port.out.BillingRepository.OverageStatus;
 import com.invoicing.application.port.out.BillingRepository.Status;
+import com.invoicing.application.port.out.EmailOutboxPort;
 import com.invoicing.application.port.out.BillingRepository.SubscriptionRecord;
 import com.invoicing.application.port.out.PaymentGatewayPort;
 import com.invoicing.application.port.out.PaymentGatewayPort.Checkout;
@@ -20,8 +23,10 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -40,6 +45,8 @@ import org.slf4j.LoggerFactory;
  *       from the next renewal.
  *   <li>Down, or cancelling: the paid period is kept and the change applies when it ends. No refunds.
  *   <li>If the provider pauses the subscription because charges keep failing, back to the free plan.
+ *   <li>Extra invoices: when a month closes, the live invoices past the quota are charged with a one-time
+ *       payment. If it is not paid in {@link #OVERAGE_DUE}, issuing stops at the quota until it is.
  * </ul>
  */
 public class ManageBillingService implements ManageBillingUseCase {
@@ -51,36 +58,156 @@ public class ManageBillingService implements ManageBillingUseCase {
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final String SUBSCRIPTION_PREFIX = "sub:";
     private static final String UPGRADE_PREFIX = "upgrade:";
+    private static final String OVERAGE_PREFIX = "overage:";
+    /** Time to pay the extra invoices before issuing stops at the quota. */
+    static final Duration OVERAGE_DUE = Duration.ofDays(10);
 
     private final PaymentGatewayPort gateway;
     private final BillingRepository billing;
     private final QuotaRepository quotas;
     private final UserRepository users;
+    private final EmailOutboxPort outbox;
+    private final EmailTemplates templates;
     private final Clock clock;
     private final Map<Plan, BigDecimal> prices;
+    private final Map<Plan, BigDecimal> extraPrices;
     private final String product;
     private final String returnUrl;
     private final boolean paymentsAvailable;
 
     /**
      * @param prices monthly price in pesos of each paid plan (STARTER and PRO)
+     * @param extraPrices price in pesos of each live invoice past the quota, per paid plan
      * @param returnUrl dashboard page the payer returns to
      * @param paymentsAvailable false when the provider is not configured
      */
     public ManageBillingService(PaymentGatewayPort gateway, BillingRepository billing, QuotaRepository quotas,
-            UserRepository users, Clock clock, Map<Plan, BigDecimal> prices, String product, String returnUrl,
+            UserRepository users, EmailOutboxPort outbox, EmailTemplates templates, Clock clock,
+            Map<Plan, BigDecimal> prices, Map<Plan, BigDecimal> extraPrices, String product, String returnUrl,
             boolean paymentsAvailable) {
         this.gateway = gateway;
         this.billing = billing;
         this.quotas = quotas;
         this.users = users;
+        this.outbox = outbox;
+        this.templates = templates;
         this.clock = clock;
         this.prices = new EnumMap<>(prices);
+        this.extraPrices = new EnumMap<>(extraPrices);
         this.product = product;
         this.returnUrl = returnUrl;
         this.paymentsAvailable = paymentsAvailable;
         for (Plan paid : new Plan[] {Plan.STARTER, Plan.PRO}) {
             Objects.requireNonNull(this.prices.get(paid), "price of " + paid);
+            Objects.requireNonNull(this.extraPrices.get(paid), "extra invoice price of " + paid);
+        }
+    }
+
+    /**
+     * Closes the month before the current one: for each paid company, the authorized live invoices of each
+     * CUIT past the quota, at the plan's price per extra invoice. Waits until the 2nd so invoices still
+     * being authorized at midnight settle. Idempotent: a closed month is never computed again.
+     */
+    @Override
+    public void chargeOverages() {
+        Instant now = clock.instant();
+        LocalDate today = LocalDate.ofInstant(now, ARGENTINA);
+        if (today.getDayOfMonth() < 2) {
+            return;
+        }
+        LocalDate period = today.withDayOfMonth(1).minusMonths(1);
+        Instant from = period.atStartOfDay(ARGENTINA).toInstant();
+        Instant to = period.plusMonths(1).atStartOfDay(ARGENTINA).toInstant();
+        for (UUID tenantId : billing.overageToClose(period, from)) {
+            try {
+                closeMonth(tenantId, period, from, to, now);
+            } catch (RuntimeException e) {
+                log.error("Could not close {} for tenant {}; retried on the next run", period, tenantId, e);
+            }
+        }
+    }
+
+    private void closeMonth(UUID tenantId, LocalDate period, Instant from, Instant to, Instant now) {
+        Plan plan = billedPlan(tenantId, from);
+        BigDecimal unitPrice = plan == null ? null : extraPrices.get(plan);
+        long extra = 0;
+        if (unitPrice != null) {
+            for (long used : quotas.authorizedUsagePerCuit(tenantId, from, to)) {
+                extra += Math.max(0, used - plan.defaultQuota());
+            }
+        }
+        BigDecimal amount = unitPrice == null ? BigDecimal.ZERO : unitPrice.multiply(BigDecimal.valueOf(extra));
+        // Below the minimum it is not worth a payment: those few invoices are not charged
+        boolean charge = amount.compareTo(MINIMUM_CHARGE) >= 0;
+        OverageCharge closed = new OverageCharge(tenantId, period, plan == null ? Plan.FREE : plan, extra,
+                charge ? amount : BigDecimal.ZERO, charge ? OverageStatus.PENDING : OverageStatus.NONE,
+                charge ? now.plus(OVERAGE_DUE) : null);
+        if (billing.saveOverage(closed) && charge) {
+            log.info("Tenant {} owes {} for {} extra invoices in {}", tenantId, amount, extra, period);
+            for (var owner : users.activeProfilesOfCompany(tenantId)) {
+                outbox.enqueue(templates.overage(owner.email(), owner.name(), period, extra, amount,
+                        closed.dueAt(), owner.locale()));
+            }
+        }
+    }
+
+    /**
+     * The plan the month is billed at: the current one, or the subscription's if it was cancelled and its
+     * paid period reached into the month. Null for plans without per-invoice billing.
+     */
+    private Plan billedPlan(UUID tenantId, Instant periodStart) {
+        Plan plan = quotas.subscription(tenantId).plan();
+        if (plan == Plan.FREE) {
+            plan = billing.find(tenantId)
+                    .filter(s -> s.currentPeriodEnd() != null && s.currentPeriodEnd().isAfter(periodStart))
+                    .map(SubscriptionRecord::plan)
+                    .orElse(null);
+        }
+        return plan != null && extraPrices.containsKey(plan) ? plan : null;
+    }
+
+    @Override
+    public String payOverage(DashboardSession session, LocalDate period) {
+        if (!paymentsAvailable) {
+            throw new BillingUnavailableException(null);
+        }
+        UUID tenantId = session.tenantId();
+        OverageCharge charge = billing.overage(tenantId, period)
+                .filter(c -> c.status() == OverageStatus.PENDING)
+                .orElseThrow(() -> new InvalidDataException("period", Message.of("billing.overage.notPending")));
+        String email = billing.find(tenantId).map(SubscriptionRecord::payerEmail)
+                .or(() -> users.profile(session.userId()).map(p -> p.email()))
+                .orElse("");
+        try {
+            return gateway.createPayment(OVERAGE_PREFIX + tenantId + ":" + period,
+                    product + ": " + charge.extraInvoices() + " facturas extra de " + period.getMonthValue() + "/"
+                            + period.getYear(),
+                    charge.amount(), email, returnUrl).url();
+        } catch (RuntimeException e) {
+            throw new BillingUnavailableException(e);
+        }
+    }
+
+    private void overagePayment(ProviderPayment payment) {
+        String[] parts = payment.reference().substring(OVERAGE_PREFIX.length()).split(":", 2);
+        UUID tenantId;
+        LocalDate period;
+        try {
+            tenantId = UUID.fromString(parts[0]);
+            period = LocalDate.parse(parts[1]);
+        } catch (RuntimeException e) {
+            log.warn("Payment {} with an invalid reference", payment.id());
+            return;
+        }
+        Optional<OverageCharge> charge = billing.overage(tenantId, period);
+        if (charge.isEmpty() || payment.amount().compareTo(charge.get().amount()) < 0) {
+            log.error("Overage payment {} of tenant {} for {} does not match its charge", payment.id(), tenantId,
+                    period);
+            return;
+        }
+        if (billing.registerPayment(payment.id(), tenantId, "OVERAGE", charge.get().plan(), payment.amount())) {
+            billing.markOveragePaid(tenantId, period, clock.instant());
+            log.info("Tenant {} paid its extra invoices of {}", tenantId, period);
         }
     }
 
@@ -100,10 +227,15 @@ public class ManageBillingService implements ManageBillingUseCase {
         }
         Optional<SubscriptionRecord> current = billing.find(session.tenantId())
                 .filter(s -> s.status() != Status.PENDING);
+        Instant now = clock.instant();
+        List<PendingOverage> pending = billing.pendingOverages(session.tenantId()).stream()
+                .map(c -> new PendingOverage(c.period(), c.extraInvoices(), c.amount(), c.dueAt(),
+                        c.dueAt() != null && c.dueAt().isBefore(now)))
+                .toList();
         return new BillingOverview(plan, paymentsAvailable, Map.copyOf(prices), charges,
                 current.map(SubscriptionRecord::currentPeriodEnd).orElse(null),
                 current.map(SubscriptionRecord::planAtPeriodEnd).orElse(null),
-                current.map(SubscriptionRecord::payerEmail).orElse(null));
+                current.map(SubscriptionRecord::payerEmail).orElse(null), Map.copyOf(extraPrices), pending);
     }
 
     @Override
@@ -293,7 +425,14 @@ public class ManageBillingService implements ManageBillingUseCase {
 
     private void payment(ProviderPayment payment) {
         String reference = payment.reference();
-        if (reference == null || !reference.startsWith(UPGRADE_PREFIX) || !payment.approved()) {
+        if (reference == null || !payment.approved()) {
+            return;
+        }
+        if (reference.startsWith(OVERAGE_PREFIX)) {
+            overagePayment(payment);
+            return;
+        }
+        if (!reference.startsWith(UPGRADE_PREFIX)) {
             return;
         }
         String[] parts = reference.substring(UPGRADE_PREFIX.length()).split(":", 3);

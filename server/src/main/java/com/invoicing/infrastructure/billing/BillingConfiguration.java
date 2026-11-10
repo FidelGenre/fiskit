@@ -2,6 +2,8 @@ package com.invoicing.infrastructure.billing;
 
 import com.invoicing.application.port.in.ManageBillingUseCase;
 import com.invoicing.application.port.out.BillingRepository;
+import com.invoicing.application.port.out.EmailOutboxPort;
+import com.invoicing.application.usecase.EmailTemplates;
 import com.invoicing.application.port.out.PaymentGatewayPort;
 import com.invoicing.application.port.out.QuotaRepository;
 import com.invoicing.application.port.out.UserRepository;
@@ -36,11 +38,13 @@ public class BillingConfiguration {
 
     @Bean
     public ManageBillingUseCase manageBillingUseCase(PaymentGatewayPort gateway, BillingRepository billing,
-            QuotaRepository quotas, UserRepository users, Clock clock, BillingProperties properties,
+            QuotaRepository quotas, UserRepository users, EmailOutboxPort outbox, EmailTemplates templates,
+            Clock clock, BillingProperties properties,
             @Value("${app.product-name}") String product, @Value("${app.dashboard-url}") String dashboardUrl) {
         String base = dashboardUrl.endsWith("/") ? dashboardUrl.substring(0, dashboardUrl.length() - 1) : dashboardUrl;
-        return new ManageBillingService(gateway, billing, quotas, users, clock,
+        return new ManageBillingService(gateway, billing, quotas, users, outbox, templates, clock,
                 Map.of(Plan.STARTER, properties.priceStarter(), Plan.PRO, properties.pricePro()),
+                Map.of(Plan.STARTER, properties.extraStarter(), Plan.PRO, properties.extraPro()),
                 product, base + "/dashboard/billing", properties.enabled());
     }
 
@@ -48,5 +52,11 @@ public class BillingConfiguration {
     @Scheduled(fixedDelayString = "PT15M", initialDelayString = "PT2M")
     void applyScheduledChanges() {
         scheduledBilling.applyScheduledChanges();
+    }
+
+    /** Closes the previous month and charges the extra invoices. Idempotent per company and month. */
+    @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT5M")
+    void chargeOverages() {
+        scheduledBilling.chargeOverages();
     }
 }

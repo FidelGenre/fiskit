@@ -345,6 +345,13 @@ export const en = {
     enterprise: "Need more volume or several CUITs? We build a custom plan.",
     contact: "Write to us",
     loadError: "Could not load your plan",
+    extraPrice: (price: string) => `Extra invoices: ${price} each`,
+    overageTitle: "Extra invoices to pay",
+    overageLine: (count: string, month: string, amount: string) => `${count} extra invoices in ${month}: ${amount}`,
+    overageDue: (date: string) =>
+      `Due on ${date}. If it is not paid, live invoicing stops at your plan's limit.`,
+    overageOverdue: "Past due: live invoicing stops at your plan's limit until it is paid.",
+    payOverage: "Pay",
   },
   logs: {
     title: "Logs",
@@ -591,7 +598,7 @@ export const en = {
         {
           question: "What happens when I reach my plan's limit?",
           answer:
-            "We email you at 80% and at 100%. On the free plan, new real invoices are rejected with error 402 until next month or until you upgrade. Paid plans keep issuing and the extra invoices are billed separately. Test invoices never count.",
+            "We email you at 80% and at 100%. On the free plan, new real invoices are rejected with error 402 until next month or until you upgrade. Paid plans keep issuing: when the month closes we send you the total of the extra invoices to pay with Mercado Pago, with 10 days to pay. Test invoices never count.",
         },
         {
           question: "How do you protect my certificate?",
@@ -826,6 +833,7 @@ export const en = {
           ["401", "api_key_missing / api_key_invalid", "The key is missing, invalid or revoked."],
           ["403", "email_not_verified", "Confirm the account email to use live keys."],
           ["402", "monthly_quota_exceeded", "The CUIT used this month's real invoices of the free plan. Upgrade the plan or wait for next month."],
+          ["402", "overage_payment_overdue", "The CUIT reached the plan's limit and extra invoices of a previous month are past due. Pay them in Plan and billing to keep issuing."],
           ["404", "resource_missing", "No invoice with that id in this environment."],
           ["409", "idempotency_key_reused", "You used the same Idempotency-Key with another body."],
           ["429", "rate_limited", "Too many requests. Wait until the X-RateLimit-Reset header says."],

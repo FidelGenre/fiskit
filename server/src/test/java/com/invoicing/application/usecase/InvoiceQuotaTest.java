@@ -58,6 +58,20 @@ class InvoiceQuotaTest {
     }
 
     @Test
+    void paidPlansKeepIssuingUnlessExtraInvoicesAreOverdue() {
+        quotas.subscription = new Subscription(Plan.STARTER, null);
+        quotas.usage = 800;
+        assertThatCode(() -> quota.checkCanIssue(live, CREDENTIAL)).doesNotThrowAnyException();
+
+        quotas.overdue = true;
+        assertThatThrownBy(() -> quota.checkCanIssue(live, CREDENTIAL))
+                .isInstanceOfSatisfying(QuotaExceededException.class, e -> assertThat(e.overdue()).isTrue());
+
+        quotas.usage = 499;
+        assertThatCode(() -> quota.checkCanIssue(live, CREDENTIAL)).doesNotThrowAnyException();
+    }
+
+    @Test
     void enterpriseUsesItsCustomQuota() {
         assertThat(new Subscription(Plan.ENTERPRISE, 25_000).monthlyQuota()).isEqualTo(25_000);
         assertThat(new Subscription(Plan.ENTERPRISE, null).monthlyQuota()).isEqualTo(10_000);

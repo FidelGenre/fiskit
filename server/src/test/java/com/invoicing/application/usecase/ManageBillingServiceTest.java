@@ -8,12 +8,16 @@ import com.invoicing.application.port.in.BillingUnavailableException;
 import com.invoicing.application.port.in.InvalidDataException;
 import com.invoicing.application.port.in.ManageBillingUseCase.PlanChange;
 import com.invoicing.application.port.out.BillingRepository;
+import com.invoicing.application.port.out.BillingRepository.OverageCharge;
+import com.invoicing.application.port.out.BillingRepository.OverageStatus;
+import com.invoicing.application.port.out.EmailOutboxPort;
 import com.invoicing.application.port.out.PaymentGatewayPort;
 import com.invoicing.domain.billing.Plan;
 import com.invoicing.domain.billing.Subscription;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,11 +35,13 @@ class ManageBillingServiceTest {
     // 00:00 of November 9 in Argentina; the paid month runs until December 9
     private static final Instant SUBSCRIBED = Instant.parse("2026-11-09T03:00:00Z");
     private static final Instant NEXT_CHARGE = Instant.parse("2026-12-09T03:00:00Z");
+    private static final LocalDate NOVEMBER = LocalDate.parse("2026-11-01");
 
     private final TestAccounts.MutableClock clock = new TestAccounts.MutableClock(SUBSCRIBED);
     private final FakeGateway gateway = new FakeGateway();
     private final InMemoryBilling billing = new InMemoryBilling();
     private final TestAccounts.InMemoryUsers users = new TestAccounts.InMemoryUsers();
+    private final List<EmailOutboxPort.Email> emails = new ArrayList<>();
     private DashboardSession session;
     private ManageBillingService service;
 
@@ -43,12 +49,15 @@ class ManageBillingServiceTest {
     void prepare() {
         var owner = users.registerCompany("Acme", "Ana", "ana@acme.test", "hash", Locale.forLanguageTag("es"));
         session = new DashboardSession(owner.tenantId(), owner.userId());
+        billing.tenantId = owner.tenantId();
         service = service(true);
     }
 
     private ManageBillingService service(boolean available) {
-        return new ManageBillingService(gateway, billing, billing, users, clock,
+        return new ManageBillingService(gateway, billing, billing, users, emails::add,
+                new EmailTemplates("FisKit", "https://fiskit.test"), clock,
                 Map.of(Plan.STARTER, new BigDecimal("13000"), Plan.PRO, new BigDecimal("30000")),
+                Map.of(Plan.STARTER, new BigDecimal("30"), Plan.PRO, new BigDecimal("15")),
                 "FisKit", "https://fiskit.test/dashboard/billing", available);
     }
 
@@ -189,6 +198,78 @@ class ManageBillingServiceTest {
                 .isInstanceOf(InvalidDataException.class);
     }
 
+    @Test
+    void closingTheMonthChargesTheInvoicesPastTheQuotaOfEachCuit() {
+        subscribedTo(Plan.STARTER);
+        billing.usagePerCuit = List.of(620L, 480L);
+
+        clock.advance(Duration.ofDays(22).plusHours(2)); // December 1 in Argentina: too early
+        service.chargeOverages();
+        assertThat(billing.overages).isEmpty();
+
+        clock.advance(Duration.ofDays(1)); // December 2
+        service.chargeOverages();
+        service.chargeOverages();
+
+        assertThat(billing.overages.get(NOVEMBER)).satisfies(c -> {
+            assertThat(c.extraInvoices()).isEqualTo(120);
+            assertThat(c.amount()).isEqualByComparingTo("3600");
+            assertThat(c.status()).isEqualTo(OverageStatus.PENDING);
+        });
+        assertThat(emails).singleElement().satisfies(email -> {
+            assertThat(email.recipient()).isEqualTo("ana@acme.test");
+            assertThat(email.text()).contains("noviembre de 2026", "120", "$ 3.600");
+        });
+        assertThat(service.overview(session).pendingOverages()).singleElement()
+                .satisfies(p -> assertThat(p.overdue()).isFalse());
+
+        clock.advance(ManageBillingService.OVERAGE_DUE.plusMinutes(1));
+        assertThat(service.overview(session).pendingOverages()).singleElement()
+                .satisfies(p -> assertThat(p.overdue()).isTrue());
+    }
+
+    @Test
+    void payingTheExtraInvoicesClearsThemOnlyForTheFullAmount() {
+        subscribedTo(Plan.PRO);
+        billing.usagePerCuit = List.of(3_400L);
+        clock.advance(Duration.ofDays(23).plusHours(2));
+        service.chargeOverages();
+
+        String url = service.payOverage(session, NOVEMBER);
+
+        assertThat(url).isNotNull();
+        assertThat(gateway.created).last().isEqualTo("payment 6000");
+        assertThat(gateway.lastReference).isEqualTo("overage:" + session.tenantId() + ":2026-11-01");
+
+        gateway.payments.put("pay-1", new PaymentGatewayPort.ProviderPayment("pay-1", gateway.lastReference,
+                true, new BigDecimal("100"), null));
+        service.handleNotification("payment", "pay-1");
+        assertThat(billing.overages.get(NOVEMBER).status()).isEqualTo(OverageStatus.PENDING);
+
+        gateway.payments.put("pay-2", new PaymentGatewayPort.ProviderPayment("pay-2", gateway.lastReference,
+                true, new BigDecimal("6000"), null));
+        service.handleNotification("payment", "pay-2");
+        service.handleNotification("payment", "pay-2");
+
+        assertThat(billing.overages.get(NOVEMBER).status()).isEqualTo(OverageStatus.PAID);
+        assertThat(service.overview(session).pendingOverages()).isEmpty();
+        assertThat(billing.plan).isEqualTo(Plan.PRO);
+        assertThatThrownBy(() -> service.payOverage(session, NOVEMBER)).isInstanceOf(InvalidDataException.class);
+    }
+
+    @Test
+    void aFewExtraInvoicesAreNotCharged() {
+        subscribedTo(Plan.STARTER);
+        billing.usagePerCuit = List.of(503L);
+        clock.advance(Duration.ofDays(23).plusHours(2));
+
+        service.chargeOverages();
+
+        assertThat(billing.overages.get(NOVEMBER).status()).isEqualTo(OverageStatus.NONE);
+        assertThat(emails).isEmpty();
+        assertThat(service.overview(session).pendingOverages()).isEmpty();
+    }
+
     private void subscribedTo(Plan plan) {
         service.changePlan(session, plan, null);
         gateway.authorize("sub-1");
@@ -262,7 +343,53 @@ class ManageBillingServiceTest {
 
         SubscriptionRecord subscription;
         Plan plan = Plan.FREE;
+        UUID tenantId;
+        List<Long> usagePerCuit = List.of();
         final Set<String> payments = new HashSet<>();
+        final Map<LocalDate, OverageCharge> overages = new HashMap<>();
+
+        @Override
+        public List<UUID> overageToClose(LocalDate period, Instant periodStart) {
+            boolean paid = plan == Plan.STARTER || plan == Plan.PRO || (subscription != null
+                    && subscription.currentPeriodEnd() != null && subscription.currentPeriodEnd().isAfter(periodStart));
+            return paid && !overages.containsKey(period) ? List.of(tenantId) : List.of();
+        }
+
+        @Override
+        public boolean saveOverage(OverageCharge charge) {
+            return overages.putIfAbsent(charge.period(), charge) == null;
+        }
+
+        @Override
+        public List<OverageCharge> pendingOverages(UUID tenantId) {
+            return overages.values().stream().filter(c -> c.status() == OverageStatus.PENDING).toList();
+        }
+
+        @Override
+        public Optional<OverageCharge> overage(UUID tenantId, LocalDate period) {
+            return Optional.ofNullable(overages.get(period));
+        }
+
+        @Override
+        public boolean markOveragePaid(UUID tenantId, LocalDate period, Instant paidAt) {
+            OverageCharge c = overages.get(period);
+            if (c == null || c.status() != OverageStatus.PENDING) {
+                return false;
+            }
+            overages.put(period, new OverageCharge(c.tenantId(), c.period(), c.plan(), c.extraInvoices(), c.amount(),
+                    OverageStatus.PAID, c.dueAt()));
+            return true;
+        }
+
+        @Override
+        public List<Long> authorizedUsagePerCuit(UUID tenantId, Instant from, Instant to) {
+            return usagePerCuit;
+        }
+
+        @Override
+        public boolean hasOverdueOverage(UUID tenantId, Instant now) {
+            return false;
+        }
 
         @Override
         public Optional<SubscriptionRecord> find(UUID tenantId) {

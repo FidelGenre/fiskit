@@ -4,6 +4,8 @@ import com.invoicing.application.command.DashboardSession;
 import com.invoicing.domain.billing.Plan;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /** Paid plans: subscribe, upgrade, downgrade and cancel, and the provider's notifications. */
@@ -28,13 +30,33 @@ public interface ManageBillingUseCase {
     /** Applies the downgrades and cancellations whose paid period ended. */
     void applyScheduledChanges();
 
+    /** Closes the previous month and charges the live invoices issued past the quota. Idempotent. */
+    void chargeOverages();
+
+    /**
+     * Starts paying the extra invoices of a closed month.
+     *
+     * @param period first day of the month
+     * @return where to send the person to pay
+     * @throws InvalidDataException if that month has nothing pending
+     * @throws BillingUnavailableException if payments are not available
+     */
+    String payOverage(DashboardSession session, LocalDate period);
+
     /**
      * @param upgradeCharges for each higher paid plan, what moving to it costs today
      * @param planAtPeriodEnd scheduled downgrade or cancellation; null if none
+     * @param extraPrices price of each invoice past the quota, per paid plan
+     * @param pendingOverages extra invoices of closed months not paid yet, oldest first
      */
     record BillingOverview(Plan plan, boolean paymentsAvailable, Map<Plan, BigDecimal> prices,
             Map<Plan, BigDecimal> upgradeCharges, Instant currentPeriodEnd, Plan planAtPeriodEnd,
-            String payerEmail) {
+            String payerEmail, Map<Plan, BigDecimal> extraPrices, List<PendingOverage> pendingOverages) {
+    }
+
+    /** @param overdue the due date passed: issuing stops at the quota until it is paid */
+    record PendingOverage(LocalDate period, long extraInvoices, BigDecimal amount, Instant dueAt,
+            boolean overdue) {
     }
 
     /** @param checkoutUrl null when the change was applied or scheduled without a payment */
