@@ -58,6 +58,21 @@ public class CredentialReaderAdapter implements CredentialPort {
         return platformCredential(environment).map(DecryptedCredential::cuit);
     }
 
+    @Override
+    public long cuitOf(UUID tenantId, UUID credentialId) {
+        return transactions.executeInNewTransaction(tenantId, () -> jdbc.sql("""
+                                SELECT cuit_ciphertext, wrapped_dek, kek_id FROM credentials WHERE id = :id
+                                """)
+                .param("id", credentialId)
+                .query((rs, row) -> {
+                    byte[] dek = keyWrapper.unwrap(rs.getBytes("wrapped_dek"), rs.getString("kek_id"));
+                    return Long.parseLong(new String(
+                            encrypted.decrypt(credentialId, "cuit", rs.getBytes("cuit_ciphertext"), dek),
+                            StandardCharsets.UTF_8));
+                })
+                .single());
+    }
+
     private Optional<DecryptedCredential> platformCredential(Environment environment) {
         return platformTenantId == null ? Optional.empty() : read(platformTenantId, environment, true);
     }

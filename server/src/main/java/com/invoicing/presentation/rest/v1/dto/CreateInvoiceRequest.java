@@ -2,7 +2,12 @@ package com.invoicing.presentation.rest.v1.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -41,7 +46,21 @@ public record CreateInvoiceRequest(
         @Schema(description = "Only for vouchers in a foreign currency. If omitted, Argentine pesos.")
         @Valid Currency currency,
         @Schema(description = "For credit and debit notes: the voucher they modify.")
-        List<@NotNull @Valid AssociatedVoucher> associatedVouchers) {
+        List<@NotNull @Valid AssociatedVoucher> associatedVouchers,
+        @Schema(description = "Lines shown on the PDF. Optional and not sent to ARCA: the amounts that count are the ones in `amounts`. Prices with VAT for B and C, without VAT for A.")
+        @Size(max = 100) List<@NotNull @Valid Item> items,
+        @Schema(description = "Free text shown on the PDF. Not sent to ARCA.", example = "Pedido #8812")
+        @Size(max = 1000) String notes) {
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    public record Item(
+            @Schema(description = "What was sold.", example = "Plan mensual")
+            @NotBlank @Size(max = 300) String description,
+            @Schema(description = "If omitted, 1.", example = "1")
+            @Positive BigDecimal quantity,
+            @Schema(description = "Unit price.", example = "1500")
+            @NotNull @PositiveOrZero BigDecimal unitPrice) {
+    }
 
     /**
      * @param documentNumber may be omitted for final_consumer
@@ -50,12 +69,18 @@ public record CreateInvoiceRequest(
      */
     @JsonNaming(SnakeCaseStrategy.class)
     public record Receiver(
-            @Schema(description = "Type of the receiver's document.", example = "dni")
-            @NotNull DocumentType documentType,
+            @Schema(description = "Type of the receiver's document. If omitted, a final consumer without identification.", example = "dni")
+            DocumentType documentType,
             @Schema(description = "Document number without dashes. Not needed for final_consumer.", example = "30111222")
             Long documentNumber,
             @Schema(description = "ARCA's receiver VAT condition (RG 5616): 1 VAT-registered, 4 exempt, 5 final consumer, 6 monotributista. If omitted for dni or final_consumer, 5.", example = "5")
-            Integer vatConditionId) {
+            Integer vatConditionId,
+            @Schema(description = "Name or company name, shown on the PDF.", example = "Juan Pérez")
+            @Size(max = 200) String name,
+            @Schema(description = "Address, shown on the PDF.")
+            @Size(max = 300) String address,
+            @Schema(description = "The customer's email, kept with the invoice.", example = "juan@example.com")
+            @Email @Size(max = 254) String email) {
     }
 
     /**

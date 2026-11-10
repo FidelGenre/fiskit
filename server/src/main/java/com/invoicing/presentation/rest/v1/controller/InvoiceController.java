@@ -13,6 +13,8 @@ import com.invoicing.application.command.IssueInvoiceCommand;
 import com.invoicing.application.port.in.ConnectAuthorityUseCase;
 import com.invoicing.application.port.in.GetInvoiceUseCase;
 import com.invoicing.application.port.in.InvalidDataException;
+import com.invoicing.application.port.in.InvoiceDocumentUseCase;
+import com.invoicing.presentation.rest.PdfResponses;
 import com.invoicing.application.port.in.IssueInvoiceUseCase;
 import com.invoicing.application.port.in.IssueResult;
 import com.invoicing.presentation.rest.error.ApiErrors;
@@ -44,9 +46,12 @@ public class InvoiceController {
     private final InvoiceApiMapper mapper;
     private final ConnectAuthorityUseCase settings;
     private final ApiErrors errors;
+    private final InvoiceDocumentUseCase documents;
 
     public InvoiceController(IssueInvoiceUseCase issueInvoice, GetInvoiceUseCase getInvoice,
-            InvoiceApiMapper mapper, ConnectAuthorityUseCase settings, ApiErrors errors) {
+            InvoiceApiMapper mapper, ConnectAuthorityUseCase settings, ApiErrors errors,
+            InvoiceDocumentUseCase documents) {
+        this.documents = documents;
         this.issueInvoice = issueInvoice;
         this.getInvoice = getInvoice;
         this.mapper = mapper;
@@ -92,7 +97,8 @@ public class InvoiceController {
             @Valid @RequestBody CreateInvoiceRequest payload,
             HttpServletRequest request) {
         IssueResult result = issueInvoice.issue(
-                context, new IssueInvoiceCommand(idempotencyKey, mapper.toInvoiceData(payload, pointOfSale(context, payload))));
+                context, new IssueInvoiceCommand(idempotencyKey,
+                        mapper.toInvoiceData(payload, pointOfSale(context, payload)), mapper.toPrintDetails(payload)));
         InvoiceResponse invoice = mapper.toResponse(result);
 
         return switch (result.status()) {
@@ -121,5 +127,21 @@ public class InvoiceController {
     @GetMapping("/{id}")
     public InvoiceResponse get(@AuthenticationPrincipal TenantContext context, @PathVariable UUID id) {
         return mapper.toResponse(getInvoice.get(context, id));
+    }
+
+    @Operation(operationId = "getInvoicePdf", summary = "Download the invoice PDF",
+            description = """
+                    The printed voucher, ready to send to your customer: issuer and receiver data, lines, totals,
+                    CAE and the QR code ARCA requires. Only for authorized invoices. Your company's data (name,
+                    address, VAT condition) is filled in once in the dashboard, under Connect with ARCA.""")
+    @ApiResponse(responseCode = "200", description = "The PDF.",
+            content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    @ApiResponse(responseCode = "400", description = "The invoice is not authorized.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.Envelope.class)))
+    @ApiResponse(responseCode = "404", description = "It does not exist in this environment.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.Envelope.class)))
+    @GetMapping(path = "/{id}/pdf", produces = {MediaType.APPLICATION_PDF_VALUE, MediaType.APPLICATION_JSON_VALUE})
+    public ResponseEntity<byte[]> pdf(@AuthenticationPrincipal TenantContext context, @PathVariable UUID id) {
+        return PdfResponses.of(documents.pdf(context, id));
     }
 }

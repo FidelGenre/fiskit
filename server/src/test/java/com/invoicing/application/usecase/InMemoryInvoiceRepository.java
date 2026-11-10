@@ -45,6 +45,7 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
         invoices.put(next.id(), next);
         dataByInvoice.put(next.id(), data);
         contextByInvoice.put(next.id(), context);
+        credentialByInvoice.put(next.id(), credentialId);
         if (idempotencyKey != null) {
             byKey.put(idempotencyKey, next.id());
         }
@@ -65,6 +66,22 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
     @Override
     public java.util.Optional<Invoice> find(TenantContext context, UUID invoiceId) {
         return java.util.Optional.ofNullable(invoices.get(invoiceId));
+    }
+
+    final Map<UUID, com.invoicing.domain.invoice.PrintDetails> details = new HashMap<>();
+    final Map<UUID, UUID> credentialByInvoice = new HashMap<>();
+
+    @Override
+    public void saveDetails(UUID tenantId, UUID invoiceId, com.invoicing.domain.invoice.PrintDetails value) {
+        if (value != null && !value.blank()) {
+            details.putIfAbsent(invoiceId, value);
+        }
+    }
+
+    @Override
+    public java.util.Optional<StoredInvoice> findStored(TenantContext context, UUID invoiceId) {
+        return find(context, invoiceId).map(invoice -> new StoredInvoice(invoice,
+                credentialByInvoice.get(invoiceId), dataByInvoice.get(invoiceId), details.get(invoiceId)));
     }
 
     @Override

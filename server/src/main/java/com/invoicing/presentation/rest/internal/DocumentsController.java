@@ -1,0 +1,86 @@
+package com.invoicing.presentation.rest.internal;
+
+import com.invoicing.application.command.DashboardSession;
+import com.invoicing.application.command.TenantContext;
+import com.invoicing.application.port.in.InvalidDataException;
+import com.invoicing.application.port.in.InvoiceDocumentUseCase;
+import com.invoicing.domain.invoice.IssuerProfile;
+import com.invoicing.domain.invoice.IssuerProfile.VatCondition;
+import com.invoicing.domain.message.Message;
+import com.invoicing.presentation.rest.PdfResponses;
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.UUID;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
+import tools.jackson.databind.annotation.JsonNaming;
+
+/** Printed vouchers from the dashboard, and the company's data they show. */
+@RestController
+@RequestMapping(path = "/internal/documents", produces = MediaType.APPLICATION_JSON_VALUE)
+public class DocumentsController {
+
+    private final InvoiceDocumentUseCase documents;
+
+    public DocumentsController(InvoiceDocumentUseCase documents) {
+        this.documents = documents;
+    }
+
+    @GetMapping(path = "/invoices/{id}/pdf", produces = {MediaType.APPLICATION_PDF_VALUE, MediaType.APPLICATION_JSON_VALUE})
+    public ResponseEntity<byte[]> pdf(@AuthenticationPrincipal DashboardSession session, @PathVariable UUID id,
+            @RequestParam(name = "environment", defaultValue = "live") String environment) {
+        return PdfResponses.of(documents.pdf(
+                new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment)), id));
+    }
+
+    /** The company's data; every field null if it was never filled in. */
+    @GetMapping("/issuer-profile")
+    public ProfileResponse profile(@AuthenticationPrincipal DashboardSession session) {
+        return documents.profile(session.tenantId()).map(ProfileResponse::from).orElse(ProfileResponse.EMPTY);
+    }
+
+    @PutMapping(path = "/issuer-profile", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ProfileResponse save(@AuthenticationPrincipal DashboardSession session, @RequestBody ProfileRequest payload) {
+        return ProfileResponse.from(documents.saveProfile(session.tenantId(), new IssuerProfile(
+                payload.legalName(), payload.tradeName(), payload.address(), vatCondition(payload.vatCondition()),
+                payload.grossIncome(), payload.activityStart())));
+    }
+
+    private static VatCondition vatCondition(String value) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidDataException("vat_condition", Message.of("field.required", "vat_condition"));
+        }
+        try {
+            return VatCondition.valueOf(value.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new InvalidDataException("vat_condition", Message.of("field.required", "vat_condition"));
+        }
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record ProfileRequest(String legalName, String tradeName, String address, String vatCondition,
+            String grossIncome, LocalDate activityStart) {
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record ProfileResponse(String legalName, String tradeName, String address, String vatCondition,
+            String grossIncome, LocalDate activityStart) {
+
+        static final ProfileResponse EMPTY = new ProfileResponse(null, null, null, null, null, null);
+
+        static ProfileResponse from(IssuerProfile profile) {
+            return new ProfileResponse(profile.legalName(), profile.tradeName(), profile.address(),
+                    profile.vatCondition().name().toLowerCase(Locale.ROOT), profile.grossIncome(),
+                    profile.activityStart());
+        }
+    }
+}

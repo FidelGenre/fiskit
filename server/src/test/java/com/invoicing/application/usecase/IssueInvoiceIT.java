@@ -292,6 +292,36 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
                 .containsExactly("AUTHORIZED", "76451234567890", "1");
     }
 
+    @Autowired
+    private com.invoicing.application.port.in.InvoiceDocumentUseCase documents;
+
+    @Test
+    void theAuthorizedInvoiceIsPrintedWithItsDetailsAndTheCompanyData() throws Exception {
+        when(wsfe.requestCae(any(), any(), any(), anyLong())).thenReturn(new CaeResponse(true, "76451234567890",
+                EXPIRY, List.of(), List.of()));
+        when(credentials.cuitOf(any(), any())).thenReturn(20999999995L);
+        var details = new com.invoicing.domain.invoice.PrintDetails("ACME SA", "Av. Siempre Viva 742", null,
+                List.of(new com.invoicing.domain.invoice.PrintDetails.LineItem("Plan mensual", BigDecimal.ONE,
+                        new BigDecimal("100"))), "Pedido 8812");
+        IssueResult result = issueInvoice.issue(context, new IssueInvoiceCommand("key-pdf", TestInvoices.invoiceA(), details));
+        // A retry with other details keeps the first ones
+        issueInvoice.issue(context, new IssueInvoiceCommand("key-pdf", TestInvoices.invoiceA(),
+                new com.invoicing.domain.invoice.PrintDetails("Other", null, null, null, null)));
+        documents.saveProfile(context.tenantId(), new com.invoicing.domain.invoice.IssuerProfile("Mi Empresa SA",
+                null, "Calle 1, Paraná", com.invoicing.domain.invoice.IssuerProfile.VatCondition.REGISTERED, null,
+                LocalDate.of(2020, 1, 2)));
+
+        var stored = invoices.findStored(context, result.invoiceId()).orElseThrow();
+        assertThat(stored.data()).isEqualTo(TestInvoices.invoiceA());
+        assertThat(stored.details()).isEqualTo(details);
+
+        var pdf = documents.pdf(context, result.invoiceId());
+        assertThat(pdf.fileName()).isEqualTo("factura-a-0001-00000001.pdf");
+        String text = com.invoicing.infrastructure.document.PdfText.of(pdf.content());
+        assertThat(text).contains("Mi Empresa SA", "ACME SA", "Plan mensual", "Pedido 8812", "76451234567890",
+                "20-99999999-5", "IVA Responsable Inscripto", "SIN VALIDEZ FISCAL");
+    }
+
     private IssueResult issue(String key, InvoiceData data) {
         return issueInvoice.issue(context, new IssueInvoiceCommand(key, data));
     }

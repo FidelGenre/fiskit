@@ -12,6 +12,7 @@ import com.invoicing.domain.invoice.Receiver;
 import com.invoicing.domain.invoice.DocumentKind;
 import com.invoicing.domain.invoice.InvalidInvoiceException;
 import com.invoicing.domain.invoice.InvoiceConcept;
+import com.invoicing.domain.invoice.PrintDetails;
 import com.invoicing.domain.invoice.VatRateKind;
 import com.invoicing.domain.invoice.VoucherKind;
 import com.invoicing.domain.message.Message;
@@ -126,9 +127,26 @@ public class InvoiceApiMapper {
                         voucher.issuerCuit(), voucher.date())));
     }
 
+    /**
+     * What the printed voucher shows beyond the tax data, or null if the request has none. The tax
+     * authority does not receive it.
+     */
+    public PrintDetails toPrintDetails(CreateInvoiceRequest payload) {
+        CreateInvoiceRequest.Receiver receiver = payload.receiver();
+        PrintDetails details = new PrintDetails(
+                receiver == null ? null : receiver.name(),
+                receiver == null ? null : receiver.address(),
+                receiver == null ? null : receiver.email(),
+                list(payload.items(), item -> new PrintDetails.LineItem(item.description(), item.quantity(),
+                        item.unitPrice())),
+                payload.notes());
+        return details.blank() ? null : details;
+    }
+
     /** Without a receiver, a final consumer; dni and final_consumer default to the final consumer condition. */
     private static Receiver receiver(CreateInvoiceRequest.Receiver receiver, VoucherKind type) {
-        if (receiver == null) {
+        if (receiver == null || receiver.documentType() == null) {
+            // Only the name or address, for the PDF: still a final consumer without identification
             if (type.requiresIdentifiedReceiver()) {
                 throw new InvalidInvoiceException("receiver", Message.of("receiver.requiredForA"));
             }

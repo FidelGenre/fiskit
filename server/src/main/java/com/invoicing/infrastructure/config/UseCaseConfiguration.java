@@ -3,6 +3,10 @@ package com.invoicing.infrastructure.config;
 import com.invoicing.application.port.in.AuthenticateApiKeyUseCase;
 import com.invoicing.application.port.in.AuthenticateDashboardUseCase;
 import com.invoicing.application.port.in.GetInvoiceUseCase;
+import com.invoicing.application.port.in.InvoiceDocumentUseCase;
+import com.invoicing.application.port.out.InvoicePdfPort;
+import com.invoicing.application.port.out.IssuerProfileRepository;
+import com.invoicing.application.usecase.InvoiceDocumentService;
 import com.invoicing.application.port.in.DashboardQueryUseCase;
 import com.invoicing.application.port.in.IssueInvoiceUseCase;
 import com.invoicing.application.port.in.ManageApiKeysUseCase;
@@ -101,6 +105,12 @@ public class UseCaseConfiguration {
     @Bean
     public GetInvoiceUseCase getInvoiceUseCase(InvoiceRepository invoices) {
         return new GetInvoiceService(invoices);
+    }
+
+    @Bean
+    public InvoiceDocumentUseCase invoiceDocumentUseCase(InvoiceRepository invoices, CredentialPort credentials,
+            IssuerProfileRepository profiles, InvoicePdfPort pdf) {
+        return new InvoiceDocumentService(invoices, credentials, profiles, pdf);
     }
 
     @Bean

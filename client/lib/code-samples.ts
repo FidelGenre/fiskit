@@ -115,6 +115,44 @@ $invoice = json_decode(curl_exec($ch), true);`,
   };
 }
 
+/** GET /v1/invoices/{id}/pdf, saved to a file, in every language. */
+export function getInvoicePdfSamples(id: string): Samples {
+  const url = `${PUBLIC_API_URL}/v1/invoices/${id}/pdf`;
+  return {
+    curl: `curl ${url} \\
+  -H "Authorization: Bearer $FISKIT_API_KEY" \\
+  -o factura.pdf`,
+    node: `import { writeFile } from "node:fs/promises";
+
+const response = await fetch("${url}", {
+  headers: { Authorization: \`Bearer \${process.env.FISKIT_API_KEY}\` },
+});
+await writeFile("factura.pdf", Buffer.from(await response.arrayBuffer()));`,
+    python: `pdf = requests.get(
+    "${url}",
+    headers={"Authorization": f"Bearer {os.environ['FISKIT_API_KEY']}"},
+    timeout=30,
+)
+pdf.raise_for_status()
+open("factura.pdf", "wb").write(pdf.content)`,
+    php: `<?php
+$ch = curl_init('${url}');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . getenv('FISKIT_API_KEY')],
+]);
+file_put_contents('factura.pdf', curl_exec($ch));`,
+    csharp: `using var http = new HttpClient();
+http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+    "Bearer", Environment.GetEnvironmentVariable("FISKIT_API_KEY"));
+await File.WriteAllBytesAsync("factura.pdf", await http.GetByteArrayAsync("${url}"));`,
+    java: `var request = HttpRequest.newBuilder(URI.create("${url}"))
+    .header("Authorization", "Bearer " + System.getenv("FISKIT_API_KEY"))
+    .build();
+HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofFile(Path.of("factura.pdf")));`,
+  };
+}
+
 /** The example bodies used across the docs. */
 export const SAMPLE_BODIES = {
   /** The minimum: the API fills in the final consumer, products and the default point of sale. */
@@ -133,6 +171,14 @@ export const SAMPLE_BODIES = {
     receiver: { document_type: "cuit", document_number: 30712345671, vat_condition_id: 1 },
     amounts: { total: 1210, vat_rate: "21" },
     service_period: { from: "2026-11-01", to: "2026-11-30", payment_due_date: "2026-12-10" },
+  },
+  /** Invoice C with the data that only goes on the PDF. */
+  invoiceCWithDetails: {
+    voucher_type: "invoice_c",
+    receiver: { name: "Juan Pérez", email: "juan@example.com" },
+    amounts: { total: 3000 },
+    items: [{ description: "Plan mensual", quantity: 2, unit_price: 1500 }],
+    notes: "Pedido #1005",
   },
   creditNoteC: {
     voucher_type: "credit_note_c",

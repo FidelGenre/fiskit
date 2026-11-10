@@ -17,4 +17,9 @@ public interface CredentialPort {
     default Optional<Long> delegateCuit(Environment environment) {
         return Optional.empty();
     }
+
+    /** The CUIT of one of the tenant's credentials, active or not: the issuer of the vouchers made with it. */
+    default long cuitOf(UUID tenantId, UUID credentialId) {
+        throw new UnsupportedOperationException("cuitOf");
+    }
 }

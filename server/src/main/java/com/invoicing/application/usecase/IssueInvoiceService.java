@@ -71,6 +71,9 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
             throw e;
         }
         Invoice invoice = invoices.register(context, credential.id(), command.idempotencyKey(), command.data());
+        if (command.details() != null) {
+            invoices.saveDetails(context.tenantId(), invoice.id(), command.details());
+        }
         if (invoice.status().isFinal()) {
             return IssueResult.from(invoice);
         }

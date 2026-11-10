@@ -17,6 +17,8 @@ const ALLOWED = [
   /^billing$/,
   /^billing\/plan$/,
   /^billing\/overage$/,
+  /^documents\/issuer-profile$/,
+  /^documents\/invoices\/[0-9a-f-]{36}\/pdf$/,
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {
@@ -43,7 +45,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[.
     const response = await backendFetch(path + request.nextUrl.search, { method: request.method, headers, body: body });
     return new Response(response.body, {
       status: response.status,
-      headers: { "content-type": response.headers.get("content-type") ?? "application/json" },
+      headers: passthroughHeaders(response),
     });
   } catch {
     return Response.json(
@@ -65,4 +67,14 @@ function sameOrigin(request: NextRequest) {
   } catch {
     return false;
   }
+}
+
+/** The content type, plus the file name and caching of downloads such as a voucher PDF. */
+function passthroughHeaders(response: Response) {
+  const headers = new Headers({ "content-type": response.headers.get("content-type") ?? "application/json" });
+  for (const name of ["content-disposition", "cache-control"]) {
+    const value = response.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return headers;
 }

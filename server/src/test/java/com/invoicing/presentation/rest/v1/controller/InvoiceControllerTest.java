@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -76,6 +77,9 @@ class InvoiceControllerTest {
 
     @MockitoBean
     private GetInvoiceUseCase getInvoice;
+
+    @MockitoBean
+    private com.invoicing.application.port.in.InvoiceDocumentUseCase documents;
 
     @MockitoBean
     private AuthenticateApiKeyUseCase authenticate;
@@ -384,6 +388,44 @@ class InvoiceControllerTest {
                 .andExpect(jsonPath("$.error.code").value("resource_missing"));
         mvc.perform(get("/v1/invoices/not-a-uuid").header("Authorization", "Bearer " + KEY))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void thePdfIsDownloadedWithItsFileNameAndErrorsStayJson() throws Exception {
+        when(documents.pdf(CONTEXT, ID)).thenReturn(new com.invoicing.application.port.in.InvoiceDocumentUseCase.Document(
+                "factura-a-0001-00000042.pdf", "%PDF-1.7".getBytes()));
+
+        mvc.perform(get("/v1/invoices/" + ID + "/pdf").header("Authorization", "Bearer " + KEY))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("Content-Disposition", "inline; filename=\"factura-a-0001-00000042.pdf\""))
+                .andExpect(content().string("%PDF-1.7"));
+
+        UUID other = UUID.randomUUID();
+        when(documents.pdf(CONTEXT, other)).thenThrow(new InvoiceNotFoundException(other));
+        mvc.perform(get("/v1/invoices/" + other + "/pdf").header("Authorization", "Bearer " + KEY))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("resource_missing"));
+    }
+
+    @Test
+    void receiverNameItemsAndNotesGoToThePrintDetailsAndNotToTheTaxData() throws Exception {
+        when(issueInvoice.issue(any(), any())).thenReturn(result(InvoiceStatus.AUTHORIZED, List.of()));
+
+        create("""
+                {"point_of_sale": 1, "voucher_type": "invoice_c", "amounts": {"total": 1500},
+                 "receiver": {"name": "Juan Pérez", "email": "juan@example.com"},
+                 "items": [{"description": "Plan mensual", "unit_price": 1500}], "notes": "Pedido 8812"}
+                """, null).andExpect(status().isOk());
+
+        ArgumentCaptor<IssueInvoiceCommand> command = ArgumentCaptor.forClass(IssueInvoiceCommand.class);
+        verify(issueInvoice).issue(eq(CONTEXT), command.capture());
+        assertThat(command.getValue().data().receiver().documentType())
+                .isEqualTo(com.invoicing.domain.invoice.DocumentKind.FINAL_CONSUMER);
+        assertThat(command.getValue().details().receiverName()).isEqualTo("Juan Pérez");
+        assertThat(command.getValue().details().items()).singleElement()
+                .satisfies(item -> assertThat(item.quantity()).isEqualByComparingTo("1"));
+        assertThat(command.getValue().details().notes()).isEqualTo("Pedido 8812");
     }
 
     private ResultActions create(String body, String idempotencyKey) throws Exception {

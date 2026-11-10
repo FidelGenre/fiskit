@@ -4,12 +4,13 @@ import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ConnectWizard } from "@/components/dashboard/connect-wizard";
 import { CredentialsConfig } from "@/components/dashboard/credentials-config";
+import { IssuerProfileForm } from "@/components/dashboard/issuer-profile-form";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentAccount } from "@/lib/auth";
 import { backendJson, errorMessage } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
-import type { AuthoritySettings, Credential } from "@/lib/types";
+import type { AuthoritySettings, Credential, IssuerProfile } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
@@ -27,6 +28,17 @@ export default async function ConnectPage() {
       <Suspense fallback={<Skeleton className="h-[720px]" />}>
         <Wizard />
       </Suspense>
+      <section id="invoice-details" className="mt-12 scroll-mt-20" aria-labelledby="invoice-details-title">
+        <h2 id="invoice-details-title" className="text-lg font-semibold tracking-tight">
+          {t.issuerProfile.title}
+        </h2>
+        <p className="mt-1 text-[13px] text-muted">{t.issuerProfile.description}</p>
+        <div className="mt-5">
+          <Suspense fallback={<Skeleton className="h-[320px]" />}>
+            <InvoiceDetails />
+          </Suspense>
+        </div>
+      </section>
       {/* The certificates live here: they are part of connecting with ARCA */}
       <section id="certificates" className="mt-12 scroll-mt-20" aria-labelledby="certificates-title">
         <h2 id="certificates-title" className="text-lg font-semibold tracking-tight">
@@ -41,6 +53,17 @@ export default async function ConnectPage() {
       </section>
     </>
   );
+}
+
+async function InvoiceDetails() {
+  const { t } = await getMessages();
+  let profile: IssuerProfile;
+  try {
+    profile = await backendJson<IssuerProfile>("documents/issuer-profile");
+  } catch (e) {
+    return <ErrorCard message={errorMessage(e, t)} />;
+  }
+  return <IssuerProfileForm initial={profile} />;
 }
 
 async function Certificates() {

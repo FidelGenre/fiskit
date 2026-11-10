@@ -188,3 +188,15 @@ export type PointOfSale = {
 };
 
 export type ConnectionTest = { ok: boolean; steps: ConnectionStep[]; points_of_sale: PointOfSale[] };
+
+export type IssuerVatCondition = "monotributo" | "registered" | "exempt";
+
+/** The company's data printed on its invoice PDFs; every field null until it is filled in. */
+export type IssuerProfile = {
+  legal_name: string | null;
+  trade_name: string | null;
+  address: string | null;
+  vat_condition: IssuerVatCondition | null;
+  gross_income: string | null;
+  activity_start: string | null;
+};

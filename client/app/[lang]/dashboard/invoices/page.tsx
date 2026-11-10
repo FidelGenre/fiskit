@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText, Search } from "lucide-react";
+import { Download, FileText, Search } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { backendJson, errorMessage } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
-import type { InvoicePage, InvoiceRow } from "@/lib/types";
+import type { Environment, InvoicePage, InvoiceRow, IssuerProfile } from "@/lib/types";
 import { formatCuit, formatDate } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Messages } from "@/lib/i18n/messages";
@@ -70,8 +70,12 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(filters.to)) query.set("to", filters.to);
 
   let result: InvoicePage;
+  let profile: IssuerProfile | null;
   try {
-    result = await backendJson<InvoicePage>(`dashboard/invoices?${query}`);
+    [result, profile] = await Promise.all([
+      backendJson<InvoicePage>(`dashboard/invoices?${query}`),
+      backendJson<IssuerProfile>("documents/issuer-profile").catch(() => null),
+    ]);
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
@@ -128,6 +132,15 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
         </div>
       </form>
 
+      {profile && !profile.legal_name && result.invoices.some((invoice) => invoice.status === "authorized") && (
+        <p className="rounded-md border border-border bg-surface px-4 py-3 text-[13px] text-muted">
+          {t.invoices.profileMissing}{" "}
+          <Link href="/dashboard/connect#invoice-details" className="font-medium text-foreground underline-offset-4 hover:underline">
+            {t.invoices.profileMissingLink}
+          </Link>
+        </p>
+      )}
+
       {result.invoices.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 px-6 py-16 text-center">
           <FileText className="h-5 w-5 text-subtle" aria-hidden />
@@ -137,7 +150,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-[13px]">
+            <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead className="border-b border-border text-xs text-subtle">
                 <tr>
                   <th className="px-5 py-3 font-medium">{t.invoices.columns.date}</th>
@@ -146,11 +159,14 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
                   <th className="px-5 py-3 text-right font-medium">{t.invoices.columns.total}</th>
                   <th className="px-5 py-3 font-medium">{t.invoices.columns.status}</th>
                   <th className="px-5 py-3 font-medium">{t.invoices.columns.cae}</th>
+                  <th className="px-5 py-3 font-medium">
+                    <span className="sr-only">{t.invoices.columns.pdf}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {result.invoices.map((invoice) => (
-                  <Row key={invoice.id} invoice={invoice} locale={locale} t={t} />
+                  <Row key={invoice.id} invoice={invoice} environment={environment} locale={locale} t={t} />
                 ))}
               </tbody>
             </table>
@@ -181,7 +197,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
   );
 }
 
-function Row({ invoice, locale, t }: { invoice: InvoiceRow; locale: Locale; t: Messages }) {
+function Row({ invoice, environment, locale, t }: { invoice: InvoiceRow; environment: Environment; locale: Locale; t: Messages }) {
   const statuses: Record<string, string> = t.logs.statuses;
   const [kind, letter] = splitType(invoice.voucher_type);
   const number = invoice.number === null
@@ -227,6 +243,20 @@ function Row({ invoice, locale, t }: { invoice: InvoiceRow; locale: Locale; t: M
           </>
         ) : (
           <span className="text-subtle">—</span>
+        )}
+      </td>
+      <td className="whitespace-nowrap px-5 py-3 text-right">
+        {invoice.status === "authorized" && (
+          <a
+            href={`/api/internal/documents/invoices/${invoice.id}/pdf?environment=${environment}`}
+            target="_blank"
+            rel="noopener"
+            aria-label={t.invoices.downloadPdf(`${t.invoices.kinds[kind]} ${letter} ${number}`)}
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            PDF
+          </a>
         )}
       </td>
     </tr>

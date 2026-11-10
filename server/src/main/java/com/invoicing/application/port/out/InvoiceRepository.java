@@ -5,6 +5,7 @@ import com.invoicing.domain.certificate.Environment;
 import com.invoicing.domain.invoice.InvoiceData;
 import com.invoicing.domain.invoice.Invoice;
 import com.invoicing.domain.invoice.AuthorityMessage;
+import com.invoicing.domain.invoice.PrintDetails;
 import com.invoicing.domain.invoice.VoucherKind;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -34,6 +35,19 @@ public interface InvoiceRepository {
 
     /** The tenant's invoice, only if it belongs to the request's environment. */
     Optional<Invoice> find(TenantContext context, UUID invoiceId);
+
+    /**
+     * Stores what the printed voucher shows beyond the tax data. Only the first time: a retry with the
+     * same idempotency key does not change it.
+     */
+    void saveDetails(UUID tenantId, UUID invoiceId, PrintDetails details);
+
+    /** The invoice with the data it was issued with, to print it. */
+    Optional<StoredInvoice> findStored(TenantContext context, UUID invoiceId);
+
+    /** @param details null if the invoice was issued without them */
+    record StoredInvoice(Invoice invoice, UUID credentialId, InvoiceData data, PrintDetails details) {
+    }
 
     /** PENDING to PROCESSING, with the number that will be requested from the tax authority. */
     Invoice assignNumber(UUID tenantId, UUID invoiceId, long number);

@@ -14,6 +14,7 @@ import com.invoicing.domain.invoice.InvoiceData;
 import com.invoicing.domain.invoice.InvoiceStatus;
 import com.invoicing.domain.invoice.Invoice;
 import com.invoicing.domain.invoice.AuthorityMessage;
+import com.invoicing.domain.invoice.PrintDetails;
 import com.invoicing.domain.invoice.VoucherKind;
 import com.invoicing.infrastructure.persistence.tenancy.TenantTransactions;
 import java.nio.charset.StandardCharsets;
@@ -151,6 +152,38 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
                 .param("id", invoiceId)
                 .param("environment", context.environment().name())
                 .query(this::map)
+                .optional());
+    }
+
+    @Override
+    public void saveDetails(UUID tenantId, UUID invoiceId, PrintDetails details) {
+        if (details == null || details.blank()) {
+            return;
+        }
+        transactions.executeInNewTransaction(tenantId, () -> jdbc.sql("""
+                        UPDATE invoices SET document_details = CAST(:details AS jsonb)
+                        WHERE id = :id AND document_details IS NULL
+                        """)
+                .param("details", json.writeValueAsString(details))
+                .param("id", invoiceId)
+                .update());
+    }
+
+    @Override
+    public Optional<StoredInvoice> findStored(TenantContext context, UUID invoiceId) {
+        return transactions.executeInNewTransaction(context.tenantId(), () -> jdbc
+                .sql("SELECT " + COLUMNS + """
+                        , credential_id, request_payload::text AS payload, document_details::text AS details
+                        FROM invoices WHERE id = :id AND environment = :environment
+                        """)
+                .param("id", invoiceId)
+                .param("environment", context.environment().name())
+                .query((rs, row) -> {
+                    String details = rs.getString("details");
+                    return new StoredInvoice(map(rs, row), rs.getObject("credential_id", UUID.class),
+                            json.readValue(rs.getString("payload"), InvoiceData.class),
+                            details == null ? null : json.readValue(details, PrintDetails.class));
+                })
                 .optional());
     }
 

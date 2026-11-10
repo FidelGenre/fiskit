@@ -3,7 +3,7 @@ import { ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/dashboard/copy-button";
 import { CodeTabs } from "@/components/marketing/code-tabs";
-import { serviceSamples, createInvoiceSamples, getInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
+import { serviceSamples, createInvoiceSamples, getInvoiceSamples, getInvoicePdfSamples, SAMPLE_BODIES } from "@/lib/code-samples";
 import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -148,6 +148,7 @@ export async function Developers() {
     ["examples", s.examples.title],
     ["types", s.types.title],
     ["statuses", s.statuses.title],
+    ["pdf", s.pdf.title],
     ["idempotency", s.idempotency.title],
     ["amounts", s.amounts.title],
     ["receiver", s.receiver.title],
@@ -254,6 +255,25 @@ export async function Developers() {
             <Table head={[s.statuses.columns.http, s.statuses.columns.status, s.statuses.columns.meaning]} rows={s.statuses.rows} mono={[0, 1]} />
             <h3 className="mt-2 text-base font-medium text-foreground">{s.statuses.poll}</h3>
             <CodeTabs samples={getInvoiceSamples(INVOICE_ID)} title={s.statuses.poll} />
+          </Section>
+
+          <Section id="pdf" title={s.pdf.title}>
+            <p>{s.pdf.text}</p>
+            <p>{s.pdf.extras}</p>
+            <ul className="flex flex-col gap-2">
+              {s.pdf.items.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-subtle" aria-hidden />
+                  <span>
+                    <Rich text={item} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-2 text-base font-medium text-foreground">{s.pdf.withDetails}</h3>
+            <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceCWithDetails, "order-1005")} title={s.pdf.withDetails} />
+            <h3 className="mt-2 text-base font-medium text-foreground">{s.pdf.download}</h3>
+            <CodeTabs samples={getInvoicePdfSamples(INVOICE_ID)} title={s.pdf.download} />
           </Section>
 
           <Section id="idempotency" title={s.idempotency.title}>
