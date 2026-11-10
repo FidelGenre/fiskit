@@ -218,3 +218,16 @@ export type WebhookSettings = {
   endpoint: { url: string; secret: string; created_at: string } | null;
   deliveries: WebhookDelivery[];
 };
+
+/** The company's Mercado Pago account connected by OAuth; the fields are null while not connected. */
+export type PaymentIntegration = {
+  available: boolean;
+  connected: boolean;
+  account_id: string | null;
+  environment: Environment | null;
+  voucher_type: "invoice_b" | "invoice_c" | null;
+  vat_rate: string | null;
+  concept: "products" | "services" | null;
+  enabled: boolean;
+  connected_at: string | null;
+};

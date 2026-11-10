@@ -30,6 +30,38 @@ public class BillingConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.out.SellerPaymentsPort sellerPayments(BillingProperties properties,
+            @Value("${app.sellers.client-id:}") String clientId, @Value("${app.sellers.client-secret:}") String clientSecret,
+            @Value("${app.sellers.redirect-uri}") String redirectUri, Clock clock) {
+        return new MercadoPagoSellers(properties.apiUrl(), clientId, clientSecret, redirectUri, clock);
+    }
+
+    @Bean
+    public com.invoicing.application.port.in.ConnectPaymentsUseCase connectPaymentsUseCase(
+            com.invoicing.application.port.out.SellerPaymentsPort sellers,
+            com.invoicing.application.port.out.PaymentConnectionRepository connections,
+            com.invoicing.application.port.in.IssueInvoiceUseCase issueInvoice,
+            com.invoicing.application.port.out.InvoiceRepository invoices,
+            com.invoicing.application.port.out.AuthoritySettingsRepository settings,
+            com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers, Clock clock,
+            @Value("${app.sellers.client-secret:}") String clientSecret,
+            @Value("${app.crypto.kek-base64}") String kek) {
+        // The OAuth state is signed with a key derived from secrets only the server knows
+        byte[] stateKey = sha256(clientSecret + "|" + kek);
+        return new com.invoicing.application.usecase.ConnectPaymentsService(sellers, connections, issueInvoice,
+                invoices, settings, taxpayers, clock, stateKey);
+    }
+
+    private static byte[] sha256(String value) {
+        try {
+            return java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Bean
     public PaymentGatewayPort paymentGateway(BillingProperties properties) {
         return properties.enabled()
                 ? new MercadoPagoGateway(properties.apiUrl(), properties.accessToken(), properties.notificationUrl())

@@ -82,6 +82,12 @@ app:
     # Replies go here, since the sender is no-reply
     reply-to: ${APP_EMAIL_REPLY_TO:fiskitcontact@gmail.com}
     resend-api-key: ${RESEND_API_KEY:}
+  # Companies connect their own Mercado Pago account (OAuth) and their payments are invoiced on their own
+  sellers:
+    client-id: ${MP_OAUTH_CLIENT_ID:}
+    client-secret: ${MP_OAUTH_CLIENT_SECRET:}
+    webhook-secret: ${MP_SELLERS_WEBHOOK_SECRET:}
+    redirect-uri: ${MP_OAUTH_REDIRECT_URI:https://fiskit.com.ar/dashboard/integrations/mercadopago/callback}
   billing:
     # The platform company (app.delegation.tenant-id) issues a Factura C for each subscriber payment
     self-invoicing: ${APP_BILLING_SELF_INVOICING:false}

@@ -1,0 +1,78 @@
+package com.invoicing.application.port.out;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+/** A payment provider (Mercado Pago) seen from the companies that connect their own account by OAuth. */
+public interface SellerPaymentsPort {
+
+    /** False when the platform's OAuth application is not configured. */
+    boolean available();
+
+    /** Where to send the company to authorize the platform; it comes back with a code and this state. */
+    String authorizationUrl(String state);
+
+    /** Exchanges the code of the redirect for the account's tokens. */
+    Tokens exchange(String code);
+
+    Tokens refresh(String refreshToken);
+
+    /** The payment as the provider has it; empty if it does not exist for that account. */
+    Optional<SellerPayment> payment(String accessToken, String paymentId);
+
+    /** @param expiresAt when the access token expires; null if unknown */
+    record Tokens(String accountId, String accessToken, String refreshToken, Instant expiresAt) {
+
+        @Override
+        public String toString() {
+            return "Tokens[accountId=" + accountId + "]";
+        }
+    }
+
+    /**
+     * @param collectorId the account that received the payment
+     * @param status approved, refunded, cancelled, pending, etc.
+     * @param payerDocumentType DNI or CUIT as the payer gave it; null if none
+     */
+    record SellerPayment(
+            String id,
+            String collectorId,
+            String status,
+            BigDecimal amount,
+            String currency,
+            String payerDocumentType,
+            String payerDocumentNumber,
+            String payerEmail,
+            String payerName,
+            String description,
+            List<Item> items) {
+
+        public boolean approved() {
+            return "approved".equals(status);
+        }
+
+        public boolean refunded() {
+            return "refunded".equals(status) || "charged_back".equals(status);
+        }
+    }
+
+    record Item(String title, BigDecimal quantity, BigDecimal unitPrice) {
+    }
+
+    /** The provider rejected the request or did not answer. */
+    class SellerPaymentsException extends RuntimeException {
+
+        private final boolean retryable;
+
+        public SellerPaymentsException(String message, boolean retryable, Throwable cause) {
+            super(message, cause);
+            this.retryable = retryable;
+        }
+
+        public boolean retryable() {
+            return retryable;
+        }
+    }
+}

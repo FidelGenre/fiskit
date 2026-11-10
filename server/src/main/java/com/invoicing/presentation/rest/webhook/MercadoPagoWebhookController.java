@@ -67,6 +67,12 @@ public class MercadoPagoWebhookController {
      * x-signature is "ts=...,v1=...": v1 is the HMAC-SHA256 (hex) of "id:{data.id};request-id:{x-request-id};ts:{ts};".
      */
     boolean validSignature(String signature, String requestId, String id, long nowSeconds) {
+        return validSignature(secrets, signature, requestId, id, nowSeconds);
+    }
+
+    /** The same check with any set of secrets, for the other Mercado Pago applications. */
+    static boolean validSignature(java.util.List<String> secrets, String signature, String requestId, String id,
+            long nowSeconds) {
         if (signature == null) {
             return false;
         }
@@ -121,7 +127,12 @@ public class MercadoPagoWebhookController {
         }
     }
 
-    private static String stringOf(Object value) {
+    static java.util.List<String> secrets(String value) {
+        return value == null ? java.util.List.of()
+                : java.util.Arrays.stream(value.split(",")).map(String::strip).filter(x -> !x.isEmpty()).toList();
+    }
+
+    static String stringOf(Object value) {
         return value == null ? null : value.toString();
     }
 }
