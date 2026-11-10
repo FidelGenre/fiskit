@@ -83,6 +83,8 @@ app:
     reply-to: ${APP_EMAIL_REPLY_TO:fiskitcontact@gmail.com}
     resend-api-key: ${RESEND_API_KEY:}
   billing:
+    # The platform company (app.delegation.tenant-id) issues a Factura C for each subscriber payment
+    self-invoicing: ${APP_BILLING_SELF_INVOICING:false}
     # Mercado Pago seller access token; empty turns online payments off (plans changed from /admin)
     access-token: ${MP_ACCESS_TOKEN:}
     # Secret of the webhook signature, from the Mercado Pago application

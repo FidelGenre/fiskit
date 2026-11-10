@@ -40,12 +40,23 @@ public class BillingConfiguration {
     public ManageBillingUseCase manageBillingUseCase(PaymentGatewayPort gateway, BillingRepository billing,
             QuotaRepository quotas, UserRepository users, EmailOutboxPort outbox, EmailTemplates templates,
             Clock clock, BillingProperties properties,
-            @Value("${app.product-name}") String product, @Value("${app.dashboard-url}") String dashboardUrl) {
+            @Value("${app.product-name}") String product, @Value("${app.dashboard-url}") String dashboardUrl,
+            @Value("${app.billing.self-invoicing:false}") boolean selfInvoicing,
+            @Value("${app.delegation.tenant-id:}") String platformTenantId,
+            com.invoicing.application.port.in.IssueInvoiceUseCase issueInvoice,
+            com.invoicing.application.port.out.AuthoritySettingsRepository settings,
+            com.invoicing.application.port.out.IssuerProfileRepository profiles) {
         String base = dashboardUrl.endsWith("/") ? dashboardUrl.substring(0, dashboardUrl.length() - 1) : dashboardUrl;
-        return new ManageBillingService(gateway, billing, quotas, users, outbox, templates, clock,
+        ManageBillingService service = new ManageBillingService(gateway, billing, quotas, users, outbox, templates, clock,
                 Map.of(Plan.STARTER, properties.priceStarter(), Plan.PRO, properties.pricePro()),
                 Map.of(Plan.STARTER, properties.extraStarter(), Plan.PRO, properties.extraPro()),
                 product, base + "/dashboard/billing", properties.enabled());
+        // The platform invoices its subscribers only when asked to, and only if it knows its own company
+        if (selfInvoicing && platformTenantId != null && !platformTenantId.isBlank()) {
+            service.invoicingPaymentsWith(new com.invoicing.application.usecase.SubscriberInvoicer(issueInvoice,
+                    settings, profiles, clock, java.util.UUID.fromString(platformTenantId.strip())));
+        }
+        return service;
     }
 
     /** Downgrades and cancellations whose paid period ended. Idempotent, so several servers are harmless. */

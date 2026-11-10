@@ -103,6 +103,23 @@ public class ManageBillingService implements ManageBillingUseCase {
         }
     }
 
+    private PaymentInvoicer invoicer = PaymentInvoicer.NONE;
+
+    /** Invoices each new approved payment, for example with the platform's own Factura C. */
+    public ManageBillingService invoicingPaymentsWith(PaymentInvoicer invoicer) {
+        this.invoicer = Objects.requireNonNull(invoicer, "invoicer");
+        return this;
+    }
+
+    /** Plan name as it goes on the invoice. */
+    private String planLabel(Plan plan) {
+        return switch (plan) {
+            case STARTER -> "Inicial";
+            case PRO -> "Pro";
+            default -> plan.name();
+        };
+    }
+
     /**
      * Closes the month before the current one: for each paid company, the authorized live invoices of each
      * CUIT past the quota, at the plan's price per extra invoice. Waits until the 2nd so invoices still
@@ -207,6 +224,8 @@ public class ManageBillingService implements ManageBillingUseCase {
         }
         if (billing.registerPayment(payment.id(), tenantId, "OVERAGE", charge.get().plan(), payment.amount())) {
             billing.markOveragePaid(tenantId, period, clock.instant());
+            invoicer.paid(tenantId, payment.id(), payment.amount(), product + " - facturas extra de "
+                    + period.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.forLanguageTag("es-AR"))));
             log.info("Tenant {} paid its extra invoices of {}", tenantId, period);
         }
     }
@@ -412,6 +431,8 @@ public class ManageBillingService implements ManageBillingUseCase {
         if (!billing.registerPayment(payment.id(), subscription.tenantId(), "RECURRING", paidFor, payment.amount())) {
             return;
         }
+        invoicer.paid(subscription.tenantId(), payment.id(), payment.amount(),
+                "Suscripción " + product + " - plan " + planLabel(paidFor));
         Instant nextCharge = gateway.subscription(subscription.providerId()).nextPaymentDate();
         if (paidFor != subscription.plan()) {
             // The renewal is the moment a scheduled downgrade starts
@@ -451,6 +472,8 @@ public class ManageBillingService implements ManageBillingUseCase {
         if (!billing.registerPayment(payment.id(), tenantId, "UPGRADE", target, payment.amount())) {
             return;
         }
+        invoicer.paid(tenantId, payment.id(), payment.amount(),
+                product + " - cambio al plan " + planLabel(target) + " (diferencia del período)");
         Optional<SubscriptionRecord> subscription = activeSubscription(tenantId)
                 .filter(s -> s.providerId().equals(parts[2]));
         if (subscription.isEmpty()) {

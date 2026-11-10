@@ -153,6 +153,21 @@ class ManageBillingServiceTest {
     }
 
     @Test
+    void eachNewPaymentIsInvoicedOnceEvenIfTheNotificationRepeats() {
+        List<String> invoiced = new java.util.ArrayList<>();
+        service.invoicingPaymentsWith((tenantId, paymentId, amount, description) ->
+                invoiced.add(paymentId + " " + amount + " " + description));
+        subscribedTo(Plan.STARTER);
+        gateway.recurring.put("rp-9", new PaymentGatewayPort.ProviderPayment("rp-9", null, true,
+                new BigDecimal("13000"), "sub-1"));
+
+        service.handleNotification("subscription_authorized_payment", "rp-9");
+        service.handleNotification("subscription_authorized_payment", "rp-9");
+
+        assertThat(invoiced).containsExactly("rp-9 13000 Suscripción FisKit - plan Inicial");
+    }
+
+    @Test
     void cancellingKeepsThePaidPeriodAndThenGoesBackToFree() {
         subscribedTo(Plan.STARTER);
 
