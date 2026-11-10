@@ -84,7 +84,7 @@ export function ConnectWizard({
     settings.pending_requests.find((p) => p.environment === environment) ?? null,
   );
   const [csr, setCsr] = useState<CertificateRequest | null>(null);
-  const [activeCredential, setActiveCredential] = useState<Credential | null>(initialActive);
+  const [credential, setCredential] = useState<Credential | null>(initialActive);
   const [testResult, setTestResult] = useState<ConnectionTest | null>(null);
   const [savedPoint, setSavedPoint] = useState<number | null>(settings.default_point_of_sale[environment]);
   const { t } = useMessages();
@@ -92,9 +92,101 @@ export function ConnectWizard({
 
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
+  const delegateCuit = production ? settings.delegate_cuit : null;
+  // Without a certificate is the simple path; whoever already has their own certificate keeps it
+  const [mode, setMode] = useState<"delegation" | "certificate">(
+    delegateCuit && !(initialActive && !initialActive.delegated) ? "delegation" : "certificate",
+  );
+  const activeCredential = credential?.delegated ? null : credential;
+  const setActiveCredential = setCredential;
+
+  const testAndPointOfSale = (
+    <>
+      <TestStep environment={environment} testResult={testResult} onResult={setTestResult} enabled={Boolean(credential)} />
+      <div className="mt-6 border-t border-border pt-5">
+        <PointOfSaleStep
+          environment={environment}
+          saved={savedPoint}
+          suggested={testResult?.points_of_sale.filter((p) => p.enabled).map((p) => p.number) ?? []}
+          onSaved={setSavedPoint}
+        />
+      </div>
+    </>
+  );
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="flex min-w-0 flex-col gap-4">
+      {delegateCuit && (
+        <div role="radiogroup" aria-label={t.connect.mode.label} className="grid gap-3 sm:grid-cols-2">
+          {(["delegation", "certificate"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={mode === option}
+              onClick={() => {
+                setMode(option);
+                setTestResult(null);
+              }}
+              className={cn(
+                "rounded-xl border p-4 text-left transition-colors",
+                mode === option ? "border-accent/60 bg-accent/5" : "border-border hover:border-foreground/30",
+              )}
+            >
+              <span className="flex items-center gap-2 text-sm font-medium">
+                {t.connect.mode[option].title}
+                {option === "delegation" && <Badge tone="good">{t.connect.mode.recommended}</Badge>}
+              </span>
+              <span className="mt-1 block text-[13px] leading-relaxed text-muted">{t.connect.mode[option].description}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {delegateCuit && mode === "delegation" ? (
+        <ol className="flex min-w-0 flex-col gap-4">
+          <Step
+            number={1}
+            title={t.connect.delegation.cuitStep.title}
+            done={Boolean(credential?.delegated)}
+            description={t.connect.delegation.cuitStep.description}
+          >
+            <DelegationCuitStep
+              initialCuit={credential?.cuit ?? pendingRequest?.cuit ?? ""}
+              delegateCuit={delegateCuit}
+              saved={credential?.delegated ? credential : null}
+              onSaved={(next) => {
+                setCredential(next);
+                setTestResult(null);
+              }}
+            />
+          </Step>
+          <Step
+            number={2}
+            title={t.connect.delegation.authorizeStep.title}
+            done={testResult?.ok ?? false}
+            description={t.connect.delegation.authorizeStep.description}
+          >
+            <div className="mb-3 flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2">
+              <span className="text-[13px] text-muted">{t.connect.delegation.cuitToAuthorize}</span>
+              <span className="font-mono text-sm text-foreground">{formatCuit(delegateCuit)}</span>
+              <CopyButton value={delegateCuit} label={t.connect.delegation.copyCuit} />
+            </div>
+            <Instructions steps={t.connect.delegation.instructions} alias={formatCuit(delegateCuit)} />
+          </Step>
+          <Step
+            number={3}
+            title={t.connect.delegation.pointOfSaleStep.title}
+            done={testResult?.ok ?? false}
+            description={t.connect.delegation.pointOfSaleStep.description}
+          >
+            <Instructions steps={[t.connect.instructions.enableLive[1]]} alias="" />
+          </Step>
+          <Step number={4} title={steps.test.title} done={testResult?.ok ?? false} description={steps.test.description}>
+            {testAndPointOfSale}
+          </Step>
+        </ol>
+      ) : (
       <ol className="flex min-w-0 flex-col gap-4">
         <Step
           number={1}
@@ -163,17 +255,11 @@ export function ConnectWizard({
           done={testResult?.ok ?? false}
           description={steps.test.description}
         >
-          <TestStep environment={environment} testResult={testResult} onResult={setTestResult} enabled={Boolean(activeCredential)} />
-          <div className="mt-6 border-t border-border pt-5">
-            <PointOfSaleStep
-              environment={environment}
-              saved={savedPoint}
-              suggested={testResult?.points_of_sale.filter((p) => p.enabled).map((p) => p.number) ?? []}
-              onSaved={setSavedPoint}
-            />
-          </div>
+          {testAndPointOfSale}
         </Step>
       </ol>
+      )}
+      </div>
 
       <aside className="flex h-fit flex-col gap-4 lg:sticky lg:top-6">
         <Card className="p-5">
@@ -251,6 +337,70 @@ function Notice({ tone, children }: { tone: "error" | "ok"; children: ReactNode 
     >
       {children}
     </p>
+  );
+}
+
+/** The CUIT that will invoice through the platform's certificate, once it authorizes the platform in ARCA. */
+function DelegationCuitStep({
+  initialCuit,
+  delegateCuit,
+  saved,
+  onSaved,
+}: {
+  initialCuit: string;
+  delegateCuit: string;
+  saved: Credential | null;
+  onSaved: (credential: Credential) => void;
+}) {
+  const [cuit, setCuit] = useState(maskCuit(initialCuit));
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const { t } = useMessages();
+
+  const digits = cuit.replace(/\D/g, "");
+  const invalid = digits.length === 11 && !isValidCuit(cuit);
+  const unchanged = saved !== null && saved.cuit === digits;
+  const ready = digits.length === 11 && !invalid && !unchanged && !sending;
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setSending(true);
+    setError(null);
+    const r = await sendJson<Credential>(t, "authority/delegation", "POST", { environment: "live", cuit });
+    setSending(false);
+    if (!r.ok) {
+      setError(r.error.message);
+      return;
+    }
+    onSaved(r.data);
+  }
+
+  return (
+    <form onSubmit={save} className="flex flex-col gap-3" noValidate>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="sm:w-56">
+          <Label htmlFor="delegation-cuit">{t.connect.request.cuit}</Label>
+          <Input
+            id="delegation-cuit"
+            inputMode="numeric"
+            placeholder="20-12345678-9"
+            className="mt-2 font-mono"
+            value={cuit}
+            aria-invalid={invalid || Boolean(error)}
+            onChange={(e) => setCuit(maskCuit(e.target.value))}
+          />
+        </div>
+        <Button type="submit" disabled={!ready}>
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+          {t.connect.delegation.save}
+        </Button>
+      </div>
+      {invalid && <p className="text-xs text-critical">{t.common.invalidCheckDigit}</p>}
+      {error && <Notice tone="error">{error}</Notice>}
+      {saved && !error && (
+        <Notice tone="ok">{t.connect.delegation.saved(formatCuit(saved.cuit), formatCuit(delegateCuit))}</Notice>
+      )}
+    </form>
   );
 }
 

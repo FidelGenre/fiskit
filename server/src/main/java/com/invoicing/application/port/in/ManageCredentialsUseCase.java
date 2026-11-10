@@ -28,7 +28,12 @@ public interface ManageCredentialsUseCase {
     }
 
     /** @param status ACTIVE, REPLACED or REVOKED */
-    record CredentialSummary(
-            UUID id, Environment environment, long cuit, Instant validFrom, Instant validUntil, String status, Instant createdAt) {
+    /**
+     * @param delegated connected by delegation: no certificate of its own, so it never expires
+     * @param validFrom null when delegated
+     * @param validUntil null when delegated
+     */
+    record CredentialSummary(UUID id, Environment environment, long cuit, Instant validFrom, Instant validUntil,
+            String status, Instant createdAt, boolean delegated) {
     }
 }

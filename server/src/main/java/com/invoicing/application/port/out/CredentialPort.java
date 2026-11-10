@@ -2,10 +2,19 @@ package com.invoicing.application.port.out;
 
 import com.invoicing.domain.certificate.Environment;
 import com.invoicing.domain.certificate.DecryptedCredential;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface CredentialPort {
 
     /** The tenant's active credential for the environment, with the material already decrypted. */
     DecryptedCredential getActive(UUID tenantId, Environment environment);
+
+    /**
+     * The CUIT companies authorize in ARCA to connect by delegation: the platform's own. Empty when
+     * delegation is not available in that environment.
+     */
+    default Optional<Long> delegateCuit(Environment environment) {
+        return Optional.empty();
+    }
 }

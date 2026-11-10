@@ -34,12 +34,13 @@ final class InternalDtos {
     }
 
     @JsonNaming(SnakeCaseStrategy.class)
+    /** @param delegated connected by delegation: without dates, it never expires */
     record CredentialResponse(String id, String environment, String cuit, Instant validFrom, Instant validUntil,
-            String status, Instant createdAt) {
+            String status, Instant createdAt, boolean delegated) {
 
         static CredentialResponse from(CredentialSummary c) {
             return new CredentialResponse(c.id().toString(), environmentCode(c.environment()), Long.toString(c.cuit()),
-                    c.validFrom(), c.validUntil(), c.status().toLowerCase(Locale.ROOT), c.createdAt());
+                    c.validFrom(), c.validUntil(), c.status().toLowerCase(Locale.ROOT), c.createdAt(), c.delegated());
         }
     }
 

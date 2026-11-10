@@ -84,6 +84,41 @@ public class CredentialJdbcRepository implements CredentialRepository {
     }
 
     @Override
+    public CredentialSummary registerDelegated(UUID tenantId, Environment environment, long cuit) {
+        UUID id = UUID.randomUUID();
+        byte[] dek = new byte[32];
+        random.nextBytes(dek);
+        WrappedDek wrapped = keyWrapper.wrap(dek);
+        byte[] cuitHash = cuitHasher.hash(cuit);
+
+        return transactions.executeInNewTransaction(tenantId, () -> {
+            jdbc.sql("""
+                            UPDATE credentials SET status = 'REPLACED'
+                            WHERE tenant_id = :tenantId AND environment = :environment AND cuit_hash = :cuitHash
+                              AND status = 'ACTIVE'
+                            """)
+                    .param("tenantId", tenantId)
+                    .param("environment", environment.name())
+                    .param("cuitHash", cuitHash)
+                    .update();
+            jdbc.sql("""
+                            INSERT INTO credentials (id, tenant_id, environment, cuit_ciphertext, cuit_hash,
+                                wrapped_dek, kek_id, kind)
+                            VALUES (:id, :tenantId, :environment, :cuit, :cuitHash, :dek, :kekId, 'DELEGATED')
+                            """)
+                    .param("id", id)
+                    .param("tenantId", tenantId)
+                    .param("environment", environment.name())
+                    .param("cuit", encrypted.encrypt(id, "cuit", Long.toString(cuit).getBytes(StandardCharsets.UTF_8), dek))
+                    .param("cuitHash", cuitHash)
+                    .param("dek", wrapped.value())
+                    .param("kekId", wrapped.kekId())
+                    .update();
+            return listInTransaction().stream().filter(c -> c.id().equals(id)).findFirst().orElseThrow();
+        });
+    }
+
+    @Override
     public List<CredentialSummary> list(UUID tenantId) {
         return transactions.executeInNewTransaction(tenantId, this::listInTransaction);
     }
@@ -91,7 +126,7 @@ public class CredentialJdbcRepository implements CredentialRepository {
     private List<CredentialSummary> listInTransaction() {
         return jdbc.sql("""
                         SELECT id, environment, cuit_ciphertext, wrapped_dek, kek_id, valid_from, valid_until,
-                            status, created_at
+                            status, created_at, kind
                         FROM credentials ORDER BY created_at DESC
                         """)
                 .query((rs, row) -> {
@@ -101,13 +136,14 @@ public class CredentialJdbcRepository implements CredentialRepository {
                             StandardCharsets.UTF_8);
                     return new CredentialSummary(id, Environment.valueOf(rs.getString("environment")), Long.parseLong(cuit),
                             instant(rs, "valid_from"), instant(rs, "valid_until"), rs.getString("status"),
-                            instant(rs, "created_at"));
+                            instant(rs, "created_at"), "DELEGATED".equals(rs.getString("kind")));
                 })
                 .list();
     }
 
     private static Instant instant(java.sql.ResultSet rs, String column) throws java.sql.SQLException {
-        return rs.getObject(column, OffsetDateTime.class).toInstant();
+        OffsetDateTime value = rs.getObject(column, OffsetDateTime.class);
+        return value == null ? null : value.toInstant();
     }
 
     private static OffsetDateTime utc(Instant instant) {

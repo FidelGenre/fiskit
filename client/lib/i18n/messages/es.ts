@@ -205,10 +205,43 @@ export const es: Messages = {
     replaced: "Reemplazado",
     expiresIn: (days) => `Vence en ${days} días`,
     expiresOn: (date) => `Vence el ${date}`,
+    delegated: "Sin certificado: autorizaste a FisKit en ARCA. No vence.",
   },
   connect: {
     title: "Conectar con ARCA",
-    description: "Cinco pasos para que podamos facturar en nombre de tu empresa. El ambiente se elige arriba a la derecha.",
+    description: "Unos pasos para que podamos facturar en nombre de tu empresa. El ambiente se elige arriba a la derecha.",
+    mode: {
+      label: "Cómo conectar",
+      recommended: "Recomendado",
+      delegation: {
+        title: "Sin certificado",
+        description: "Autorizás a FisKit en ARCA y listo. Sin archivos ni certificados que renovar.",
+      },
+      certificate: {
+        title: "Con tu propio certificado",
+        description: "Generás y subís un certificado a tu nombre. Para quien ya tiene uno o prefiere manejarlo.",
+      },
+    },
+    delegation: {
+      cuitStep: { title: "Tu CUIT", description: "El que va a emitir las facturas." },
+      authorizeStep: {
+        title: "Autorizá a FisKit en ARCA",
+        description: "Entrá a arca.gob.ar con tu CUIT y clave fiscal nivel 3.",
+      },
+      pointOfSaleStep: {
+        title: "Creá el punto de venta",
+        description: "El punto de venta por web services, en ARCA.",
+      },
+      cuitToAuthorize: "CUIT de FisKit:",
+      copyCuit: "Copiar CUIT",
+      save: "Guardar",
+      saved: (cuit, delegate) => `Listo: vamos a facturar para el ${cuit} cuando autorices a FisKit (${delegate}) en ARCA.`,
+      instructions: [
+        "Abrí el {Administrador de Relaciones de Clave Fiscal} → {Nueva Relación} → {Buscar} → ARCA → {WebServices} → {Facturación Electrónica}.",
+        "En Representante tocá {Buscar}. En {CUIT/CUIL/CDI Usuario} escribí el CUIT de FisKit ([alias]), tocá {Buscar} y después {Confirmar}.",
+        "Del lado de FisKit aceptamos tu autorización dentro de un día hábil. Mientras tanto, seguí con el punto de venta.",
+      ],
+    },
     steps: {
       request: {
         title: "Generá el pedido de certificado",

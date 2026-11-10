@@ -197,7 +197,7 @@ function CredentialList({ credentials }: { credentials: Credential[] }) {
       ) : (
         <ul className="divide-y divide-border">
           {credentials.map((c) => {
-            const days = Math.ceil((new Date(c.valid_until).getTime() - now) / 86_400_000);
+            const days = c.valid_until ? Math.ceil((new Date(c.valid_until).getTime() - now) / 86_400_000) : Infinity;
             return (
               <li key={c.id} className={cn("px-5 py-3.5", c.status !== "active" && "opacity-55")}>
                 <div className="flex items-center justify-between gap-2">
@@ -209,7 +209,11 @@ function CredentialList({ credentials }: { credentials: Credential[] }) {
                   )}
                 </div>
                 <p className={cn("mt-1 text-xs", c.status === "active" && days <= 30 ? "text-warning" : "text-subtle")}>
-                  {c.status === "active" && days <= 30 ? t.credentials.expiresIn(days) : t.credentials.expiresOn(formatDate(c.valid_until, locale))}
+                  {c.delegated
+                    ? t.credentials.delegated
+                    : c.status === "active" && days <= 30
+                      ? t.credentials.expiresIn(days)
+                      : t.credentials.expiresOn(formatDate(c.valid_until, locale))}
                 </p>
               </li>
             );

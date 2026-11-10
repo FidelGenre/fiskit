@@ -66,14 +66,15 @@ public class AccessTicketManager implements AuthorityAuthenticationPort {
         this.properties = properties;
     }
 
+    /** A delegated credential uses the platform's ticket: WSAA issues one per certificate and service. */
     @Override
     public AccessTicket getTicket(DecryptedCredential credential, AuthorityService service) {
-        return obtain(credential, service, false);
+        return obtain(credential.ticketHolder(), service, false);
     }
 
     @Override
     public AccessTicket getTicketAfterFix(DecryptedCredential credential, AuthorityService service) {
-        return obtain(credential, service, true);
+        return obtain(credential.ticketHolder(), service, true);
     }
 
     private AccessTicket obtain(DecryptedCredential credential, AuthorityService service, boolean afterFix) {

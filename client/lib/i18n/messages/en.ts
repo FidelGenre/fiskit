@@ -206,10 +206,44 @@ export const en = {
     replaced: "Replaced",
     expiresIn: (days: number) => `Expires in ${days} days`,
     expiresOn: (date: string) => `Expires on ${date}`,
+    delegated: "No certificate: you authorized FisKit in ARCA. It does not expire.",
   },
   connect: {
     title: "Connect to ARCA",
-    description: "Five steps so we can invoice on behalf of your company. Choose the environment at the top right.",
+    description: "A few steps so we can invoice on behalf of your company. Choose the environment at the top right.",
+    mode: {
+      label: "How to connect",
+      recommended: "Recommended",
+      delegation: {
+        title: "Without a certificate",
+        description: "You authorize FisKit in ARCA and that is it. No files and no certificates to renew.",
+      },
+      certificate: {
+        title: "With your own certificate",
+        description: "You generate and upload a certificate in your name. For those who already have one or prefer to manage it.",
+      },
+    },
+    delegation: {
+      cuitStep: { title: "Your CUIT", description: "The one that will issue the invoices." },
+      authorizeStep: {
+        title: "Authorize FisKit in ARCA",
+        description: "Log in to arca.gob.ar with your CUIT and level 3 tax password.",
+      },
+      pointOfSaleStep: {
+        title: "Create the point of sale",
+        description: "The web services point of sale, in ARCA.",
+      },
+      cuitToAuthorize: "FisKit's CUIT:",
+      copyCuit: "Copy CUIT",
+      save: "Save",
+      saved: (cuit: string, delegate: string) =>
+        `Done: we will invoice for ${cuit} once you authorize FisKit (${delegate}) in ARCA.`,
+      instructions: [
+        "Open the {Administrador de Relaciones de Clave Fiscal} → {Nueva Relación} → {Buscar} → ARCA → {WebServices} → {Facturación Electrónica}.",
+        "Under Representante click {Buscar}. In {CUIT/CUIL/CDI Usuario} type FisKit's CUIT ([alias]), click {Buscar} and then {Confirmar}.",
+        "On FisKit's side we accept your authorization within one business day. Meanwhile, go on with the point of sale.",
+      ],
+    },
     steps: {
       request: {
         title: "Generate the certificate request",

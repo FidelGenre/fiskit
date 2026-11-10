@@ -59,6 +59,14 @@ public class AuthorityController {
         return new CsrResponse(request.csrPem(), request.fileName());
     }
 
+    /** Connects without a certificate: the company authorized the platform's CUIT in ARCA. */
+    @PostMapping(path = "/delegation", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public InternalDtos.CredentialResponse delegate(@AuthenticationPrincipal DashboardSession session,
+            @RequestBody DelegationRequest payload) {
+        return InternalDtos.CredentialResponse.from(connect.connectByDelegation(session,
+                InternalDtos.parseEnvironment(payload.environment()), payload.cuit()));
+    }
+
     @PostMapping(path = "/connection-test", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ConnectionTestResponse test(@AuthenticationPrincipal DashboardSession session,
             @RequestBody ConnectionTestRequest payload, HttpServletRequest request) {
@@ -83,13 +91,20 @@ public class AuthorityController {
     }
 
     @JsonNaming(SnakeCaseStrategy.class)
-    record SettingsResponse(DefaultPointOfSale defaultPointOfSale, List<PendingRequestResponse> pendingRequests) {
+    record DelegationRequest(String environment, String cuit) {
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    /** @param delegateCuit CUIT to authorize in ARCA to connect without a certificate (production); null if unavailable */
+    record SettingsResponse(DefaultPointOfSale defaultPointOfSale, List<PendingRequestResponse> pendingRequests,
+            String delegateCuit) {
 
         static SettingsResponse from(Settings c) {
             return new SettingsResponse(
                     new DefaultPointOfSale(c.defaultPointsOfSale().get(Environment.TEST),
                             c.defaultPointsOfSale().get(Environment.LIVE)),
-                    c.pendingRequests().stream().map(PendingRequestResponse::from).toList());
+                    c.pendingRequests().stream().map(PendingRequestResponse::from).toList(),
+                    c.delegateCuit() == null ? null : Long.toString(c.delegateCuit()));
         }
     }
 

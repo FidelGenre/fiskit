@@ -94,6 +94,10 @@ app:
     # Price in pesos of each live invoice past the plan's monthly quota
     extra-starter: ${APP_EXTRA_STARTER:30}
     extra-pro: ${APP_EXTRA_PRO:15}
+  delegation:
+    # Company whose active production certificate invoices for the companies that delegate to its CUIT
+    # in ARCA. Empty turns connecting without a certificate off.
+    tenant-id: ${APP_DELEGATION_TENANT_ID:}
   admin:
     # Admin sessions are shorter than company sessions
     session-duration: ${APP_ADMIN_SESSION_DURATION:8h}

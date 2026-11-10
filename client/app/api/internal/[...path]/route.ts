@@ -13,7 +13,7 @@ const ALLOWED = [
   /^dashboard\/(summary|events)$/,
   /^authority\/settings$/,
   /^authority\/settings\/(test|live)$/,
-  /^authority\/(certificate-requests|connection-test)$/,
+  /^authority\/(certificate-requests|connection-test|delegation)$/,
   /^billing$/,
   /^billing\/plan$/,
   /^billing\/overage$/,

@@ -127,7 +127,7 @@ class InternalApiControllerTest {
         UUID id = UUID.randomUUID();
         when(credentials.register(eq(SESSION), any())).thenReturn(new CredentialSummary(id, Environment.TEST,
                 20111111112L, Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2028-01-01T00:00:00Z"),
-                "ACTIVE", Instant.parse("2026-11-07T00:00:00Z")));
+                "ACTIVE", Instant.parse("2026-11-07T00:00:00Z"), false));
 
         mvc.perform(authenticated(multipart("/internal/credentials")
                         .file(new MockMultipartFile("certificate", "cert.crt", "application/x-x509-ca-cert", "CRT".getBytes()))

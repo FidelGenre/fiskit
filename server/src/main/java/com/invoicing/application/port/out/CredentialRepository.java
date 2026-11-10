@@ -13,5 +13,11 @@ public interface CredentialRepository {
     CredentialSummary register(UUID tenantId, Environment environment, long cuit, byte[] certificatePem,
             byte[] privateKeyPem, CertificateInfo info);
 
+    /**
+     * Stores a credential by delegation for the company's CUIT, without a certificate, as ACTIVE, and marks
+     * the previous one for the same CUIT and environment as REPLACED.
+     */
+    CredentialSummary registerDelegated(UUID tenantId, Environment environment, long cuit);
+
     List<CredentialSummary> list(UUID tenantId);
 }

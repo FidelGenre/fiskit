@@ -17,6 +17,8 @@ import com.invoicing.application.port.out.AuthorityInvoicingPort.AuthorityPointO
 import com.invoicing.application.port.out.CertificateRequestGeneratorPort;
 import com.invoicing.application.port.out.CertificateRequestGeneratorPort.GeneratedRequest;
 import com.invoicing.application.port.out.CertificateRequestRepository;
+import com.invoicing.application.port.out.EmailOutboxPort;
+import com.invoicing.application.port.out.UserRepository;
 import com.invoicing.domain.certificate.Environment;
 import com.invoicing.domain.certificate.DecryptedCredential;
 import com.invoicing.domain.certificate.AuthorityService;
@@ -51,11 +53,16 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
     private final CredentialRepository summaries;
     private final AuthorityAuthenticationPort authentication;
     private final AuthorityInvoicingPort invoicing;
+    private final EmailOutboxPort outbox;
+    private final EmailTemplates templates;
+    private final UserRepository users;
+    private final String platformAdminEmail;
     private final Clock clock;
 
     public ConnectAuthorityService(CertificateRequestGeneratorPort generator, CertificateRequestRepository requests,
             AuthoritySettingsRepository settings, CredentialPort credentials, CredentialRepository summaries,
-            AuthorityAuthenticationPort authentication, AuthorityInvoicingPort invoicing, Clock clock) {
+            AuthorityAuthenticationPort authentication, AuthorityInvoicingPort invoicing, EmailOutboxPort outbox,
+            EmailTemplates templates, UserRepository users, String platformAdminEmail, Clock clock) {
         this.generator = generator;
         this.requests = requests;
         this.settings = settings;
@@ -63,6 +70,10 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         this.summaries = summaries;
         this.authentication = authentication;
         this.invoicing = invoicing;
+        this.outbox = outbox;
+        this.templates = templates;
+        this.users = users;
+        this.platformAdminEmail = platformAdminEmail;
         this.clock = clock;
     }
 
@@ -98,7 +109,9 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
             steps.add(error("certificate", Message.of("connect.certificate.missing", name(environment)), null));
             return failed(steps, "authentication", "invoicing");
         }
-        steps.add(ok("certificate", description(session, credential)));
+        steps.add(ok("certificate", credential.delegated()
+                ? Message.of("connect.delegation.description", credential.cuit(), credential.signer().cuit())
+                : description(session, credential)));
 
         AccessTicket ticket;
         try {
@@ -114,7 +127,10 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         try {
             points = invoicing.pointsOfSale(ticket, credential);
         } catch (AuthorityInvoicingException e) {
-            steps.add(error("invoicing", message(e, credential.cuit()), code(e)));
+            steps.add(error("invoicing", credential.delegated()
+                    && e.reason() == AuthorityInvoicingException.Reason.AUTHENTICATION_REJECTED
+                    ? Message.of("connect.delegation.notAuthorized", credential.cuit(), credential.signer().cuit())
+                    : message(e, credential.cuit()), code(e)));
             return new ConnectionResult(false, steps, List.of());
         }
         long enabled = points.stream().filter(AuthorityPointOfSale::enabled).count();
@@ -134,13 +150,35 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         return new ConnectionResult(true, steps, points);
     }
 
+    /** Only in production: ARCA's testing environment has no relations to delegate. */
+    @Override
+    public CredentialSummary connectByDelegation(DashboardSession session, Environment environment, String cuitText) {
+        if (environment(environment) != Environment.LIVE) {
+            throw new InvalidDataException("environment", Message.of("connect.delegation.liveOnly"));
+        }
+        long cuit = ManageCredentialsService.cuit(cuitText);
+        long delegate = credentials.delegateCuit(environment)
+                .orElseThrow(() -> new InvalidDataException("environment", Message.of("connect.delegation.unavailable")));
+        if (cuit == delegate) {
+            throw new InvalidDataException("cuit", Message.of("connect.delegation.ownCuit"));
+        }
+        CredentialSummary saved = summaries.registerDelegated(session.tenantId(), environment, cuit);
+        // ARCA may ask the platform to accept each delegation and assign its certificate to the new CUIT
+        if (platformAdminEmail != null && !platformAdminEmail.isBlank()) {
+            String requester = users.profile(session.userId()).map(p -> p.email()).orElse("");
+            outbox.enqueue(templates.delegationRequested(platformAdminEmail.strip(), cuit, requester));
+        }
+        return saved;
+    }
+
     @Override
     public Settings settings(DashboardSession session) {
         Map<Environment, Integer> points = new EnumMap<>(Environment.class);
         for (Environment environment : Environment.values()) {
             settings.defaultPointOfSale(session.tenantId(), environment).ifPresent(p -> points.put(environment, p));
         }
-        return new Settings(points, requests.pending(session.tenantId(), clock.instant()));
+        return new Settings(points, requests.pending(session.tenantId(), clock.instant()),
+                credentials.delegateCuit(Environment.LIVE).orElse(null));
     }
 
     @Override

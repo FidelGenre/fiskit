@@ -57,10 +57,13 @@ export type Credential = {
   id: string;
   environment: Environment;
   cuit: string;
-  valid_from: string;
-  valid_until: string;
+  /** Null when connected by delegation: there is no certificate of its own. */
+  valid_from: string | null;
+  valid_until: string | null;
   status: "active" | "replaced" | "revoked";
   created_at: string;
+  /** Connected without a certificate: the company authorized the platform's CUIT in ARCA. */
+  delegated: boolean;
 };
 
 export type InvoiceEvent = {
@@ -142,6 +145,8 @@ export type PendingRequest = {
 export type AuthoritySettings = {
   default_point_of_sale: Record<Environment, number | null>;
   pending_requests: PendingRequest[];
+  /** CUIT to authorize in ARCA to connect without a certificate (production only); null if unavailable. */
+  delegate_cuit: string | null;
 };
 
 export type CertificateRequest = { csr: string; filename: string };

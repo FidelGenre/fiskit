@@ -153,9 +153,10 @@ public class UseCaseConfiguration {
     public ConnectAuthorityUseCase connectAuthorityUseCase(CertificateRequestGeneratorPort generator,
             CertificateRequestRepository requests, AuthoritySettingsRepository settings,
             CredentialPort credentials, CredentialRepository summaries, AuthorityAuthenticationPort authentication,
-            AuthorityInvoicingPort invoicing, Clock clock) {
+            AuthorityInvoicingPort invoicing, EmailOutboxPort outbox, EmailTemplates templates, UserRepository users,
+            @Value("${app.admin.bootstrap-email:}") String platformAdminEmail, Clock clock) {
         return new ConnectAuthorityService(generator, requests, settings, credentials, summaries,
-                authentication, invoicing, clock);
+                authentication, invoicing, outbox, templates, users, platformAdminEmail, clock);
     }
 
     @Bean

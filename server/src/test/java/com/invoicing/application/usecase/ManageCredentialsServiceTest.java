@@ -44,7 +44,7 @@ class ManageCredentialsServiceTest {
         CertificateInfo info = info(20111111112L);
         when(validator.validate(PEM, PEM)).thenReturn(info);
         CredentialSummary summary = new CredentialSummary(UUID.randomUUID(), Environment.TEST, 20111111112L,
-                Instant.EPOCH, Instant.EPOCH, "ACTIVE", Instant.EPOCH);
+                Instant.EPOCH, Instant.EPOCH, "ACTIVE", Instant.EPOCH, false);
         when(repository.register(SESSION.tenantId(), Environment.TEST, 20111111112L, PEM, PEM, info)).thenReturn(summary);
 
         assertThat(service.register(SESSION, command("20-11111111-2"))).isEqualTo(summary);

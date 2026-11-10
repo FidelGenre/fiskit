@@ -2,6 +2,7 @@ package com.invoicing.application.port.in;
 
 import com.invoicing.domain.message.Message;
 import com.invoicing.application.command.DashboardSession;
+import com.invoicing.application.port.in.ManageCredentialsUseCase.CredentialSummary;
 import com.invoicing.application.port.out.AuthorityInvoicingPort.AuthorityPointOfSale;
 import com.invoicing.application.port.out.CertificateRequestRepository.PendingRequest;
 import com.invoicing.domain.certificate.Environment;
@@ -26,6 +27,15 @@ public interface ConnectAuthorityUseCase {
      * because of tax authority errors.
      */
     ConnectionResult testConnection(DashboardSession session, Environment environment);
+
+    /**
+     * Connects the company without a certificate of its own: it authorized the platform's CUIT in ARCA, and
+     * the platform invoices on its behalf. Replaces the active credential for that CUIT.
+     *
+     * @param cuit as typed by the user; dashes are accepted
+     * @throws InvalidDataException if the CUIT is not valid, or delegation is not available in that environment
+     */
+    CredentialSummary connectByDelegation(DashboardSession session, Environment environment, String cuit);
 
     Settings settings(DashboardSession session);
 
@@ -62,7 +72,9 @@ public interface ConnectAuthorityUseCase {
         }
     }
 
-    record Settings(Map<Environment, Integer> defaultPointsOfSale, List<PendingRequest> pendingRequests) {
+    /** @param delegateCuit the CUIT to authorize in ARCA to connect without a certificate; null if not available */
+    record Settings(Map<Environment, Integer> defaultPointsOfSale, List<PendingRequest> pendingRequests,
+            Long delegateCuit) {
 
         public Settings {
             defaultPointsOfSale = Map.copyOf(defaultPointsOfSale);

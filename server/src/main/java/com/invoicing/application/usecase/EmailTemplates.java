@@ -49,6 +49,19 @@ public class EmailTemplates {
     }
 
     /**
+     * To the platform admin: a company connected by delegation, so ARCA may ask to accept it and to assign
+     * the platform's certificate to the new CUIT. Always in Spanish: it is about ARCA screens.
+     *
+     * @param requester email of the person who connected it; empty if unknown
+     */
+    Email delegationRequested(String recipient, long cuit, String requester) {
+        return build(recipient, product, "email.delegationRequested",
+                "https://auth.afip.gob.ar/contribuyente_/login.xhtml",
+                Message.of("email.delegationRequested.intro", cuit, requester.isBlank() ? "-" : requester),
+                Locale.forLanguageTag("es"));
+    }
+
+    /**
      * Warning that the CUIT used 80% (or all) of the month's live invoices.
      *
      * @param full the quota was reached; the free plan stopped issuing, paid plans bill the extra ones
