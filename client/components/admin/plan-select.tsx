@@ -30,7 +30,7 @@ export function PlanSelect({
   return (
     <form action={save} className="flex flex-col gap-1.5">
       <input type="hidden" name="id" value={id} />
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <select
           name="plan"
           value={selected}

@@ -91,62 +91,63 @@ async function Companies({ searchParams }: { searchParams: PageProps<"/[lang]/ad
           <p className="text-sm font-medium">{search ? c.noMatch : c.empty}</p>
         </div>
       ) : (
-        // relative: the screen-reader-only text (sr-only) is absolutely positioned and without this it
-        // escapes the horizontal scroll, widening the page on phones
-        <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-[13px]">
-            <thead className="border-b border-border text-xs text-subtle">
-              <tr>
-                <th className="px-5 py-3 font-medium">{c.columns.company}</th>
-                <th className="px-5 py-3 font-medium">{c.columns.owner}</th>
-                <th className="px-5 py-3 font-medium">{c.columns.status}</th>
-                <th className="px-5 py-3 font-medium">{c.columns.plan}</th>
-                <th className="px-5 py-3 text-right font-medium">{c.columns.monthInvoices}</th>
-                <th className="px-5 py-3 text-right font-medium">{c.columns.keys}</th>
-                <th className="px-5 py-3 font-medium">{c.columns.lastLogin}</th>
-                <th className="px-5 py-3 font-medium">
-                  <span className="sr-only">{c.columns.actions}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {companies.map((company) => (
-                <tr key={company.id} className="align-top transition-colors hover:bg-surface-raised/60">
-                  <td className="px-5 py-3">
-                    <p className="font-medium text-foreground">{company.name}</p>
-                    <p className="text-subtle">{c.signedUp(formatDate(company.created_at, locale))}</p>
-                  </td>
-                  <td className="px-5 py-3">
-                    <p className="text-foreground">{company.owner_name ?? "—"}</p>
-                    <p className="text-subtle">
-                      {company.owner_email ?? company.contact_email}
-                      {!company.email_verified && <span className="ml-1.5 text-warning">{c.unverified}</span>}
-                    </p>
-                  </td>
-                  <td className="px-5 py-3">
-                    <Badge tone={TONES[company.status]}>{c.statuses[company.status]}</Badge>
-                  </td>
-                  <td className="px-5 py-3">
-                    <PlanSelect id={company.id} name={company.name} plan={company.plan} quota={company.monthly_quota} />
-                    <p className="mt-1 text-subtle">{t.admin.actions.perMonth(formatCount(company.monthly_quota, locale))}</p>
-                  </td>
-                  <td className="px-5 py-3 text-right tabular-nums">
-                    {formatNumber(company.invoices_this_month, locale)}
-                    <p className="text-subtle">{c.inTotal(formatNumber(company.invoices_total, locale))}</p>
-                  </td>
-                  <td className="px-5 py-3 text-right tabular-nums">{company.active_api_keys}</td>
-                  <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">
-                    {company.last_login_at ? formatDateTime(company.last_login_at, locale) : c.never}
-                  </td>
-                  <td className="px-5 py-3 text-right">
-                    {company.status !== "closed" && (
-                      <CompanyActions id={company.id} name={company.name} suspended={company.status === "suspended"} />
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div>
+          {/* Column titles, only where the companies sit in a single row */}
+          <div className="hidden lg:grid-cols-[minmax(0,1.7fr)_6.5rem_minmax(0,1.25fr)_minmax(0,1.15fr)_7.5rem] gap-4 border-b border-border px-5 py-3 text-xs text-subtle lg:grid">
+            <span>
+              {c.columns.company} · {c.columns.owner}
+            </span>
+            <span>{c.columns.status}</span>
+            <span>{c.columns.plan}</span>
+            <span>{c.columns.activity}</span>
+            <span className="sr-only">{c.columns.actions}</span>
+          </div>
+          <ul className="divide-y divide-border">
+            {companies.map((company) => (
+              <li
+                key={company.id}
+                className="grid grid-cols-1 gap-3 px-5 py-4 text-[13px] transition-colors hover:bg-surface-raised/60 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.7fr)_6.5rem_minmax(0,1.25fr)_minmax(0,1.15fr)_7.5rem] lg:items-start lg:gap-4"
+              >
+                <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                  <p className="truncate font-medium text-foreground">{company.name}</p>
+                  <p className="truncate text-muted">
+                    {company.owner_name ?? "—"} · <span className="break-all">{company.owner_email ?? company.contact_email}</span>
+                  </p>
+                  <p className="text-xs text-subtle">
+                    {c.signedUp(formatDate(company.created_at, locale))}
+                    {!company.email_verified && <span className="ml-1.5 text-warning">{c.unverified}</span>}
+                  </p>
+                </div>
+                <div>
+                  <span className="mb-1 block text-xs text-subtle lg:hidden">{c.columns.status}</span>
+                  <Badge tone={TONES[company.status]}>{c.statuses[company.status]}</Badge>
+                </div>
+                <div className="min-w-0">
+                  <span className="mb-1 block text-xs text-subtle lg:hidden">{c.columns.plan}</span>
+                  <PlanSelect id={company.id} name={company.name} plan={company.plan} quota={company.monthly_quota} />
+                  <p className="mt-1 text-xs text-subtle">{t.admin.actions.perMonth(formatCount(company.monthly_quota, locale))}</p>
+                </div>
+                <div className="min-w-0 tabular-nums text-muted">
+                  <span className="mb-1 block text-xs text-subtle lg:hidden">{c.columns.activity}</span>
+                  <p>
+                    <span className="text-foreground">{formatNumber(company.invoices_this_month, locale)}</span> {c.invoicesThisMonth}
+                    <span className="text-subtle"> · {c.inTotal(formatNumber(company.invoices_total, locale))}</span>
+                  </p>
+                  <p>
+                    {company.active_api_keys} {c.columns.keys.toLowerCase()}
+                  </p>
+                  <p className="text-xs text-subtle">
+                    {c.columns.lastLogin}: {company.last_login_at ? formatDateTime(company.last_login_at, locale) : c.never}
+                  </p>
+                </div>
+                <div className="sm:col-span-2 lg:col-span-1 lg:justify-self-end">
+                  {company.status !== "closed" && (
+                    <CompanyActions id={company.id} name={company.name} suspended={company.status === "suspended"} />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </Card>
