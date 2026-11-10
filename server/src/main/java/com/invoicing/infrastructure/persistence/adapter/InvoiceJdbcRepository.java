@@ -1,6 +1,7 @@
 package com.invoicing.infrastructure.persistence.adapter;
 
 import static com.invoicing.domain.invoice.InvoiceStatus.AUTHORIZED;
+import static com.invoicing.domain.invoice.InvoiceStatus.FAILED;
 import static com.invoicing.domain.invoice.InvoiceStatus.PENDING;
 import static com.invoicing.domain.invoice.InvoiceStatus.PROCESSING;
 import static com.invoicing.domain.invoice.InvoiceStatus.RECONCILING;
@@ -17,6 +18,7 @@ import com.invoicing.domain.invoice.AuthorityMessage;
 import com.invoicing.domain.invoice.PrintDetails;
 import com.invoicing.domain.invoice.VoucherKind;
 import com.invoicing.infrastructure.persistence.tenancy.TenantTransactions;
+import com.invoicing.infrastructure.webhook.WebhookEvents;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -308,8 +310,81 @@ public class InvoiceJdbcRepository implements InvoiceRepository {
                     .param("id", invoiceId)
                     .update();
             registerEvent(tenantId, invoiceId, "STATUS_CHANGED", previous, next, authorityOperation, code, message);
-            return read(invoiceId);
+            Invoice changed = read(invoiceId);
+            WebhookEvents.typeFor(next).ifPresent(type -> enqueueWebhook(tenantId, changed, type));
+            return changed;
         });
+    }
+
+    /**
+     * Queues the event for the company's endpoint, if it has one, in the same transaction as the change:
+     * the event is never lost nor sent for a change that did not happen.
+     */
+    private void enqueueWebhook(UUID tenantId, Invoice invoice, String type) {
+        String environment = jdbc.sql("SELECT environment FROM invoices WHERE id = :id")
+                .param("id", invoice.id())
+                .query(String.class)
+                .single();
+        UUID eventId = UUID.randomUUID();
+        jdbc.sql("""
+                        INSERT INTO webhook_deliveries (id, tenant_id, environment, event_type, invoice_id, url, secret, payload)
+                        SELECT :id, e.tenant_id, e.environment, :type, :invoiceId, e.url, e.secret, :payload
+                        FROM webhook_endpoints e
+                        WHERE e.tenant_id = :tenantId AND e.environment = :environment AND e.enabled
+                        """)
+                .param("id", eventId)
+                .param("type", type)
+                .param("invoiceId", invoice.id())
+                .param("payload", WebhookEvents.invoicePayload(json, eventId, type, Instant.now(),
+                        Environment.LIVE.name().equals(environment), invoice))
+                .param("tenantId", tenantId)
+                .param("environment", environment)
+                .update();
+    }
+
+    @Override
+    public void scheduleRetry(UUID tenantId, UUID invoiceId, Instant at) {
+        transactions.executeInNewTransaction(tenantId, () -> jdbc.sql("""
+                        UPDATE invoices SET retry_at = :at, retry_count = retry_count + 1
+                        WHERE id = :id AND status = 'PENDING' AND idempotency_key IS NOT NULL
+                        """)
+                .param("at", at.atOffset(ZoneOffset.UTC))
+                .param("id", invoiceId)
+                .update());
+    }
+
+    @Override
+    public Invoice markFailed(UUID tenantId, UUID invoiceId, String reason) {
+        return transition(tenantId, invoiceId, Set.of(PENDING), FAILED, "retry_at = NULL", parameters(),
+                null, null, reason);
+    }
+
+    /** Walks the active tenants like {@link #findToReconcile}, using the partial index idx_invoices_retry. */
+    @Override
+    public List<DueRetry> findDueRetries(Instant now, int limit) {
+        List<UUID> tenants = jdbc.sql("SELECT id FROM tenants WHERE status = 'ACTIVE' ORDER BY id")
+                .query(UUID.class)
+                .list();
+        List<DueRetry> found = new ArrayList<>();
+        for (UUID tenantId : tenants) {
+            int remaining = limit - found.size();
+            if (remaining <= 0) {
+                break;
+            }
+            found.addAll(transactions.executeInNewTransaction(tenantId, () -> jdbc.sql("""
+                            SELECT id, environment, retry_count, created_at FROM invoices
+                            WHERE status = 'PENDING' AND retry_at IS NOT NULL AND retry_at <= :now
+                            ORDER BY retry_at
+                            LIMIT :remaining
+                            """)
+                    .param("now", now.atOffset(ZoneOffset.UTC))
+                    .param("remaining", remaining)
+                    .query((rs, row) -> new DueRetry(tenantId, rs.getObject("id", UUID.class),
+                            Environment.valueOf(rs.getString("environment")), rs.getInt("retry_count"),
+                            rs.getObject("created_at", java.time.OffsetDateTime.class).toInstant()))
+                    .list()));
+        }
+        return found;
     }
 
     private void registerEvent(UUID tenantId, UUID invoiceId, String type, InvoiceStatus previous,

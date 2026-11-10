@@ -49,6 +49,22 @@ public interface InvoiceRepository {
     record StoredInvoice(Invoice invoice, UUID credentialId, InvoiceData data, PrintDetails details) {
     }
 
+    /**
+     * Issues the PENDING invoice again in the background at {@code at}, counting one more attempt. Only
+     * invoices with an idempotency key: without it the client may have issued it again on its own.
+     */
+    void scheduleRetry(UUID tenantId, UUID invoiceId, Instant at);
+
+    /** PENDING to FAILED: the background retries gave up. */
+    Invoice markFailed(UUID tenantId, UUID invoiceId, String reason);
+
+    /** PENDING invoices of every tenant whose background retry is due. */
+    List<DueRetry> findDueRetries(Instant now, int limit);
+
+    /** @param attempts background attempts already scheduled */
+    record DueRetry(UUID tenantId, UUID invoiceId, Environment environment, int attempts, Instant createdAt) {
+    }
+
     /** PENDING to PROCESSING, with the number that will be requested from the tax authority. */
     Invoice assignNumber(UUID tenantId, UUID invoiceId, long number);
 

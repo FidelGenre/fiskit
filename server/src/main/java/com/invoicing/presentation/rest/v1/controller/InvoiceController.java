@@ -77,8 +77,8 @@ public class InvoiceController {
                     Minimal invoice C: `{"voucher_type": "invoice_c", "amounts": {"total": 1500}}`""")
     @ApiResponse(responseCode = "200", description = "Authorized: it has number and CAE.",
             content = @Content(schema = @Schema(implementation = InvoiceResponse.class)))
-    @ApiResponse(responseCode = "202", description = "ARCA did not answer yet; query it with GET or repeat the "
-            + "request with the same Idempotency-Key.",
+    @ApiResponse(responseCode = "202", description = "Not final yet. If ARCA is down and you sent an Idempotency-Key, "
+            + "FisKit keeps retrying it for 24 h and sends a webhook when it is final; or query it with GET.",
             content = @Content(schema = @Schema(implementation = InvoiceResponse.class)))
     @ApiResponse(responseCode = "400", description = "Invalid data, or ARCA rejected it (error.authority_errors "
             + "has its reasons).", content = @Content(schema = @Schema(implementation = ApiError.Envelope.class)))

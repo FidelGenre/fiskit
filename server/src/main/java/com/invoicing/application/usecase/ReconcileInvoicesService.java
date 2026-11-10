@@ -62,6 +62,9 @@ public class ReconcileInvoicesService implements ReconcileInvoicesUseCase {
                 if (status == InvoiceStatus.AUTHORIZED) {
                     authorized++;
                 } else if (status == InvoiceStatus.PENDING) {
+                    // The tax authority never got it: issue it again in the background
+                    invoices.scheduleRetry(invoice.tenantId(), invoice.invoiceId(),
+                            clock.instant().plus(RetrySchedule.delay(0)));
                     released++;
                 }
             } catch (RuntimeException e) {

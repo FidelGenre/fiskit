@@ -9,6 +9,44 @@ import { getMessages } from "@/lib/i18n/server";
 
 const INVOICE_ID = "20e0287c-eba4-4e17-803a-e60a4561298f";
 
+const WEBHOOK_EVENT = `{
+  "id": "evt_5b1c0f2a9d4e4c7f8a6b3e2d1c0b9a87",
+  "object": "event",
+  "type": "invoice.authorized",
+  "created": "2026-11-10T14:03:22Z",
+  "livemode": true,
+  "data": {
+    "object": {
+      "id": "${INVOICE_ID}",
+      "object": "invoice",
+      "status": "authorized",
+      "voucher_type": "invoice_c",
+      "point_of_sale": 1,
+      "number": 42,
+      "cae": "76451234567890",
+      "cae_due_date": "2026-11-20",
+      "authority_observations": [],
+      "authority_errors": []
+    }
+  }
+}`;
+
+const WEBHOOK_VERIFY = `import crypto from "node:crypto";
+
+// Express: app.post("/webhooks/fiskit", express.text({ type: "*/*" }), handler)
+function verify(req) {
+  const id = req.header("webhook-id");
+  const timestamp = req.header("webhook-timestamp");
+  const secret = Buffer.from(process.env.FISKIT_WEBHOOK_SECRET.replace("whsec_", ""), "base64");
+  const expected = crypto.createHmac("sha256", secret)
+    .update(\`\${id}.\${timestamp}.\${req.body}\`)
+    .digest("base64");
+  const received = req.header("webhook-signature").split(" ").map((s) => s.replace("v1,", ""));
+  const fresh = Math.abs(Date.now() / 1000 - Number(timestamp)) < 300;
+  return fresh && received.some((s) => s.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(s), Buffer.from(expected)));
+}`;
+
 const AUTHORIZED = `{
   "id": "${INVOICE_ID}",
   "object": "invoice",
@@ -149,6 +187,7 @@ export async function Developers() {
     ["types", s.types.title],
     ["statuses", s.statuses.title],
     ["pdf", s.pdf.title],
+    ["webhooks", s.webhooks.title],
     ["idempotency", s.idempotency.title],
     ["amounts", s.amounts.title],
     ["receiver", s.receiver.title],
@@ -274,6 +313,29 @@ export async function Developers() {
             <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceCWithDetails, "order-1005")} title={s.pdf.withDetails} />
             <h3 className="mt-2 text-base font-medium text-foreground">{s.pdf.download}</h3>
             <CodeTabs samples={getInvoicePdfSamples(INVOICE_ID)} title={s.pdf.download} />
+          </Section>
+
+          <Section id="webhooks" title={s.webhooks.title}>
+            <p>{s.webhooks.text}</p>
+            <ul className="flex flex-col gap-2">
+              {s.webhooks.events.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-subtle" aria-hidden />
+                  <span>
+                    <Rich text={item} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Rich text={s.webhooks.delivery} />
+            </p>
+            <Code title="invoice.authorized" code={WEBHOOK_EVENT} />
+            <h3 className="mt-2 text-base font-medium text-foreground">{s.webhooks.verify}</h3>
+            <p>
+              <Rich text={s.webhooks.verifyText} />
+            </p>
+            <Code title="Node.js" code={WEBHOOK_VERIFY} />
           </Section>
 
           <Section id="idempotency" title={s.idempotency.title}>

@@ -76,7 +76,7 @@ class IssueInvoiceServiceTest {
         };
         InvoiceQuota quota = new InvoiceQuota(quotas, new TestAccounts.InMemoryUsers(), emails::add,
                 new EmailTemplates("FisKit", "https://fiskit.test"), java.time.Clock.systemUTC());
-        service = new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota);
+        service = new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota, java.time.Clock.systemUTC());
         when(authentication.getTicket(any(), any())).thenReturn(TICKET);
         when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(41L);
     }
@@ -209,12 +209,61 @@ class IssueInvoiceServiceTest {
                         List.of(new AuthorityMessage(501, "Internal error")), Message.of("wsfe.internalError", "FECAESolicitar"), null))
                 .thenReturn(approved());
 
-        assertThatThrownBy(() -> issue("key-1"))
-                .isInstanceOfSatisfying(AuthorityInvoicingException.class, e -> assertThat(e.retryable()).isTrue());
+        // With an idempotency key the client gets the pending invoice (202) and it is retried in the background
+        IssueResult pending = issue("key-1");
+        assertThat(pending.status()).isEqualTo(InvoiceStatus.PENDING);
         assertThat(invoices.history).endsWith("PROCESSING->PENDING");
+        assertThat(invoices.retries).containsKey(pending.invoiceId());
 
         assertThat(issue("key-1").status()).isEqualTo(InvoiceStatus.AUTHORIZED);
         verify(wsfe, never()).query(any(), any(), anyInt(), any(), anyLong());
+    }
+
+    @Test
+    void withoutIdempotencyKeyTheOutageIsAnErrorAndNothingIsRetried() {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenThrow(new AuthorityInvoicingException(Reason.AUTHORITY_UNAVAILABLE,
+                        List.of(new AuthorityMessage(501, "Internal error")), Message.of("wsfe.internalError", "FECAESolicitar"), null));
+
+        assertThatThrownBy(() -> issue(null))
+                .isInstanceOfSatisfying(AuthorityInvoicingException.class, e -> assertThat(e.retryable()).isTrue());
+        assertThat(invoices.retries).isEmpty();
+    }
+
+    @Test
+    void theBackgroundRetryIssuesThePendingInvoiceWhenTheAuthorityIsBack() {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenThrow(new AuthorityInvoicingException(Reason.AUTHORITY_UNAVAILABLE,
+                        List.of(new AuthorityMessage(501, "Internal error")), Message.of("wsfe.internalError", "FECAESolicitar"), null))
+                .thenThrow(new AuthorityInvoicingException(Reason.AUTHORITY_UNAVAILABLE,
+                        List.of(new AuthorityMessage(501, "Internal error")), Message.of("wsfe.internalError", "FECAESolicitar"), null))
+                .thenReturn(approved());
+        UUID id = issue("key-1").invoiceId();
+        invoices.retries.put(id, Instant.now().minusSeconds(1));
+
+        // Still down: it is rescheduled
+        assertThat(service.retryDue().rescheduled()).isEqualTo(1);
+        assertThat(invoices.invoices.get(id).status()).isEqualTo(InvoiceStatus.PENDING);
+
+        invoices.retries.put(id, Instant.now().minusSeconds(1));
+        assertThat(service.retryDue().authorized()).isEqualTo(1);
+        assertThat(invoices.invoices.get(id).status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+        assertThat(service.retryDue().total()).isZero();
+    }
+
+    @Test
+    void anErrorARetryWillNotFixFailsTheInvoice() {
+        when(wsfe.requestCae(any(), any(), any(), anyLong()))
+                .thenThrow(new AuthorityInvoicingException(Reason.AUTHORITY_UNAVAILABLE,
+                        List.of(new AuthorityMessage(501, "Internal error")), Message.of("wsfe.internalError", "FECAESolicitar"), null));
+        UUID id = issue("key-1").invoiceId();
+        when(authentication.getTicket(any(), any())).thenThrow(new AuthorityAuthenticationException(
+                AuthorityAuthenticationException.Reason.INVALID_CREDENTIAL, "cms.cert.expired",
+                Message.of("pem.certificate.expired", "2026-01-01"), null));
+        invoices.retries.put(id, Instant.now().minusSeconds(1));
+
+        assertThat(service.retryDue().failed()).isEqualTo(1);
+        assertThat(invoices.invoices.get(id).status()).isEqualTo(InvoiceStatus.FAILED);
     }
 
     @Test

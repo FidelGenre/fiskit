@@ -18,6 +18,9 @@ const ALLOWED = [
   /^billing\/plan$/,
   /^billing\/overage$/,
   /^documents\/issuer-profile$/,
+  /^webhooks$/,
+  /^webhooks\/(test|live)$/,
+  /^webhooks\/(test|live)\/(test|rotate-secret|delete)$/,
   /^documents\/invoices\/[0-9a-f-]{36}\/pdf$/,
 ];
 

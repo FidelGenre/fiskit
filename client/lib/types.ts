@@ -200,3 +200,21 @@ export type IssuerProfile = {
   gross_income: string | null;
   activity_start: string | null;
 };
+
+export type WebhookDelivery = {
+  id: string;
+  event_type: string;
+  invoice_id: string | null;
+  status: "pending" | "delivered" | "failed";
+  attempts: number;
+  last_status_code: number | null;
+  last_error: string | null;
+  created_at: string;
+  delivered_at: string | null;
+};
+
+/** The webhook endpoint of one environment (null if none) and its latest deliveries. */
+export type WebhookSettings = {
+  endpoint: { url: string; secret: string; created_at: string } | null;
+  deliveries: WebhookDelivery[];
+};

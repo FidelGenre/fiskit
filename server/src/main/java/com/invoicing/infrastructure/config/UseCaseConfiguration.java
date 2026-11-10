@@ -4,6 +4,9 @@ import com.invoicing.application.port.in.AuthenticateApiKeyUseCase;
 import com.invoicing.application.port.in.AuthenticateDashboardUseCase;
 import com.invoicing.application.port.in.GetInvoiceUseCase;
 import com.invoicing.application.port.in.InvoiceDocumentUseCase;
+import com.invoicing.application.port.in.ManageWebhooksUseCase;
+import com.invoicing.application.port.out.WebhookRepository;
+import com.invoicing.application.usecase.ManageWebhooksService;
 import com.invoicing.application.port.out.InvoicePdfPort;
 import com.invoicing.application.port.out.IssuerProfileRepository;
 import com.invoicing.application.usecase.InvoiceDocumentService;
@@ -67,14 +70,15 @@ import org.springframework.context.annotation.Configuration;
 public class UseCaseConfiguration {
 
     @Bean
-    public IssueInvoiceUseCase issueInvoiceUseCase(
+    public IssueInvoiceService issueInvoiceService(
             CredentialPort credentials,
             AuthorityAuthenticationPort authentication,
             AuthorityInvoicingPort wsfe,
             InvoiceRepository invoices,
             NumberingLockPort lock,
-            InvoiceQuota quota) {
-        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota);
+            InvoiceQuota quota,
+            Clock clock) {
+        return new IssueInvoiceService(credentials, authentication, wsfe, invoices, lock, quota, clock);
     }
 
     @Bean
@@ -111,6 +115,11 @@ public class UseCaseConfiguration {
     public InvoiceDocumentUseCase invoiceDocumentUseCase(InvoiceRepository invoices, CredentialPort credentials,
             IssuerProfileRepository profiles, InvoicePdfPort pdf) {
         return new InvoiceDocumentService(invoices, credentials, profiles, pdf);
+    }
+
+    @Bean
+    public ManageWebhooksUseCase manageWebhooksUseCase(WebhookRepository webhooks) {
+        return new ManageWebhooksService(webhooks);
     }
 
     @Bean

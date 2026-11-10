@@ -68,6 +68,36 @@ class InMemoryInvoiceRepository implements InvoiceRepository {
         return java.util.Optional.ofNullable(invoices.get(invoiceId));
     }
 
+    final Map<UUID, java.time.Instant> retries = new HashMap<>();
+
+    @Override
+    public void scheduleRetry(UUID tenantId, UUID invoiceId, java.time.Instant at) {
+        if (invoices.get(invoiceId).status() == PENDING) {
+            retries.put(invoiceId, at);
+        }
+    }
+
+    @Override
+    public Invoice markFailed(UUID tenantId, UUID invoiceId, String reason) {
+        Invoice current = invoices.get(invoiceId);
+        Invoice failed = new Invoice(current.id(), com.invoicing.domain.invoice.InvoiceStatus.FAILED,
+                current.pointOfSale(), current.type(), null, null, null, current.observations(), current.errors());
+        invoices.put(invoiceId, failed);
+        retries.remove(invoiceId);
+        history.add("FAILED " + reason);
+        return failed;
+    }
+
+    @Override
+    public List<DueRetry> findDueRetries(java.time.Instant now, int limit) {
+        return retries.entrySet().stream()
+                .filter(e -> !e.getValue().isAfter(now) && invoices.get(e.getKey()).status() == PENDING)
+                .map(e -> new DueRetry(contextByInvoice.get(e.getKey()).tenantId(), e.getKey(),
+                        contextByInvoice.get(e.getKey()).environment(), 1, now))
+                .limit(limit)
+                .toList();
+    }
+
     final Map<UUID, com.invoicing.domain.invoice.PrintDetails> details = new HashMap<>();
     final Map<UUID, UUID> credentialByInvoice = new HashMap<>();
 

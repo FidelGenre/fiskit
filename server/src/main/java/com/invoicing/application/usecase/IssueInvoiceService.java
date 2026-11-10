@@ -19,6 +19,11 @@ import com.invoicing.domain.certificate.AccessTicket;
 import com.invoicing.domain.invoice.InvoiceData;
 import com.invoicing.domain.invoice.InvoiceStatus;
 import com.invoicing.domain.invoice.Invoice;
+import com.invoicing.application.port.in.RetryInvoicesUseCase;
+import com.invoicing.application.port.out.InvoiceRepository.DueRetry;
+import com.invoicing.application.port.out.InvoiceRepository.StoredInvoice;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -30,8 +35,11 @@ import java.util.function.Supplier;
  * lost, the invoice stays in RECONCILING with its number, and the tax authority is queried before
  * issuing again. A retry therefore never creates a second voucher.
  */
-public class IssueInvoiceService implements IssueInvoiceUseCase {
+public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUseCase {
 
+    private static final int RETRY_BATCH = 50;
+
+    private final Clock clock;
     private final CredentialPort credentials;
     private final AuthorityAuthenticationPort authentication;
     private final AuthorityInvoicingPort wsfe;
@@ -46,7 +54,9 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
             AuthorityInvoicingPort wsfe,
             InvoiceRepository invoices,
             NumberingLockPort lock,
-            InvoiceQuota quota) {
+            InvoiceQuota quota,
+            Clock clock) {
+        this.clock = clock;
         this.credentials = credentials;
         this.authentication = authentication;
         this.wsfe = wsfe;
@@ -78,7 +88,61 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
             return IssueResult.from(invoice);
         }
 
-        Issue issue = new Issue(context.tenantId(), invoice.id(), credential, command.data());
+        try {
+            return IssueResult.from(send(context, credential, invoice.id(), command.data()));
+        } catch (AuthorityAuthenticationException | AuthorityInvoicingException e) {
+            // The tax authority is down: with an idempotency key the invoice stays PENDING and is issued
+            // in the background (202). Without one, the client retries on its own, so it gets the error.
+            if (command.idempotencyKey() == null || !retryable(e)) {
+                throw e;
+            }
+            invoices.scheduleRetry(context.tenantId(), invoice.id(), clock.instant().plus(RetrySchedule.delay(0)));
+            return IssueResult.from(invoices.get(context.tenantId(), invoice.id()));
+        }
+    }
+
+    @Override
+    public Summary retryDue() {
+        int authorized = 0;
+        int rejected = 0;
+        int rescheduled = 0;
+        int failed = 0;
+        Instant now = clock.instant();
+        for (DueRetry due : invoices.findDueRetries(now, RETRY_BATCH)) {
+            TenantContext context = new TenantContext(due.tenantId(), due.environment());
+            Optional<StoredInvoice> stored = invoices.findStored(context, due.invoiceId());
+            if (stored.isEmpty() || stored.get().invoice().status() != InvoiceStatus.PENDING) {
+                continue;
+            }
+            try {
+                DecryptedCredential credential = credentials.getActive(context.tenantId(), context.environment());
+                InvoiceStatus status = send(context, credential, due.invoiceId(), stored.get().data()).status();
+                if (status == InvoiceStatus.AUTHORIZED) {
+                    authorized++;
+                } else if (status == InvoiceStatus.REJECTED) {
+                    rejected++;
+                }
+            } catch (RuntimeException e) {
+                try {
+                    if (retryable(e) && !RetrySchedule.exhausted(due.createdAt(), now)) {
+                        invoices.scheduleRetry(due.tenantId(), due.invoiceId(),
+                                now.plus(RetrySchedule.delay(due.attempts())));
+                        rescheduled++;
+                    } else {
+                        invoices.markFailed(due.tenantId(), due.invoiceId(), e.getMessage());
+                        failed++;
+                    }
+                } catch (RuntimeException raced) {
+                    // A client retry changed it meanwhile; the next pass sees its new status
+                }
+            }
+        }
+        return new Summary(authorized, rejected, rescheduled, failed);
+    }
+
+    /** Gets the ticket and sends the invoice under the numbering lock. */
+    private Invoice send(TenantContext context, DecryptedCredential credential, UUID invoiceId, InvoiceData data) {
+        Issue issue = new Issue(context.tenantId(), invoiceId, credential, data);
         AccessTicket ticket = recordingFailure(issue, "loginCms",
                 () -> authentication.getTicket(credential, AuthorityService.WSFE));
 
@@ -87,7 +151,17 @@ public class IssueInvoiceService implements IssueInvoiceUseCase {
         if (result.status() == InvoiceStatus.AUTHORIZED) {
             quota.afterIssue(context, credential.id());
         }
-        return IssueResult.from(result);
+        return result;
+    }
+
+    private static boolean retryable(RuntimeException e) {
+        if (e instanceof AuthorityAuthenticationException authentication) {
+            return authentication.retryable();
+        }
+        if (e instanceof AuthorityInvoicingException invoicing) {
+            return invoicing.reason().retryable();
+        }
+        return false;
     }
 
     /** Runs with the numbering lock held. */

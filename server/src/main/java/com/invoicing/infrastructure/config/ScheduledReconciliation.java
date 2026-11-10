@@ -2,6 +2,7 @@ package com.invoicing.infrastructure.config;
 
 import com.invoicing.application.port.in.ReconcileInvoicesUseCase;
 import com.invoicing.application.port.in.ReconcileInvoicesUseCase.Summary;
+import com.invoicing.application.port.in.RetryInvoicesUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,8 +19,10 @@ public class ScheduledReconciliation {
     private static final Logger log = LoggerFactory.getLogger(ScheduledReconciliation.class);
 
     private final ReconcileInvoicesUseCase reconcile;
+    private final RetryInvoicesUseCase retries;
 
-    public ScheduledReconciliation(ReconcileInvoicesUseCase reconcile) {
+    public ScheduledReconciliation(ReconcileInvoicesUseCase reconcile, RetryInvoicesUseCase retries) {
+        this.retries = retries;
         this.reconcile = reconcile;
     }
 
@@ -29,6 +32,16 @@ public class ScheduledReconciliation {
         if (summary.total() > 0) {
             log.info("Reconciliation: authorized={} released={} failed={}",
                     summary.authorized(), summary.released(), summary.failed());
+        }
+    }
+
+    /** Issues again the invoices that could not reach the tax authority. */
+    @Scheduled(fixedDelayString = "PT30S", initialDelayString = "PT1M")
+    void retry() {
+        RetryInvoicesUseCase.Summary summary = retries.retryDue();
+        if (summary.total() > 0) {
+            log.info("Retries: authorized={} rejected={} rescheduled={} failed={}", summary.authorized(),
+                    summary.rejected(), summary.rescheduled(), summary.failed());
         }
     }
 }

@@ -207,8 +207,13 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
         when(authentication.getTicket(any(), any())).thenThrow(new AuthorityAuthenticationException(
                 AuthorityAuthenticationException.Reason.AUTHORITY_UNAVAILABLE, "wsaa.unavailable", Message.of("wsaa.unreachable"), null));
 
-        assertThatThrownBy(() -> issue("key-1", TestInvoices.invoiceA()))
+        // With an idempotency key the client gets it PENDING and it is retried in the background
+        assertThat(issue("key-1", TestInvoices.invoiceA()).status()).isEqualTo(InvoiceStatus.PENDING);
+        assertThatThrownBy(() -> issue(null, TestInvoices.invoiceA(new BigDecimal("300.00"))))
                 .isInstanceOf(AuthorityAuthenticationException.class);
+        assertThat(invoices.findDueRetries(Instant.now().plus(Duration.ofMinutes(2)), 1000))
+                .filteredOn(due -> due.tenantId().equals(context.tenantId()))
+                .singleElement().satisfies(due -> assertThat(due.attempts()).isEqualTo(1));
 
         try (Connection connection = adminConnection(); Statement statement = connection.createStatement();
                 ResultSet row = statement.executeQuery("""
@@ -320,6 +325,43 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
         String text = com.invoicing.infrastructure.document.PdfText.of(pdf.content());
         assertThat(text).contains("Mi Empresa SA", "ACME SA", "Plan mensual", "Pedido 8812", "76451234567890",
                 "20-99999999-5", "IVA Responsable Inscripto", "SIN VALIDEZ FISCAL");
+    }
+
+    @Autowired
+    private com.invoicing.application.port.out.WebhookRepository webhooks;
+
+    @Test
+    void finalStatusesQueueASignedWebhookEventOnlyForCompaniesWithAnEndpoint() throws SQLException {
+        when(wsfe.requestCae(any(), any(), any(), anyLong())).thenReturn(new CaeResponse(true, "76451234567890",
+                EXPIRY, List.of(), List.of()));
+        issue("key-before-endpoint", TestInvoices.invoiceA());
+        assertThat(webhooks.deliveries(context.tenantId(), Environment.TEST, 10)).isEmpty();
+
+        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(1L);
+        var endpoint = webhooks.save(context.tenantId(), Environment.TEST, "https://example.com/hooks");
+        assertThat(endpoint.secret()).startsWith("whsec_");
+        IssueResult result = issue("key-webhook", TestInvoices.invoiceA(new BigDecimal("200.00")));
+        assertThat(webhooks.enqueueTest(context.tenantId(), Environment.TEST)).isTrue();
+        assertThat(webhooks.enqueueTest(context.tenantId(), Environment.LIVE)).isFalse();
+
+        var deliveries = webhooks.deliveries(context.tenantId(), Environment.TEST, 10);
+        assertThat(deliveries).extracting(d -> d.eventType()).containsExactlyInAnyOrder("invoice.authorized", "webhook.test");
+        assertThat(deliveries).filteredOn(d -> d.eventType().equals("invoice.authorized")).singleElement()
+                .satisfies(d -> assertThat(d.invoiceId()).isEqualTo(result.invoiceId()));
+        String payload;
+        try (Connection connection = adminConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT payload FROM webhook_deliveries WHERE invoice_id = ?")) {
+            statement.setObject(1, result.invoiceId());
+            ResultSet rs = statement.executeQuery();
+            rs.next();
+            payload = rs.getString(1);
+        }
+        assertThat(payload).contains("\"type\":\"invoice.authorized\"", "\"livemode\":false",
+                "\"id\":\"" + result.invoiceId() + "\"", "\"status\":\"authorized\"", "\"cae\":\"76451234567890\"",
+                "\"voucher_type\":\"invoice_a\"");
+        // Another company never sees them
+        assertThat(webhooks.deliveries(UUID.randomUUID(), Environment.TEST, 10)).isEmpty();
     }
 
     private IssueResult issue(String key, InvoiceData data) {
