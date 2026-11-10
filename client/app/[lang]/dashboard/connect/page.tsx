@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ConnectWizard } from "@/components/dashboard/connect-wizard";
+import { CredentialsConfig } from "@/components/dashboard/credentials-config";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentAccount } from "@/lib/auth";
@@ -26,8 +27,31 @@ export default async function ConnectPage() {
       <Suspense fallback={<Skeleton className="h-[720px]" />}>
         <Wizard />
       </Suspense>
+      {/* The certificates live here: they are part of connecting with ARCA */}
+      <section id="certificates" className="mt-12 scroll-mt-20" aria-labelledby="certificates-title">
+        <h2 id="certificates-title" className="text-lg font-semibold tracking-tight">
+          {t.credentials.title}
+        </h2>
+        <p className="mt-1 text-[13px] text-muted">{t.credentials.description}</p>
+        <div className="mt-5">
+          <Suspense fallback={<Skeleton className="h-[420px]" />}>
+            <Certificates />
+          </Suspense>
+        </div>
+      </section>
     </>
   );
+}
+
+async function Certificates() {
+  const { t } = await getMessages();
+  let credentials: Credential[];
+  try {
+    credentials = await backendJson<Credential[]>("credentials");
+  } catch (e) {
+    return <ErrorCard message={errorMessage(e, t)} />;
+  }
+  return <CredentialsConfig initial={credentials} />;
 }
 
 async function Wizard() {

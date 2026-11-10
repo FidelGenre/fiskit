@@ -71,6 +71,9 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
     private InvoiceRepository invoices;
 
     @Autowired
+    private com.invoicing.application.port.out.DashboardRepository dashboardRepository;
+
+    @Autowired
     private com.invoicing.application.port.in.ReconcileInvoicesUseCase reconcileInvoices;
 
     @MockitoBean
@@ -120,6 +123,35 @@ class IssueInvoiceIT extends PostgresIntegrationTest {
                 .containsExactly("AUTHORIZED", "1", "76451234567890", "2026-11-17", "A", "121.00", "1");
         assertThat(history(result.invoiceId())).containsExactly(
                 "CREATED null>PENDING", "STATUS_CHANGED PENDING>PROCESSING", "STATUS_CHANGED PROCESSING>AUTHORIZED");
+    }
+
+    @Test
+    void theInvoiceListFindsItByNumberCaeAndStatus() {
+        when(wsfe.requestCae(any(), any(), any(), anyLong())).thenReturn(new CaeResponse(true, "76451234567890",
+                EXPIRY, List.of(), List.of()));
+        IssueResult result = issue("key-list", TestInvoices.invoiceA());
+        var all = new com.invoicing.application.port.out.DashboardRepository.InvoiceSearch(null, null, null, null, null, null);
+
+        var byPointAndNumber = dashboardRepository.invoices(context.tenantId(), Environment.TEST,
+                new com.invoicing.application.port.out.DashboardRepository.InvoiceSearch(result.number(), 1, null, null,
+                        null, null), 0, 10);
+        var byCae = dashboardRepository.invoices(context.tenantId(), Environment.TEST,
+                new com.invoicing.application.port.out.DashboardRepository.InvoiceSearch(null, null, "76451234567890",
+                        List.of("AUTHORIZED"), null, null), 0, 10);
+        var rejected = dashboardRepository.invoices(context.tenantId(), Environment.TEST,
+                new com.invoicing.application.port.out.DashboardRepository.InvoiceSearch(null, null, null,
+                        List.of("REJECTED", "FAILED"), null, null), 0, 10);
+
+        assertThat(dashboardRepository.invoices(context.tenantId(), Environment.TEST, all, 0, 10))
+                .singleElement().satisfies(row -> {
+                    assertThat(row.id()).isEqualTo(result.invoiceId());
+                    assertThat(row.cae()).isEqualTo("76451234567890");
+                    assertThat(row.total()).isEqualByComparingTo("121");
+                });
+        assertThat(byPointAndNumber).hasSize(1);
+        assertThat(byCae).hasSize(1);
+        assertThat(rejected).isEmpty();
+        assertThat(dashboardRepository.invoices(context.tenantId(), Environment.LIVE, all, 0, 10)).isEmpty();
     }
 
     @Test

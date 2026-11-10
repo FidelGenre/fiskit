@@ -66,6 +66,27 @@ export type Credential = {
   delegated: boolean;
 };
 
+/** A row of the invoice list. */
+export type InvoiceRow = {
+  id: string;
+  created_at: string;
+  /** Voucher date, YYYY-MM-DD. */
+  date: string;
+  point_of_sale: number;
+  voucher_type: string;
+  number: number | null;
+  status: string;
+  receiver_document_type: "cuit" | "cuil" | "dni" | "final_consumer";
+  receiver_document_number: string;
+  total: number;
+  currency: string;
+  cae: string | null;
+  cae_due_date: string | null;
+  error: string | null;
+};
+
+export type InvoicePage = { invoices: InvoiceRow[]; page: number; has_more: boolean };
+
 export type InvoiceEvent = {
   id: number;
   invoice_id: string;

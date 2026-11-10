@@ -1,5 +1,6 @@
 package com.invoicing.application.usecase;
 
+import com.invoicing.application.port.out.DashboardRepository.InvoiceSearch;
 import com.invoicing.application.command.DashboardSession;
 import com.invoicing.application.port.in.DashboardQueryUseCase;
 import com.invoicing.application.port.out.DashboardRepository;
@@ -51,6 +52,51 @@ public class DashboardQueryService implements DashboardQueryUseCase {
     @Override
     public List<InvoiceEvent> events(DashboardSession session, Environment environment, int limit) {
         return dashboard.recentEvents(session.tenantId(), environment, Math.clamp(limit, 1, MAX_LIMIT));
+    }
+
+    /** Rows per page of the invoice list. */
+    static final int PAGE_SIZE = 25;
+    private static final java.util.regex.Pattern POINT_AND_NUMBER = java.util.regex.Pattern.compile("^(\\d{1,5})-(\\d{1,8})$");
+
+    @Override
+    public InvoicePage invoices(DashboardSession session, Environment environment, InvoiceFilter filter) {
+        int page = Math.max(0, filter.page());
+        List<InvoiceRow> rows = dashboard.invoices(session.tenantId(), environment, search(filter),
+                page * PAGE_SIZE, PAGE_SIZE + 1);
+        boolean more = rows.size() > PAGE_SIZE;
+        return new InvoicePage(more ? rows.subList(0, PAGE_SIZE) : rows, page, more);
+    }
+
+    /**
+     * "0001-00000123" or "1-123" searches a point of sale and number; 14 digits, a CAE; other digits, a
+     * voucher number or a receiver document. Dots, spaces and the dashes of a CUIT are ignored.
+     */
+    static InvoiceSearch search(InvoiceFilter filter) {
+        String query = filter.query() == null ? "" : filter.query().strip().replace(".", "").replace(" ", "");
+        Long number = null;
+        Integer pointOfSale = null;
+        String cae = null;
+        var match = POINT_AND_NUMBER.matcher(query);
+        if (match.matches()) {
+            pointOfSale = Integer.parseInt(match.group(1));
+            number = Long.parseLong(match.group(2));
+        } else {
+            String digits = query.replace("-", "");
+            if (digits.length() == 14 && digits.chars().allMatch(Character::isDigit)) {
+                cae = digits;
+            } else if (!digits.isEmpty() && digits.length() <= 11 && digits.chars().allMatch(Character::isDigit)) {
+                number = Long.parseLong(digits);
+            } else if (!digits.isEmpty()) {
+                number = -1L; // nothing can match
+            }
+        }
+        List<String> statuses = switch (filter.status() == null ? "" : filter.status()) {
+            case "authorized" -> List.of("AUTHORIZED");
+            case "rejected" -> List.of("REJECTED", "FAILED");
+            case "in_progress" -> List.of("PENDING", "PROCESSING", "RECONCILING");
+            default -> null;
+        };
+        return new InvoiceSearch(number, pointOfSale, cae, statuses, filter.from(), filter.to());
     }
 
     private static Double successRate(Count count) {

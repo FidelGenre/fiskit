@@ -29,6 +29,21 @@ public class DashboardController {
         return SummaryResponse.from(dashboard.summary(session, InternalDtos.parseEnvironment(environment)));
     }
 
+    /** @param page from 0 */
+    @GetMapping("/invoices")
+    public InternalDtos.InvoicePageResponse invoices(
+            @AuthenticationPrincipal DashboardSession session,
+            @RequestParam(name = "environment", defaultValue = "live") String environment,
+            @RequestParam(name = "q", required = false) String query,
+            @RequestParam(name = "status", required = false) String status,
+            @RequestParam(name = "from", required = false) java.time.LocalDate from,
+            @RequestParam(name = "to", required = false) java.time.LocalDate to,
+            @RequestParam(name = "page", defaultValue = "0") int page) {
+        return InternalDtos.InvoicePageResponse.from(dashboard.invoices(session,
+                InternalDtos.parseEnvironment(environment),
+                new com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceFilter(query, status, from, to, page)));
+    }
+
     @GetMapping("/events")
     public List<EventResponse> events(
             @AuthenticationPrincipal DashboardSession session,

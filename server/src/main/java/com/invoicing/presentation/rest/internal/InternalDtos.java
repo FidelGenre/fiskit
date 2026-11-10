@@ -72,6 +72,31 @@ final class InternalDtos {
     }
 
     @JsonNaming(SnakeCaseStrategy.class)
+    record InvoicePageResponse(java.util.List<InvoiceRowResponse> invoices, int page, boolean hasMore) {
+
+        static InvoicePageResponse from(com.invoicing.application.port.in.DashboardQueryUseCase.InvoicePage p) {
+            return new InvoicePageResponse(p.rows().stream().map(InvoiceRowResponse::from).toList(), p.page(),
+                    p.hasMore());
+        }
+    }
+
+    /** @param status authorized, rejected, failed, pending, processing or reconciling */
+    @JsonNaming(SnakeCaseStrategy.class)
+    record InvoiceRowResponse(String id, Instant createdAt, java.time.LocalDate date, int pointOfSale,
+            VoucherType voucherType, Long number, String status, String receiverDocumentType,
+            String receiverDocumentNumber, java.math.BigDecimal total, String currency, String cae,
+            java.time.LocalDate caeDueDate, String error) {
+
+        static InvoiceRowResponse from(com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceRow r) {
+            return new InvoiceRowResponse(r.id().toString(), r.createdAt(), r.date(), r.pointOfSale(),
+                    VoucherType.from(r.voucherType()), r.number(), r.status().toLowerCase(Locale.ROOT),
+                    r.receiverDocumentType().name().toLowerCase(Locale.ROOT),
+                    Long.toString(r.receiverDocumentNumber()), r.total(), r.currency(), r.cae(), r.caeDueDate(),
+                    r.error());
+        }
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
     record EventResponse(long id, String invoiceId, Instant occurredAt, String eventType, String previousStatus,
             String newStatus, String authorityOperation, String errorCode, String message, int pointOfSale,
             VoucherType voucherType, Long number) {

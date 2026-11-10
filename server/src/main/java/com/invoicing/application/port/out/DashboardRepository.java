@@ -1,5 +1,7 @@
 package com.invoicing.application.port.out;
 
+import com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceRow;
+import java.time.LocalDate;
 import com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceEvent;
 import com.invoicing.domain.certificate.Environment;
 import java.time.Instant;
@@ -14,6 +16,19 @@ public interface DashboardRepository {
 
     List<InvoiceEvent> recentEvents(UUID tenantId, Environment environment, int limit);
 
+    /** Invoices matching the search, newest first; at most {@code limit}, skipping {@code offset}. */
+    List<InvoiceRow> invoices(UUID tenantId, Environment environment, InvoiceSearch search, int offset, int limit);
+
     record Count(long authorized, long rejected, long inProgress) {
+    }
+
+    /**
+     * Parsed filter. Null fields do not filter.
+     *
+     * @param number voucher number, or a receiver document with the same digits
+     * @param statuses database statuses
+     */
+    record InvoiceSearch(Long number, Integer pointOfSale, String cae, List<String> statuses, LocalDate from,
+            LocalDate to) {
     }
 }

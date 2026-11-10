@@ -288,7 +288,7 @@ export function ConnectWizard({
           <p className="mt-2 text-xs leading-relaxed text-subtle">
             {t.connect.haveCertificateHelp}
           </p>
-          <Link href="/dashboard/credentials" className="mt-3 inline-flex text-[13px] text-foreground underline-offset-4 hover:underline">
+          <Link href="#certificates" className="mt-3 inline-flex text-[13px] text-foreground underline-offset-4 hover:underline">
             {t.connect.uploadBoth}
           </Link>
         </Card>

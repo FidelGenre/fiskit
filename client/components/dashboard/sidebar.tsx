@@ -4,7 +4,7 @@ import { API_DOCS_URL } from "@/lib/public-api";
 import Link from "next/link";
 import { usePublicPathname } from "@/components/i18n/use-public-pathname";
 import type { ReactNode } from "react";
-import { BookOpen, CreditCard, KeyRound, LayoutGrid, PlugZap, ScrollText, ShieldCheck } from "lucide-react";
+import { BookOpen, CreditCard, FileText, KeyRound, LayoutGrid, PlugZap, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { useMessages } from "@/components/i18n/i18n-provider";
@@ -15,9 +15,9 @@ export { Logo };
 function navigation(t: Messages) {
   return [
     { href: "/dashboard", label: t.dashboard.nav.overview, icon: LayoutGrid },
+    { href: "/dashboard/invoices", label: t.dashboard.nav.invoices, icon: FileText },
     { href: "/dashboard/connect", label: t.dashboard.nav.connect, icon: PlugZap },
     { href: "/dashboard/keys", label: t.dashboard.nav.keys, icon: KeyRound },
-    { href: "/dashboard/credentials", label: t.dashboard.nav.credentials, icon: ShieldCheck },
     { href: "/dashboard/logs", label: t.dashboard.nav.logs, icon: ScrollText },
     { href: "/dashboard/billing", label: t.dashboard.nav.billing, icon: CreditCard },
   ];
