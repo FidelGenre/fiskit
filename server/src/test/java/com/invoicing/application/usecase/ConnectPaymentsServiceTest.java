@@ -66,6 +66,7 @@ class ConnectPaymentsServiceTest {
 
     @BeforeEach
     void prepare() {
+        when(provider.available()).thenReturn(true);
         when(provider.authorizationUrl(any())).thenAnswer(call -> "https://auth.test/?state=" + call.getArgument(0));
         when(settings.defaultPointOfSale(SESSION.tenantId(), Environment.LIVE)).thenReturn(Optional.of(1));
         when(issue.issue(any(), any())).thenReturn(new IssueResult(UUID.randomUUID(), InvoiceStatus.AUTHORIZED, 1,

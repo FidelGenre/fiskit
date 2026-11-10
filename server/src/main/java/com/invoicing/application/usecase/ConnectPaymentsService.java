@@ -95,6 +95,9 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
 
     @Override
     public String authorizationUrl(DashboardSession session, Environment environment) {
+        if (!provider.available()) {
+            throw new ResourceNotFoundException(Message.of("payments.unavailable"));
+        }
         String payload = session.tenantId() + ":" + environment.name() + ":"
                 + clock.instant().plus(STATE_LIFETIME).getEpochSecond();
         String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
