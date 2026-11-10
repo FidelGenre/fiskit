@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { changeLanguage } from "@/app/actions";
 import { useMessages } from "@/components/i18n/i18n-provider";
@@ -12,6 +12,15 @@ export function LanguageSwitch({ className }: { className?: string }) {
   const { locale, t } = useMessages();
   const router = useRouter();
   const [pending, start] = useTransition();
+
+  // The page content fades while the other language loads, instead of jumping
+  useEffect(() => {
+    if (!pending) return;
+    document.documentElement.dataset.switchingLanguage = "";
+    return () => {
+      delete document.documentElement.dataset.switchingLanguage;
+    };
+  }, [pending]);
 
   function choose(next: Locale) {
     if (next === locale) return;

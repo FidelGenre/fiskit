@@ -56,6 +56,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* While the language changes, the content fades instead of jumping (see LanguageSwitch) */
+main {
+  transition: opacity 180ms ease;
+}
+html[data-switching-language] main {
+  opacity: 0.45;
+}
+
 /*
  * Tables and code blocks that scroll sideways show a visible bar: with the thin overlay bars of phones
  * and Windows it looks as if the content were cut off.
