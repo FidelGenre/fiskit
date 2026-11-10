@@ -161,6 +161,13 @@ app:
     # Maximum time waiting for another issue on the same point of sale and type to finish
     numbering-wait: 45s
     numbering-poll-interval: 100ms
+  # Taxpayer registry (constancia de inscripcion), queried with the platform credential
+  registry:
+    endpoints:
+      testing: ${REGISTRY_URL_TESTING:https://awshomo.afip.gov.ar/sr-padron/webservices/personaServiceA5}
+      production: ${REGISTRY_URL_PRODUCTION:https://aws.afip.gov.ar/sr-padron/webservices/personaServiceA5}
+    connect-timeout: 5s
+    read-timeout: 15s
 
 ---
 # Local profile only: the log provider also writes the email text, so the verification and reset

@@ -73,7 +73,8 @@ public class CredentialReaderAdapter implements CredentialPort {
                 .single());
     }
 
-    private Optional<DecryptedCredential> platformCredential(Environment environment) {
+    @Override
+    public Optional<DecryptedCredential> platformCredential(Environment environment) {
         return platformTenantId == null ? Optional.empty() : read(platformTenantId, environment, true);
     }
 

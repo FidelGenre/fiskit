@@ -9,6 +9,27 @@ import { getMessages } from "@/lib/i18n/server";
 
 const INVOICE_ID = "20e0287c-eba4-4e17-803a-e60a4561298f";
 
+const TAXPAYER_REQUEST = `curl ${PUBLIC_API_URL}/v1/taxpayers/30712345671 \
+  -H "Authorization: Bearer $FISKIT_API_KEY"`;
+
+const TAXPAYER_RESPONSE = `{
+  "object": "taxpayer",
+  "cuit": 30712345671,
+  "name": "ACME SA",
+  "type": "company",
+  "active": true,
+  "vat_condition": "registered",
+  "receiver_vat_condition_id": 1,
+  "voucher_letter_for_registered_issuer": "A",
+  "monotributo_category": null,
+  "address": {
+    "street": "AV CORRIENTES 1234",
+    "city": "CIUDAD AUTONOMA BUENOS AIRES",
+    "province": "CIUDAD AUTONOMA BUENOS AIRES",
+    "postal_code": "1043"
+  }
+}`;
+
 const WEBHOOK_EVENT = `{
   "id": "evt_5b1c0f2a9d4e4c7f8a6b3e2d1c0b9a87",
   "object": "event",
@@ -187,6 +208,7 @@ export async function Developers() {
     ["types", s.types.title],
     ["statuses", s.statuses.title],
     ["pdf", s.pdf.title],
+    ["taxpayers", s.taxpayers.title],
     ["webhooks", s.webhooks.title],
     ["idempotency", s.idempotency.title],
     ["amounts", s.amounts.title],
@@ -313,6 +335,14 @@ export async function Developers() {
             <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceCWithDetails, "order-1005")} title={s.pdf.withDetails} />
             <h3 className="mt-2 text-base font-medium text-foreground">{s.pdf.download}</h3>
             <CodeTabs samples={getInvoicePdfSamples(INVOICE_ID)} title={s.pdf.download} />
+          </Section>
+
+          <Section id="taxpayers" title={s.taxpayers.title}>
+            <p>
+              <Rich text={s.taxpayers.text} />
+            </p>
+            <Code title={s.taxpayers.sample} code={TAXPAYER_REQUEST} />
+            <Code title={s.taxpayers.response} code={TAXPAYER_RESPONSE} />
           </Section>
 
           <Section id="webhooks" title={s.webhooks.title}>

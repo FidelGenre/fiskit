@@ -228,6 +228,19 @@
                             <generateDirectory>${project.build.directory}/generated-sources/jaxb-wsfe</generateDirectory>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>registry</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <schemaIncludes>
+                                <include>padron.wsdl</include>
+                            </schemaIncludes>
+                            <generatePackage>com.invoicing.infrastructure.authority.registry.generated</generatePackage>
+                            <generateDirectory>${project.build.directory}/generated-sources/jaxb-registry</generateDirectory>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>

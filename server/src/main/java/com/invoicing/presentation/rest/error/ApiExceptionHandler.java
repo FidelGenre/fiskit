@@ -207,6 +207,15 @@ public class ApiExceptionHandler {
                 "unsupported_media_type", Message.of("request.mediaType"), null);
     }
 
+    @ExceptionHandler(com.invoicing.application.port.in.TaxpayerLookupUnavailableException.class)
+    ResponseEntity<ApiError.Envelope> taxpayerLookup(
+            com.invoicing.application.port.in.TaxpayerLookupUnavailableException e, HttpServletRequest request) {
+        log.warn("Taxpayer lookup unavailable requestId={}: {}", RequestIdFilter.of(request),
+                e.getCause() == null ? "no platform credential" : e.getCause().getMessage());
+        return withRetry(errors.response(request, HttpStatus.SERVICE_UNAVAILABLE, AUTHORITY,
+                "taxpayer_lookup_unavailable", e.text(), null));
+    }
+
     @ExceptionHandler(AuthorityAuthenticationException.class)
     ResponseEntity<ApiError.Envelope> wsaa(AuthorityAuthenticationException e, HttpServletRequest request) {
         return switch (e.reason()) {

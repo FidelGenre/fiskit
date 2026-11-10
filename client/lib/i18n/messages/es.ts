@@ -940,6 +940,12 @@ export const es: Messages = {
         withDetails: "Factura con datos para el PDF",
         download: "Descargar el PDF",
       },
+      taxpayers: {
+        title: "Consultar un CUIT",
+        text: "Antes de facturar, consultá el padrón de ARCA: te devuelve nombre, domicilio fiscal y condición frente al IVA, y el {receiver_vat_condition_id} listo para mandar en la factura. Funciona con claves de test y de producción.",
+        sample: "Consulta",
+        response: "Respuesta (200)",
+      },
       webhooks: {
         title: "Webhooks",
         text: "Configurá una URL en el panel (API Keys → Webhooks) y FisKit le manda un POST cada vez que una factura llega a un estado final. Así no tenés que consultarla: sirve sobre todo para las que quedaron en 202 mientras ARCA estaba caída.",

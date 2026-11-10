@@ -18,6 +18,14 @@ public interface CredentialPort {
         return Optional.empty();
     }
 
+    /**
+     * The platform company's own credential in that environment, used for queries the platform makes on
+     * its own behalf (for example the taxpayer registry). Empty if not configured.
+     */
+    default Optional<DecryptedCredential> platformCredential(Environment environment) {
+        return Optional.empty();
+    }
+
     /** The CUIT of one of the tenant's credentials, active or not: the issuer of the vouchers made with it. */
     default long cuitOf(UUID tenantId, UUID credentialId) {
         throw new UnsupportedOperationException("cuitOf");

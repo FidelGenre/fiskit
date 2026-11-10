@@ -119,6 +119,13 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.in.LookupTaxpayerUseCase lookupTaxpayerUseCase(CredentialPort credentials,
+            AuthorityAuthenticationPort authentication,
+            com.invoicing.application.port.out.TaxpayerRegistryPort registry, Clock clock) {
+        return new com.invoicing.application.usecase.LookupTaxpayerService(credentials, authentication, registry, clock);
+    }
+
+    @Bean
     public ManageWebhooksUseCase manageWebhooksUseCase(WebhookRepository webhooks) {
         return new ManageWebhooksService(webhooks);
     }

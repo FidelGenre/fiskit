@@ -943,6 +943,12 @@ export const en = {
         withDetails: "Invoice with PDF details",
         download: "Download the PDF",
       },
+      taxpayers: {
+        title: "Look up a CUIT",
+        text: "Before invoicing, query the ARCA registry: you get the name, fiscal address and VAT condition, plus the {receiver_vat_condition_id} ready to send in the invoice. Works with test and live keys.",
+        sample: "Request",
+        response: "Response (200)",
+      },
       webhooks: {
         title: "Webhooks",
         text: "Set a URL in the dashboard (API Keys → Webhooks) and FisKit sends it a POST every time an invoice reaches a final status. No need to poll: it is most useful for invoices that got a 202 while ARCA was down.",
