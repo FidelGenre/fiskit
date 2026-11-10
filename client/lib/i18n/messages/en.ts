@@ -109,6 +109,13 @@ export const en = {
     yourCompany: "Your company",
     testBanner: "Test mode: invoices go to ARCA's testing environment and have no tax validity.",
     testBadge: "Test mode · no tax validity",
+    environmentChange: {
+      switching: (environment: string) => `Switching to ${environment}…`,
+      nowLive: "You are in Production",
+      nowLiveDetail: "The invoices you issue have tax validity and use your sk_live_ keys.",
+      nowTest: "You are in Test",
+      nowTestDetail: "Invoices go to ARCA's testing environment and have no tax validity.",
+    },
     developers: "Developers",
     nav: {
       overview: "Overview",
@@ -161,6 +168,7 @@ export const en = {
     keyStep: (prefix: string) => `Create a ${prefix} API key`,
     complete: "Complete",
     pending: "Pending",
+    fullGuide: "Full guide",
     firstInvoice: "Issue your first invoice",
     copyExample: "Copy example",
   },
@@ -658,7 +666,7 @@ export const en = {
       start: "Start for free",
     },
     footer: {
-      tagline: "ARCA electronic invoicing for product teams.",
+      tagline: "Your fiscal kit: ARCA electronic invoicing for product teams.",
       product: "Product",
       features: "Features",
       pricing: "Pricing",

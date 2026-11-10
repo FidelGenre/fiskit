@@ -1,4 +1,3 @@
-import { PUBLIC_API_URL } from "@/lib/public-api";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
@@ -7,7 +6,8 @@ import { ArrowRight, CircleCheck, CircleDashed, Terminal } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { StatTile } from "@/components/dashboard/stat-tile";
 import { QuotaMeter } from "@/components/dashboard/quota-meter";
-import { CopyButton } from "@/components/dashboard/copy-button";
+import { CodeTabs } from "@/components/marketing/code-tabs";
+import { createInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -131,30 +131,22 @@ function FirstSteps({
   );
 }
 
-function Quickstart({ environment, t }: { environment: Environment; t: Messages }) {
-  const example = `curl ${PUBLIC_API_URL}/v1/invoices \\
-  -H "Authorization: Bearer sk_${environment}_..." \\
-  -H "Idempotency-Key: order-0001" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "point_of_sale": 1,
-    "voucher_type": "invoice_c",
-    "concept": "products",
-    "receiver": { "document_type": "final_consumer", "document_number": 0, "vat_condition_id": 5 },
-    "amounts": { "total": 1500.00, "net": 1500.00 }
-  }'`;
+/** The minimal request in every language, with a link to the full guide. */
+function Quickstart({ t }: { environment: Environment; t: Messages }) {
   return (
     <Card className="overflow-hidden sm:col-span-2 lg:col-span-4">
-      <div className="flex items-center justify-between border-b border-border px-5 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
         <div className="flex items-center gap-2 text-[13px] text-muted">
           <Terminal className="h-4 w-4 text-subtle" aria-hidden />
           {t.overview.firstInvoice}
         </div>
-        <CopyButton value={example} label={t.overview.copyExample} />
+        <Link href="/developers" className="text-[13px] text-muted transition-colors hover:text-foreground">
+          {t.overview.fullGuide} →
+        </Link>
       </div>
-      <pre className="overflow-x-auto bg-background/60 p-5 font-mono text-[12.5px] leading-relaxed text-muted">
-        <code>{example}</code>
-      </pre>
+      <div className="p-4">
+        <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceC, "order-0001")} title={t.overview.firstInvoice} />
+      </div>
     </Card>
   );
 }

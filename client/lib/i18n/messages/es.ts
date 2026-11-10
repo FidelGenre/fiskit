@@ -108,6 +108,13 @@ export const es: Messages = {
     yourCompany: "Tu empresa",
     testBanner: "Modo test: las facturas van a la homologación de ARCA y no tienen validez fiscal.",
     testBadge: "Modo test · sin validez fiscal",
+    environmentChange: {
+      switching: (environment) => `Cambiando a ${environment}…`,
+      nowLive: "Estás en Producción",
+      nowLiveDetail: "Las facturas que emitas tienen validez fiscal y usan tus claves sk_live_.",
+      nowTest: "Estás en Test",
+      nowTestDetail: "Las facturas van a la homologación de ARCA y no tienen validez fiscal.",
+    },
     developers: "Desarrolladores",
     nav: {
       overview: "Overview",
@@ -160,6 +167,7 @@ export const es: Messages = {
     keyStep: (prefix) => `Creá una API key ${prefix}`,
     complete: "Completo",
     pending: "Pendiente",
+    fullGuide: "Guía completa",
     firstInvoice: "Emití tu primera factura",
     copyExample: "Copiar ejemplo",
   },
@@ -655,7 +663,7 @@ export const es: Messages = {
       start: "Empezar gratis",
     },
     footer: {
-      tagline: "Facturación electrónica de ARCA para equipos de producto.",
+      tagline: "Tu kit fiscal: facturación electrónica de ARCA para equipos de producto.",
       product: "Producto",
       features: "Funciones",
       pricing: "Precios",
