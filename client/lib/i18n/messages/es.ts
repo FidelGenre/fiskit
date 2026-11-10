@@ -800,6 +800,18 @@ export const es: Messages = {
         text: "Mandá la clave en el header {Authorization: Bearer}. Guardala como variable de entorno en tu servidor: nunca en el código, en el repositorio ni en el navegador o una app móvil. Si se filtra, revocala desde el panel y creá otra.",
         live: "Las claves live solo funcionan con el email de la cuenta confirmado.",
       },
+      project: {
+        title: "Dónde va en tu proyecto",
+        text: "Facturás siempre desde tu servidor, nunca desde el navegador ni desde una app: la clave tiene que quedar oculta.",
+        items: [
+          "{La clave,} en una variable de entorno: en desarrollo, en el archivo {.env}; en producción, en las variables de entorno de tu hosting. Nunca escrita en el código ni subida al repositorio: agregá {.env} a tu {.gitignore}.",
+          "{El código,} en un archivo propio que se encarga de facturar, por ejemplo {src/services/fiskit.js}, {billing/fiskit.py} o {app/Services/FiskitService.php}.",
+          "{Cuándo:} llamalo cuando la venta queda confirmada, por ejemplo cuando se acredita el pago. Usá el id de la venta como {Idempotency-Key}: si reintentás, nunca se duplica.",
+          "{Qué guardar:} el {id} y el {cae} de la respuesta, junto a la venta en tu base de datos. Si llega {pending}, guardá el id y consultala más tarde.",
+        ],
+        env: "La clave",
+        service: "El archivo de servicio",
+      },
       issue: {
         title: "Tu primera factura en 1 minuto",
         steps: [

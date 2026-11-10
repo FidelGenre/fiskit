@@ -141,3 +141,109 @@ export const SAMPLE_BODIES = {
     ],
   },
 } satisfies Record<string, Json>;
+
+/** A small service file that issues the invoice of a sale, as it would live in the client's backend. */
+export function serviceSamples(): Samples {
+  const url = `${PUBLIC_API_URL}/v1/invoices`;
+  return {
+    curl: `# fiskit.sh: issues the invoice of a sale from a script or a cron job
+# Usage: ./fiskit.sh <sale-id> <total>
+curl ${url} \
+  -H "Authorization: Bearer $FISKIT_API_KEY" \
+  -H "Idempotency-Key: sale-$1" \
+  -H "Content-Type: application/json" \
+  -d "{\\"voucher_type\\": \\"invoice_c\\", \\"amounts\\": {\\"total\\": $2}}"`,
+    node: `// src/services/fiskit.js
+const FISKIT_URL = "${url}";
+
+/** Issues the invoice of a paid sale. Retrying with the same sale never duplicates it. */
+export async function issueInvoice(sale) {
+  const response = await fetch(FISKIT_URL, {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${process.env.FISKIT_API_KEY}\`,
+      "Idempotency-Key": \`sale-\${sale.id}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      voucher_type: "invoice_c",
+      amounts: { total: sale.total },
+    }),
+  });
+  const invoice = await response.json();
+  if (!response.ok) throw new Error(invoice.error.message);
+  return invoice; // status "authorized" has number and cae; "pending" is finished in the background
+}
+
+// When the payment is confirmed:
+//   const invoice = await issueInvoice(sale);
+//   await db.sales.update(sale.id, { invoiceId: invoice.id, cae: invoice.cae });`,
+    python: `# billing/fiskit.py
+import os
+import requests
+
+FISKIT_URL = "${url}"
+
+
+def issue_invoice(sale):
+    """Issues the invoice of a paid sale. Retrying with the same sale never duplicates it."""
+    response = requests.post(
+        FISKIT_URL,
+        headers={
+            "Authorization": f"Bearer {os.environ['FISKIT_API_KEY']}",
+            "Idempotency-Key": f"sale-{sale.id}",
+        },
+        json={
+            "voucher_type": "invoice_c",
+            "amounts": {"total": float(sale.total)},
+        },
+        timeout=60,
+    )
+    invoice = response.json()
+    if not response.ok:
+        raise RuntimeError(invoice["error"]["message"])
+    return invoice  # status "authorized" has number and cae; "pending" is finished in the background
+
+
+# When the payment is confirmed:
+#   invoice = issue_invoice(sale)
+#   sale.invoice_id, sale.cae = invoice["id"], invoice.get("cae")
+#   sale.save()`,
+    php: `<?php
+// app/Services/FiskitService.php
+
+class FiskitService
+{
+    private const URL = '${url}';
+
+    /** Issues the invoice of a paid sale. Retrying with the same sale never duplicates it. */
+    public function issueInvoice(int $saleId, float $total): array
+    {
+        $ch = curl_init(self::URL);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 60,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . getenv('FISKIT_API_KEY'),
+                'Idempotency-Key: sale-' . $saleId,
+                'Content-Type: application/json',
+            ],
+            CURLOPT_POSTFIELDS => json_encode([
+                'voucher_type' => 'invoice_c',
+                'amounts' => ['total' => $total],
+            ]),
+        ]);
+        $invoice = json_decode(curl_exec($ch), true);
+        if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) {
+            throw new RuntimeException($invoice['error']['message']);
+        }
+        return $invoice; // status "authorized" has number and cae; "pending" is finished in the background
+    }
+}
+
+// When the payment is confirmed:
+//   $invoice = (new FiskitService())->issueInvoice($sale->id, $sale->total);
+//   $sale->update(['invoice_id' => $invoice['id'], 'cae' => $invoice['cae'] ?? null]);`,
+  };
+}

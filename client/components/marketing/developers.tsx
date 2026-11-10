@@ -3,7 +3,7 @@ import { ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/dashboard/copy-button";
 import { CodeTabs } from "@/components/marketing/code-tabs";
-import { createInvoiceSamples, getInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
+import { serviceSamples, createInvoiceSamples, getInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
 import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -144,6 +144,7 @@ export async function Developers() {
     ["issue", s.issue.title],
     ["basics", s.basics.title],
     ["auth", s.auth.title],
+    ["project", s.project.title],
     ["examples", s.examples.title],
     ["types", s.types.title],
     ["statuses", s.statuses.title],
@@ -219,6 +220,15 @@ export async function Developers() {
             </p>
             <Code title="HTTP" code={"Authorization: Bearer sk_test_…"} />
             <p className="text-sm">{s.auth.live}</p>
+          </Section>
+
+          <Section id="project" title={s.project.title}>
+            <p>{s.project.text}</p>
+            <Bullets items={s.project.items} />
+            <Code title={`${s.project.env} · .env`} code={"FISKIT_API_KEY=sk_test_…"} />
+            <Code title=".gitignore" code={".env"} />
+            <h3 className="mt-2 text-base font-medium text-foreground">{s.project.service}</h3>
+            <CodeTabs samples={serviceSamples()} title={s.project.service} />
           </Section>
 
           <Section id="examples" title={s.examples.title}>
