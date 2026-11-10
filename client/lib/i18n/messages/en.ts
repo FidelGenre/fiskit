@@ -218,22 +218,23 @@ export const en = {
       },
       arca: {
         title: "Request the certificate in ARCA",
-        descriptionLive: "With your CUIT and level 3 tax password, at arca.gob.ar.",
+        descriptionLive: "Log in to arca.gob.ar with your CUIT and level 3 tax password.",
         descriptionTest:
-          "With your CUIT and tax password, at arca.gob.ar. In testing you use WSASS, the self-service for test certificates.",
+          "Log in to arca.gob.ar with your CUIT and tax password. In testing you use WSASS, the self-service for test certificates.",
       },
       upload: {
         title: "Upload the certificate",
         description: "Paste the certificate text or upload the file ARCA gave you. We already have the key from step 1.",
       },
+      enable: {
+        title: "Enable invoicing in ARCA",
+        descriptionLive: "Two more things in ARCA: the permission for the certificate to invoice, and the point of sale.",
+        descriptionTest: "In WSASS, give the certificate permission to invoice.",
+      },
       test: {
         title: "Test the connection",
         description:
           "We request an access permit from ARCA with your certificate and query your points of sale. No voucher is issued.",
-      },
-      pointOfSale: {
-        title: "Choose the default point of sale",
-        description: "Used when an invoice reaches the API without point_of_sale. Optional.",
       },
     },
     stepLabel: (number: number, done: boolean) => `Step ${number}${done ? ", complete" : ""}: `,
@@ -247,7 +248,8 @@ export const en = {
       cuitHelp: "The one that will issue the invoices.",
       alias: "Alias",
       aliasHelp: "Letters and numbers only. Use the same one in ARCA.",
-      companyName: "Legal name",
+      companyName: "Name or legal name",
+      companyNameHelp: "As it appears in ARCA. For example: Juan Pérez or Acme S.A.",
       copy: "Copy the request",
       downloadAgain: "Download again",
       existing: (cuit: string, alias: string, created: string, expires: string) =>
@@ -257,17 +259,20 @@ export const en = {
       generate: "Generate and download .csr",
     },
     instructions: {
-      live: [
-        "Log in to ARCA with your CUIT and level 3 tax password.",
+      certificateLive: [
         "Open {Administración de Certificados Digitales}. If it does not appear, add it from the Administrador de Relaciones de Clave Fiscal.",
-        "Click {Agregar alias}, type [alias], upload the .csr file and download the certificate ARCA gives you.",
-        "In the {Administrador de Relaciones de Clave Fiscal}, create a new relationship with the {Facturación Electrónica} service (under ARCA, WebServices). As the representative, choose the fiscal computer [alias].",
-        'In {Administración de puntos de venta y domicilios}, create a point of sale for web services: "RECE para aplicativo y web services" if you are a registered VAT taxpayer, or "Factura Electrónica - Monotributo - Web Services" if you are a monotributista. Write down the number.',
+        "Click {Agregar alias}, type [alias], upload the .csr file and click {Agregar alias}.",
+        "Click {Ver} next to [alias] and download the certificate with the {Descargar} icon.",
       ],
-      test: [
-        "Log in to ARCA with your CUIT and tax password.",
+      certificateTest: [
         "In the {Administrador de Relaciones de Clave Fiscal}, tap {Adherir servicio}, then the ARCA logo, then {Servicios interactivos}, and pick {WSASS - Autogestión Certificados Homologación} (near the end, under W). If you already have it, skip this step.",
         "Log out of ARCA and back in, open WSASS and go to {Nuevo Certificado}. Use [alias] as the name and paste the request (the copy button in step 1). Copy the certificate that appears under Resultado (it starts with -----BEGIN CERTIFICATE-----) and paste it in step 3. If WSASS says the alias already exists, use {Agregar certificado a alias} instead.",
+      ],
+      enableLive: [
+        "{Permission:} in the {Administrador de Relaciones de Clave Fiscal} → {Nueva Relación} → ARCA → {WebServices} → {Facturación Electrónica}. As Representante choose the fiscal computer [alias] and click {Confirmar}.",
+        '{Point of sale:} in {Administración de puntos de venta y domicilios} → {A/B/M de puntos de venta} → {Agregar}. As Sistema choose "Factura Electrónica - Monotributo - Web Services" if you are a monotributista, or "RECE para aplicativo y web services" if you are a registered VAT taxpayer.',
+      ],
+      enableTest: [
         "In WSASS, go to {Crear autorización a servicio}: choose [alias], your CUIT as the represented party and the `wsfe` service.",
         "In testing you do not need to create a point of sale: you can use any number, for example 1.",
       ],
@@ -306,6 +311,8 @@ export const en = {
       run: "Test connection",
     },
     pointOfSale: {
+      title: "Default point of sale",
+      description: "Used when an invoice reaches the API without point_of_sale. Optional.",
       label: "Point of sale",
       placeholder: "None",
       range: "It must be between 1 and 99999.",

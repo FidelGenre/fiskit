@@ -217,22 +217,23 @@ export const es: Messages = {
       },
       arca: {
         title: "Pedí el certificado en ARCA",
-        descriptionLive: "Con tu CUIT y clave fiscal nivel 3, en arca.gob.ar.",
+        descriptionLive: "Entrá a arca.gob.ar con tu CUIT y clave fiscal nivel 3.",
         descriptionTest:
-          "Con tu CUIT y clave fiscal, en arca.gob.ar. En homologación se usa WSASS, el autoservicio de certificados de prueba.",
+          "Entrá a arca.gob.ar con tu CUIT y clave fiscal. En homologación se usa WSASS, el autoservicio de certificados de prueba.",
       },
       upload: {
         title: "Subí el certificado",
         description: "Pegá el texto del certificado o subí el archivo que te dio ARCA. La clave ya la tenemos del paso 1.",
       },
+      enable: {
+        title: "Habilitá la facturación en ARCA",
+        descriptionLive: "Dos trámites más en ARCA: el permiso para que el certificado facture y el punto de venta.",
+        descriptionTest: "En WSASS, dale permiso al certificado para facturar.",
+      },
       test: {
         title: "Probá la conexión",
         description:
           "Pedimos un permiso de acceso a ARCA con tu certificado y consultamos tus puntos de venta. No se emite ningún comprobante.",
-      },
-      pointOfSale: {
-        title: "Elegí el punto de venta por defecto",
-        description: "Se usa cuando una factura llega a la API sin point_of_sale. Opcional.",
       },
     },
     stepLabel: (number, done) => `Paso ${number}${done ? ", completo" : ""}: `,
@@ -246,7 +247,8 @@ export const es: Messages = {
       cuitHelp: "El que va a emitir las facturas.",
       alias: "Alias",
       aliasHelp: "Solo letras y números. Usá el mismo en ARCA.",
-      companyName: "Razón social",
+      companyName: "Nombre o razón social",
+      companyNameHelp: "Como figura en ARCA. Por ejemplo: Juan Pérez o Acme S.A.",
       copy: "Copiar el pedido",
       downloadAgain: "Descargar de nuevo",
       existing: (cuit, alias, created, expires) =>
@@ -256,17 +258,20 @@ export const es: Messages = {
       generate: "Generar y descargar .csr",
     },
     instructions: {
-      live: [
-        "Entrá a ARCA con tu CUIT y clave fiscal nivel 3.",
+      certificateLive: [
         "Abrí {Administración de Certificados Digitales}. Si no aparece, sumalo desde el Administrador de Relaciones de Clave Fiscal.",
-        "Tocá {Agregar alias}, escribí [alias], subí el archivo .csr y descargá el certificado que te da ARCA.",
-        "En el {Administrador de Relaciones de Clave Fiscal}, creá una nueva relación con el servicio {Facturación Electrónica} (está en ARCA, WebServices). Como representante elegí el computador fiscal [alias].",
-        'En {Administración de puntos de venta y domicilios}, creá un punto de venta para web services: "RECE para aplicativo y web services" si sos responsable inscripto, o "Factura Electrónica - Monotributo - Web Services" si sos monotributista. Anotá el número.',
+        "Tocá {Agregar alias}, escribí [alias], subí el archivo .csr y tocá {Agregar alias}.",
+        "Entrá en {Ver} al lado de [alias] y descargá el certificado con el ícono de {Descargar}.",
       ],
-      test: [
-        "Entrá a ARCA con tu CUIT y clave fiscal.",
+      certificateTest: [
         "En el {Administrador de Relaciones de Clave Fiscal}, tocá {Adherir servicio}, después el logo de ARCA, después {Servicios interactivos}, y elegí {WSASS - Autogestión Certificados Homologación} (casi al final, en la W). Si ya lo tenés, saltá este paso.",
         "Cerrá sesión en ARCA y volvé a entrar, abrí WSASS y entrá en {Nuevo Certificado}. Como nombre poné [alias] y pegá el pedido (el botón de copiar del paso 1). Copiá el certificado que aparece en Resultado (empieza con -----BEGIN CERTIFICATE-----) y pegalo en el paso 3. Si WSASS dice que el alias ya existe, usá {Agregar certificado a alias}.",
+      ],
+      enableLive: [
+        "{Permiso:} en el {Administrador de Relaciones de Clave Fiscal} → {Nueva Relación} → ARCA → {WebServices} → {Facturación Electrónica}. En Representante elegí el computador fiscal [alias] y tocá {Confirmar}.",
+        '{Punto de venta:} en {Administración de puntos de venta y domicilios} → {A/B/M de puntos de venta} → {Agregar}. En Sistema elegí "Factura Electrónica - Monotributo - Web Services" si sos monotributista, o "RECE para aplicativo y web services" si sos responsable inscripto.',
+      ],
+      enableTest: [
         "En WSASS, entrá en {Crear autorización a servicio}: elegí [alias], tu CUIT como representado y el servicio `wsfe`.",
         "En homologación no hace falta crear un punto de venta: podés usar cualquier número, por ejemplo el 1.",
       ],
@@ -305,6 +310,8 @@ export const es: Messages = {
       run: "Probar conexión",
     },
     pointOfSale: {
+      title: "Punto de venta por defecto",
+      description: "Se usa cuando una factura llega a la API sin point_of_sale. Opcional.",
       label: "Punto de venta",
       placeholder: "Ninguno",
       range: "Tiene que estar entre 1 y 99999.",

@@ -121,7 +121,10 @@ export function ConnectWizard({
           done={Boolean(activeCredential)}
           description={production ? steps.arca.descriptionLive : steps.arca.descriptionTest}
         >
-          <Instructions production={production} alias={alias} />
+          <Instructions
+            steps={production ? t.connect.instructions.certificateLive : t.connect.instructions.certificateTest}
+            alias={alias}
+          />
         </Step>
 
         <Step
@@ -144,25 +147,31 @@ export function ConnectWizard({
 
         <Step
           number={4}
+          title={steps.enable.title}
+          done={testResult?.ok ?? false}
+          description={production ? steps.enable.descriptionLive : steps.enable.descriptionTest}
+        >
+          <Instructions
+            steps={production ? t.connect.instructions.enableLive : t.connect.instructions.enableTest}
+            alias={alias}
+          />
+        </Step>
+
+        <Step
+          number={5}
           title={steps.test.title}
           done={testResult?.ok ?? false}
           description={steps.test.description}
         >
           <TestStep environment={environment} testResult={testResult} onResult={setTestResult} enabled={Boolean(activeCredential)} />
-        </Step>
-
-        <Step
-          number={5}
-          title={steps.pointOfSale.title}
-          done={savedPoint !== null}
-          description={steps.pointOfSale.description}
-        >
-          <PointOfSaleStep
-            environment={environment}
-            saved={savedPoint}
-            suggested={testResult?.points_of_sale.filter((p) => p.enabled).map((p) => p.number) ?? []}
-            onSaved={setSavedPoint}
-          />
+          <div className="mt-6 border-t border-border pt-5">
+            <PointOfSaleStep
+              environment={environment}
+              saved={savedPoint}
+              suggested={testResult?.points_of_sale.filter((p) => p.enabled).map((p) => p.number) ?? []}
+              onSaved={setSavedPoint}
+            />
+          </div>
         </Step>
       </ol>
 
@@ -347,9 +356,12 @@ function RequestStep({
           value={companyName}
           maxLength={100}
           aria-invalid={error?.field === "company_name"}
+          aria-describedby="request-company-help"
           onChange={(e) => setCompanyName(e.target.value)}
         />
-        {error?.field === "company_name" && <p className="mt-1.5 text-xs text-critical">{error.message}</p>}
+        <p id="request-company-help" className={cn("mt-1.5 text-xs", error?.field === "company_name" ? "text-critical" : "text-subtle")}>
+          {error?.field === "company_name" ? error.message : t.connect.request.companyNameHelp}
+        </p>
       </div>
 
       {error && !["cuit", "alias", "company_name"].includes(error.field ?? "") && <Notice tone="error">{error.message}</Notice>}
@@ -410,10 +422,9 @@ function Rich({ text, alias }: { text: string; alias: ReactNode }) {
   );
 }
 
-function Instructions({ production, alias }: { production: boolean; alias: string }) {
+function Instructions({ steps, alias }: { steps: string[]; alias: string }) {
   const { t } = useMessages();
   const Alias = <span className="rounded bg-surface-raised px-1 font-mono text-[12px] text-foreground">{alias}</span>;
-  const steps = production ? t.connect.instructions.live : t.connect.instructions.test;
   return (
     <div>
       <ol className="flex flex-col gap-2.5">
@@ -727,6 +738,10 @@ function PointOfSaleStep({
 
   return (
     <form onSubmit={save} className="flex flex-col gap-3" noValidate>
+      <div>
+        <h3 className="text-[13px] font-medium">{t.connect.pointOfSale.title}</h3>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted">{t.connect.pointOfSale.description}</p>
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="sm:w-40">
           <Label htmlFor="point-of-sale">{t.connect.pointOfSale.label}</Label>
