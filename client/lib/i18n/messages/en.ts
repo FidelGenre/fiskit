@@ -213,7 +213,7 @@ export const en = {
     description: "A few steps so we can invoice on behalf of your company. Choose the environment at the top right.",
     mode: {
       label: "How to connect",
-      recommended: "Recommended",
+      simpler: "Simpler",
       delegation: {
         title: "Without a certificate",
         description: "You authorize FisKit in ARCA and that is it. No files and no certificates to renew.",

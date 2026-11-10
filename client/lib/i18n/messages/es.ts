@@ -212,7 +212,7 @@ export const es: Messages = {
     description: "Unos pasos para que podamos facturar en nombre de tu empresa. El ambiente se elige arriba a la derecha.",
     mode: {
       label: "Cómo conectar",
-      recommended: "Recomendado",
+      simpler: "Más simple",
       delegation: {
         title: "Sin certificado",
         description: "Autorizás a FisKit en ARCA y listo. Sin archivos ni certificados que renovar.",
