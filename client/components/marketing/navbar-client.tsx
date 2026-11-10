@@ -17,7 +17,7 @@ export type NavLabels = Record<
 function Stable({ options, current }: { options: string[]; current: string }) {
   return (
     <span className="inline-grid justify-items-center">
-      {options.map((option) => (
+      {[...new Set(options)].map((option) => (
         <span
           key={option}
           aria-hidden={option !== current}
