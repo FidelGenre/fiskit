@@ -498,7 +498,7 @@ export const es: Messages = {
       subtitle:
         "Mandás JSON y recibís el CAE. Nosotros nos ocupamos del SOAP, la firma con tu certificado, los tickets de WSAA, la numeración y las caídas de ARCA.",
       start: "Empezar gratis en homologación",
-      reference: "Ver la referencia de la API",
+      reference: "Ver cómo integrar",
       response: "Respuesta",
       points: ["Número correlativo asignado por nosotros", "Reintentos seguros con Idempotency-Key", "Errores de ARCA en JSON, nunca SOAP"],
     },

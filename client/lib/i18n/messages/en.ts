@@ -501,7 +501,7 @@ export const en = {
       subtitle:
         "You send JSON and get the CAE back. We handle SOAP, signing with your certificate, WSAA tickets, numbering and ARCA outages.",
       start: "Start for free in testing",
-      reference: "See the API reference",
+      reference: "See how to integrate",
       response: "Response",
       points: ["Consecutive number assigned by us", "Safe retries with Idempotency-Key", "ARCA errors as JSON, never SOAP"],
     },
