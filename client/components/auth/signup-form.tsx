@@ -5,6 +5,7 @@ import { createAccount } from "@/app/auth-actions";
 import { Notice } from "@/components/auth/notice";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useMessages } from "@/components/i18n/i18n-provider";
 
 const MIN_PASSWORD = 10;
@@ -58,10 +59,9 @@ export function SignupForm() {
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">{t.common.password}</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={MIN_PASSWORD}

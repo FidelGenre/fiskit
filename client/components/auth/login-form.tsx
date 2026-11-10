@@ -6,6 +6,7 @@ import { startSession } from "@/app/auth-actions";
 import { Notice } from "@/components/auth/notice";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useMessages } from "@/components/i18n/i18n-provider";
 
 export function LoginForm({
@@ -50,7 +51,7 @@ export function LoginForm({
             {t.auth.login.forgot}
           </Link>
         </div>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </div>
       <Button type="submit" disabled={sending} className="mt-2 justify-center">
         {sending ? t.auth.login.submitting : t.auth.login.submit}

@@ -13,6 +13,8 @@ export const en = {
     home: "Home",
     email: "Email",
     password: "Password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     cancel: "Cancel",
     save: "Save",
     copy: "Copy",
@@ -106,6 +108,7 @@ export const en = {
     panel: "Developer dashboard",
     yourCompany: "Your company",
     testBanner: "Test mode: invoices go to ARCA's testing environment and have no tax validity.",
+    testBadge: "Test mode · no tax validity",
     developers: "Developers",
     nav: {
       overview: "Overview",

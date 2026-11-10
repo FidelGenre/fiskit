@@ -5,6 +5,7 @@ import { startAdminSession } from "@/app/admin-actions";
 import { Notice } from "@/components/auth/notice";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useMessages } from "@/components/i18n/i18n-provider";
 
 export function AdminLoginForm({ sessionExpired }: { sessionExpired: boolean }) {
@@ -24,7 +25,7 @@ export function AdminLoginForm({ sessionExpired }: { sessionExpired: boolean }) 
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">{t.common.password}</Label>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </div>
       <Button type="submit" disabled={sending} className="mt-2 justify-center">
         {sending ? t.admin.login.submitting : t.admin.login.submit}

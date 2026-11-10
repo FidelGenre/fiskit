@@ -20,19 +20,25 @@ async function TopBar() {
   return (
     <>
       {account && !account.email_verified && <VerifyBanner email={account.email} />}
-      {environment === "test" && (
-        <div className="flex items-center justify-center gap-2 border-b border-warning/20 bg-warning/[0.06] px-4 py-1.5 text-center text-xs text-foreground">
-          <FlaskConical className="h-3.5 w-3.5 text-warning" aria-hidden />
-          {t.dashboard.testBanner}
-        </div>
-      )}
       <header className="flex h-14 items-center justify-between gap-4 border-b border-border px-4 sm:px-8">
-        <div className="md:hidden">
-          <Logo />
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="md:hidden">
+            <Logo />
+          </div>
+          <p className="hidden min-w-0 truncate text-[13px] text-subtle md:block">
+            {account?.company_name ?? t.dashboard.yourCompany} / {t.dashboard.panel}
+          </p>
+          {/* In the same bar, so it never pushes the page down */}
+          {environment === "test" && (
+            <span
+              title={t.dashboard.testBanner}
+              className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-warning/30 bg-warning/[0.08] px-2.5 py-1 text-xs text-foreground"
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-warning" aria-hidden />
+              <span className="sr-only lg:not-sr-only">{t.dashboard.testBadge}</span>
+            </span>
+          )}
         </div>
-        <p className="hidden min-w-0 truncate text-[13px] text-subtle md:block">
-          {account?.company_name ?? t.dashboard.yourCompany} / {t.dashboard.panel}
-        </p>
         <div className="flex items-center gap-3">
           <LanguageSwitch className="hidden sm:flex" />
           <EnvironmentSwitch environment={environment} />

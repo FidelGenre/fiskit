@@ -12,6 +12,8 @@ export const es: Messages = {
     home: "Inicio",
     email: "Email",
     password: "Contraseña",
+    showPassword: "Mostrar contraseña",
+    hidePassword: "Ocultar contraseña",
     cancel: "Cancelar",
     save: "Guardar",
     copy: "Copiar",
@@ -105,6 +107,7 @@ export const es: Messages = {
     panel: "Panel de desarrolladores",
     yourCompany: "Tu empresa",
     testBanner: "Modo test: las facturas van a la homologación de ARCA y no tienen validez fiscal.",
+    testBadge: "Modo test · sin validez fiscal",
     developers: "Desarrolladores",
     nav: {
       overview: "Overview",
