@@ -561,39 +561,39 @@ export const en = {
       description: "Built for teams that invoice from their own software and do not want to maintain a SOAP integration.",
       items: {
         idempotency: {
-          title: "Never a duplicate invoice",
+          title: "No duplicate invoices",
           text: "Send one Idempotency-Key per sale: if the connection drops and you retry, you get the same invoice back, not a new one.",
         },
         reconciliation: {
-          title: "If ARCA goes down, nothing is lost",
+          title: "Resilient to ARCA outages",
           text: "When ARCA does not answer, we check whether the voucher was issued before retrying. You only look up the status.",
         },
         vat: {
-          title: "Send the total, we compute the VAT",
+          title: "Automatic VAT calculation",
           text: "From the total and the rate we build the net, the VAT and the breakdown. For C invoices the total is enough.",
         },
         numbering: {
-          title: "Always the right number",
+          title: "Guaranteed sequential numbering",
           text: "Simultaneous invoices on the same point of sale line up on their own: each one gets the number ARCA expects.",
         },
         environments: {
-          title: "Try it free, without tax validity",
+          title: "Free testing environment",
           text: "sk_test keys go to ARCA's testing environment. To invoice for real you use sk_live: the code is the same.",
         },
         errors: {
-          title: "Errors you can understand",
+          title: "Clear, consistent errors",
           text: "Every error has a stable code, the field that caused it and ARCA's original message, in JSON and never in SOAP.",
         },
         tickets: {
-          title: "No fighting with ARCA's authentication",
+          title: "Managed ARCA authentication",
           text: "We request and renew the access permits (WSAA tickets) for you, and respect the waits ARCA requires.",
         },
         encryption: {
-          title: "Your certificates, encrypted",
+          title: "Encrypted certificates",
           text: "The certificate and the private key are stored encrypted (AES-256-GCM), with a different key per company.",
         },
         isolation: {
-          title: "Each company's data, kept apart",
+          title: "Per-company data isolation",
           text: "The database itself prevents one company from seeing another's data (Row Level Security), not just the code.",
         },
       },

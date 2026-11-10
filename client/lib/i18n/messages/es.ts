@@ -558,39 +558,39 @@ export const es: Messages = {
       description: "Pensada para equipos que facturan desde su propio software y no quieren mantener una integración SOAP.",
       items: {
         idempotency: {
-          title: "Nunca una factura duplicada",
+          title: "Sin facturas duplicadas",
           text: "Mandás un Idempotency-Key por venta: si se corta la conexión y reintentás, recibís la misma factura, no una nueva.",
         },
         reconciliation: {
-          title: "Si ARCA se cae, no se pierde nada",
+          title: "Tolerancia a caídas de ARCA",
           text: "Cuando ARCA no responde, verificamos si el comprobante quedó emitido antes de reintentar. Vos solo consultás el estado.",
         },
         vat: {
-          title: "Mandás el total, calculamos el IVA",
+          title: "Cálculo automático del IVA",
           text: "Con el total y la alícuota armamos el neto, el IVA y el desglose. Para facturas C alcanza con el total.",
         },
         numbering: {
-          title: "Numeración siempre correcta",
+          title: "Numeración correlativa garantizada",
           text: "Las facturas simultáneas del mismo punto de venta se ordenan solas: cada una recibe el número que ARCA espera.",
         },
         environments: {
-          title: "Probá gratis, sin validez fiscal",
+          title: "Entorno de pruebas gratuito",
           text: "Las claves sk_test van a la homologación de ARCA. Para facturar de verdad usás sk_live: el código es el mismo.",
         },
         errors: {
-          title: "Errores que se entienden",
+          title: "Errores claros y consistentes",
           text: "Cada error trae un código estable, el campo que lo causó y el mensaje original de ARCA, en JSON y nunca en SOAP.",
         },
         tickets: {
-          title: "Sin pelear con la autenticación de ARCA",
+          title: "Autenticación con ARCA gestionada",
           text: "Pedimos y renovamos los permisos de acceso (tickets de WSAA) por vos, y respetamos las esperas que exige ARCA.",
         },
         encryption: {
-          title: "Tus certificados, cifrados",
+          title: "Certificados cifrados",
           text: "El certificado y la clave privada se guardan cifrados (AES-256-GCM), con una clave distinta por empresa.",
         },
         isolation: {
-          title: "Los datos de cada empresa, separados",
+          title: "Aislamiento de datos por empresa",
           text: "La propia base de datos impide que una empresa vea los datos de otra (Row Level Security), no solo el código.",
         },
       },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { changeLanguage } from "@/app/actions";
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 
 /** Shown while loading the other language, already in that language. */
 const SWITCHING: Record<Locale, string> = { es: "Cambiando a español…", en: "Switching to English…" };
+/** Where the page was when the language changed, to return there after the reload. */
+const SCROLL_KEY = "fiskit:language-scroll";
 
 /**
  * ES | EN switch. The choice is stored in a cookie and the page reloads in the new language; meanwhile the
@@ -21,8 +23,26 @@ export function LanguageSwitch({ className }: { className?: string }) {
   const [pending, start] = useTransition();
   const [target, setTarget] = useState<Locale | null>(null);
 
+  // The page reloads (or re-renders) in the other language: come back to where the person was
+  useEffect(() => {
+    if (pending) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? "null") as { path: string; y: number } | null;
+      if (!saved || saved.path !== location.pathname) return;
+      sessionStorage.removeItem(SCROLL_KEY);
+      requestAnimationFrame(() => window.scrollTo({ top: saved.y, behavior: "instant" }));
+    } catch {
+      // Without storage the page simply starts at the top
+    }
+  }, [pending]);
+
   function choose(next: Locale) {
     if (next === locale || pending) return;
+    try {
+      sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ path: location.pathname, y: window.scrollY }));
+    } catch {
+      // Without storage, nothing to restore
+    }
     setTarget(next);
     start(async () => {
       await changeLanguage(next);
