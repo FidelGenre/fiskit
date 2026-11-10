@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { LogOut } from "lucide-react";
 import { closeAdminSession } from "@/app/admin-actions";
@@ -37,7 +38,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[lang]/adm
       <header className="border-b border-border">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <Logo />
+            <Link href="/" aria-label={t.common.home}>
+              <Logo />
+            </Link>
             <Badge tone="warning">{t.admin.badge}</Badge>
           </div>
           <Suspense fallback={<div className="h-8 w-24" />}>

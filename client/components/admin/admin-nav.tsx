@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPathname } from "@/components/i18n/use-public-pathname";
 import { Building2, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/components/i18n/i18n-provider";
 
 /** Admin panel tabs. */
 export function AdminNav() {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const { t } = useMessages();
   const sections = [
     { href: "/admin", label: t.admin.nav.companies, icon: Building2 },

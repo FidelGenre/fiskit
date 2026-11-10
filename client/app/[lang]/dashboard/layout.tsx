@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { FlaskConical } from "lucide-react";
 import { MobileNav, Sidebar, Logo } from "@/components/dashboard/sidebar";
@@ -24,7 +25,9 @@ async function TopBar() {
       <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border px-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <div className="md:hidden">
-            <Logo />
+            <Link href="/" aria-label={t.common.home}>
+              <Logo />
+            </Link>
           </div>
           <p className="hidden min-w-0 truncate text-[13px] text-subtle md:block">
             {account?.company_name ?? t.dashboard.yourCompany} / {t.dashboard.panel}

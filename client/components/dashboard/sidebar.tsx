@@ -2,7 +2,7 @@
 
 import { API_DOCS_URL } from "@/lib/public-api";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePublicPathname } from "@/components/i18n/use-public-pathname";
 import type { ReactNode } from "react";
 import { BookOpen, CreditCard, KeyRound, LayoutGrid, PlugZap, ScrollText, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,12 +29,14 @@ function active(pathname: string, href: string) {
 
 /** @param company card with the session's company; rendered on the server */
 export function Sidebar({ company }: { company: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const { t } = useMessages();
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background md:flex">
       <div className="flex h-14 items-center border-b border-border px-4">
-        <Logo />
+        <Link href="/" aria-label={t.common.home}>
+          <Logo />
+        </Link>
       </div>
       <nav className="flex flex-1 flex-col gap-0.5 p-3" aria-label={t.common.sections}>
         <p className="px-2 pb-2 pt-1 text-[11px] font-medium uppercase tracking-wider text-subtle">{t.dashboard.developers}</p>
@@ -75,7 +77,7 @@ export function Sidebar({ company }: { company: ReactNode }) {
 
 /** Horizontal navigation for narrow screens, where the sidebar does not fit. */
 export function MobileNav() {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const { t } = useMessages();
   return (
     <nav className="flex gap-1 overflow-x-auto border-b border-border px-4 py-2 md:hidden" aria-label={t.common.sections}>

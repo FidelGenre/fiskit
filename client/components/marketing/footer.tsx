@@ -51,7 +51,9 @@ export async function Footer() {
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div>
-          <Logo />
+          <Link href="/" aria-label={t.common.home} className="inline-block">
+            <Logo />
+          </Link>
           <p className="mt-4 max-w-xs text-sm text-muted">{f.tagline}</p>
         </div>
         {columns.map((column) => (

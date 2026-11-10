@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
   // Zero-downtime deploys: with one id per release, if a browser still open on the old version
   // talks to a new server, Next reloads the page instead of failing.
   // If unset, Next uses its default behavior (fine locally).
-  deploymentId: process.env.DEPLOYMENT_ID || undefined,
+  // Vercel gives every deployment its own id (VERCEL_DEPLOYMENT_ID) at build time.
+  deploymentId: process.env.DEPLOYMENT_ID || process.env.VERCEL_DEPLOYMENT_ID || undefined,
   turbopack: {
     rules: {
       "*.css": {
