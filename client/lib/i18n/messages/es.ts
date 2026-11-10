@@ -213,6 +213,7 @@ export const es: Messages = {
     mode: {
       label: "Cómo conectar",
       simpler: "Más simple",
+      comingSoon: "Próximamente",
       delegation: {
         title: "Sin certificado",
         description: "Autorizás a FisKit en ARCA y listo. Sin archivos ni certificados que renovar.",

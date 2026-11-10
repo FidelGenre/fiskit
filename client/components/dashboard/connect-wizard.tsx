@@ -33,6 +33,12 @@ import { cn, isValidCuit, formatCuit, formatDate } from "@/lib/utils";
 import { useMessages } from "@/components/i18n/i18n-provider";
 import type { Messages } from "@/lib/i18n/messages";
 
+/**
+ * Connecting without a certificate (delegation) is built but not yet tried against ARCA with a real
+ * client: until then it is shown as coming soon. Set to true once a delegation passes the connection test.
+ */
+const DELEGATION_READY = false;
+
 /** XX-XXXXXXXX-X while typing. */
 function maskCuit(value: string) {
   const d = value.replace(/\D/g, "").slice(0, 11);
@@ -92,7 +98,7 @@ export function ConnectWizard({
 
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
-  const delegateCuit = production ? settings.delegate_cuit : null;
+  const delegateCuit = production && DELEGATION_READY ? settings.delegate_cuit : null;
   // Own certificate by default; whoever already connected without one sees that path
   const [mode, setMode] = useState<"delegation" | "certificate">(
     delegateCuit && initialActive?.delegated ? "delegation" : "certificate",
@@ -117,14 +123,17 @@ export function ConnectWizard({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col gap-4">
-      {delegateCuit && (
+      {production && (
         <div role="radiogroup" aria-label={t.connect.mode.label} className="grid gap-3 sm:grid-cols-2">
-          {(["certificate", "delegation"] as const).map((option) => (
+          {(["certificate", "delegation"] as const).map((option) => {
+            const soon = option === "delegation" && !delegateCuit;
+            return (
             <button
               key={option}
               type="button"
               role="radio"
               aria-checked={mode === option}
+              disabled={soon}
               onClick={() => {
                 setMode(option);
                 setTestResult(null);
@@ -132,15 +141,18 @@ export function ConnectWizard({
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors",
                 mode === option ? "border-accent/60 bg-accent/5" : "border-border hover:border-foreground/30",
+                soon && "cursor-not-allowed opacity-55 hover:border-border",
               )}
             >
               <span className="flex items-center gap-2 text-sm font-medium">
                 {t.connect.mode[option].title}
-                {option === "delegation" && <Badge tone="good">{t.connect.mode.simpler}</Badge>}
+                {option === "delegation" &&
+                  (soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="good">{t.connect.mode.simpler}</Badge>)}
               </span>
               <span className="mt-1 block text-[13px] leading-relaxed text-muted">{t.connect.mode[option].description}</span>
             </button>
-          ))}
+            );
+          })}
         </div>
       )}
       {delegateCuit && mode === "delegation" ? (
