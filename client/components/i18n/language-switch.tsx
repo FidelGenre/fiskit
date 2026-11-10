@@ -12,6 +12,11 @@ import { cn } from "@/lib/utils";
 const SWITCHING: Record<Locale, string> = { es: "Cambiando a español…", en: "Switching to English…" };
 /** Where the page was when the language changed, to return there after the reload. */
 const SCROLL_KEY = "fiskit:language-scroll";
+const LOCALE_PREFIX = new RegExp(`^/(${LOCALES.join("|")})(?=/|$)`);
+
+function withoutLocale(path: string) {
+  return path.replace(LOCALE_PREFIX, "") || "/";
+}
 
 /**
  * ES | EN switch. The choice is stored in a cookie and the page reloads in the new language; meanwhile the
@@ -28,7 +33,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
     if (pending) return;
     try {
       const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? "null") as { path: string; y: number } | null;
-      if (!saved || saved.path !== location.pathname) return;
+      if (!saved || saved.path !== withoutLocale(location.pathname)) return;
       sessionStorage.removeItem(SCROLL_KEY);
       requestAnimationFrame(() => window.scrollTo({ top: saved.y, behavior: "instant" }));
     } catch {
@@ -39,14 +44,20 @@ export function LanguageSwitch({ className }: { className?: string }) {
   function choose(next: Locale) {
     if (next === locale || pending) return;
     try {
-      sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ path: location.pathname, y: window.scrollY }));
+      sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ path: withoutLocale(location.pathname), y: window.scrollY }));
     } catch {
       // Without storage, nothing to restore
     }
     setTarget(next);
     start(async () => {
       await changeLanguage(next);
-      router.refresh();
+      // A URL that names its language (/es/guide) wins over the cookie: change it in the URL too
+      const path = location.pathname;
+      if (LOCALE_PREFIX.test(path)) {
+        router.replace(path.replace(LOCALE_PREFIX, `/${next}`) + location.search + location.hash, { scroll: false });
+      } else {
+        router.refresh();
+      }
     });
   }
 
