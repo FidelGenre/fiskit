@@ -28,15 +28,7 @@ export async function Hero() {
 
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
         <div className="animate-enter mx-auto max-w-3xl text-center">
-          <a
-            href="#faq"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-xs text-muted backdrop-blur transition-colors hover:border-border-strong hover:text-foreground"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-good" aria-hidden />
-            {h.badge}
-            <ArrowRight className="h-3 w-3" aria-hidden />
-          </a>
-          <h1 className="mt-6 text-balance text-4xl font-semibold tracking-tight sm:text-6xl">
+          <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl">
             {h.titleStart}
             <span className="bg-gradient-to-r from-foreground via-[#9ec5f4] to-accent bg-clip-text text-transparent">
               {h.titleHighlight}
