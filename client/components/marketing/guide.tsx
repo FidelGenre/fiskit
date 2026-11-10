@@ -35,6 +35,7 @@ import relationRepresentativeImage from "@/public/guide/rel-4-representante.png"
 import posCompanyImage from "@/public/guide/pv-1-empresa.png";
 import posMenuImage from "@/public/guide/pv-2-menu.png";
 import posAddImage from "@/public/guide/pv-3-agregar.png";
+import posSystemImage from "@/public/guide/pv-4-sistema.png";
 
 /** ARCA pages. WSASS only opens after logging in to ARCA. */
 const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
@@ -270,6 +271,7 @@ export async function Guide() {
                 { src: posCompanyImage, alt: g.live.images.posCompany },
                 { src: posMenuImage, alt: g.live.images.posMenu },
                 { src: posAddImage, alt: g.live.images.posAdd },
+                { src: posSystemImage, alt: g.live.images.posSystem },
               ],
             }}
           />

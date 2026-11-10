@@ -718,6 +718,7 @@ export const en = {
         posCompany: "Point of sale management, with the company to represent marked",
         posMenu: "Point of sale menu with A/B/M de puntos de venta marked",
         posAdd: "Empty list of points of sale with the Agregar button marked",
+        posSystem: "New point of sale with the Factura Electrónica - Monotributo - Web Services system and the Aceptar button marked",
       },
     },
     problems: {

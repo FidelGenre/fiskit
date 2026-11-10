@@ -716,6 +716,7 @@ export const es: Messages = {
         posCompany: "Gestión de puntos de venta, con la empresa a representar marcada",
         posMenu: "Menú de puntos de venta con A/B/M de puntos de venta marcado",
         posAdd: "Lista de puntos de venta vacía con el botón Agregar marcado",
+        posSystem: "Alta de punto de venta con el sistema Factura Electrónica - Monotributo - Web Services y el botón Aceptar marcados",
       },
     },
     problems: {
