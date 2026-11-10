@@ -20,7 +20,8 @@ async function TopBar() {
   return (
     <>
       {account && !account.email_verified && <VerifyBanner email={account.email} />}
-      <header className="flex h-14 items-center justify-between gap-4 border-b border-border px-4 sm:px-8">
+      {/* Three columns: the test notice stays centred in the bar, so it never pushes the page down */}
+      <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border px-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <div className="md:hidden">
             <Logo />
@@ -28,18 +29,20 @@ async function TopBar() {
           <p className="hidden min-w-0 truncate text-[13px] text-subtle md:block">
             {account?.company_name ?? t.dashboard.yourCompany} / {t.dashboard.panel}
           </p>
-          {/* In the same bar, so it never pushes the page down */}
-          {environment === "test" && (
-            <span
-              title={t.dashboard.testBanner}
-              className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-warning/30 bg-warning/[0.08] px-2.5 py-1 text-xs text-foreground"
-            >
-              <FlaskConical className="h-3.5 w-3.5 text-warning" aria-hidden />
-              <span className="sr-only lg:not-sr-only">{t.dashboard.testBadge}</span>
-            </span>
-          )}
         </div>
-        <div className="flex items-center gap-3">
+        {environment === "test" ? (
+          <div
+            title={t.dashboard.testBanner}
+            className="relative flex items-center justify-center gap-2 rounded-md border border-warning/25 bg-warning/[0.07] px-3 py-1.5 text-xs text-foreground xl:px-5"
+          >
+            <FlaskConical className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
+            <span className="hidden whitespace-nowrap xl:inline">{t.dashboard.testBanner}</span>
+            <span className="sr-only md:not-sr-only md:whitespace-nowrap xl:hidden">{t.dashboard.testBadge}</span>
+          </div>
+        ) : (
+          <div />
+        )}
+        <div className="flex items-center justify-end gap-3">
           <LanguageSwitch className="hidden sm:flex" />
           <EnvironmentSwitch environment={environment} />
           {account && <UserMenu name={account.name} email={account.email} />}
