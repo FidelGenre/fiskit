@@ -73,6 +73,15 @@ class TiendanubeStoresTest {
     }
 
     @Test
+    void aCancelledOrderIsUndoneEvenIfItsPaymentStaysPaid() {
+        StoreOrder order = TiendanubeStores.toOrder(Map.of("id", 2, "payment_status", "paid", "status", "cancelled"));
+
+        assertThat(order.cancelled()).isTrue();
+        assertThat(order.paid()).isFalse();
+        assertThat(order.undone()).isTrue();
+    }
+
+    @Test
     void theBuyerDocumentFallsBackToTheCustomer() {
         StoreOrder order = TiendanubeStores.toOrder(Map.of("id", 1, "payment_status", "refunded",
                 "customer", Map.of("identification", "30111222", "email", "juan@example.com", "name", "Juan")));

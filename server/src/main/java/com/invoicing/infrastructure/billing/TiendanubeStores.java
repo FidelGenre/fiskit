@@ -212,7 +212,7 @@ public class TiendanubeStores implements StoreOrdersPort {
                 document, firstNonBlank(text(o.get("contact_email")), text(customer.get("email"))),
                 firstNonBlank(text(o.get("contact_name")), firstNonBlank(text(o.get("billing_name")),
                         text(customer.get("name")))),
-                items, instant(o.get("paid_at")));
+                items, instant(o.get("paid_at")), "cancelled".equals(text(o.get("status"))));
     }
 
     /** The token endpoint answers JSON labelled text/html, so it is read as text and parsed here. */

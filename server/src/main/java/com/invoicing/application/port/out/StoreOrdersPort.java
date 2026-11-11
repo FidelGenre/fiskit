@@ -46,15 +46,27 @@ public interface StoreOrdersPort {
             String email,
             String name,
             List<Item> items,
-            Instant paidAt) {
+            Instant paidAt,
+            boolean cancelled) {
 
-        public boolean paid() {
-            return "paid".equals(paymentStatus);
+        public StoreOrder(String id, String number, String paymentStatus, BigDecimal total, String currency,
+                String documentType, String documentNumber, String email, String name, List<Item> items,
+                Instant paidAt) {
+            this(id, number, paymentStatus, total, currency, documentType, documentNumber, email, name, items, paidAt,
+                    false);
         }
 
-        /** Fully refunded or voided after being paid: the sale is undone. */
+        /** Paid and still standing: a cancelled sale is never invoiced. */
+        public boolean paid() {
+            return "paid".equals(paymentStatus) && !cancelled;
+        }
+
+        /**
+         * Refunded, voided or cancelled: the sale is undone. Cancelling keeps the payment as paid (the store
+         * gives the money back on its own), but the sale no longer happened.
+         */
         public boolean undone() {
-            return "refunded".equals(paymentStatus) || "voided".equals(paymentStatus);
+            return cancelled || "refunded".equals(paymentStatus) || "voided".equals(paymentStatus);
         }
     }
 }

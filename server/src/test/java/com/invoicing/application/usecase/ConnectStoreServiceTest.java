@@ -194,6 +194,36 @@ class ConnectStoreServiceTest {
     }
 
     @Test
+    void aCancelledOrderStillMarkedPaidIsCreditedAndNeverInvoiced() {
+        connected(Settings.DEFAULT);
+        Invoice original = new Invoice(UUID.randomUUID(), InvoiceStatus.AUTHORIZED, 1, VoucherKind.INVOICE_C, 6L, "1",
+                LocalDate.of(2026, 11, 21), List.of(), List.of());
+        InvoiceData data = new InvoiceData(1, VoucherKind.INVOICE_C, InvoiceConcept.PRODUCTS, LocalDate.of(2026, 11, 11),
+                new Receiver(DocumentKind.DNI, 30111222, 5),
+                new Amounts(new BigDecimal("1000"), null, new BigDecimal("1000"), null, null, null), List.of(), null,
+                null, List.of());
+        when(invoices.findByIdempotencyKey(LIVE, "tn:8501883:81")).thenReturn(Optional.of(original));
+        when(invoices.findStored(LIVE, original.id()))
+                .thenReturn(Optional.of(new InvoiceRepository.StoredInvoice(original, UUID.randomUUID(), data, null)));
+        when(store.order("tn-access", STORE, "81")).thenReturn(Optional.of(cancelled("81")));
+        when(store.order("tn-access", STORE, "82")).thenReturn(Optional.of(cancelled("82")));
+
+        service.handleOrder(STORE, "81");
+        IssueInvoiceCommand command = issued();
+        assertThat(command.idempotencyKey()).isEqualTo("tn-refund:8501883:81");
+        assertThat(command.data().type()).isEqualTo(VoucherKind.CREDIT_NOTE_C);
+
+        // Cancelled before it was ever invoiced: nothing to issue
+        service.handleOrder(STORE, "82");
+        verify(issue, times(1)).issue(any(), any());
+    }
+
+    private static StoreOrder cancelled(String id) {
+        return new StoreOrder(id, "100", "paid", new BigDecimal("1000"), "ARS", "dni", "30111222", "juan@example.com",
+                "Juan Prueba", List.of(), NOW.plusSeconds(30), true);
+    }
+
+    @Test
     void theSyncInvoicesEachPaidOrderOnceAndSkipsTheOnesBeforeConnecting() {
         when(connections.enabled()).thenReturn(List.of(connection(Settings.DEFAULT)));
         StoreOrder recent = new StoreOrder("90", "120", "paid", new BigDecimal("10"), "ARS", null, null, null, null,
