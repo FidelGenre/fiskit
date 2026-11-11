@@ -294,6 +294,9 @@ export const en = {
     activityStart: "Start of activities",
     optional: "(optional)",
     saved: "Saved. The next PDFs use these details.",
+    fill: "Fill in from ARCA",
+    fillHelp: "We bring your name, fiscal address and VAT condition from the ARCA registry.",
+    filled: "Done: review the details and click Save.",
   },
   connect: {
     title: "Connect to ARCA",

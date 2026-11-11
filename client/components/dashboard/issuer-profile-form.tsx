@@ -1,17 +1,23 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { useMessages } from "@/components/i18n/i18n-provider";
 import type { ApiError, IssuerProfile, IssuerVatCondition } from "@/lib/types";
 
+type Taxpayer = {
+  name: string | null;
+  vat_condition: "registered" | "monotributo" | "exempt" | "not_registered";
+  address: { street: string | null; city: string | null; province: string | null } | null;
+};
+
 const CONDITIONS: IssuerVatCondition[] = ["monotributo", "registered", "exempt"];
 
 /** The company's data printed on every invoice PDF, as registered with ARCA. */
-export function IssuerProfileForm({ initial }: { initial: IssuerProfile }) {
+export function IssuerProfileForm({ initial, cuit }: { initial: IssuerProfile; cuit: string | null }) {
   const { t } = useMessages();
   const m = t.issuerProfile;
   const [form, setForm] = useState({
@@ -31,6 +37,39 @@ export function IssuerProfileForm({ initial }: { initial: IssuerProfile }) {
     setForm((current) => ({ ...current, [field]: value }));
   };
   const incomplete = !form.legal_name.trim() || !form.address.trim();
+  const [filling, setFilling] = useState(false);
+  const [filled, setFilled] = useState(false);
+
+  /** Fills the form with what ARCA has for the company's CUIT; the person reviews it and saves. */
+  async function fillFromRegistry() {
+    if (!cuit) return;
+    setFilling(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/internal/documents/taxpayers/${cuit.replace(/D/g, "")}`);
+      const data = await response.json();
+      if (!response.ok) {
+        setError((data as ApiError).error.message);
+        return;
+      }
+      const taxpayer = data as Taxpayer;
+      const address = [taxpayer.address?.street, taxpayer.address?.city, taxpayer.address?.province]
+        .filter(Boolean)
+        .join(", ");
+      setForm((current) => ({
+        ...current,
+        legal_name: taxpayer.name ?? current.legal_name,
+        address: address || current.address,
+        vat_condition: taxpayer.vat_condition === "not_registered" ? current.vat_condition : taxpayer.vat_condition,
+      }));
+      setSaved(false);
+      setFilled(true);
+    } catch {
+      setError(t.common.serverUnreachableShort);
+    } finally {
+      setFilling(false);
+    }
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -56,6 +95,15 @@ export function IssuerProfileForm({ initial }: { initial: IssuerProfile }) {
 
   return (
     <Card className="p-5 sm:p-6">
+      {cuit && (
+        <div className="mb-5 flex flex-col gap-2 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] text-muted">{filled ? m.filled : m.fillHelp}</p>
+          <Button type="button" variant="secondary" size="sm" onClick={fillFromRegistry} disabled={filling} className="shrink-0">
+            {filling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {m.fill}
+          </Button>
+        </div>
+      )}
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
         <Field id="issuer-legal-name" label={m.legalName} hint={m.legalNameHint}>
           <Input id="issuer-legal-name" value={form.legal_name} maxLength={200} autoComplete="organization"

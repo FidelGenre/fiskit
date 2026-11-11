@@ -293,6 +293,9 @@ export const es: Messages = {
     activityStart: "Inicio de actividades",
     optional: "(opcional)",
     saved: "Guardado. Los próximos PDF ya salen con estos datos.",
+    fill: "Completar con los datos de ARCA",
+    fillHelp: "Traemos tu nombre, domicilio fiscal y condición frente al IVA del padrón de ARCA.",
+    filled: "Listo: revisá los datos y tocá Guardar.",
   },
   connect: {
     title: "Conectar con ARCA",

@@ -30,9 +30,22 @@ import tools.jackson.databind.annotation.JsonNaming;
 public class DocumentsController {
 
     private final InvoiceDocumentUseCase documents;
+    private final com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers;
 
-    public DocumentsController(InvoiceDocumentUseCase documents) {
+    public DocumentsController(InvoiceDocumentUseCase documents,
+            com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers) {
         this.documents = documents;
+        this.taxpayers = taxpayers;
+    }
+
+    /** A CUIT in the ARCA registry, to fill in the company's data with one click. */
+    @GetMapping("/taxpayers/{cuit}")
+    public com.invoicing.presentation.rest.v1.controller.TaxpayerController.TaxpayerResponse taxpayer(
+            @PathVariable long cuit) {
+        return taxpayers.find(cuit)
+                .map(com.invoicing.presentation.rest.v1.controller.TaxpayerController.TaxpayerResponse::from)
+                .orElseThrow(() -> new com.invoicing.application.port.in.ResourceNotFoundException(
+                        Message.of("taxpayer.notFound", cuit)));
     }
 
     @GetMapping(path = "/invoices/{id}/pdf", produces = {MediaType.APPLICATION_PDF_VALUE, MediaType.APPLICATION_JSON_VALUE})

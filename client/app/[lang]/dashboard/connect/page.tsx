@@ -58,12 +58,19 @@ export default async function ConnectPage() {
 async function InvoiceDetails() {
   const { t } = await getMessages();
   let profile: IssuerProfile;
+  let credentials: Credential[];
   try {
-    profile = await backendJson<IssuerProfile>("documents/issuer-profile");
+    [profile, credentials] = await Promise.all([
+      backendJson<IssuerProfile>("documents/issuer-profile"),
+      backendJson<Credential[]>("credentials"),
+    ]);
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  return <IssuerProfileForm initial={profile} />;
+  // The company's CUIT, to fill the form from the ARCA registry; production first
+  const active = credentials.filter((c) => c.status === "active");
+  const cuit = (active.find((c) => c.environment === "live") ?? active[0])?.cuit ?? null;
+  return <IssuerProfileForm initial={profile} cuit={cuit} />;
 }
 
 async function Certificates() {

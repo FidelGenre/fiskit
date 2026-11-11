@@ -74,7 +74,7 @@ public class TaxpayerController {
             String monotributoCategory,
             Address address) {
 
-        static TaxpayerResponse from(Taxpayer taxpayer) {
+        public static TaxpayerResponse from(Taxpayer taxpayer) {
             Taxpayer.Address address = taxpayer.address();
             return new TaxpayerResponse("taxpayer", taxpayer.cuit(), taxpayer.name(),
                     taxpayer.legal() ? "company" : "person", taxpayer.active(),

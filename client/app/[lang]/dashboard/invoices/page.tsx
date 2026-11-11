@@ -18,7 +18,7 @@ import type {
   InvoiceRow,
   IssuerProfile,
 } from "@/lib/types";
-import { formatCuit, formatDate } from "@/lib/utils";
+import { formatCuit, formatDate, formatDateTime } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -301,6 +301,8 @@ function Row({
     <tr className="align-top transition-colors hover:bg-surface-raised/60">
       <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">
         {formatDate(`${invoice.date}T12:00:00Z`, locale)}
+        {/* The voucher date has no time: the time shown is when it was issued */}
+        <p className="mt-0.5 text-xs text-subtle">{formatDateTime(invoice.created_at, locale).split(", ").pop()?.slice(0, 5)} hs</p>
       </td>
       <td className="whitespace-nowrap px-5 py-3">
         <span className="text-foreground">
