@@ -51,7 +51,7 @@ class PaymentConnectionsIT extends PostgresIntegrationTest {
             assertThat(row.getString(1)).doesNotContain("APP_USR-secret-access");
         }
 
-        Settings invoiceB = new Settings(VoucherKind.INVOICE_B, VatRateKind.VAT_10_5, InvoiceConcept.SERVICES, false);
+        Settings invoiceB = new Settings(VoucherKind.INVOICE_B, VatRateKind.VAT_10_5, InvoiceConcept.SERVICES, false, false);
         connections.updateSettings(tenantId, Environment.TEST, invoiceB);
         connections.updateTokens(tenantId, new Tokens(account, "APP_USR-new", "TG-new", null));
         var updated = connections.find(tenantId).orElseThrow();

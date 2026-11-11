@@ -196,6 +196,7 @@ export const es: Messages = {
       environmentTest: "Prueba (homologación, sin validez fiscal)",
       environmentLive: "Producción (facturas reales)",
       enabled: "Facturar automáticamente los pagos",
+      skipTransfers: "No facturar transferencias entre personas (solo cobros: links, QR y tarjetas)",
       saved: "Guardado.",
       disconnect: "Desconectar",
       disconnectConfirm: "Se dejan de facturar los pagos de esta cuenta. ¿Seguro?",

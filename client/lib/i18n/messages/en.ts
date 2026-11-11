@@ -197,6 +197,7 @@ export const en = {
       environmentTest: "Test (homologation, no fiscal value)",
       environmentLive: "Live (real invoices)",
       enabled: "Invoice payments automatically",
+      skipTransfers: "Do not invoice transfers between people (only sales: links, QR and cards)",
       saved: "Saved.",
       disconnect: "Disconnect",
       disconnectConfirm: "Payments of this account stop being invoiced. Are you sure?",

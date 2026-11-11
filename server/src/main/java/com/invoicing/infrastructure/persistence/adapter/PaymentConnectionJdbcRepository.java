@@ -32,7 +32,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     private static final String PROVIDER = "MERCADOPAGO";
     private static final String COLUMNS = """
             tenant_id, account_id, environment, access_token_ciphertext, refresh_token_ciphertext, wrapped_dek,
-            kek_id, expires_at, voucher_type, vat_rate, concept, enabled, created_at
+            kek_id, expires_at, voucher_type, vat_rate, concept, enabled, skip_transfers, created_at
             """;
 
     private final JdbcClient jdbc;
@@ -113,7 +113,8 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     public void updateSettings(UUID tenantId, Environment environment, Settings settings) {
         jdbc.sql("""
                         UPDATE payment_connections SET environment = :environment, voucher_type = :type,
-                            vat_rate = :rate, concept = :concept, enabled = :enabled, updated_at = now()
+                            vat_rate = :rate, concept = :concept, enabled = :enabled, skip_transfers = :skipTransfers,
+                            updated_at = now()
                         WHERE tenant_id = :tenantId AND provider = :provider
                         """)
                 .param("environment", environment.name())
@@ -121,6 +122,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
                 .param("rate", settings.vatRate() == null ? null : settings.vatRate().percentage().stripTrailingZeros().toPlainString())
                 .param("concept", settings.concept().name())
                 .param("enabled", settings.enabled())
+                .param("skipTransfers", settings.skipTransfers())
                 .param("tenantId", tenantId)
                 .param("provider", PROVIDER)
                 .update();
@@ -148,7 +150,8 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
                     rate == null ? null : Arrays.stream(VatRateKind.values())
                             .filter(kind -> kind.percentage().compareTo(new java.math.BigDecimal(rate)) == 0)
                             .findFirst().orElse(null),
-                    InvoiceConcept.valueOf(rs.getString("concept")), rs.getBoolean("enabled"));
+                    InvoiceConcept.valueOf(rs.getString("concept")), rs.getBoolean("enabled"),
+                    rs.getBoolean("skip_transfers"));
             return new Connection(tenantId, rs.getString("account_id"), Environment.valueOf(rs.getString("environment")),
                     tokens, settings, rs.getObject("created_at", OffsetDateTime.class).toInstant());
         } finally {

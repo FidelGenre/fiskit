@@ -157,7 +157,8 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
         Settings clean = new Settings(requested.type(),
                 requested.type() == VoucherKind.INVOICE_B
                         ? (requested.vatRate() == null ? VatRateKind.VAT_21 : requested.vatRate()) : null,
-                requested.concept() == null ? InvoiceConcept.PRODUCTS : requested.concept(), requested.enabled());
+                requested.concept() == null ? InvoiceConcept.PRODUCTS : requested.concept(), requested.enabled(),
+                requested.skipTransfers());
         connections.updateSettings(session.tenantId(), environment, clean);
         return status(session).orElseThrow();
     }
@@ -216,6 +217,9 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
     }
 
     private void invoice(Connection connection, SellerPayment payment) {
+        if (payment.transfer() && connection.settings().skipTransfers()) {
+            return;
+        }
         TenantContext context = new TenantContext(connection.tenantId(), connection.environment());
         if (payment.currency() != null && !"ARS".equals(payment.currency())) {
             log.warn("Payment {} of tenant {} in {} is not invoiced: only pesos", payment.id(), connection.tenantId(),

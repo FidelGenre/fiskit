@@ -116,9 +116,9 @@ class ConnectPaymentsServiceTest {
 
     @Test
     void invoiceBSplitsTheVatAndAVatRegisteredPayerIsInvoicedAsAnUnidentifiedConsumer() {
-        connected(new Settings(VoucherKind.INVOICE_B, VatRateKind.VAT_21, InvoiceConcept.PRODUCTS, true));
+        connected(new Settings(VoucherKind.INVOICE_B, VatRateKind.VAT_21, InvoiceConcept.PRODUCTS, true, true));
         when(provider.payment("APP_USR-access", "124")).thenReturn(Optional.of(new SellerPayment("124", "1170630456",
-                "approved", new BigDecimal("1210"), "ARS", "CUIT", "30712345671", null, null, "Servicio", List.of(), null)));
+                "approved", new BigDecimal("1210"), "ARS", "CUIT", "30712345671", null, null, "Servicio", List.of(), null, null)));
         when(taxpayers.find(30712345671L)).thenReturn(Optional.of(new Taxpayer(30712345671L, "ACME", true, true,
                 Taxpayer.VatCondition.REGISTERED, null, null)));
 
@@ -144,7 +144,7 @@ class ConnectPaymentsServiceTest {
         when(invoices.findStored(context, original.id()))
                 .thenReturn(Optional.of(new InvoiceRepository.StoredInvoice(original, UUID.randomUUID(), data, null)));
         when(provider.payment("APP_USR-access", "125")).thenReturn(Optional.of(new SellerPayment("125", "1170630456",
-                "refunded", new BigDecimal("1500"), "ARS", null, null, null, null, null, List.of(), null)));
+                "refunded", new BigDecimal("1500"), "ARS", null, null, null, null, null, List.of(), null, null)));
 
         service.handleNotification("1170630456", "125");
 
@@ -159,11 +159,11 @@ class ConnectPaymentsServiceTest {
     void theSyncInvoicesNewPaymentsOnceAndSkipsTheOnesBeforeConnecting() {
         when(connections.enabled()).thenReturn(List.of(connection(Settings.DEFAULT)));
         SellerPayment link = new SellerPayment("200", "1170630456", "approved", new BigDecimal("10"), "ARS", null,
-                null, null, null, "Link de pago", List.of(), NOW.plusSeconds(60));
+                null, null, null, "Link de pago", List.of(), NOW.plusSeconds(60), null);
         SellerPayment old = new SellerPayment("199", "1170630456", "approved", new BigDecimal("10"), "ARS", null,
-                null, null, null, "Anterior", List.of(), NOW.minusSeconds(3600));
+                null, null, null, "Anterior", List.of(), NOW.minusSeconds(3600), null);
         SellerPayment pending = new SellerPayment("201", "1170630456", "pending", new BigDecimal("10"), "ARS", null,
-                null, null, null, "Pendiente", List.of(), NOW.plusSeconds(60));
+                null, null, null, "Pendiente", List.of(), NOW.plusSeconds(60), null);
         when(provider.recentPayments("APP_USR-access", ConnectPaymentsService.SYNC_HOURS))
                 .thenReturn(List.of(link, old, pending));
 
@@ -179,13 +179,28 @@ class ConnectPaymentsServiceTest {
     }
 
     @Test
+    void transfersBetweenPeopleAreSkippedUnlessTheCompanyWantsThem() {
+        SellerPayment transfer = new SellerPayment("300", "1170630456", "approved", new BigDecimal("10"), "ARS", null,
+                null, null, null, null, List.of(), null, "money_transfer");
+        when(provider.payment("APP_USR-access", "300")).thenReturn(Optional.of(transfer));
+
+        connected(Settings.DEFAULT);
+        service.handleNotification("1170630456", "300");
+        verify(issue, never()).issue(any(), any());
+
+        connected(new Settings(VoucherKind.INVOICE_C, null, InvoiceConcept.PRODUCTS, true, false));
+        service.handleNotification("1170630456", "300");
+        assertThat(issued().idempotencyKey()).isEqualTo("mp:300");
+    }
+
+    @Test
     void paymentsOfAnotherAccountOrOfADisabledConnectionAreIgnored() {
         connected(Settings.DEFAULT);
         when(provider.payment("APP_USR-access", "126")).thenReturn(Optional.of(new SellerPayment("126", "999",
-                "approved", new BigDecimal("10"), "ARS", null, null, null, null, null, List.of(), null)));
+                "approved", new BigDecimal("10"), "ARS", null, null, null, null, null, List.of(), null, null)));
         service.handleNotification("1170630456", "126");
 
-        connected(new Settings(VoucherKind.INVOICE_C, null, InvoiceConcept.PRODUCTS, false));
+        connected(new Settings(VoucherKind.INVOICE_C, null, InvoiceConcept.PRODUCTS, false, true));
         service.handleNotification("1170630456", "127");
 
         verify(issue, never()).issue(any(), any());
@@ -201,7 +216,7 @@ class ConnectPaymentsServiceTest {
 
     private static SellerPayment payment(String status, String documentType, String document, List<Item> items) {
         return new SellerPayment("123", "1170630456", status, new BigDecimal("1500"), "ARS", documentType, document,
-                "juan@example.com", "Juan Pérez", "Compra", items, null);
+                "juan@example.com", "Juan Pérez", "Compra", items, null, null);
     }
 
     private IssueInvoiceCommand issued() {

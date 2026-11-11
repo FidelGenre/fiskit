@@ -229,5 +229,6 @@ export type PaymentIntegration = {
   vat_rate: string | null;
   concept: "products" | "services" | null;
   enabled: boolean;
+  skip_transfers: boolean;
   connected_at: string | null;
 };

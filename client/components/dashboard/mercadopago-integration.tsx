@@ -32,6 +32,7 @@ export function MercadoPagoIntegration({
     vat_rate: initial.vat_rate ?? "21",
     concept: initial.concept ?? "products",
     enabled: initial.connected ? initial.enabled : true,
+    skip_transfers: initial.skip_transfers ?? true,
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -162,6 +163,12 @@ export function MercadoPagoIntegration({
             <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
               className="h-4 w-4 accent-[rgb(57_135_229)]" />
             {m.enabled}
+          </label>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" checked={form.skip_transfers}
+              onChange={(e) => setForm({ ...form, skip_transfers: e.target.checked })}
+              className="h-4 w-4 accent-[rgb(57_135_229)]" />
+            {m.skipTransfers}
           </label>
           <p className="text-xs text-subtle sm:col-span-2">{m.howItWorks}</p>
           {!hasPointOfSale && <p className="text-[13px] text-warning sm:col-span-2">{m.needsPointOfSale}</p>}

@@ -38,8 +38,11 @@ public interface PaymentConnectionRepository {
      * @param type INVOICE_C (monotributo) or INVOICE_B
      * @param vatRate for INVOICE_B: the VAT included in the price
      */
-    record Settings(VoucherKind type, VatRateKind vatRate, InvoiceConcept concept, boolean enabled) {
+    /** @param skipTransfers transfers between people are not invoiced, only sales */
+    record Settings(VoucherKind type, VatRateKind vatRate, InvoiceConcept concept, boolean enabled,
+            boolean skipTransfers) {
 
-        public static final Settings DEFAULT = new Settings(VoucherKind.INVOICE_C, null, InvoiceConcept.PRODUCTS, true);
+        public static final Settings DEFAULT = new Settings(VoucherKind.INVOICE_C, null, InvoiceConcept.PRODUCTS, true,
+                true);
     }
 }

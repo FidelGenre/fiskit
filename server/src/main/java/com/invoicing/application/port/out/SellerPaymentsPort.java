@@ -58,7 +58,13 @@ public interface SellerPaymentsPort {
             String payerName,
             String description,
             List<Item> items,
-            Instant createdAt) {
+            Instant createdAt,
+            String operationType) {
+
+        /** Money sent from one person to another, not a sale. */
+        public boolean transfer() {
+            return "money_transfer".equals(operationType);
+        }
 
         public boolean approved() {
             return "approved".equals(status);

@@ -56,7 +56,8 @@ public class IntegrationsController {
         payments.updateSettings(session, InternalDtos.parseEnvironment(payload.environment()), new Settings(
                 voucherType(payload.voucherType()), vatRate(payload.vatRate()),
                 "services".equals(payload.concept()) ? InvoiceConcept.SERVICES : InvoiceConcept.PRODUCTS,
-                payload.enabled() == null || payload.enabled()));
+                payload.enabled() == null || payload.enabled(),
+                payload.skipTransfers() == null || payload.skipTransfers()));
         return response(session);
     }
 
@@ -69,7 +70,7 @@ public class IntegrationsController {
     private StatusResponse response(DashboardSession session) {
         return payments.status(session)
                 .map(status -> StatusResponse.from(payments.available(), status))
-                .orElse(new StatusResponse(payments.available(), false, null, null, null, null, null, false, null));
+                .orElse(new StatusResponse(payments.available(), false, null, null, null, null, null, false, true, null));
     }
 
     private static VoucherKind voucherType(String value) {
@@ -105,7 +106,8 @@ public class IntegrationsController {
     }
 
     @JsonNaming(SnakeCaseStrategy.class)
-    record SettingsRequest(String environment, String voucherType, String vatRate, String concept, Boolean enabled) {
+    record SettingsRequest(String environment, String voucherType, String vatRate, String concept, Boolean enabled,
+            Boolean skipTransfers) {
     }
 
     @JsonNaming(SnakeCaseStrategy.class)
@@ -115,7 +117,8 @@ public class IntegrationsController {
     /** @param available false when the platform has not configured its Mercado Pago application */
     @JsonNaming(SnakeCaseStrategy.class)
     record StatusResponse(boolean available, boolean connected, String accountId, String environment,
-            String voucherType, String vatRate, String concept, boolean enabled, Instant connectedAt) {
+            String voucherType, String vatRate, String concept, boolean enabled, boolean skipTransfers,
+            Instant connectedAt) {
 
         static StatusResponse from(boolean available, Status status) {
             Settings settings = status.settings();
@@ -123,7 +126,8 @@ public class IntegrationsController {
                     status.environment().name().toLowerCase(Locale.ROOT),
                     settings.type().name().toLowerCase(Locale.ROOT),
                     settings.vatRate() == null ? null : settings.vatRate().percentage().stripTrailingZeros().toPlainString(),
-                    settings.concept().name().toLowerCase(Locale.ROOT), settings.enabled(), status.connectedAt());
+                    settings.concept().name().toLowerCase(Locale.ROOT), settings.enabled(), settings.skipTransfers(),
+                    status.connectedAt());
         }
     }
 }
