@@ -116,7 +116,7 @@ Invoice invoice = fiskit.invoices().create(
 System.out.println(invoice.number() + " " + invoice.cae());`,
       }
     : {}),
-  go: `go get github.com/FidelGenre/fiskit-go
+  go: `go get github.com/fiskitapp/fiskit-go
 
 client, err := fiskit.New("") // FISKIT_API_KEY
 invoice, err := client.Invoices.Create(ctx, map[string]any{
@@ -130,14 +130,14 @@ const SDK_LANGUAGES: readonly SampleLanguage[] = ["node", "python", "php", "csha
 
 /** Where each library is published and where its code lives. */
 const SDK_LINKS: { label: string; registry: [string, string]; repo: string }[] = [
-  { label: "Node.js", registry: ["npm", "https://www.npmjs.com/package/@fiskit/node"], repo: "https://github.com/FidelGenre/fiskit-node" },
-  { label: "Python", registry: ["PyPI", "https://pypi.org/project/fiskit/"], repo: "https://github.com/FidelGenre/fiskit-python" },
-  { label: "PHP / Laravel", registry: ["Packagist", "https://packagist.org/packages/fiskit/fiskit-php"], repo: "https://github.com/FidelGenre/fiskit-php" },
-  { label: "C# / .NET", registry: ["NuGet", "https://www.nuget.org/packages/Fiskit"], repo: "https://github.com/FidelGenre/fiskit-dotnet" },
+  { label: "Node.js", registry: ["npm", "https://www.npmjs.com/package/@fiskit/node"], repo: "https://github.com/fiskitapp/fiskit-node" },
+  { label: "Python", registry: ["PyPI", "https://pypi.org/project/fiskit/"], repo: "https://github.com/fiskitapp/fiskit-python" },
+  { label: "PHP / Laravel", registry: ["Packagist", "https://packagist.org/packages/fiskit/fiskit-php"], repo: "https://github.com/fiskitapp/fiskit-php" },
+  { label: "C# / .NET", registry: ["NuGet", "https://www.nuget.org/packages/Fiskit"], repo: "https://github.com/fiskitapp/fiskit-dotnet" },
   ...(JAVA_PUBLISHED
-    ? [{ label: "Java / Spring Boot", registry: ["Maven Central", "https://central.sonatype.com/namespace/ar.com.fiskit"] as [string, string], repo: "https://github.com/FidelGenre/fiskit-java" }]
+    ? [{ label: "Java / Spring Boot", registry: ["Maven Central", "https://central.sonatype.com/namespace/ar.com.fiskit"] as [string, string], repo: "https://github.com/fiskitapp/fiskit-java" }]
     : []),
-  { label: "Go", registry: ["pkg.go.dev", "https://pkg.go.dev/github.com/FidelGenre/fiskit-go"], repo: "https://github.com/FidelGenre/fiskit-go" },
+  { label: "Go", registry: ["pkg.go.dev", "https://pkg.go.dev/github.com/fiskitapp/fiskit-go"], repo: "https://github.com/fiskitapp/fiskit-go" },
 ];
 
 const AGENT_PROMPT = (siteUrl: string, apiUrl: string) => `Integrate electronic invoicing with FisKit (Argentina, ARCA ex AFIP).
@@ -445,7 +445,7 @@ export async function Developers() {
                 </p>
                 <Code title="MCP" code={MCP_CONFIG} />
                 <p className="text-sm">
-                  <a href="https://github.com/FidelGenre/fiskit-mcp" target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
+                  <a href="https://github.com/fiskitapp/fiskit-mcp" target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
                     {s.agents.mcpMore} →
                   </a>
                 </p>

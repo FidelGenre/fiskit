@@ -13,7 +13,7 @@ sdks="${*:-node python php java dotnet go mcp woocommerce}"
 
 for sdk in $sdks; do
   ssh-keygen -q -t ed25519 -N "" -C "fiskit-sync-$sdk" -f "$tmp/$sdk"
-  gh repo deploy-key add "$tmp/$sdk.pub" -R "FidelGenre/fiskit-$sdk" -w -t "Sync from private repository"
-  gh secret set "SYNC_KEY_$(echo "$sdk" | tr '[:lower:]' '[:upper:]')" -R FidelGenre/fiskit < "$tmp/$sdk"
+  gh repo deploy-key add "$tmp/$sdk.pub" -R "fiskitapp/fiskit-$sdk" -w -t "Sync from private repository"
+  gh secret set "SYNC_KEY_$(echo "$sdk" | tr '[:lower:]' '[:upper:]')" -R fiskitapp/fiskit < "$tmp/$sdk"
   echo "$sdk: ok"
 done

@@ -4,7 +4,7 @@
 #   git tag sdk-python-v0.1.0 && git push origin sdk-python-v0.1.0  -> PyPI (trusted publishing, no token)
 #   git tag sdk-dotnet-v0.1.0 && git push origin sdk-dotnet-v0.1.0  -> NuGet (trusted publishing, no token)
 #   git tag sdk-java-v0.1.0 && git push origin sdk-java-v0.1.0      -> Maven Central (MAVEN_* and GPG_* secrets)
-# PHP is published from its own public repository (FidelGenre/fiskit-php), which Packagist reads.
+# PHP is published from its own public repository (fiskitapp/fiskit-php), which Packagist reads.
 name: SDKs
 
 # The tests are quick, so they run on every push; with only tags listed, branch pushes would not trigger it

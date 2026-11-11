@@ -1,4 +1,4 @@
-# Keeps each public SDK repository (FidelGenre/fiskit-<sdk>) in sync with its folder under sdks/.
+# Keeps each public SDK repository (fiskitapp/fiskit-<sdk>) in sync with its folder under sdks/.
 # The private repository is the source of truth; the public ones are read-only mirrors.
 # Each mirror has a deploy key with write access to that repository alone, stored here as SYNC_KEY_<SDK>.
 #
@@ -48,7 +48,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           git subtree split --prefix "sdks/${{ matrix.sdk }}" -b mirror
-          git push "git@github.com:FidelGenre/fiskit-${{ matrix.sdk }}.git" mirror:main
+          git push "git@github.com:fiskitapp/fiskit-${{ matrix.sdk }}.git" mirror:main
 
       - name: Tag the release
         if: startsWith(github.ref, format('refs/tags/sdk-{0}-v', matrix.sdk))
@@ -56,4 +56,4 @@ jobs:
           version="${GITHUB_REF_NAME#sdk-${{ matrix.sdk }}-}"
           git subtree split --prefix "sdks/${{ matrix.sdk }}" -b mirror
           git tag "$version" mirror
-          git push "git@github.com:FidelGenre/fiskit-${{ matrix.sdk }}.git" mirror:main "refs/tags/$version"
+          git push "git@github.com:fiskitapp/fiskit-${{ matrix.sdk }}.git" mirror:main "refs/tags/$version"

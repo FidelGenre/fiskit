@@ -90,17 +90,17 @@ Configured in the dashboard. Events: \`invoice.authorized\`, \`invoice.rejected\
 
 Prefer these over raw HTTP: they take the idempotency key, retry safely, raise typed errors and verify webhooks.
 
-- Node.js / TypeScript: \`npm install @fiskit/node\` (https://github.com/FidelGenre/fiskit-node)
+- Node.js / TypeScript: \`npm install @fiskit/node\` (https://github.com/fiskitapp/fiskit-node)
   \`new Fiskit(process.env.FISKIT_API_KEY).invoices.create(body, { idempotencyKey })\`
-- Python 3.10+: \`pip install fiskit\` (https://github.com/FidelGenre/fiskit-python)
+- Python 3.10+: \`pip install fiskit\` (https://github.com/fiskitapp/fiskit-python)
   \`Fiskit().invoices.create(body, idempotency_key=...)\`
-- PHP 8.1+ / Laravel: \`composer require fiskit/fiskit-php\` (https://github.com/FidelGenre/fiskit-php)
+- PHP 8.1+ / Laravel: \`composer require fiskit/fiskit-php\` (https://github.com/fiskitapp/fiskit-php)
   \`(new Fiskit\\Fiskit(getenv('FISKIT_API_KEY')))->invoices->create($body, idempotencyKey: ...)\`
-- C# / .NET: \`dotnet add package Fiskit\` (https://github.com/FidelGenre/fiskit-dotnet)
+- C# / .NET: \`dotnet add package Fiskit\` (https://github.com/fiskitapp/fiskit-dotnet)
   \`await new FiskitClient(apiKey).Invoices.CreateAsync(body, idempotencyKey: ...)\`
-- Java 17+ / Spring Boot: groupId \`ar.com.fiskit\`, artifacts \`fiskit-java\` and \`fiskit-spring-boot-starter\` on Maven Central (https://github.com/FidelGenre/fiskit-java)
+- Java 17+ / Spring Boot: groupId \`ar.com.fiskit\`, artifacts \`fiskit-java\` and \`fiskit-spring-boot-starter\` on Maven Central (https://github.com/fiskitapp/fiskit-java)
   \`fiskit.invoices().create(body, idempotencyKey)\`
-- Go 1.21+: \`go get github.com/FidelGenre/fiskit-go\` (https://github.com/FidelGenre/fiskit-go)
+- Go 1.21+: \`go get github.com/fiskitapp/fiskit-go\` (https://github.com/fiskitapp/fiskit-go)
   \`client.Invoices.Create(ctx, body, idempotencyKey)\`; errors are \`*fiskit.Error\` with \`Code\`
 
 ## Limits
