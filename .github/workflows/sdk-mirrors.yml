@@ -13,6 +13,7 @@ on:
     tags:
       - "sdk-php-v*"
       - "sdk-go-v*"
+      - "sdk-woocommerce-v*"
 
 concurrency:
   group: sdk-mirrors
@@ -25,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [node, python, php, java, dotnet, go, mcp]
+        sdk: [node, python, php, java, dotnet, go, mcp, woocommerce]
     steps:
       - uses: actions/checkout@v4
         with:
