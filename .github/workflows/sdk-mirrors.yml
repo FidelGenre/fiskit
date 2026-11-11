@@ -1,0 +1,56 @@
+# Keeps each public SDK repository (FidelGenre/fiskit-<sdk>) in sync with its folder under sdks/.
+# The private repository is the source of truth; the public ones are read-only mirrors.
+# Each mirror has a deploy key with write access to that repository alone, stored here as SYNC_KEY_<SDK>.
+#
+# PHP releases: Packagist reads versions from the public repository's tags, so
+#   git tag sdk-php-v0.1.1 && git push origin sdk-php-v0.1.1  -> tags v0.1.1 in fiskit-php
+name: SDK mirrors
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "sdk-php-v*"
+
+concurrency:
+  group: sdk-mirrors
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Mirror ${{ matrix.sdk }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [node, python, php, java, dotnet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Load the deploy key
+        env:
+          KEY: ${{ secrets[format('SYNC_KEY_{0}', matrix.sdk)] }}
+        run: |
+          test -n "$KEY" || { echo "Missing secret SYNC_KEY_${{ matrix.sdk }}"; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/mirror
+          chmod 600 ~/.ssh/mirror
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          echo "GIT_SSH_COMMAND=ssh -i ~/.ssh/mirror -o IdentitiesOnly=yes" >> "$GITHUB_ENV"
+
+      # The split is deterministic, so the mirror only ever moves forward; no force push
+      - name: Push the folder's history
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git subtree split --prefix "sdks/${{ matrix.sdk }}" -b mirror
+          git push "git@github.com:FidelGenre/fiskit-${{ matrix.sdk }}.git" mirror:main
+
+      - name: Tag the PHP release
+        if: matrix.sdk == 'php' && startsWith(github.ref, 'refs/tags/sdk-php-v')
+        run: |
+          version="${GITHUB_REF_NAME#sdk-php-}"
+          git subtree split --prefix sdks/php -b mirror
+          git tag "$version" mirror
+          git push "git@github.com:FidelGenre/fiskit-php.git" mirror:main "refs/tags/$version"
