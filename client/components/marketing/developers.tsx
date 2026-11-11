@@ -326,6 +326,10 @@ export async function Developers() {
             {d.reference}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </a>
+          <a href="/llms.txt" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+            {d.forAgents}
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
         </div>
       </header>
 

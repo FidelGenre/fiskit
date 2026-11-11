@@ -983,6 +983,7 @@ export const en = {
     description: "A JSON REST API. One request to issue, another to look up. This guide covers what you need to take it to production.",
     contents: "On this page",
     reference: "Full reference (OpenAPI)",
+    forAgents: "For AI agents (llms.txt)",
     sections: {
       sdks: {
         title: "Official libraries",

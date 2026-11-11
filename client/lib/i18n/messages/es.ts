@@ -980,6 +980,7 @@ export const es: Messages = {
     description: "Una API REST con JSON. Un pedido para emitir, otro para consultar. Esta guía cubre lo que necesitás para llevarla a producción.",
     contents: "En esta página",
     reference: "Referencia completa (OpenAPI)",
+    forAgents: "Para agentes de IA (llms.txt)",
     sections: {
       sdks: {
         title: "Librerías oficiales",
