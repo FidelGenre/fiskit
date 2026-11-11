@@ -98,7 +98,7 @@ Prefer these over raw HTTP: they take the idempotency key, retry safely, raise t
   \`(new Fiskit\\Fiskit(getenv('FISKIT_API_KEY')))->invoices->create($body, idempotencyKey: ...)\`
 - C# / .NET: \`dotnet add package Fiskit\` (https://github.com/FidelGenre/fiskit-dotnet)
   \`await new FiskitClient(apiKey).Invoices.CreateAsync(body, idempotencyKey: ...)\`
-- Java 17+ / Spring Boot: groupId \`ar.com.fiskit\`, artifacts \`fiskit-java\` and \`fiskit-spring-boot-starter\`, on Maven Central shortly (https://github.com/FidelGenre/fiskit-java)
+- Java 17+ / Spring Boot: groupId \`ar.com.fiskit\`, artifacts \`fiskit-java\` and \`fiskit-spring-boot-starter\` on Maven Central (https://github.com/FidelGenre/fiskit-java)
   \`fiskit.invoices().create(body, idempotencyKey)\`
 
 ## Limits

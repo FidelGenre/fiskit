@@ -39,7 +39,7 @@ const TAXPAYER_RESPONSE = `{
 }`;
 
 /** False until the Java library is live on Maven Central: its tab and links stay hidden. */
-const JAVA_PUBLISHED = false;
+const JAVA_PUBLISHED = true;
 
 const SDK_SAMPLES: Partial<Samples> = {
   node: `npm install @fiskit/node
