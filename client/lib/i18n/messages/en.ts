@@ -997,6 +997,9 @@ export const en = {
         openapi: "OpenAPI specification with every field, type and response.",
         prompt: "Or copy this instruction and paste it into your agent:",
         promptTitle: "Instruction for your agent",
+        mcpTitle: "MCP server: let the agent invoice for you",
+        mcpText: "With the MCP server your agent does more than write code: it issues invoices, looks up a CUIT in the registry and emails the PDF for you. With an {sk_test_} key everything goes to testing; with {sk_live_} it issues real invoices and asks you to confirm the details first.",
+        mcpMore: "Tools and setup",
       },
       basics: {
         title: "The basics",

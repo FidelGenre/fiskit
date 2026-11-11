@@ -100,6 +100,8 @@ Prefer these over raw HTTP: they take the idempotency key, retry safely, raise t
   \`await new FiskitClient(apiKey).Invoices.CreateAsync(body, idempotencyKey: ...)\`
 - Java 17+ / Spring Boot: groupId \`ar.com.fiskit\`, artifacts \`fiskit-java\` and \`fiskit-spring-boot-starter\` on Maven Central (https://github.com/FidelGenre/fiskit-java)
   \`fiskit.invoices().create(body, idempotencyKey)\`
+- Go 1.21+: \`go get github.com/FidelGenre/fiskit-go\` (https://github.com/FidelGenre/fiskit-go)
+  \`client.Invoices.Create(ctx, body, idempotencyKey)\`; errors are \`*fiskit.Error\` with \`Code\`
 
 ## Limits
 

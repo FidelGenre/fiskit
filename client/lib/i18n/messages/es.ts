@@ -994,6 +994,9 @@ export const es: Messages = {
         openapi: "especificación OpenAPI con cada campo, tipo y respuesta.",
         prompt: "O copiá esta indicación y pegala en tu agente:",
         promptTitle: "Indicación para tu agente",
+        mcpTitle: "Servidor MCP: que el agente facture por vos",
+        mcpText: "Con el servidor MCP, tu agente no solo escribe código: emite facturas, busca un CUIT en el padrón y manda el PDF por vos. Con una clave {sk_test_} todo va a homologación; con {sk_live_} emite facturas reales y te pide confirmar los datos antes.",
+        mcpMore: "Herramientas y configuración",
       },
       basics: {
         title: "Lo básico",

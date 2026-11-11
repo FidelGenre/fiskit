@@ -41,6 +41,22 @@ const TAXPAYER_RESPONSE = `{
 /** False until the Java library is live on Maven Central: its tab and links stay hidden. */
 const JAVA_PUBLISHED = true;
 
+/** False until @fiskit/mcp is on npm: the MCP block of the agents section stays hidden. */
+const MCP_PUBLISHED = false;
+
+const MCP_CONFIG = `claude mcp add fiskit --env FISKIT_API_KEY=sk_test_... -- npx -y @fiskit/mcp
+
+# Claude Desktop, Cursor, Windsurf, VS Code:
+{
+  "mcpServers": {
+    "fiskit": {
+      "command": "npx",
+      "args": ["-y", "@fiskit/mcp"],
+      "env": { "FISKIT_API_KEY": "sk_test_..." }
+    }
+  }
+}`;
+
 const SDK_SAMPLES: Partial<Samples> = {
   node: `npm install @fiskit/node
 
@@ -100,9 +116,17 @@ Invoice invoice = fiskit.invoices().create(
 System.out.println(invoice.number() + " " + invoice.cae());`,
       }
     : {}),
+  go: `go get github.com/FidelGenre/fiskit-go
+
+client, err := fiskit.New("") // FISKIT_API_KEY
+invoice, err := client.Invoices.Create(ctx, map[string]any{
+	"voucher_type": "invoice_c",
+	"amounts":      map[string]any{"total": 1500},
+}, "order-8812")
+fmt.Println(*invoice.Number, invoice.CAE)`,
 };
 
-const SDK_LANGUAGES: readonly SampleLanguage[] = ["node", "python", "php", "csharp", "java"];
+const SDK_LANGUAGES: readonly SampleLanguage[] = ["node", "python", "php", "csharp", "java", "go"];
 
 /** Where each library is published and where its code lives. */
 const SDK_LINKS: { label: string; registry: [string, string]; repo: string }[] = [
@@ -113,6 +137,7 @@ const SDK_LINKS: { label: string; registry: [string, string]; repo: string }[] =
   ...(JAVA_PUBLISHED
     ? [{ label: "Java / Spring Boot", registry: ["Maven Central", "https://central.sonatype.com/namespace/ar.com.fiskit"] as [string, string], repo: "https://github.com/FidelGenre/fiskit-java" }]
     : []),
+  { label: "Go", registry: ["pkg.go.dev", "https://pkg.go.dev/github.com/FidelGenre/fiskit-go"], repo: "https://github.com/FidelGenre/fiskit-go" },
 ];
 
 const AGENT_PROMPT = (siteUrl: string, apiUrl: string) => `Integrate electronic invoicing with FisKit (Argentina, ARCA ex AFIP).
@@ -412,6 +437,20 @@ export async function Developers() {
             </ul>
             <p>{s.agents.prompt}</p>
             <Code title={s.agents.promptTitle} code={AGENT_PROMPT(SITE_URL, PUBLIC_API_URL)} />
+            {MCP_PUBLISHED && (
+              <>
+                <h3 className="mt-2 text-base font-medium text-foreground">{s.agents.mcpTitle}</h3>
+                <p>
+                  <Rich text={s.agents.mcpText} />
+                </p>
+                <Code title="MCP" code={MCP_CONFIG} />
+                <p className="text-sm">
+                  <a href="https://github.com/FidelGenre/fiskit-mcp" target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
+                    {s.agents.mcpMore} →
+                  </a>
+                </p>
+              </>
+            )}
           </Section>
 
           <Section id="basics" title={s.basics.title}>

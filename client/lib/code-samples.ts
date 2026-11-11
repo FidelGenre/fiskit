@@ -1,7 +1,7 @@
 import { PUBLIC_API_URL } from "@/lib/public-api";
 
 /** Languages shown in the code tabs, in tab order. */
-export const SAMPLE_LANGUAGES = ["curl", "node", "python", "php", "csharp", "java"] as const;
+export const SAMPLE_LANGUAGES = ["curl", "node", "python", "php", "csharp", "java", "go"] as const;
 export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
 export const SAMPLE_LABELS: Record<SampleLanguage, string> = {
   curl: "curl",
@@ -10,9 +10,11 @@ export const SAMPLE_LABELS: Record<SampleLanguage, string> = {
   php: "PHP",
   csharp: "C#",
   java: "Java",
+  go: "Go",
 };
 
-export type Samples = Record<SampleLanguage, string>;
+/** Go only has the library sample for now; tab groups without it simply do not show the tab. */
+export type Samples = Record<Exclude<SampleLanguage, "go">, string> & { go?: string };
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 type Style = { unit: string; open: string; close: string; listOpen: string; listClose: string; nil: string; pair: (k: string, v: string) => string };
