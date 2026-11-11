@@ -132,3 +132,9 @@ function text(data: FormData, field: string) {
 function safeDestination(destination: string) {
   return /^\/dashboard(\/[a-z0-9-]+)*$/.test(destination) ? destination : "/dashboard";
 }
+
+/** After a password change every session is already revoked: forget the cookie and sign in again. */
+export async function passwordChanged() {
+  await deleteSession();
+  redirect("/login?reset=1");
+}

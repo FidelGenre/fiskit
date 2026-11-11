@@ -59,8 +59,8 @@ final class TestAccounts {
     static final class User {
         final UUID id = UUID.randomUUID();
         final UUID tenantId = UUID.randomUUID();
-        final String company;
-        final String name;
+        String company;
+        String name;
         final String email;
         Locale locale;
         String hash;
@@ -96,6 +96,13 @@ final class TestAccounts {
     }
 
     static final class InMemoryUsers implements UserRepository {
+
+        @Override
+        public void updateNames(UUID userId, UUID tenantId, String name, String company) {
+            User user = byId(userId);
+            user.name = name;
+            user.company = company;
+        }
 
         final Map<String, User> byEmail = new HashMap<>();
 

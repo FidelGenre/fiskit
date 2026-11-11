@@ -31,6 +31,18 @@ public interface ManageAccountUseCase {
     /** @throws EmailNotVerifiedException if the person has not verified their email yet */
     void requireEmailVerified(DashboardSession session);
 
+    /** @throws InvalidDataException if a name is missing or too long */
+    Profile updateProfile(DashboardSession session, String name, String company);
+
+    /**
+     * Changes the password and closes every session of the person, this one included: they sign in again
+     * with the new one.
+     *
+     * @throws InvalidCredentialsException if the current password is wrong
+     * @throws InvalidDataException if the new one is too short or too long
+     */
+    void changePassword(DashboardSession session, String currentPassword, String newPassword);
+
     /** @param locale language of the account emails */
     record RegisterAccountCommand(String company, String name, String email, String password, Locale locale) {
 

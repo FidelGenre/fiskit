@@ -190,6 +190,37 @@ class ManageAccountServiceTest {
         assertThat(sessions.valid).isEmpty();
     }
 
+    @Test
+    void thePersonChangesTheirNameAndTheCompanyName() {
+        StartedSession session = registerAna();
+        DashboardSession dashboard = new DashboardSession(session.profile().tenantId(), session.profile().userId());
+
+        var updated = service.updateProfile(dashboard, "  Ana López ", "Acme SRL");
+
+        assertThat(updated.name()).isEqualTo("Ana López");
+        assertThat(updated.company()).isEqualTo("Acme SRL");
+        assertThatThrownBy(() -> service.updateProfile(dashboard, " ", "Acme"))
+                .isInstanceOf(InvalidDataException.class);
+    }
+
+    @Test
+    void changingThePasswordNeedsTheCurrentOneAndClosesEverySession() {
+        StartedSession session = registerAna();
+        DashboardSession dashboard = new DashboardSession(session.profile().tenantId(), session.profile().userId());
+
+        assertThatThrownBy(() -> service.changePassword(dashboard, "wrong-password", "another-long-password"))
+                .isInstanceOf(InvalidCredentialsException.class);
+        assertThatThrownBy(() -> service.changePassword(dashboard, PASSWORD, "short"))
+                .isInstanceOf(InvalidDataException.class);
+
+        service.changePassword(dashboard, PASSWORD, "another-long-password");
+
+        assertThat(sessions.valid).isEmpty();
+        assertThat(service.startSession("ana@acme.com", "another-long-password", Locale.ENGLISH)).isNotNull();
+        assertThatThrownBy(() -> service.startSession("ana@acme.com", PASSWORD, Locale.ENGLISH))
+                .isInstanceOf(InvalidCredentialsException.class);
+    }
+
     private StartedSession registerAna() {
         return service.register(new RegisterAccountCommand("Acme S.A.", "Ana", "ana@acme.com", PASSWORD, Locale.ENGLISH));
     }

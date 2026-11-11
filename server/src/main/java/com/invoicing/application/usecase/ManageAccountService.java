@@ -93,6 +93,38 @@ public class ManageAccountService implements ManageAccountUseCase {
     }
 
     @Override
+    public Profile updateProfile(DashboardSession session, String name, String company) {
+        users.updateNames(session.userId(), session.tenantId(), required("name", name, 120),
+                required("company", company, 200));
+        return profile(session);
+    }
+
+    @Override
+    public void changePassword(DashboardSession session, String currentPassword, String newPassword) {
+        Profile profile = profile(session);
+        LoginUser user = users.findForLogin(profile.email())
+                .orElseThrow(InvalidCredentialsException::new);
+        if (currentPassword == null || currentPassword.length() > MAX_PASSWORD
+                || !hash.matches(currentPassword, user.passwordHash())) {
+            throw new InvalidCredentialsException();
+        }
+        validatePassword(newPassword);
+        users.changePassword(session.userId(), hash.hash(newPassword));
+        sessions.revokeAll(session.userId());
+    }
+
+    private static String required(String field, String value, int max) {
+        String clean = value == null ? "" : value.strip();
+        if (clean.isEmpty()) {
+            throw new InvalidDataException(field, Message.of("field.required", field));
+        }
+        if (clean.length() > max) {
+            throw new InvalidDataException(field, Message.of("field.maxLength", max));
+        }
+        return clean;
+    }
+
+    @Override
     public void requireEmailVerified(DashboardSession session) {
         if (!profile(session).emailVerified()) {
             throw new EmailNotVerifiedException();

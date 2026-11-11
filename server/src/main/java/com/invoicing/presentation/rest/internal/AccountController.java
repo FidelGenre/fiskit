@@ -16,6 +16,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -102,6 +104,33 @@ public class AccountController {
     }
 
     /** Sends another verification link (in case the first one did not arrive or expired). */
+    @PutMapping(path = "/internal/account", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public AccountResponse updateAccount(@AuthenticationPrincipal DashboardSession session,
+            @RequestBody UpdateAccountRequest payload) {
+        return AccountResponse.from(accounts.updateProfile(session, payload.name(), payload.company()));
+    }
+
+    @PostMapping(path = "/internal/account/password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal DashboardSession session,
+            @RequestBody ChangePasswordRequest payload) {
+        accounts.changePassword(session, payload.currentPassword(), payload.newPassword());
+        return ResponseEntity.noContent().build();
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record UpdateAccountRequest(String name, String company) {
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record ChangePasswordRequest(String currentPassword, String newPassword) {
+
+        @Override
+        public String toString() {
+            return "ChangePasswordRequest[***]";
+        }
+    }
+
     @PostMapping("/internal/account/verification-email")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void resendVerification(@AuthenticationPrincipal DashboardSession session, HttpServletRequest request) {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { LogOut, UserRound } from "lucide-react";
 import { closeSession } from "@/app/auth-actions";
 import { initials } from "@/lib/utils";
 import { useMessages } from "@/components/i18n/i18n-provider";
@@ -50,6 +51,15 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
             <p className="truncate text-[12px] text-subtle">{email}</p>
           </div>
           <div className="my-1 h-px bg-border" />
+          <Link
+            href="/dashboard/account"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
+          >
+            <UserRound className="h-4 w-4" aria-hidden />
+            {t.account.title}
+          </Link>
           <form action={closeSession}>
             <button
               type="submit"

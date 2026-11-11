@@ -143,6 +143,15 @@ public class UserJdbcRepository implements UserRepository {
                 .update();
     }
 
+    @Override
+    public void updateNames(UUID userId, UUID tenantId, String name, String company) {
+        jdbc.sql("UPDATE users SET name = :name WHERE id = :id").param("name", name).param("id", userId).update();
+        jdbc.sql("UPDATE tenants SET legal_name = :company WHERE id = :id")
+                .param("company", company)
+                .param("id", tenantId)
+                .update();
+    }
+
     private static final String SELECT_PROFILE = """
             SELECT u.id, u.name, u.email, u.tenant_id, t.legal_name, u.email_verified_at IS NOT NULL AS verified, u.locale
             FROM users u JOIN tenants t ON t.id = u.tenant_id""";

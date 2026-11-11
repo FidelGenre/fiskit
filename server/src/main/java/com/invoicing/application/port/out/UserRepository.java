@@ -43,6 +43,9 @@ public interface UserRepository {
     /** Changes the password and clears the failed-attempt lock. */
     void changePassword(UUID userId, String passwordHash);
 
+    /** The person's name and their company's name. */
+    void updateNames(UUID userId, UUID tenantId, String name, String company);
+
     /** @param active the user and their company are active */
     record LoginUser(UUID id, String passwordHash, boolean active, Instant lockedUntil) {
 

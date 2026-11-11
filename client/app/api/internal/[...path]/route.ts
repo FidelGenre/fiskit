@@ -10,6 +10,8 @@ const ALLOWED = [
   /^api-keys$/,
   /^api-keys\/[0-9a-f-]{36}\/revoke$/,
   /^credentials$/,
+  /^account$/,
+  /^account\/password$/,
   /^dashboard\/(summary|events)$/,
   /^authority\/settings$/,
   /^authority\/settings\/(test|live)$/,
