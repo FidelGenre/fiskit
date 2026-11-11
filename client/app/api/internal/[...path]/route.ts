@@ -24,6 +24,8 @@ const ALLOWED = [
   /^documents\/taxpayers\/\d{11}$/,
   /^integrations\/mercadopago$/,
   /^integrations\/mercadopago\/(authorize|connect|settings|disconnect)$/,
+  /^integrations\/tiendanube$/,
+  /^integrations\/tiendanube\/(authorize|connect|settings|disconnect)$/,
   /^webhooks$/,
   /^webhooks\/(test|live)$/,
   /^webhooks\/(test|live)\/(test|rotate-secret|delete)$/,

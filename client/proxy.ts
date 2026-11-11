@@ -43,7 +43,8 @@ function loginRedirect(request: NextRequest, path: string) {
   if (path === "/dashboard" || path.startsWith("/dashboard/")) {
     if (request.cookies.has(SESSION_COOKIE)) return null;
     const login = new URL("/login", request.url);
-    login.searchParams.set("next", path);
+    // With its query: an OAuth callback carries its one-time code there, and it must survive the login
+    login.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(login);
   }
   return null;

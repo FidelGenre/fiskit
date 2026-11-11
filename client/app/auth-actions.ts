@@ -130,7 +130,8 @@ function text(data: FormData, field: string) {
 
 /** Internal dashboard routes only: prevents using the login to redirect to another site. */
 function safeDestination(destination: string) {
-  return /^\/dashboard(\/[a-z0-9-]+)*$/.test(destination) ? destination : "/dashboard";
+  // Only dashboard paths, optionally with a query of plain characters: never another site
+  return /^\/dashboard(\/[a-z0-9-]+)*(\?[A-Za-z0-9_.~%=&+-]*)?$/.test(destination) ? destination : "/dashboard";
 }
 
 /** After a password change every session is already revoked: forget the cookie and sign in again. */

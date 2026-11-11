@@ -244,6 +244,19 @@ export type WebhookSettings = {
 };
 
 /** The company's Mercado Pago account connected by OAuth; the fields are null while not connected. */
+/** The company's Tiendanube store, connected by installing the platform's app. */
+export type StoreIntegration = {
+  available: boolean;
+  connected: boolean;
+  store_id: string | null;
+  environment: Environment | null;
+  voucher_type: "invoice_b" | "invoice_c" | null;
+  vat_rate: string | null;
+  concept: "products" | "services" | null;
+  enabled: boolean;
+  connected_at: string | null;
+};
+
 export type PaymentIntegration = {
   available: boolean;
   connected: boolean;

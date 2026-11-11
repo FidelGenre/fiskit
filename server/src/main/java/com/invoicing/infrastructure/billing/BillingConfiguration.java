@@ -52,6 +52,30 @@ public class BillingConfiguration {
                 invoices, settings, taxpayers, clock, stateKey);
     }
 
+    @Bean
+    public com.invoicing.application.port.out.StoreOrdersPort storeOrders(
+            @Value("${app.stores.api-url}") String apiUrl, @Value("${app.stores.app-id:}") String appId,
+            @Value("${app.stores.client-secret:}") String clientSecret,
+            @Value("${app.stores.webhook-url}") String webhookUrl, @Value("${app.stores.user-agent}") String userAgent,
+            Clock clock) {
+        return new TiendanubeStores(apiUrl, appId, clientSecret, webhookUrl, userAgent, clock);
+    }
+
+    @Bean
+    public com.invoicing.application.port.in.ConnectStoreUseCase connectStoreUseCase(
+            com.invoicing.application.port.out.StoreOrdersPort stores,
+            com.invoicing.application.port.out.StoreConnectionRepository connections,
+            com.invoicing.application.port.in.IssueInvoiceUseCase issueInvoice,
+            com.invoicing.application.port.out.InvoiceRepository invoices,
+            com.invoicing.application.port.out.AuthoritySettingsRepository settings,
+            com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers, Clock clock,
+            @Value("${app.stores.client-secret:}") String clientSecret,
+            @Value("${app.crypto.kek-base64}") String kek) {
+        byte[] stateKey = sha256("stores|" + clientSecret + "|" + kek);
+        return new com.invoicing.application.usecase.ConnectStoreService(stores, connections, issueInvoice, invoices,
+                settings, taxpayers, clock, stateKey);
+    }
+
     private static byte[] sha256(String value) {
         try {
             return java.security.MessageDigest.getInstance("SHA-256")

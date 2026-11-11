@@ -27,9 +27,11 @@ import org.springframework.stereotype.Repository;
  * with it and bound to the row (tenant and column), so a ciphertext copied elsewhere does not decrypt.
  */
 @Repository
+@org.springframework.context.annotation.Primary
 public class PaymentConnectionJdbcRepository implements PaymentConnectionRepository {
 
-    private static final String PROVIDER = "MERCADOPAGO";
+    /** The provider whose rows this repository reads and writes: Mercado Pago here, others in subclasses. */
+    private final String provider;
     private static final String COLUMNS = """
             tenant_id, account_id, environment, access_token_ciphertext, refresh_token_ciphertext, wrapped_dek,
             kek_id, expires_at, voucher_type, vat_rate, concept, enabled, skip_transfers, created_at
@@ -40,7 +42,13 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     private final AesGcmCipher cipher;
     private final SecureRandom random = new SecureRandom();
 
+    @org.springframework.beans.factory.annotation.Autowired
     public PaymentConnectionJdbcRepository(JdbcClient jdbc, KeyWrapper keys, AesGcmCipher cipher) {
+        this(jdbc, keys, cipher, "MERCADOPAGO");
+    }
+
+    protected PaymentConnectionJdbcRepository(JdbcClient jdbc, KeyWrapper keys, AesGcmCipher cipher, String provider) {
+        this.provider = provider;
         this.jdbc = jdbc;
         this.keys = keys;
         this.cipher = cipher;
@@ -64,7 +72,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
                                 expires_at = EXCLUDED.expires_at, updated_at = now()
                             """)
                     .param("tenantId", tenantId)
-                    .param("provider", PROVIDER)
+                    .param("provider", provider)
                     .param("account", tokens.accountId())
                     .param("environment", environment.name())
                     .param("access", encrypt(tenantId, "access", tokens.accessToken(), dek))
@@ -82,7 +90,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     public Optional<Connection> find(UUID tenantId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM payment_connections WHERE tenant_id = :tenantId AND provider = :provider")
                 .param("tenantId", tenantId)
-                .param("provider", PROVIDER)
+                .param("provider", provider)
                 .query(this::map)
                 .optional();
     }
@@ -90,7 +98,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     @Override
     public Optional<Connection> findByAccount(String accountId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM payment_connections WHERE provider = :provider AND account_id = :account")
-                .param("provider", PROVIDER)
+                .param("provider", provider)
                 .param("account", accountId)
                 .query(this::map)
                 .optional();
@@ -99,7 +107,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     @Override
     public java.util.List<Connection> enabled() {
         return jdbc.sql("SELECT " + COLUMNS + " FROM payment_connections WHERE provider = :provider AND enabled")
-                .param("provider", PROVIDER)
+                .param("provider", provider)
                 .query(this::map)
                 .list();
     }
@@ -124,7 +132,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
                 .param("enabled", settings.enabled())
                 .param("skipTransfers", settings.skipTransfers())
                 .param("tenantId", tenantId)
-                .param("provider", PROVIDER)
+                .param("provider", provider)
                 .update();
     }
 
@@ -132,7 +140,7 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     public void delete(UUID tenantId) {
         jdbc.sql("DELETE FROM payment_connections WHERE tenant_id = :tenantId AND provider = :provider")
                 .param("tenantId", tenantId)
-                .param("provider", PROVIDER)
+                .param("provider", provider)
                 .update();
     }
 

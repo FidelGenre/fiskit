@@ -58,7 +58,8 @@ public class SecurityConfiguration {
         stateless(http)
                 .authorizeHttpRequests(rules -> rules
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
-                                "/webhooks/mercadopago", "/webhooks/mercadopago/sellers")
+                                "/webhooks/mercadopago", "/webhooks/mercadopago/sellers", "/webhooks/tiendanube",
+                                "/webhooks/tiendanube/*")
                         .permitAll()
                         .requestMatchers("/v1/**").authenticated()
                         .anyRequest().denyAll())
