@@ -28,7 +28,7 @@ import org.springframework.web.client.RestClientResponseException;
  */
 public class MercadoPagoSellers implements SellerPaymentsPort {
 
-    private static final String AUTH_URL = "https://auth.mercadopago.com.ar/authorization";
+    private static final String AUTH_URL = "https://auth.mercadopago.com/authorization";
     private static final ParameterizedTypeReference<Map<String, Object>> JSON = new ParameterizedTypeReference<>() {
     };
 
@@ -56,7 +56,7 @@ public class MercadoPagoSellers implements SellerPaymentsPort {
 
     @Override
     public String authorizationUrl(String state, String codeChallenge) {
-        return AUTH_URL + "?client_id=" + encode(clientId) + "&response_type=code&platform_id=mp&state="
+        return AUTH_URL + "?client_id=" + encode(clientId) + "&response_type=code&state="
                 + encode(state) + "&redirect_uri=" + encode(redirectUri) + "&code_challenge=" + encode(codeChallenge)
                 + "&code_challenge_method=S256";
     }
