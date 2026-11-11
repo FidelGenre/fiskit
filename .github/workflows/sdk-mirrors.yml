@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [node, python, php, java, dotnet, go]
+        sdk: [node, python, php, java, dotnet, go, mcp]
     steps:
       - uses: actions/checkout@v4
         with:

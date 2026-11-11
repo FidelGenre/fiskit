@@ -1,5 +1,6 @@
 # Tests of the official SDKs on every change, and publishing when a version tag is pushed:
 #   git tag sdk-node-v0.1.0 && git push origin sdk-node-v0.1.0      -> npm (needs the NPM_TOKEN secret)
+#   git tag sdk-mcp-v0.1.0 && git push origin sdk-mcp-v0.1.0        -> npm @fiskit/mcp (NPM_TOKEN secret)
 #   git tag sdk-python-v0.1.0 && git push origin sdk-python-v0.1.0  -> PyPI (trusted publishing, no token)
 #   git tag sdk-dotnet-v0.1.0 && git push origin sdk-dotnet-v0.1.0  -> NuGet (trusted publishing, no token)
 #   git tag sdk-java-v0.1.0 && git push origin sdk-java-v0.1.0      -> Maven Central (MAVEN_* and GPG_* secrets)
@@ -12,6 +13,7 @@ on:
     branches: ["**"]
     tags:
       - "sdk-node-v*"
+      - "sdk-mcp-v*"
       - "sdk-python-v*"
       - "sdk-dotnet-v*"
       - "sdk-java-v*"
@@ -172,6 +174,40 @@ jobs:
           MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+  mcp:
+    name: MCP server tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm test
+
+  publish-mcp:
+    name: Publish the MCP server to npm
+    if: startsWith(github.ref, 'refs/tags/sdk-mcp-v')
+    needs: mcp
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - run: test "sdk-mcp-v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm ci
+      - run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-node:
     name: Publish to npm

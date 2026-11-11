@@ -9,7 +9,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 # Pass the SDKs to set up (for example: go); without arguments, all of them.
-sdks="${*:-node python php java dotnet go}"
+sdks="${*:-node python php java dotnet go mcp}"
 
 for sdk in $sdks; do
   ssh-keygen -q -t ed25519 -N "" -C "fiskit-sync-$sdk" -f "$tmp/$sdk"
