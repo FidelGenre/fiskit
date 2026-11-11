@@ -101,7 +101,25 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
         String payload = session.tenantId() + ":" + environment.name() + ":"
                 + clock.instant().plus(STATE_LIFETIME).getEpochSecond();
         String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
-        return provider.authorizationUrl(encoded + "." + sign(encoded));
+        String state = encoded + "." + sign(encoded);
+        return provider.authorizationUrl(state, challenge(verifier(state)));
+    }
+
+    /**
+     * The PKCE verifier, derived from the signed state with the server key: nothing to store between the
+     * redirect and the callback, and nobody without the key can compute it.
+     */
+    private String verifier(String state) {
+        return sign("pkce:" + state);
+    }
+
+    static String challenge(String verifier) {
+        try {
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(
+                    MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII)));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Override
@@ -110,7 +128,7 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
         if (code == null || code.isBlank()) {
             throw new InvalidDataException("code", Message.of("field.required", "code"));
         }
-        Tokens tokens = provider.exchange(code.strip());
+        Tokens tokens = provider.exchange(code.strip(), verifier(state));
         connections.findByAccount(tokens.accountId())
                 .filter(other -> !other.tenantId().equals(session.tenantId()))
                 .ifPresent(other -> {

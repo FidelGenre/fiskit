@@ -55,16 +55,18 @@ public class MercadoPagoSellers implements SellerPaymentsPort {
     }
 
     @Override
-    public String authorizationUrl(String state) {
+    public String authorizationUrl(String state, String codeChallenge) {
         return AUTH_URL + "?client_id=" + encode(clientId) + "&response_type=code&platform_id=mp&state="
-                + encode(state) + "&redirect_uri=" + encode(redirectUri);
+                + encode(state) + "&redirect_uri=" + encode(redirectUri) + "&code_challenge=" + encode(codeChallenge)
+                + "&code_challenge_method=S256";
     }
 
     @Override
-    public Tokens exchange(String code) {
+    public Tokens exchange(String code, String codeVerifier) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("grant_type", "authorization_code");
         body.put("code", code);
+        body.put("code_verifier", codeVerifier);
         body.put("redirect_uri", redirectUri);
         return tokens(body);
     }

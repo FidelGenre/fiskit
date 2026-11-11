@@ -67,7 +67,8 @@ class ConnectPaymentsServiceTest {
     @BeforeEach
     void prepare() {
         when(provider.available()).thenReturn(true);
-        when(provider.authorizationUrl(any())).thenAnswer(call -> "https://auth.test/?state=" + call.getArgument(0));
+        when(provider.authorizationUrl(any(), any())).thenAnswer(call -> "https://auth.test/?state=" + call.getArgument(0)
+                + "&code_challenge=" + call.getArgument(1));
         when(settings.defaultPointOfSale(SESSION.tenantId(), Environment.LIVE)).thenReturn(Optional.of(1));
         when(issue.issue(any(), any())).thenReturn(new IssueResult(UUID.randomUUID(), InvoiceStatus.AUTHORIZED, 1,
                 VoucherKind.INVOICE_C, 5L, "1", LocalDate.of(2026, 11, 20), List.of(), List.of()));
@@ -75,8 +76,13 @@ class ConnectPaymentsServiceTest {
 
     @Test
     void theSignedStateConnectsOnlyTheCompanyThatStartedIt() {
-        String state = stateOf(service.authorizationUrl(SESSION, Environment.LIVE));
-        when(provider.exchange("CODE")).thenReturn(TOKENS);
+        String url = service.authorizationUrl(SESSION, Environment.LIVE);
+        String state = stateOf(url);
+        when(provider.exchange(eq("CODE"), any())).thenAnswer(call -> {
+            // The verifier sent with the code matches the challenge of the authorization link
+            assertThat(ConnectPaymentsService.challenge(call.getArgument(1))).isEqualTo(challengeOf(url));
+            return TOKENS;
+        });
         when(connections.find(SESSION.tenantId())).thenReturn(Optional.of(connection(Settings.DEFAULT)));
 
         service.connect(SESSION, "CODE", state);
@@ -182,6 +188,12 @@ class ConnectPaymentsServiceTest {
     }
 
     private static String stateOf(String url) {
-        return URI.create(url).getQuery().substring("state=".length());
+        String query = URI.create(url).getQuery();
+        return query.substring("state=".length(), query.indexOf("&code_challenge="));
+    }
+
+    private static String challengeOf(String url) {
+        String query = URI.create(url).getQuery();
+        return query.substring(query.indexOf("&code_challenge=") + "&code_challenge=".length());
     }
 }

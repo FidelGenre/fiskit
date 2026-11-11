@@ -11,11 +11,15 @@ public interface SellerPaymentsPort {
     /** False when the platform's OAuth application is not configured. */
     boolean available();
 
-    /** Where to send the company to authorize the platform; it comes back with a code and this state. */
-    String authorizationUrl(String state);
+    /**
+     * Where to send the company to authorize the platform; it comes back with a code and this state.
+     *
+     * @param codeChallenge PKCE S256 challenge of the verifier sent later with the code
+     */
+    String authorizationUrl(String state, String codeChallenge);
 
-    /** Exchanges the code of the redirect for the account's tokens. */
-    Tokens exchange(String code);
+    /** Exchanges the code of the redirect for the account's tokens, proving the PKCE verifier. */
+    Tokens exchange(String code, String codeVerifier);
 
     Tokens refresh(String refreshToken);
 
