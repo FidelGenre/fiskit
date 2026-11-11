@@ -59,17 +59,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # Run from the repository root: the project's Root Directory setting (client) is applied by Vercel
-      - run: npx --yes vercel@65.5.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      - run: npx --yes vercel@65.5.0 build --prod --token="$VERCEL_TOKEN"
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       # Without the git metadata the deploy belongs to the token owner. With it, the free plan blocks any
       # commit whose author is not a member of the Vercel account (commits are signed as FisKit)
       - run: rm -rf .git
-      - run: npx --yes vercel@65.5.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      # Vercel builds it (Root Directory: client), so only the changed source files are uploaded. A
+      # prebuilt deploy uploads thousands of new build files each time and the free plan allows 5000 a day
+      - run: npx --yes vercel@65.5.0 deploy --prod --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 

@@ -4,3 +4,12 @@
 **/node_modules
 **/target
 server/src/main/resources/application-local.yml
+
+# Vercel builds only the dashboard (Root Directory: client); the rest never needs uploading
+/server
+/sdks
+/docker
+/docs
+/scripts
+/docker-compose.yml
+/.github
