@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.invoicing.application.port.out.PaymentConnectionRepository;
 import com.invoicing.application.port.out.PaymentConnectionRepository.Settings;
+import com.invoicing.application.port.out.StoreConnectionRepository;
 import com.invoicing.application.port.out.SellerPaymentsPort.Tokens;
 import com.invoicing.domain.certificate.Environment;
 import com.invoicing.domain.invoice.InvoiceConcept;
@@ -25,6 +26,9 @@ class PaymentConnectionsIT extends PostgresIntegrationTest {
 
     @Autowired
     private PaymentConnectionRepository connections;
+
+    @Autowired
+    private StoreConnectionRepository stores;
 
     @Test
     void tokensAreStoredEncryptedAndTheConnectionIsFoundByItsAccount() throws Exception {
@@ -61,5 +65,22 @@ class PaymentConnectionsIT extends PostgresIntegrationTest {
 
         connections.delete(tenantId);
         assertThat(connections.find(tenantId)).isEmpty();
+    }
+
+    @Test
+    void storeTokensWithoutRefreshOrExpiryAreSavedApartFromThePaymentConnection() throws Exception {
+        UUID tenantId = UUID.randomUUID();
+        String account = String.valueOf(System.nanoTime() % 100_000_000);
+        try (Connection connection = adminConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("INSERT INTO tenants (id, legal_name, contact_email) VALUES ('%s', 'T', 't@t')".formatted(tenantId));
+        }
+
+        stores.save(tenantId, Environment.TEST, new Tokens(account, "tn-access", null, null));
+
+        var found = stores.findByAccount(account).orElseThrow();
+        assertThat(found.tokens().accessToken()).isEqualTo("tn-access");
+        assertThat(found.tokens().refreshToken()).isNull();
+        assertThat(connections.find(tenantId)).isEmpty();
+        stores.delete(tenantId);
     }
 }

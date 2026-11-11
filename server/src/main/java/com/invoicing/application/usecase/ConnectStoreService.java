@@ -15,6 +15,7 @@ import com.invoicing.application.port.out.InvoiceRepository;
 import com.invoicing.application.port.out.InvoiceRepository.StoredInvoice;
 import com.invoicing.application.port.out.PaymentConnectionRepository.Connection;
 import com.invoicing.application.port.out.PaymentConnectionRepository.Settings;
+import com.invoicing.application.port.out.SellerPaymentsPort.SellerPaymentsException;
 import com.invoicing.application.port.out.SellerPaymentsPort.Tokens;
 import com.invoicing.application.port.out.StoreConnectionRepository;
 import com.invoicing.application.port.out.StoreOrdersPort;
@@ -114,7 +115,13 @@ public class ConnectStoreService implements ConnectStoreUseCase {
         if (code == null || code.isBlank()) {
             throw new InvalidDataException("code", Message.of("field.required", "code"));
         }
-        Tokens tokens = store.exchange(code.strip());
+        Tokens tokens;
+        try {
+            tokens = store.exchange(code.strip());
+        } catch (SellerPaymentsException e) {
+            log.warn("Could not finish the Tiendanube installation: {}", e.getMessage());
+            throw new InvalidDataException("code", Message.of("store.codeRejected"));
+        }
         connections.findByAccount(tokens.accountId())
                 .filter(other -> !other.tenantId().equals(session.tenantId()))
                 .ifPresent(other -> {

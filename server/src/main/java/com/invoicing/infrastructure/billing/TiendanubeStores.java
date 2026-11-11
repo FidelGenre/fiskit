@@ -99,6 +99,11 @@ public class TiendanubeStores implements StoreOrdersPort {
                 .body(body)
                 .retrieve()
                 .body(JSON));
+        // A rejected code still answers 200, with the reason in the body
+        if (response.get("error") != null) {
+            throw new SellerPaymentsException("Tiendanube rejected the code: " + text(response.get("error")) + " ("
+                    + text(response.get("error_description")) + ")", false, null);
+        }
         String store = text(response.get("user_id")) != null ? text(response.get("user_id")) : text(response.get("store_id"));
         String token = text(response.get("access_token"));
         if (store == null || token == null) {

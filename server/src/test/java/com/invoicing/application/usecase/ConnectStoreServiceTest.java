@@ -24,6 +24,7 @@ import com.invoicing.application.port.out.InvoiceRepository;
 import com.invoicing.application.port.out.PaymentConnectionRepository.Connection;
 import com.invoicing.application.port.out.PaymentConnectionRepository.Settings;
 import com.invoicing.application.port.out.SellerPaymentsPort.Item;
+import com.invoicing.application.port.out.SellerPaymentsPort.SellerPaymentsException;
 import com.invoicing.application.port.out.SellerPaymentsPort.Tokens;
 import com.invoicing.application.port.out.StoreConnectionRepository;
 import com.invoicing.application.port.out.StoreOrdersPort;
@@ -105,6 +106,16 @@ class ConnectStoreServiceTest {
         when(connections.findByAccount(STORE)).thenReturn(Optional.of(new Connection(UUID.randomUUID(), STORE,
                 Environment.LIVE, TOKENS, Settings.DEFAULT, NOW)));
         assertThatThrownBy(() -> service.connect(SESSION, "CODE", null)).isInstanceOf(InvalidDataException.class);
+    }
+
+    @Test
+    void aCodeTiendanubeRejectsIsAClearErrorAndNothingIsSaved() {
+        when(store.exchange("USED")).thenThrow(new SellerPaymentsException("Tiendanube rejected the code", false, null));
+
+        assertThatThrownBy(() -> service.connect(SESSION, "USED", null))
+                .isInstanceOfSatisfying(InvalidDataException.class,
+                        e -> assertThat(e.text().key()).isEqualTo("store.codeRejected"));
+        verify(connections, never()).save(any(), any(), any());
     }
 
     @Test
