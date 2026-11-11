@@ -986,9 +986,16 @@ export const en = {
     sections: {
       sdks: {
         title: "Official libraries",
-        text: "Node.js and Python have libraries that bring everything: safe retries that never duplicate an invoice, clear errors, the PDF and webhook verification. For other languages the API is plain HTTP and JSON: the examples below work the same.",
-        node: "Node.js and TypeScript",
-        python: "Python",
+        text: "Official open source libraries that bring everything: safe retries that never duplicate an invoice, clear errors, the PDF and webhook verification. With any other language the API is plain HTTP and JSON: the examples below work the same.",
+        others: "The Java and Spring Boot library arrives in the coming days.",
+      },
+      agents: {
+        title: "With AI agents",
+        text: "If you code with an agent (Claude Code, Cursor, Copilot, Codex or another), give it these two sources: they hold everything it needs to integrate FisKit without guessing.",
+        llms: "API summary for language models: rules, libraries and errors, in plain text.",
+        openapi: "OpenAPI specification with every field, type and response.",
+        prompt: "Or copy this instruction and paste it into your agent:",
+        promptTitle: "Instruction for your agent",
       },
       basics: {
         title: "The basics",

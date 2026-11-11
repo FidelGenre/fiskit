@@ -43,25 +43,39 @@ function save(next: SampleLanguage) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-export function CodeTabs({ samples, title }: { samples: Samples; title?: string }) {
-  const language = useSyncExternalStore(subscribe, () => memory ?? stored(), () => "curl" as SampleLanguage);
+/**
+ * `languages` limits the tabs (for example, only the languages with an official library). When the
+ * remembered language is not among them, the first one is shown without changing the remembered choice.
+ */
+export function CodeTabs({
+  samples,
+  title,
+  languages = SAMPLE_LANGUAGES,
+}: {
+  samples: Partial<Samples>;
+  title?: string;
+  languages?: readonly SampleLanguage[];
+}) {
+  const remembered = useSyncExternalStore(subscribe, () => memory ?? stored(), () => "curl" as SampleLanguage);
+  const options = languages.filter((option) => samples[option] !== undefined);
+  const language = options.includes(remembered) ? remembered : options[0];
   const id = useId();
   const choose = save;
 
   function onKeyDown(event: KeyboardEvent) {
-    const index = SAMPLE_LANGUAGES.indexOf(language);
-    if (event.key === "ArrowRight") choose(SAMPLE_LANGUAGES[(index + 1) % SAMPLE_LANGUAGES.length]);
-    if (event.key === "ArrowLeft") choose(SAMPLE_LANGUAGES[(index - 1 + SAMPLE_LANGUAGES.length) % SAMPLE_LANGUAGES.length]);
+    const index = options.indexOf(language);
+    if (event.key === "ArrowRight") choose(options[(index + 1) % options.length]);
+    if (event.key === "ArrowLeft") choose(options[(index - 1 + options.length) % options.length]);
   }
 
-  const code = samples[language];
+  const code = samples[language] ?? "";
   const lines = code.split("\n");
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-surface">
       <div className="flex items-center justify-between gap-2 border-b border-border pl-2 pr-1">
         <div role="tablist" aria-label={title} className="flex min-w-0 overflow-x-auto" onKeyDown={onKeyDown}>
-          {SAMPLE_LANGUAGES.map((option) => (
+          {options.map((option) => (
             <button
               key={option}
               type="button"

@@ -3,8 +3,16 @@ import { ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/dashboard/copy-button";
 import { CodeTabs } from "@/components/marketing/code-tabs";
-import { serviceSamples, createInvoiceSamples, getInvoiceSamples, getInvoicePdfSamples, SAMPLE_BODIES } from "@/lib/code-samples";
-import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL } from "@/lib/public-api";
+import {
+  serviceSamples,
+  createInvoiceSamples,
+  getInvoiceSamples,
+  getInvoicePdfSamples,
+  SAMPLE_BODIES,
+  type SampleLanguage,
+  type Samples,
+} from "@/lib/code-samples";
+import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL, SITE_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
 
 const INVOICE_ID = "20e0287c-eba4-4e17-803a-e60a4561298f";
@@ -30,27 +38,89 @@ const TAXPAYER_RESPONSE = `{
   }
 }`;
 
-const SDK_NODE = `npm install @fiskit/node
+/** False until the Java library is live on Maven Central: its tab and links stay hidden. */
+const JAVA_PUBLISHED = false;
+
+const SDK_SAMPLES: Partial<Samples> = {
+  node: `npm install @fiskit/node
 
 import { Fiskit } from "@fiskit/node";
 
 const fiskit = new Fiskit(process.env.FISKIT_API_KEY);
 const invoice = await fiskit.invoices.create(
   { voucher_type: "invoice_c", amounts: { total: 1500 } },
-  { idempotencyKey: "venta-8812" },
+  { idempotencyKey: "order-8812" },
 );
-console.log(invoice.number, invoice.cae);`;
-
-const SDK_PYTHON = `pip install fiskit
+console.log(invoice.number, invoice.cae);`,
+  python: `pip install fiskit
 
 from fiskit import Fiskit
 
-fiskit = Fiskit()  # lee FISKIT_API_KEY
+fiskit = Fiskit()  # FISKIT_API_KEY
 invoice = fiskit.invoices.create(
     {"voucher_type": "invoice_c", "amounts": {"total": 1500}},
-    idempotency_key="venta-8812",
+    idempotency_key="order-8812",
 )
-print(invoice["number"], invoice["cae"])`;
+print(invoice["number"], invoice["cae"])`,
+  php: `composer require fiskit/fiskit-php
+
+use Fiskit\\Fiskit;
+
+$fiskit = new Fiskit(getenv('FISKIT_API_KEY'));
+$invoice = $fiskit->invoices->create(
+    ['voucher_type' => 'invoice_c', 'amounts' => ['total' => 1500]],
+    idempotencyKey: 'order-8812',
+);
+echo $invoice['number'], ' ', $invoice['cae'];
+
+// Laravel: FISKIT_API_KEY in .env
+// Fiskit\\Laravel\\Facades\\Fiskit::invoices()->create([...]);`,
+  csharp: `dotnet add package Fiskit
+
+using Fiskit;
+
+var fiskit = new FiskitClient(Environment.GetEnvironmentVariable("FISKIT_API_KEY"));
+var invoice = await fiskit.Invoices.CreateAsync(
+    new { voucher_type = "invoice_c", amounts = new { total = 1500 } },
+    idempotencyKey: "order-8812");
+Console.WriteLine($"{invoice.Number} {invoice.Cae}");
+
+// ASP.NET Core: builder.Services.AddFiskit(o => o.ApiKey = "...");`,
+  ...(JAVA_PUBLISHED
+    ? {
+        java: `<dependency>
+    <groupId>ar.com.fiskit</groupId>
+    <artifactId>fiskit-spring-boot-starter</artifactId> <!-- or fiskit-java -->
+    <version>0.1.0</version>
+</dependency>
+
+Invoice invoice = fiskit.invoices().create(
+        Map.of("voucher_type", "invoice_c", "amounts", Map.of("total", 1500)),
+        "order-8812");
+System.out.println(invoice.number() + " " + invoice.cae());`,
+      }
+    : {}),
+};
+
+const SDK_LANGUAGES: readonly SampleLanguage[] = ["node", "python", "php", "csharp", "java"];
+
+/** Where each library is published and where its code lives. */
+const SDK_LINKS: { label: string; registry: [string, string]; repo: string }[] = [
+  { label: "Node.js", registry: ["npm", "https://www.npmjs.com/package/@fiskit/node"], repo: "https://github.com/FidelGenre/fiskit-node" },
+  { label: "Python", registry: ["PyPI", "https://pypi.org/project/fiskit/"], repo: "https://github.com/FidelGenre/fiskit-python" },
+  { label: "PHP / Laravel", registry: ["Packagist", "https://packagist.org/packages/fiskit/fiskit-php"], repo: "https://github.com/FidelGenre/fiskit-php" },
+  { label: "C# / .NET", registry: ["NuGet", "https://www.nuget.org/packages/Fiskit"], repo: "https://github.com/FidelGenre/fiskit-dotnet" },
+  ...(JAVA_PUBLISHED
+    ? [{ label: "Java / Spring Boot", registry: ["Maven Central", "https://central.sonatype.com/namespace/ar.com.fiskit"] as [string, string], repo: "https://github.com/FidelGenre/fiskit-java" }]
+    : []),
+];
+
+const AGENT_PROMPT = (siteUrl: string, apiUrl: string) => `Integrate electronic invoicing with FisKit (Argentina, ARCA ex AFIP).
+Read ${siteUrl}/llms.txt first, and ${apiUrl}/v3/api-docs for the exact schema.
+- Use the official library for this language if there is one (listed in llms.txt).
+- API key from the FISKIT_API_KEY environment variable; sk_test_ keys for development.
+- Always send an idempotency key derived from my order id, so a retry never issues two invoices.
+- Handle 202 (pending, retried by FisKit) and errors by their "code" field.`;
 
 const WEBHOOK_EVENT = `{
   "id": "evt_5b1c0f2a9d4e4c7f8a6b3e2d1c0b9a87",
@@ -224,6 +294,7 @@ export async function Developers() {
   const toc = [
     ["issue", s.issue.title],
     ["sdks", s.sdks.title],
+    ["agents", s.agents.title],
     ["basics", s.basics.title],
     ["auth", s.auth.title],
     ["project", s.project.title],
@@ -297,8 +368,46 @@ export async function Developers() {
 
           <Section id="sdks" title={s.sdks.title}>
             <p>{s.sdks.text}</p>
-            <Code title={`${s.sdks.node} · npm`} code={SDK_NODE} />
-            <Code title={`${s.sdks.python} · pip`} code={SDK_PYTHON} />
+            <CodeTabs samples={SDK_SAMPLES} languages={SDK_LANGUAGES} title={s.sdks.title} />
+            <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              {SDK_LINKS.map((sdk) => (
+                <li key={sdk.label} className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium text-foreground">{sdk.label}</span>
+                  <a href={sdk.registry[1]} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                    {sdk.registry[0]}
+                  </a>
+                  <span aria-hidden className="text-subtle">·</span>
+                  <a href={sdk.repo} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                    GitHub
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {!JAVA_PUBLISHED && <p className="text-sm">{s.sdks.others}</p>}
+          </Section>
+
+          <Section id="agents" title={s.agents.title}>
+            <p>
+              <Rich text={s.agents.text} />
+            </p>
+            <ul className="flex flex-col gap-2.5">
+              {[
+                [`${SITE_URL}/llms.txt`, s.agents.llms],
+                [`${PUBLIC_API_URL}/v3/api-docs`, s.agents.openapi],
+              ].map(([href, text]) => (
+                <li key={href} className="flex gap-3">
+                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-subtle" aria-hidden />
+                  <span className="min-w-0">
+                    <a href={href} target="_blank" rel="noreferrer" className="break-all font-mono text-[13px] text-accent hover:underline">
+                      {href}
+                    </a>{" "}
+                    · {text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p>{s.agents.prompt}</p>
+            <Code title={s.agents.promptTitle} code={AGENT_PROMPT(SITE_URL, PUBLIC_API_URL)} />
           </Section>
 
           <Section id="basics" title={s.basics.title}>

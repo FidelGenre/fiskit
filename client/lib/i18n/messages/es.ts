@@ -983,9 +983,16 @@ export const es: Messages = {
     sections: {
       sdks: {
         title: "Librerías oficiales",
-        text: "Para Node.js y Python hay librerías que ya traen todo: reintentos seguros que nunca duplican una factura, errores claros, el PDF y la verificación de webhooks. Para los demás lenguajes, la API es HTTP y JSON: los ejemplos de abajo funcionan igual.",
-        node: "Node.js y TypeScript",
-        python: "Python",
+        text: "Librerías oficiales y de código abierto que ya traen todo: reintentos seguros que nunca duplican una factura, errores claros, el PDF y la verificación de webhooks. Con cualquier otro lenguaje, la API es HTTP y JSON: los ejemplos de abajo funcionan igual.",
+        others: "La librería para Java y Spring Boot llega en los próximos días.",
+      },
+      agents: {
+        title: "Con agentes de IA",
+        text: "Si programás con un agente (Claude Code, Cursor, Copilot, Codex u otro), dale estas dos fuentes: tienen todo lo que necesita para integrar FisKit sin adivinar.",
+        llms: "resumen de la API para modelos de lenguaje: reglas, librerías y errores, en texto plano.",
+        openapi: "especificación OpenAPI con cada campo, tipo y respuesta.",
+        prompt: "O copiá esta indicación y pegala en tu agente:",
+        promptTitle: "Indicación para tu agente",
       },
       basics: {
         title: "Lo básico",
