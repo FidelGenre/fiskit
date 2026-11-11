@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -19,9 +19,9 @@ export default async function IntegrationsPage() {
   return (
     <>
       <PageHeader title={t.integrations.title} description={t.integrations.description} />
-      <Suspense fallback={<Skeleton className="h-48" />}>
+      <Reveal fallback={<Skeleton className="h-48" />}>
         <MercadoPago />
-      </Suspense>
+      </Reveal>
     </>
   );
 }

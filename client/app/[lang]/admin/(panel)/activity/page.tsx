@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { History } from "lucide-react";
@@ -6,7 +6,7 @@ import { ErrorCard } from "@/components/dashboard/error-card";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { adminJson, adminErrorMessage } from "@/lib/admin";
 import type { AdminActivity } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
@@ -23,9 +23,9 @@ export default async function AdminActivityPage() {
   return (
     <>
       <PageHeader title={t.admin.activity.title} description={t.admin.activity.description} />
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      <Reveal fallback={<TableSkeleton columns={5} />}>
         <Actions />
-      </Suspense>
+      </Reveal>
     </>
   );
 }

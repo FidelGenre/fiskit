@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -18,9 +18,9 @@ export default async function BillingPage() {
   return (
     <>
       <PageHeader title={t.billing.title} description={t.billing.description} />
-      <Suspense fallback={<Skeleton className="h-72" />}>
+      <Reveal fallback={<Skeleton className="h-72" />}>
         <Billing />
-      </Suspense>
+      </Reveal>
     </>
   );
 }

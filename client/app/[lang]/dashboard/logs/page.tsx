@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { ScrollText } from "lucide-react";
@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { backendJson, errorMessage } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
 import type { InvoiceEvent } from "@/lib/types";
@@ -31,9 +31,9 @@ export default async function LogsPage() {
   return (
     <>
       <PageHeader title={t.logs.title} description={t.logs.description} />
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      <Reveal fallback={<TableSkeleton columns={5} />}>
         <Events />
-      </Suspense>
+      </Reveal>
     </>
   );
 }

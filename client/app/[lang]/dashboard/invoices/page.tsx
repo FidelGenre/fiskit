@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, FileText, Search } from "lucide-react";
@@ -11,7 +11,7 @@ import { RowTransition } from "@/components/dashboard/row-transition";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { backendJson, errorMessage } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
 import type {
@@ -50,12 +50,12 @@ export default function InvoicesPage({
 }) {
   return (
     <>
-      <Suspense fallback={<Skeleton className="h-24" />}>
+      <Reveal fallback={<Skeleton className="h-24" />}>
         <Header />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      </Reveal>
+      <Reveal fallback={<TableSkeleton columns={6} />}>
         <List searchParams={searchParams as Promise<Filters>} />
-      </Suspense>
+      </Reveal>
     </>
   );
 }

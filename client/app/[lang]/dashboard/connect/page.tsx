@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -26,18 +26,18 @@ export default async function ConnectPage() {
         title={t.connect.title}
         description={t.connect.description}
       />
-      <Suspense fallback={<Skeleton className="h-[720px]" />}>
+      <Reveal fallback={<Skeleton className="h-[720px]" />}>
         <Wizard />
-      </Suspense>
+      </Reveal>
       <section id="invoice-details" className="mt-12 scroll-mt-20" aria-labelledby="invoice-details-title">
         <h2 id="invoice-details-title" className="text-lg font-semibold tracking-tight">
           {t.issuerProfile.title}
         </h2>
         <p className="mt-1 text-[13px] text-muted">{t.issuerProfile.description}</p>
         <div className="mt-5">
-          <Suspense fallback={<Skeleton className="h-[320px]" />}>
+          <Reveal fallback={<Skeleton className="h-[320px]" />}>
             <InvoiceDetails />
-          </Suspense>
+          </Reveal>
         </div>
       </section>
       <section id="notifications" className="mt-12 scroll-mt-20" aria-labelledby="notifications-title">
@@ -46,9 +46,9 @@ export default async function ConnectPage() {
         </h2>
         <p className="mt-1 text-[13px] text-muted">{t.notifications.description}</p>
         <div className="mt-5">
-          <Suspense fallback={<Skeleton className="h-[260px]" />}>
+          <Reveal fallback={<Skeleton className="h-[260px]" />}>
             <Notifications />
-          </Suspense>
+          </Reveal>
         </div>
       </section>
       {/* The certificates live here: they are part of connecting with ARCA */}
@@ -58,9 +58,9 @@ export default async function ConnectPage() {
         </h2>
         <p className="mt-1 text-[13px] text-muted">{t.credentials.description}</p>
         <div className="mt-5">
-          <Suspense fallback={<Skeleton className="h-[420px]" />}>
+          <Reveal fallback={<Skeleton className="h-[420px]" />}>
             <Certificates />
-          </Suspense>
+          </Reveal>
         </div>
       </section>
     </>

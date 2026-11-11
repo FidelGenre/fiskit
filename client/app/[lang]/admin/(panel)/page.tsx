@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { Building2, Search } from "lucide-react";
@@ -28,12 +28,12 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/[
   return (
     <>
       <PageHeader title={t.admin.companies.title} description={t.admin.companies.description} />
-      <Suspense fallback={<Skeleton className="mb-8 h-28" />}>
+      <Reveal fallback={<Skeleton className="mb-8 h-28" />}>
         <Summary />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      </Reveal>
+      <Reveal fallback={<Skeleton className="h-96" />}>
         <Companies searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </>
   );
 }

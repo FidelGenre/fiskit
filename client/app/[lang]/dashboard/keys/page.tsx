@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -23,7 +23,7 @@ export default async function KeysPage() {
         title={t.keys.title}
         description={t.keys.description}
       />
-      <Suspense
+      <Reveal
         fallback={
           <div className="flex flex-col gap-6">
             <Skeleton className="h-48" />
@@ -32,16 +32,16 @@ export default async function KeysPage() {
         }
       >
         <Keys />
-      </Suspense>
+      </Reveal>
       <section id="webhooks" className="mt-12 scroll-mt-20" aria-labelledby="webhooks-title">
         <h2 id="webhooks-title" className="text-lg font-semibold tracking-tight">
           {t.webhooks.title}
         </h2>
         <p className="mt-1 text-[13px] text-muted">{t.webhooks.description}</p>
         <div className="mt-5">
-          <Suspense fallback={<Skeleton className="h-40" />}>
+          <Reveal fallback={<Skeleton className="h-40" />}>
             <Webhooks />
-          </Suspense>
+          </Reveal>
         </div>
       </section>
     </>

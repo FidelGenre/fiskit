@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { Radio } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { RowTransition } from "@/components/dashboard/row-transition";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { adminErrorMessage, adminJson } from "@/lib/admin";
 import type { AdminLiveInvoice } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
@@ -32,9 +32,9 @@ export default async function AdminLivePage() {
   return (
     <>
       <PageHeader title={t.admin.live.title} description={t.admin.live.description} />
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      <Reveal fallback={<TableSkeleton columns={6} rows={8} />}>
         <Feed />
-      </Suspense>
+      </Reveal>
     </>
   );
 }
