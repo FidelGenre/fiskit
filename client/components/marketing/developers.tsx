@@ -258,7 +258,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** `mono`: indexes of the columns that hold code values. */
 function Table({ head, rows, mono = [0] }: { head: string[]; rows: readonly (readonly string[])[]; mono?: number[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="table-scroll rounded-lg border border-border">
       <table className="w-full min-w-[560px] text-left text-sm">
         <thead className="bg-surface text-xs text-subtle">
           <tr>

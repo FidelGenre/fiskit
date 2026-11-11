@@ -207,7 +207,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
         </Card>
       ) : (
         <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="table-scroll">
             <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead className="border-b border-border text-xs text-subtle">
                 <tr>

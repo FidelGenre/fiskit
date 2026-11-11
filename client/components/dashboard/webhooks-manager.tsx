@@ -162,7 +162,7 @@ export function WebhooksManager({ environment, initial }: { environment: Environ
           {settings.deliveries.length === 0 ? (
             <p className="px-5 py-8 text-center text-[13px] text-muted">{m.noDeliveries}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="table-scroll">
               <table className="w-full min-w-[640px] text-left text-[13px]">
                 <thead className="border-b border-border text-xs text-subtle">
                   <tr>

@@ -61,26 +61,47 @@ html {
  * and Windows it looks as if the content were cut off.
  */
 .overflow-x-auto,
+.table-scroll,
 pre {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
 .overflow-x-auto::-webkit-scrollbar,
+.table-scroll::-webkit-scrollbar,
 pre::-webkit-scrollbar {
   height: 8px;
+  width: 8px;
 }
 .overflow-x-auto::-webkit-scrollbar-track,
+.table-scroll::-webkit-scrollbar-track,
 pre::-webkit-scrollbar-track {
   background: transparent;
 }
 .overflow-x-auto::-webkit-scrollbar-thumb,
+.table-scroll::-webkit-scrollbar-thumb,
 pre::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 9999px;
 }
 .overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.table-scroll::-webkit-scrollbar-thumb:hover,
 pre::-webkit-scrollbar-thumb:hover {
   background: var(--subtle);
+}
+/*
+ * Data tables scroll inside their card both ways, so a long list never pushes the page and the
+ * column titles stay in view.
+ */
+.table-scroll {
+  overflow: auto;
+  max-height: min(70vh, 720px);
+}
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--border);
 }
 /* A row of tabs scrolls by swiping; a bar there only gets in the way */
 [role="tablist"].overflow-x-auto {
