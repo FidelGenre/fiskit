@@ -317,6 +317,7 @@ export const en = {
       label: "How to connect",
       simpler: "Simpler",
       comingSoon: "Coming soon",
+      beta: "Beta",
       delegation: {
         title: "Without a certificate",
         description: "You authorize FisKit in ARCA and that is it. No files and no certificates to renew.",

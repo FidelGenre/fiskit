@@ -34,10 +34,11 @@ import { useMessages } from "@/components/i18n/i18n-provider";
 import type { Messages } from "@/lib/i18n/messages";
 
 /**
- * Connecting without a certificate (delegation) is built but not yet tried against ARCA with a real
- * client: until then it is shown as coming soon. Set to true once a delegation passes the connection test.
+ * Connecting without a certificate (delegation) is open as a beta: it has not been tried with a real
+ * client yet. The connection test at the end of the wizard tells the person right away if it does not
+ * work, so a failed delegation is never left half connected.
  */
-const DELEGATION_READY = false;
+const DELEGATION_READY = true;
 
 /** XX-XXXXXXXX-X while typing. */
 function maskCuit(value: string) {
@@ -147,7 +148,7 @@ export function ConnectWizard({
               <span className="flex items-center gap-2 text-sm font-medium">
                 {t.connect.mode[option].title}
                 {option === "delegation" &&
-                  (soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="good">{t.connect.mode.simpler}</Badge>)}
+                  (soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.beta}</Badge>)}
               </span>
               <span className="mt-1 block text-[13px] leading-relaxed text-muted">{t.connect.mode[option].description}</span>
             </button>
