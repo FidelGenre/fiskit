@@ -113,6 +113,32 @@ public class MercadoPagoSellers implements SellerPaymentsPort {
         }
     }
 
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<SellerPayment> recentPayments(String accessToken, int hours) {
+        Map<String, Object> page = call(() -> http.get()
+                .uri(uri -> uri.path("/v1/payments/search")
+                        .queryParam("sort", "date_last_updated")
+                        .queryParam("criteria", "desc")
+                        .queryParam("range", "date_last_updated")
+                        .queryParam("begin_date", "NOW-" + hours + "HOURS")
+                        .queryParam("end_date", "NOW")
+                        .queryParam("limit", 100)
+                        .build())
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .retrieve()
+                .body(JSON));
+        List<SellerPayment> payments = new ArrayList<>();
+        if (page.get("results") instanceof List<?> results) {
+            for (Object result : results) {
+                if (result instanceof Map<?, ?> payment) {
+                    payments.add(toPayment((Map<String, Object>) payment));
+                }
+            }
+        }
+        return payments;
+    }
+
     @SuppressWarnings("unchecked")
     static SellerPayment toPayment(Map<String, Object> p) {
         Map<String, Object> payer = p.get("payer") instanceof Map<?, ?> m ? (Map<String, Object>) m : Map.of();
@@ -135,10 +161,20 @@ public class MercadoPagoSellers implements SellerPaymentsPort {
                 }
             }
         }
-        return new SellerPayment(text(p.get("id")), text(p.get("collector_id")), text(p.get("status")),
+        Object collector = p.get("collector_id") != null ? p.get("collector_id")
+                : p.get("collector") instanceof Map<?, ?> c ? c.get("id") : null;
+        return new SellerPayment(text(p.get("id")), text(collector), text(p.get("status")),
                 decimal(p.get("transaction_amount")), text(p.get("currency_id")), text(identification.get("type")),
                 text(identification.get("number")), text(payer.get("email")), name, text(p.get("description")),
-                items);
+                items, instant(p.get("date_created")));
+    }
+
+    private static Instant instant(Object value) {
+        try {
+            return value == null ? null : java.time.OffsetDateTime.parse(value.toString()).toInstant();
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
     }
 
     private static <T> T call(java.util.function.Supplier<T> request) {

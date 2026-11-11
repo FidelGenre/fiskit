@@ -23,6 +23,12 @@ public interface SellerPaymentsPort {
 
     Tokens refresh(String refreshToken);
 
+    /**
+     * The account's payments created or updated in the last {@code hours}, newest first, whatever their
+     * origin (payment links, QR, transfers, cards).
+     */
+    java.util.List<SellerPayment> recentPayments(String accessToken, int hours);
+
     /** The payment as the provider has it; empty if it does not exist for that account. */
     Optional<SellerPayment> payment(String accessToken, String paymentId);
 
@@ -51,7 +57,8 @@ public interface SellerPaymentsPort {
             String payerEmail,
             String payerName,
             String description,
-            List<Item> items) {
+            List<Item> items,
+            Instant createdAt) {
 
         public boolean approved() {
             return "approved".equals(status);

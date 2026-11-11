@@ -57,6 +57,8 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
 
     static final String INVOICE_KEY = "mp:";
     static final String REFUND_KEY = "mp-refund:";
+    /** How far back each pass looks; overlapping passes are harmless thanks to the idempotency keys. */
+    static final int SYNC_HOURS = 6;
     private static final Duration STATE_LIFETIME = Duration.ofMinutes(15);
     private static final Duration REFRESH_BEFORE = Duration.ofDays(7);
     private static final ZoneId ARGENTINA = ZoneId.of("America/Argentina/Buenos_Aires");
@@ -184,6 +186,32 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
             invoice(connection, payment.get());
         } else if (payment.get().refunded()) {
             creditNote(connection, payment.get());
+        }
+    }
+
+    @Override
+    public void syncRecentPayments() {
+        for (Connection connection : connections.enabled()) {
+            try {
+                for (SellerPayment payment : provider.recentPayments(accessToken(connection), SYNC_HOURS)) {
+                    // Only what was paid after connecting: older sales were invoiced some other way
+                    if (payment.createdAt() != null && payment.createdAt().isBefore(connection.connectedAt())) {
+                        continue;
+                    }
+                    if (payment.collectorId() != null && !payment.collectorId().equals(connection.accountId())) {
+                        continue;
+                    }
+                    TenantContext context = new TenantContext(connection.tenantId(), connection.environment());
+                    if (payment.approved() && invoices.findByIdempotencyKey(context, INVOICE_KEY + payment.id()).isEmpty()) {
+                        invoice(connection, payment);
+                    } else if (payment.refunded()
+                            && invoices.findByIdempotencyKey(context, REFUND_KEY + payment.id()).isEmpty()) {
+                        creditNote(connection, payment);
+                    }
+                }
+            } catch (RuntimeException e) {
+                log.warn("Could not read the payments of tenant {}: {}", connection.tenantId(), e.getMessage());
+            }
         }
     }
 

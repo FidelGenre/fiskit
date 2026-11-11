@@ -118,7 +118,7 @@ class ConnectPaymentsServiceTest {
     void invoiceBSplitsTheVatAndAVatRegisteredPayerIsInvoicedAsAnUnidentifiedConsumer() {
         connected(new Settings(VoucherKind.INVOICE_B, VatRateKind.VAT_21, InvoiceConcept.PRODUCTS, true));
         when(provider.payment("APP_USR-access", "124")).thenReturn(Optional.of(new SellerPayment("124", "1170630456",
-                "approved", new BigDecimal("1210"), "ARS", "CUIT", "30712345671", null, null, "Servicio", List.of())));
+                "approved", new BigDecimal("1210"), "ARS", "CUIT", "30712345671", null, null, "Servicio", List.of(), null)));
         when(taxpayers.find(30712345671L)).thenReturn(Optional.of(new Taxpayer(30712345671L, "ACME", true, true,
                 Taxpayer.VatCondition.REGISTERED, null, null)));
 
@@ -144,7 +144,7 @@ class ConnectPaymentsServiceTest {
         when(invoices.findStored(context, original.id()))
                 .thenReturn(Optional.of(new InvoiceRepository.StoredInvoice(original, UUID.randomUUID(), data, null)));
         when(provider.payment("APP_USR-access", "125")).thenReturn(Optional.of(new SellerPayment("125", "1170630456",
-                "refunded", new BigDecimal("1500"), "ARS", null, null, null, null, null, List.of())));
+                "refunded", new BigDecimal("1500"), "ARS", null, null, null, null, null, List.of(), null)));
 
         service.handleNotification("1170630456", "125");
 
@@ -156,10 +156,33 @@ class ConnectPaymentsServiceTest {
     }
 
     @Test
+    void theSyncInvoicesNewPaymentsOnceAndSkipsTheOnesBeforeConnecting() {
+        when(connections.enabled()).thenReturn(List.of(connection(Settings.DEFAULT)));
+        SellerPayment link = new SellerPayment("200", "1170630456", "approved", new BigDecimal("10"), "ARS", null,
+                null, null, null, "Link de pago", List.of(), NOW.plusSeconds(60));
+        SellerPayment old = new SellerPayment("199", "1170630456", "approved", new BigDecimal("10"), "ARS", null,
+                null, null, null, "Anterior", List.of(), NOW.minusSeconds(3600));
+        SellerPayment pending = new SellerPayment("201", "1170630456", "pending", new BigDecimal("10"), "ARS", null,
+                null, null, null, "Pendiente", List.of(), NOW.plusSeconds(60));
+        when(provider.recentPayments("APP_USR-access", ConnectPaymentsService.SYNC_HOURS))
+                .thenReturn(List.of(link, old, pending));
+
+        service.syncRecentPayments();
+
+        assertThat(issued().idempotencyKey()).isEqualTo("mp:200");
+        // Already invoiced: the next pass does not issue again
+        when(invoices.findByIdempotencyKey(new TenantContext(SESSION.tenantId(), Environment.LIVE), "mp:200"))
+                .thenReturn(Optional.of(new Invoice(UUID.randomUUID(), InvoiceStatus.AUTHORIZED, 1,
+                        VoucherKind.INVOICE_C, 1L, "1", LocalDate.of(2026, 11, 20), List.of(), List.of())));
+        service.syncRecentPayments();
+        verify(issue, org.mockito.Mockito.times(1)).issue(any(), any());
+    }
+
+    @Test
     void paymentsOfAnotherAccountOrOfADisabledConnectionAreIgnored() {
         connected(Settings.DEFAULT);
         when(provider.payment("APP_USR-access", "126")).thenReturn(Optional.of(new SellerPayment("126", "999",
-                "approved", new BigDecimal("10"), "ARS", null, null, null, null, null, List.of())));
+                "approved", new BigDecimal("10"), "ARS", null, null, null, null, null, List.of(), null)));
         service.handleNotification("1170630456", "126");
 
         connected(new Settings(VoucherKind.INVOICE_C, null, InvoiceConcept.PRODUCTS, false));
@@ -178,7 +201,7 @@ class ConnectPaymentsServiceTest {
 
     private static SellerPayment payment(String status, String documentType, String document, List<Item> items) {
         return new SellerPayment("123", "1170630456", status, new BigDecimal("1500"), "ARS", documentType, document,
-                "juan@example.com", "Juan Pérez", "Compra", items);
+                "juan@example.com", "Juan Pérez", "Compra", items, null);
     }
 
     private IssueInvoiceCommand issued() {

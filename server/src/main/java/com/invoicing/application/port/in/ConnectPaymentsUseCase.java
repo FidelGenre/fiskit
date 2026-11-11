@@ -38,6 +38,12 @@ public interface ConnectPaymentsUseCase {
      */
     void handleNotification(String accountId, String paymentId);
 
+    /**
+     * Looks for new payments of every connected account: the provider only notifies payments made through
+     * the platform, so links, QR or transfers made from the provider's own app are found this way.
+     */
+    void syncRecentPayments();
+
     record Status(String accountId, Environment environment, Settings settings, Instant connectedAt) {
     }
 }

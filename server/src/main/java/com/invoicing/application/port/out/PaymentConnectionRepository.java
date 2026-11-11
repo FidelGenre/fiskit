@@ -22,6 +22,9 @@ public interface PaymentConnectionRepository {
 
     void updateTokens(UUID tenantId, Tokens tokens);
 
+    /** Every connection with automatic invoicing on, across companies. */
+    java.util.List<Connection> enabled();
+
     void updateSettings(UUID tenantId, Environment environment, Settings settings);
 
     void delete(UUID tenantId);

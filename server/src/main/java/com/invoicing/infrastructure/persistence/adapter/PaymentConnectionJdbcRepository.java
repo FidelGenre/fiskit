@@ -97,6 +97,14 @@ public class PaymentConnectionJdbcRepository implements PaymentConnectionReposit
     }
 
     @Override
+    public java.util.List<Connection> enabled() {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM payment_connections WHERE provider = :provider AND enabled")
+                .param("provider", PROVIDER)
+                .query(this::map)
+                .list();
+    }
+
+    @Override
     public void updateTokens(UUID tenantId, Tokens tokens) {
         find(tenantId).ifPresent(connection -> save(tenantId, connection.environment(), tokens));
     }

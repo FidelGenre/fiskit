@@ -51,6 +51,7 @@ public class MercadoPagoSellersWebhookController {
             log.warn("Seller notification with an invalid signature: payment {}", id);
             return ResponseEntity.status(401).build();
         }
+        log.info("Seller notification: account {} payment {}", account, id);
         payments.handleNotification(account, id);
         return ResponseEntity.ok().build();
     }
