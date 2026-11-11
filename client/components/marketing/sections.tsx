@@ -206,7 +206,7 @@ export async function MercadoPago() {
             <DemoStep
               badge={<span className="grid h-9 w-9 place-items-center rounded-lg bg-foreground text-[11px] font-bold text-background">C</span>}
               title={m.demo.invoiced}
-              detail="Factura C 0001-00000128 · CAE 86452128758821"
+              detail="Factura C 0001-00000128 · CAE 76451234567890"
               value={m.demo.seconds(4)}
               time="14:02:11"
               highlight
