@@ -8,7 +8,10 @@ set -euo pipefail
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-for sdk in node python php java dotnet; do
+# Pass the SDKs to set up (for example: go); without arguments, all of them.
+sdks="${*:-node python php java dotnet go}"
+
+for sdk in $sdks; do
   ssh-keygen -q -t ed25519 -N "" -C "fiskit-sync-$sdk" -f "$tmp/$sdk"
   gh repo deploy-key add "$tmp/$sdk.pub" -R "FidelGenre/fiskit-$sdk" -w -t "Sync from private repository"
   gh secret set "SYNC_KEY_$(echo "$sdk" | tr '[:lower:]' '[:upper:]')" -R FidelGenre/fiskit < "$tmp/$sdk"

@@ -2,8 +2,9 @@
 # The private repository is the source of truth; the public ones are read-only mirrors.
 # Each mirror has a deploy key with write access to that repository alone, stored here as SYNC_KEY_<SDK>.
 #
-# PHP releases: Packagist reads versions from the public repository's tags, so
+# PHP and Go releases: Packagist and the Go module proxy read versions from the public repository's tags, so
 #   git tag sdk-php-v0.1.1 && git push origin sdk-php-v0.1.1  -> tags v0.1.1 in fiskit-php
+#   git tag sdk-go-v0.1.0 && git push origin sdk-go-v0.1.0    -> tags v0.1.0 in fiskit-go
 name: SDK mirrors
 
 on:
@@ -11,6 +12,7 @@ on:
     branches: [main]
     tags:
       - "sdk-php-v*"
+      - "sdk-go-v*"
 
 concurrency:
   group: sdk-mirrors
@@ -23,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [node, python, php, java, dotnet]
+        sdk: [node, python, php, java, dotnet, go]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,10 +49,10 @@ jobs:
           git subtree split --prefix "sdks/${{ matrix.sdk }}" -b mirror
           git push "git@github.com:FidelGenre/fiskit-${{ matrix.sdk }}.git" mirror:main
 
-      - name: Tag the PHP release
-        if: matrix.sdk == 'php' && startsWith(github.ref, 'refs/tags/sdk-php-v')
+      - name: Tag the release
+        if: startsWith(github.ref, format('refs/tags/sdk-{0}-v', matrix.sdk))
         run: |
-          version="${GITHUB_REF_NAME#sdk-php-}"
-          git subtree split --prefix sdks/php -b mirror
+          version="${GITHUB_REF_NAME#sdk-${{ matrix.sdk }}-}"
+          git subtree split --prefix "sdks/${{ matrix.sdk }}" -b mirror
           git tag "$version" mirror
-          git push "git@github.com:FidelGenre/fiskit-php.git" mirror:main "refs/tags/$version"
+          git push "git@github.com:FidelGenre/fiskit-${{ matrix.sdk }}.git" mirror:main "refs/tags/$version"

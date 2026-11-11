@@ -87,6 +87,25 @@ jobs:
           cache: maven
       - run: mvn -B test
 
+  go:
+    name: Go SDK tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.21", "1.23"]
+    defaults:
+      run:
+        working-directory: sdks/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
   dotnet:
     name: .NET SDK tests
     runs-on: ubuntu-latest
