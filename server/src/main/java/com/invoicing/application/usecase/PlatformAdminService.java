@@ -126,6 +126,11 @@ public class PlatformAdminService implements PlatformAdminUseCase {
     }
 
     @Override
+    public List<PlatformAdminUseCase.LiveInvoice> recentInvoices() {
+        return platform.recentInvoices(100);
+    }
+
+    @Override
     public boolean createInitialAdmin(String email, String name, String password) {
         String normalized = ManageAccountService.isValidEmail(email);
         String clean = ManageAccountService.text(name, "name", "admin.field.name", 1, 100);

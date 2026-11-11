@@ -91,6 +91,27 @@ public class AdminController {
         return CompanyResponse.from(platform.changePlan(session, id, payload.plan(), payload.customMonthlyQuota()));
     }
 
+    /** The latest invoices of every company, for the live view. */
+    @GetMapping("/invoices")
+    public List<LiveInvoiceResponse> invoices() {
+        return platform.recentInvoices().stream().map(LiveInvoiceResponse::from).toList();
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record LiveInvoiceResponse(java.util.UUID id, java.time.Instant createdAt, java.time.Instant updatedAt,
+            java.util.UUID companyId, String companyName, String environment, String voucherType, int pointOfSale,
+            Long number, String status, java.math.BigDecimal total, String origin, String error) {
+
+        static LiveInvoiceResponse from(PlatformAdminUseCase.LiveInvoice i) {
+            return new LiveInvoiceResponse(i.id(), i.createdAt(), i.updatedAt(), i.companyId(), i.companyName(),
+                    i.environment().toLowerCase(java.util.Locale.ROOT),
+                    com.invoicing.domain.invoice.VoucherKind.fromCode(i.voucherType()).name()
+                            .toLowerCase(java.util.Locale.ROOT),
+                    i.pointOfSale(), i.number(), i.status().toLowerCase(java.util.Locale.ROOT), i.total(), i.origin(),
+                    i.error());
+        }
+    }
+
     @GetMapping("/activity")
     public List<ActivityResponse> activity() {
         return platform.activity().stream().map(ActivityResponse::from).toList();

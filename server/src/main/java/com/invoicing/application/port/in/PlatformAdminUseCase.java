@@ -51,6 +51,26 @@ public interface PlatformAdminUseCase {
 
     List<AdminAction> activity();
 
+    /** The latest invoices of every company, newest first: what is happening right now. */
+    List<LiveInvoice> recentInvoices();
+
+    /**
+     * @param origin api, mercadopago or subscription
+     * @param error the tax authority's first error, if rejected
+     */
+    record LiveInvoice(UUID id, Instant createdAt, Instant updatedAt, UUID companyId, String companyName,
+            String environment, int voucherType, int pointOfSale, Long number, String status,
+            java.math.BigDecimal total, String origin, String error) {
+    }
+
+    /** Live invoices and business since a moment, for alerts and the daily summary. */
+    record PlatformHealth(long authorized, long rejected, long failed, long retrying, long newCompanies,
+            long payments, java.math.BigDecimal collected) {
+    }
+
+    record ExpiringCertificate(String companyName, String environment, Instant validUntil) {
+    }
+
     /**
      * Creates the first admin on deploy, from configuration. If one with that email already exists, it is
      * not modified.

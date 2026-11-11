@@ -555,7 +555,14 @@ export const es: Messages = {
     metaTitle: "Admin",
     badge: "Admin",
     logout: "Salir",
-    nav: { companies: "Empresas", activity: "Actividad", label: "Secciones del admin" },
+    nav: { companies: "Empresas", live: "En vivo", activity: "Actividad", label: "Secciones del admin" },
+    live: {
+      title: "En vivo",
+      description: "Las últimas facturas de todas las empresas, a medida que salen. Se actualiza sola.",
+      empty: "Todavía no se emitió ninguna factura.",
+      columns: { time: "Hora", company: "Empresa", voucher: "Comprobante", origin: "Origen", total: "Total", status: "Estado" },
+      origins: { api: "API", mercadopago: "Mercado Pago", subscription: "Suscripción" } as Record<string, string>,
+    },
     login: {
       title: "Panel de admin",
       description: "Solo para quienes operan la plataforma. Las empresas ingresan desde /login.",

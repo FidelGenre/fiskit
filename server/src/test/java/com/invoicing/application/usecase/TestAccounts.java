@@ -375,6 +375,27 @@ final class TestAccounts {
         public List<AdminAction> actions(int limit) {
             return List.of();
         }
+
+        com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth health =
+                new com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth(0, 0, 0, 0, 0, 0,
+                        java.math.BigDecimal.ZERO);
+        List<com.invoicing.application.port.in.PlatformAdminUseCase.ExpiringCertificate> expiring = List.of();
+
+        @Override
+        public List<com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice> recentInvoices(int limit) {
+            return List.of();
+        }
+
+        @Override
+        public com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth health(java.time.Instant since) {
+            return health;
+        }
+
+        @Override
+        public List<com.invoicing.application.port.in.PlatformAdminUseCase.ExpiringCertificate> expiringCertificates(
+                java.time.Instant before) {
+            return expiring;
+        }
     }
 
     static final class MutableClock extends Clock {

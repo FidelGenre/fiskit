@@ -558,7 +558,14 @@ export const en = {
     metaTitle: "Admin",
     badge: "Admin",
     logout: "Log out",
-    nav: { companies: "Companies", activity: "Activity", label: "Admin sections" },
+    nav: { companies: "Companies", live: "Live", activity: "Activity", label: "Admin sections" },
+    live: {
+      title: "Live",
+      description: "The latest invoices of every company, as they come out. It updates on its own.",
+      empty: "No invoice has been issued yet.",
+      columns: { time: "Time", company: "Company", voucher: "Voucher", origin: "Origin", total: "Total", status: "Status" },
+      origins: { api: "API", mercadopago: "Mercado Pago", subscription: "Subscription" } as Record<string, string>,
+    },
     login: {
       title: "Admin panel",
       description: "Only for those who run the platform. Companies log in from /login.",

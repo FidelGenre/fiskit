@@ -137,6 +137,62 @@ public class EmailTemplates {
                 "Motivo: " + reason, dashboardUrl + "/dashboard/invoices?status=rejected", "Ver el detalle", null);
     }
 
+    /** Something on the platform needs the owner's attention now. */
+    Email platformAlert(String recipient, String title, java.util.List<String> lines) {
+        return adminNotice(recipient, "⚠ " + title, title, lines, dashboardUrl + "/admin/live", "Ver en vivo");
+    }
+
+    /** Yesterday's figures for the platform owner. */
+    Email dailySummary(String recipient, LocalDate day,
+            com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth health,
+            java.util.List<com.invoicing.application.port.in.PlatformAdminUseCase.ExpiringCertificate> expiring) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        lines.add(health.authorized() + " facturas reales autorizadas");
+        lines.add((health.rejected() + health.failed()) + " rechazadas o fallidas");
+        if (health.retrying() > 0) {
+            lines.add(health.retrying() + " esperando reintento");
+        }
+        lines.add(health.newCompanies() + " empresas nuevas");
+        lines.add(health.payments() + " cobros por $ " + health.collected().setScale(0, RoundingMode.HALF_UP));
+        if (expiring.isEmpty()) {
+            lines.add("Ningún certificado vence en los próximos 30 días");
+        } else {
+            DateTimeFormatter format = DateTimeFormatter.ofPattern("d/M/yyyy");
+            for (var certificate : expiring) {
+                lines.add("Certificado de " + certificate.companyName() + " ("
+                        + ("LIVE".equals(certificate.environment()) ? "producción" : "homologación") + ") vence el "
+                        + certificate.validUntil().atZone(ARGENTINA).format(format));
+            }
+        }
+        String date = day.format(DateTimeFormatter.ofPattern("d/M/yyyy"));
+        return adminNotice(recipient, "Resumen de " + product + " del " + date, "Resumen del " + date, lines,
+                dashboardUrl + "/admin", "Abrir el admin");
+    }
+
+    private Email adminNotice(String recipient, String subject, String title, java.util.List<String> lines,
+            String link, String action) {
+        String text = title + "\n\n" + String.join("\n", lines) + "\n\n" + action + ": " + link;
+        StringBuilder rows = new StringBuilder();
+        for (String line : lines) {
+            rows.append("<tr><td style=\"font-size:15px;line-height:22px;padding-bottom:6px\">")
+                    .append(html(line)).append("</td></tr>");
+        }
+        String body = """
+                <!doctype html>
+                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+                <tr><td align="center">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
+                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:20px">%s</td></tr>
+                %s
+                <tr><td style="padding-top:18px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
+                </table>
+                </td></tr></table>
+                </body></html>
+                """.formatted(html(title), rows, html(link), html(action));
+        return new Email(recipient, subject, text, body);
+    }
+
     /** Short notices to the company, in Spanish like its vouchers. */
     private Email notice(String recipient, String subject, String intro, String detail, String link, String action,
             Attachment attachment) {

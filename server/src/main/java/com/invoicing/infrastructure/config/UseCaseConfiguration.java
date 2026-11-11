@@ -172,6 +172,14 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.usecase.PlatformMonitorService platformMonitorService(PlatformRepository platform,
+            EmailOutboxPort outbox, EmailTemplates templates, Clock clock,
+            @Value("${app.admin.bootstrap-email:}") String adminEmail) {
+        return new com.invoicing.application.usecase.PlatformMonitorService(platform, outbox, templates, clock,
+                adminEmail);
+    }
+
+    @Bean
     public ManageCredentialsUseCase manageCredentialsUseCase(CertificateValidatorPort validator,
             CredentialRepository credentials, CertificateRequestRepository requests, Clock clock) {
         return new ManageCredentialsService(validator, credentials, requests, clock);

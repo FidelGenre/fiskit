@@ -196,6 +196,23 @@ export type NotificationSettings = {
   failure_alerts: boolean;
 };
 
+/** An invoice of any company in the admin live view. */
+export type AdminLiveInvoice = {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  company_id: string;
+  company_name: string;
+  environment: Environment;
+  voucher_type: string;
+  point_of_sale: number;
+  number: number | null;
+  status: string;
+  total: number | string;
+  origin: "api" | "mercadopago" | "subscription";
+  error: string | null;
+};
+
 export type IssuerVatCondition = "monotributo" | "registered" | "exempt";
 
 /** The company's data printed on its invoice PDFs; every field null until it is filled in. */

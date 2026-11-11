@@ -33,4 +33,11 @@ public interface PlatformRepository {
     void registerAction(UUID adminId, String action, UUID companyId, String detail);
 
     List<AdminAction> actions(int limit);
+
+    List<com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice> recentInvoices(int limit);
+
+    com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth health(Instant since);
+
+    /** Active certificates that expire before {@code before}, soonest first. */
+    List<com.invoicing.application.port.in.PlatformAdminUseCase.ExpiringCertificate> expiringCertificates(Instant before);
 }

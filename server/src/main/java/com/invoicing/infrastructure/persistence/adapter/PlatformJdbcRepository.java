@@ -142,6 +142,68 @@ public class PlatformJdbcRepository implements PlatformRepository {
                 .list();
     }
 
+    @Override
+    public List<com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice> recentInvoices(int limit) {
+        return asAdmin(() -> jdbc.sql("""
+                        SELECT i.id, i.created_at, i.updated_at, i.tenant_id, t.legal_name, i.environment,
+                               i.voucher_type, i.point_of_sale, i.voucher_number, i.status, i.total_amount,
+                               i.idempotency_key, i.authority_errors -> 0 ->> 'message' AS error
+                        FROM invoices i JOIN tenants t ON t.id = i.tenant_id
+                        ORDER BY i.created_at DESC
+                        LIMIT :limit
+                        """)
+                .param("limit", limit)
+                .query((rs, row) -> {
+                    String key = rs.getString("idempotency_key");
+                    String origin = key == null ? "api"
+                            : key.startsWith("mp:") || key.startsWith("mp-refund:") ? "mercadopago"
+                            : key.startsWith("billing:") ? "subscription" : "api";
+                    return new com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice(
+                            rs.getObject("id", UUID.class), instant(rs, "created_at"), instant(rs, "updated_at"),
+                            rs.getObject("tenant_id", UUID.class), rs.getString("legal_name"),
+                            rs.getString("environment"), rs.getInt("voucher_type"), rs.getInt("point_of_sale"),
+                            rs.getObject("voucher_number", Long.class), rs.getString("status"),
+                            rs.getBigDecimal("total_amount"), origin, rs.getString("error"));
+                })
+                .list());
+    }
+
+    @Override
+    public com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth health(Instant since) {
+        return asAdmin(() -> jdbc.sql("""
+                        SELECT count(*) FILTER (WHERE i.status = 'AUTHORIZED') AS authorized,
+                               count(*) FILTER (WHERE i.status = 'REJECTED') AS rejected,
+                               count(*) FILTER (WHERE i.status = 'FAILED') AS failed,
+                               count(*) FILTER (WHERE i.status = 'PENDING' AND i.retry_at IS NOT NULL) AS retrying,
+                               (SELECT count(*) FROM tenants WHERE created_at >= :since) AS new_companies,
+                               (SELECT count(*) FROM billing_payments WHERE created_at >= :since) AS payments,
+                               (SELECT coalesce(sum(amount), 0) FROM billing_payments WHERE created_at >= :since) AS collected
+                        FROM invoices i
+                        WHERE i.environment = 'LIVE' AND i.created_at >= :since
+                        """)
+                .param("since", since.atOffset(ZoneOffset.UTC))
+                .query((rs, row) -> new com.invoicing.application.port.in.PlatformAdminUseCase.PlatformHealth(
+                        rs.getLong("authorized"), rs.getLong("rejected"), rs.getLong("failed"),
+                        rs.getLong("retrying"), rs.getLong("new_companies"), rs.getLong("payments"),
+                        rs.getBigDecimal("collected")))
+                .single());
+    }
+
+    @Override
+    public List<com.invoicing.application.port.in.PlatformAdminUseCase.ExpiringCertificate> expiringCertificates(
+            Instant before) {
+        return asAdmin(() -> jdbc.sql("""
+                        SELECT t.legal_name, c.environment, c.valid_until
+                        FROM credentials c JOIN tenants t ON t.id = c.tenant_id
+                        WHERE c.status = 'ACTIVE' AND c.valid_until IS NOT NULL AND c.valid_until < :before
+                        ORDER BY c.valid_until
+                        """)
+                .param("before", before.atOffset(ZoneOffset.UTC))
+                .query((rs, row) -> new com.invoicing.application.port.in.PlatformAdminUseCase.ExpiringCertificate(
+                        rs.getString("legal_name"), rs.getString("environment"), instant(rs, "valid_until")))
+                .list());
+    }
+
     /** Runs in a read-only transaction with the admin permission enabled. */
     private <T> T asAdmin(Supplier<T> query) {
         return transaction.execute(status -> {
