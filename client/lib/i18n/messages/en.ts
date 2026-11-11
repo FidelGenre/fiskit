@@ -984,6 +984,12 @@ export const en = {
     contents: "On this page",
     reference: "Full reference (OpenAPI)",
     sections: {
+      sdks: {
+        title: "Official libraries",
+        text: "Node.js and Python have libraries that bring everything: safe retries that never duplicate an invoice, clear errors, the PDF and webhook verification. For other languages the API is plain HTTP and JSON: the examples below work the same.",
+        node: "Node.js and TypeScript",
+        python: "Python",
+      },
       basics: {
         title: "The basics",
         items: [

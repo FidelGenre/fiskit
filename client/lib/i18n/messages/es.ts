@@ -981,6 +981,12 @@ export const es: Messages = {
     contents: "En esta página",
     reference: "Referencia completa (OpenAPI)",
     sections: {
+      sdks: {
+        title: "Librerías oficiales",
+        text: "Para Node.js y Python hay librerías que ya traen todo: reintentos seguros que nunca duplican una factura, errores claros, el PDF y la verificación de webhooks. Para los demás lenguajes, la API es HTTP y JSON: los ejemplos de abajo funcionan igual.",
+        node: "Node.js y TypeScript",
+        python: "Python",
+      },
       basics: {
         title: "Lo básico",
         items: [

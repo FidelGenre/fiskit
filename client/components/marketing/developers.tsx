@@ -30,6 +30,28 @@ const TAXPAYER_RESPONSE = `{
   }
 }`;
 
+const SDK_NODE = `npm install @fiskit/node
+
+import { Fiskit } from "@fiskit/node";
+
+const fiskit = new Fiskit(process.env.FISKIT_API_KEY);
+const invoice = await fiskit.invoices.create(
+  { voucher_type: "invoice_c", amounts: { total: 1500 } },
+  { idempotencyKey: "venta-8812" },
+);
+console.log(invoice.number, invoice.cae);`;
+
+const SDK_PYTHON = `pip install fiskit
+
+from fiskit import Fiskit
+
+fiskit = Fiskit()  # lee FISKIT_API_KEY
+invoice = fiskit.invoices.create(
+    {"voucher_type": "invoice_c", "amounts": {"total": 1500}},
+    idempotency_key="venta-8812",
+)
+print(invoice["number"], invoice["cae"])`;
+
 const WEBHOOK_EVENT = `{
   "id": "evt_5b1c0f2a9d4e4c7f8a6b3e2d1c0b9a87",
   "object": "event",
@@ -201,6 +223,7 @@ export async function Developers() {
   const s = d.sections;
   const toc = [
     ["issue", s.issue.title],
+    ["sdks", s.sdks.title],
     ["basics", s.basics.title],
     ["auth", s.auth.title],
     ["project", s.project.title],
@@ -270,6 +293,12 @@ export async function Developers() {
             <p>
               <Rich text={s.issue.text} />
             </p>
+          </Section>
+
+          <Section id="sdks" title={s.sdks.title}>
+            <p>{s.sdks.text}</p>
+            <Code title={`${s.sdks.node} · npm`} code={SDK_NODE} />
+            <Code title={`${s.sdks.python} · pip`} code={SDK_PYTHON} />
           </Section>
 
           <Section id="basics" title={s.basics.title}>
