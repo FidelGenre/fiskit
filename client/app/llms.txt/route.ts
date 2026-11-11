@@ -103,6 +103,10 @@ Prefer these over raw HTTP: they take the idempotency key, retry safely, raise t
 - Go 1.21+: \`go get github.com/fiskitapp/fiskit-go\` (https://github.com/fiskitapp/fiskit-go)
   \`client.Invoices.Create(ctx, body, idempotencyKey)\`; errors are \`*fiskit.Error\` with \`Code\`
 
+## MCP server
+
+To let an agent issue invoices itself (not write code), the MCP server \`@fiskit/mcp\` exposes the tools lookup_taxpayer, issue_invoice, get_invoice, get_invoice_pdf and email_invoice. Run it with \`npx -y @fiskit/mcp\` and the FISKIT_API_KEY environment variable; FISKIT_READ_ONLY=true keeps only the lookups. https://github.com/fiskitapp/fiskit-mcp
+
 ## Limits
 
 Monthly real invoices per CUIT according to the plan (test invoices do not count). 600 requests per minute with live keys and 300 with test keys, per company; see \`X-RateLimit-*\` headers.

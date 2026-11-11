@@ -42,7 +42,7 @@ const TAXPAYER_RESPONSE = `{
 const JAVA_PUBLISHED = true;
 
 /** False until @fiskit/mcp is on npm: the MCP block of the agents section stays hidden. */
-const MCP_PUBLISHED = false;
+const MCP_PUBLISHED = true;
 
 const MCP_CONFIG = `claude mcp add fiskit --env FISKIT_API_KEY=sk_test_... -- npx -y @fiskit/mcp
 
