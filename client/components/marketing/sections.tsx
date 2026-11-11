@@ -150,6 +150,112 @@ export async function Features() {
 
 /* ---------------------------------------------------------------- How it works */
 
+/* ---------------------------------------------------------------- Mercado Pago without code */
+
+export async function MercadoPago() {
+  const { t } = await getMessages();
+  const m = t.marketing.mercadopago;
+  return (
+    <section id="mercadopago" className="scroll-mt-20">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{m.label}</p>
+          <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{m.title}</h2>
+          <p className="mt-4 text-pretty text-muted">{m.description}</p>
+          <ol className="mt-8 flex flex-col gap-5">
+            {m.steps.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border bg-surface font-mono text-xs text-muted">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="font-medium">{step.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-8 flex flex-col gap-2 text-sm text-muted">
+            {m.extras.map((extra) => (
+              <li key={extra} className="flex items-center gap-2">
+                <Check className="h-4 w-4 shrink-0 text-good" aria-hidden />
+                {extra}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/signup"
+            className="group mt-8 inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
+          >
+            {m.cta}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        </div>
+
+        {/* What happens, as the company sees it: a payment comes in and the invoice goes out */}
+        <div className="relative" aria-hidden>
+          <div className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(closest-side,rgb(0_177_234/0.18),transparent)] blur-2xl" />
+          <ol className="flex flex-col gap-3">
+            <DemoStep
+              badge={<span className="grid h-9 w-9 place-items-center rounded-lg bg-[#00b1ea] text-[11px] font-bold text-white">MP</span>}
+              title={m.demo.paid}
+              detail={m.demo.paidDetail}
+              value="$ 12.500,00"
+              time="14:02:07"
+            />
+            <DemoStep
+              badge={<span className="grid h-9 w-9 place-items-center rounded-lg bg-foreground text-[11px] font-bold text-background">C</span>}
+              title={m.demo.invoiced}
+              detail="Factura C 0001-00000128 · CAE 86452128758821"
+              value={m.demo.seconds(4)}
+              time="14:02:11"
+              highlight
+            />
+            <DemoStep
+              badge={<span className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-surface text-muted">@</span>}
+              title={m.demo.emailed}
+              detail={m.demo.emailedDetail}
+              value="PDF"
+              time="14:02:13"
+            />
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DemoStep({ badge, title, detail, value, time, highlight = false }: {
+  badge: ReactNode;
+  title: string;
+  detail: string;
+  value: string;
+  time: string;
+  highlight?: boolean;
+}) {
+  return (
+    <li
+      className={cn(
+        "flex items-center gap-4 rounded-xl border bg-surface/90 p-4 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur",
+        highlight ? "border-good/40" : "border-border",
+      )}
+    >
+      {badge}
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          {highlight && <span className="h-1.5 w-1.5 rounded-full bg-good" />}
+          {title}
+        </p>
+        <p className="mt-0.5 truncate font-mono text-xs text-muted">{detail}</p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className="font-mono text-sm tabular-nums">{value}</p>
+        <p className="mt-0.5 font-mono text-[11px] text-subtle">{time}</p>
+      </div>
+    </li>
+  );
+}
+
 export async function HowItWorks() {
   const { t } = await getMessages();
   const h = t.marketing.howItWorks;

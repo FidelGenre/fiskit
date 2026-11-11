@@ -687,6 +687,26 @@ export const en = {
         },
       },
     },
+    mercadopago: {
+      label: "No code",
+      title: "Do you get paid with Mercado Pago? Your invoice issues itself",
+      description: "Connect your account once and every approved payment is invoiced with ARCA automatically, with the PDF emailed to your customer. No programming.",
+      steps: [
+        { title: "Connect your account", text: "One click from the dashboard. We only ask permission to read your payments." },
+        { title: "Get paid as usual", text: "Payment link, QR or card: nothing changes for you or your customer." },
+        { title: "The invoice issues itself", text: "In seconds, with CAE and to the buyer's name if they gave their DNI or CUIT." },
+      ],
+      extras: ["Refunds get their credit note", "Personal transfers are not invoiced", "Invoice C or B, products or services"],
+      cta: "Connect my Mercado Pago",
+      demo: {
+        paid: "Payment approved",
+        paidDetail: "Payment link · Basic t-shirt",
+        invoiced: "Invoice issued",
+        emailed: "PDF sent",
+        emailedDetail: "customer@gmail.com",
+        seconds: (n: number) => `${n} s later`,
+      },
+    },
     howItWorks: {
       label: "How it works",
       title: "From zero to your first CAE in minutes",

@@ -684,6 +684,26 @@ export const es: Messages = {
         },
       },
     },
+    mercadopago: {
+      label: "Sin código",
+      title: "¿Cobrás con Mercado Pago? Tu factura sale sola",
+      description: "Conectá tu cuenta una vez y cada cobro aprobado se factura en ARCA automáticamente, con el PDF por email a tu cliente. Sin programar nada.",
+      steps: [
+        { title: "Conectá tu cuenta", text: "Un clic desde el panel. Solo pedimos permiso para leer tus cobros." },
+        { title: "Cobrá como siempre", text: "Link de pago, QR o tarjeta: no cambia nada para vos ni para tu cliente." },
+        { title: "La factura sale sola", text: "En segundos, con CAE y a nombre del comprador si dio su DNI o CUIT." },
+      ],
+      extras: ["Las devoluciones generan su nota de crédito", "Las transferencias personales no se facturan", "Factura C o B, productos o servicios"],
+      cta: "Conectar mi Mercado Pago",
+      demo: {
+        paid: "Cobro aprobado",
+        paidDetail: "Link de pago · Remera básica",
+        invoiced: "Factura emitida",
+        emailed: "PDF enviado",
+        emailedDetail: "cliente@gmail.com",
+        seconds: (n) => `${n} s después`,
+      },
+    },
     howItWorks: {
       label: "Cómo funciona",
       title: "De cero a tu primer CAE en minutos",
