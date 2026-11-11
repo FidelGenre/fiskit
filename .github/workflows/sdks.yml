@@ -66,7 +66,8 @@ jobs:
           registry-url: "https://registry.npmjs.org"
       # The tag and package.json must agree: sdk-node-v0.1.0 publishes version 0.1.0
       - run: test "sdk-node-v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
-      - run: npm publish --provenance --access public
+      # No --provenance: npm only verifies it for public repositories, and this one is private
+      - run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
