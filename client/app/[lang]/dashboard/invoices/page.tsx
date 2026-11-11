@@ -6,6 +6,8 @@ import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { EmailInvoiceButton } from "@/components/dashboard/email-invoice-button";
+import { LiveRefresh } from "@/components/dashboard/live-refresh";
+import { RowTransition } from "@/components/dashboard/row-transition";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -117,6 +119,8 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Only the first page without filters is live: that is where new invoices show up */}
+      {!filtered && filters.page === 0 && <LiveRefresh />}
       <form
         method="get"
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_9.5rem_9.5rem_auto]"
@@ -232,13 +236,9 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
               </thead>
               <tbody className="divide-y divide-border">
                 {result.invoices.map((invoice) => (
-                  <Row
-                    key={invoice.id}
-                    invoice={invoice}
-                    environment={environment}
-                    locale={locale}
-                    t={t}
-                  />
+                  <RowTransition key={invoice.id}>
+                    <Row invoice={invoice} environment={environment} locale={locale} t={t} />
+                  </RowTransition>
                 ))}
               </tbody>
             </table>
