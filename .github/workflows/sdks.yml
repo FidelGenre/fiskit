@@ -3,17 +3,14 @@
 #   git tag sdk-python-v0.1.0 && git push origin sdk-python-v0.1.0  -> PyPI (trusted publishing, no token)
 name: SDKs
 
+# The tests are quick, so they run on every push; with only tags listed, branch pushes would not trigger it
 on:
   push:
-    paths:
-      - "sdks/**"
-      - ".github/workflows/sdks.yml"
+    branches: ["**"]
     tags:
       - "sdk-node-v*"
       - "sdk-python-v*"
   pull_request:
-    paths:
-      - "sdks/**"
 
 jobs:
   node:
