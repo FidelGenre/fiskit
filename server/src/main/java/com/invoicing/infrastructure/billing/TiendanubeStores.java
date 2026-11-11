@@ -33,6 +33,9 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tiendanube seen from the stores that install the platform's app: OAuth installation, order
@@ -44,7 +47,8 @@ public class TiendanubeStores implements StoreOrdersPort {
     private static final String TOKEN_URL = "https://www.tiendanube.com/apps/authorize/token";
     /** Notifications the platform needs: payments, refunds and cancellations, and the app being removed. */
     static final Set<String> EVENTS = Set.of("order/paid", "order/updated", "order/cancelled", "app/uninstalled");
-    private static final ParameterizedTypeReference<Map<String, Object>> JSON = new ParameterizedTypeReference<>() {
+    private static final JsonMapper TOKEN_READER = JsonMapper.builder().build();
+    private static final ParameterizedTypeReference<Map<String, Object>> JSON =new ParameterizedTypeReference<>() {
     };
     private static final ParameterizedTypeReference<List<Map<String, Object>>> JSON_LIST = new ParameterizedTypeReference<>() {
     };
@@ -93,12 +97,13 @@ public class TiendanubeStores implements StoreOrdersPort {
         body.put("client_secret", clientSecret);
         body.put("grant_type", "authorization_code");
         body.put("code", code);
-        Map<String, Object> response = call(() -> oauth.post().uri(TOKEN_URL)
+        String answer = call(() -> oauth.post().uri(TOKEN_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.USER_AGENT, userAgent)
                 .body(body)
                 .retrieve()
-                .body(JSON));
+                .body(String.class));
+        Map<String, Object> response = tokenAnswer(answer);
         // A rejected code still answers 200, with the reason in the body
         if (response.get("error") != null) {
             throw new SellerPaymentsException("Tiendanube rejected the code: " + text(response.get("error")) + " ("
@@ -208,6 +213,16 @@ public class TiendanubeStores implements StoreOrdersPort {
                 firstNonBlank(text(o.get("contact_name")), firstNonBlank(text(o.get("billing_name")),
                         text(customer.get("name")))),
                 items, instant(o.get("paid_at")));
+    }
+
+    /** The token endpoint answers JSON labelled text/html, so it is read as text and parsed here. */
+    static Map<String, Object> tokenAnswer(String answer) {
+        try {
+            return TOKEN_READER.readValue(answer, new TypeReference<Map<String, Object>>() {
+            });
+        } catch (JacksonException e) {
+            throw new SellerPaymentsException("Tiendanube answered something that is not JSON", true, null);
+        }
     }
 
     private static <T> T call(Supplier<T> request) {

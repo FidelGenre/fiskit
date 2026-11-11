@@ -1,7 +1,9 @@
 package com.invoicing.infrastructure.billing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.invoicing.application.port.out.SellerPaymentsPort.SellerPaymentsException;
 import com.invoicing.application.port.out.StoreOrdersPort.StoreOrder;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -30,6 +32,15 @@ class TiendanubeStoresTest {
         assertThat(stores.validSignature(body, signature.toUpperCase())).isTrue();
         assertThat(stores.validSignature("{\"id\":78}".getBytes(StandardCharsets.UTF_8), signature)).isFalse();
         assertThat(stores.validSignature(body, null)).isFalse();
+    }
+
+    @Test
+    void theTokenAnswerIsReadFromItsTextBecauseTiendanubeLabelsItAsHtml() {
+        assertThat(TiendanubeStores.tokenAnswer("{\"access_token\":\"abc\",\"user_id\":8501883,\"scope\":\"read_orders\"}"))
+                .containsEntry("access_token", "abc")
+                .containsEntry("user_id", 8501883);
+        assertThatThrownBy(() -> TiendanubeStores.tokenAnswer("<html>login</html>"))
+                .isInstanceOf(SellerPaymentsException.class);
     }
 
     @Test
