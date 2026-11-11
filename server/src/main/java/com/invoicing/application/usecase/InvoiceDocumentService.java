@@ -32,9 +32,12 @@ public class InvoiceDocumentService implements InvoiceDocumentUseCase, Authorize
     private final CredentialPort credentials;
     private final IssuerProfileRepository profiles;
     private final InvoicePdfPort pdf;
+    private final com.invoicing.application.port.out.NotificationSettingsRepository notifications;
 
     public InvoiceDocumentService(InvoiceRepository invoices, CredentialPort credentials,
-            IssuerProfileRepository profiles, InvoicePdfPort pdf, EmailOutboxPort outbox, EmailTemplates templates) {
+            IssuerProfileRepository profiles, InvoicePdfPort pdf, EmailOutboxPort outbox, EmailTemplates templates,
+            com.invoicing.application.port.out.NotificationSettingsRepository notifications) {
+        this.notifications = notifications;
         this.outbox = outbox;
         this.templates = templates;
         this.invoices = invoices;
@@ -78,9 +81,30 @@ public class InvoiceDocumentService implements InvoiceDocumentUseCase, Authorize
         return to;
     }
 
-    /** Sends the voucher to the customer if the invoice was issued with its email. Never fails the issue. */
+    @Override
+    public com.invoicing.application.port.out.NotificationSettingsRepository.Settings notifications(UUID tenantId) {
+        return notifications.find(tenantId);
+    }
+
+    @Override
+    public com.invoicing.application.port.out.NotificationSettingsRepository.Settings saveNotifications(UUID tenantId, com.invoicing.application.port.out.NotificationSettingsRepository.Settings requested) {
+        String email = requested.copyEmail() == null || requested.copyEmail().isBlank() ? null
+                : requested.copyEmail().strip();
+        if (email != null && (email.length() > 254 || !EMAIL.matcher(email).matches())) {
+            throw new InvalidDataException("copy_email", Message.of("invoice.email.invalid"));
+        }
+        com.invoicing.application.port.out.NotificationSettingsRepository.Settings clean = new com.invoicing.application.port.out.NotificationSettingsRepository.Settings(requested.invoiceCopies(), email, requested.failureAlerts());
+        notifications.save(tenantId, clean);
+        return clean;
+    }
+
+    /**
+     * Sends the voucher to the customer if the invoice was issued with its email, and a copy to the company
+     * if it asked for them. Never fails the issue.
+     */
     @Override
     public void authorized(TenantContext context, UUID invoiceId) {
+        copyToCompany(context, invoiceId);
         try {
             StoredInvoice stored = invoices.findStored(context, invoiceId).orElse(null);
             if (stored != null && stored.details() != null && stored.details().receiverEmail() != null
@@ -90,6 +114,78 @@ public class InvoiceDocumentService implements InvoiceDocumentUseCase, Authorize
         } catch (RuntimeException e) {
             // The invoice is already authorized; the email can still be sent from the dashboard or the API
         }
+    }
+
+    /** Live invoices only: test ones would fill the inbox. */
+    private void copyToCompany(TenantContext context, UUID invoiceId) {
+        try {
+            if (context.environment() != com.invoicing.domain.certificate.Environment.LIVE) {
+                return;
+            }
+            com.invoicing.application.port.out.NotificationSettingsRepository.Settings settings = notifications.find(context.tenantId());
+            Optional<String> to = companyEmail(context, settings);
+            if (!settings.invoiceCopies() || to.isEmpty()) {
+                return;
+            }
+            StoredInvoice stored = authorizedInvoice(context, invoiceId);
+            Invoice invoice = stored.invoice();
+            outbox.enqueue(templates.invoiceCopy(to.get(), voucherTitle(invoice),
+                    money(stored.data().amounts().total(), stored.data().currency().code()), receiverOf(stored),
+                    invoice.cae(), new EmailOutboxPort.Attachment(fileName(invoice),
+                            render(context, stored, profiles.find(context.tenantId())))));
+        } catch (RuntimeException e) {
+            // A copy that cannot be sent does not change the invoice
+        }
+    }
+
+    /** Tells the company that a live invoice was rejected or could not be issued. Never fails the issue. */
+    @Override
+    public void failed(TenantContext context, UUID invoiceId) {
+        try {
+            if (context.environment() != com.invoicing.domain.certificate.Environment.LIVE) {
+                return;
+            }
+            com.invoicing.application.port.out.NotificationSettingsRepository.Settings settings = notifications.find(context.tenantId());
+            Optional<String> to = companyEmail(context, settings);
+            if (!settings.failureAlerts() || to.isEmpty()) {
+                return;
+            }
+            StoredInvoice stored = invoices.findStored(context, invoiceId).orElse(null);
+            if (stored == null) {
+                return;
+            }
+            String kind = switch (kindName(stored.invoice().type())) {
+                case "nota-de-credito" -> "nota de crédito";
+                case "nota-de-debito" -> "nota de débito";
+                default -> "factura";
+            };
+            String name = stored.invoice().type().name();
+            String voucher = kind + " " + name.charAt(name.length() - 1);
+            String reason = stored.invoice().errors().isEmpty()
+                    ? "ARCA no respondió durante 24 horas y dejamos de reintentar."
+                    : stored.invoice().errors().stream().map(m -> m.code() + ": " + m.message())
+                            .reduce((a, b) -> a + " · " + b).orElse("");
+            outbox.enqueue(templates.invoiceFailed(to.get(), voucher,
+                    money(stored.data().amounts().total(), stored.data().currency().code()), reason));
+        } catch (RuntimeException e) {
+            // The alert is best effort: the invoice is in the dashboard either way
+        }
+    }
+
+    private Optional<String> companyEmail(TenantContext context, com.invoicing.application.port.out.NotificationSettingsRepository.Settings settings) {
+        return settings.copyEmail() != null ? Optional.of(settings.copyEmail())
+                : profiles.contactEmail(context.tenantId());
+    }
+
+    private static String receiverOf(StoredInvoice stored) {
+        var receiver = stored.data().receiver();
+        String name = stored.details() == null ? null : stored.details().receiverName();
+        String document = switch (receiver.documentType()) {
+            case CUIT, CUIL -> receiver.documentType().name() + " " + receiver.documentNumber();
+            case DNI -> "DNI " + receiver.documentNumber();
+            case FINAL_CONSUMER -> "consumidor final";
+        };
+        return name == null ? document : name + " (" + document + ")";
     }
 
     private StoredInvoice authorizedInvoice(TenantContext context, UUID invoiceId) {

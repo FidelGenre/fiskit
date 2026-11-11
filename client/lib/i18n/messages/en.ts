@@ -280,6 +280,18 @@ export const en = {
     expiresOn: (date: string) => `Expires on ${date}`,
     delegated: "No certificate: you authorized FisKit in ARCA. It does not expire.",
   },
+  notifications: {
+    title: "Email notices",
+    description: "Know what happens with your real invoices without opening the dashboard.",
+    copies: "Send me a copy of every issued invoice",
+    copiesHelp: "With the PDF attached: the ones from the API, from Mercado Pago and all the rest.",
+    alerts: "Tell me when an invoice is rejected or fails",
+    alertsHelp: "With ARCA's reason, so you can fix it. Key if you invoice only from Mercado Pago.",
+    email: "Email for the notices",
+    emailHint: (email: string) => `(if empty, ${email})`,
+    liveOnly: "Live invoices only: test ones do not send notices.",
+    saved: "Saved.",
+  },
   issuerProfile: {
     title: "Invoice details",
     description: "What is printed on every voucher PDF, as registered with ARCA. Filled in once, for both test and live.",

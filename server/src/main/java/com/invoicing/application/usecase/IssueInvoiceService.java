@@ -145,6 +145,7 @@ public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUs
                         rescheduled++;
                     } else {
                         invoices.markFailed(due.tenantId(), due.invoiceId(), e.getMessage());
+                        listener.failed(context, due.invoiceId());
                         failed++;
                     }
                 } catch (RuntimeException raced) {
@@ -166,6 +167,8 @@ public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUs
         if (result.status() == InvoiceStatus.AUTHORIZED) {
             quota.afterIssue(context, credential.id());
             listener.authorized(context, invoiceId);
+        } else if (result.status() == InvoiceStatus.REJECTED) {
+            listener.failed(context, invoiceId);
         }
         return result;
     }

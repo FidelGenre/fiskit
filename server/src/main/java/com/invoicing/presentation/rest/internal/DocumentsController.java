@@ -94,6 +94,27 @@ public class DocumentsController {
         }
     }
 
+    /** Email notices for live invoices: a copy of each one and alerts when one fails. */
+    @GetMapping("/notifications")
+    public NotificationsBody notifications(@AuthenticationPrincipal DashboardSession session) {
+        return NotificationsBody.from(documents.notifications(session.tenantId()));
+    }
+
+    @PutMapping(path = "/notifications", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public NotificationsBody saveNotifications(@AuthenticationPrincipal DashboardSession session,
+            @RequestBody NotificationsBody payload) {
+        return NotificationsBody.from(documents.saveNotifications(session.tenantId(), new com.invoicing.application.port.out.NotificationSettingsRepository.Settings(
+                payload.invoiceCopies(), payload.copyEmail(), payload.failureAlerts())));
+    }
+
+    @JsonNaming(SnakeCaseStrategy.class)
+    record NotificationsBody(boolean invoiceCopies, String copyEmail, boolean failureAlerts) {
+
+        static NotificationsBody from(com.invoicing.application.port.out.NotificationSettingsRepository.Settings settings) {
+            return new NotificationsBody(settings.invoiceCopies(), settings.copyEmail(), settings.failureAlerts());
+        }
+    }
+
     @JsonNaming(SnakeCaseStrategy.class)
     record ProfileRequest(String legalName, String tradeName, String address, String vatCondition,
             String grossIncome, LocalDate activityStart) {

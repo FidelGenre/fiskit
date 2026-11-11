@@ -27,6 +27,12 @@ public interface InvoiceDocumentUseCase {
 
     Optional<IssuerProfile> profile(UUID tenantId);
 
+    /** The company's email notices for live invoices: copies and failure alerts. */
+    com.invoicing.application.port.out.NotificationSettingsRepository.Settings notifications(UUID tenantId);
+
+    /** @throws InvalidDataException if the copy email is not valid */
+    com.invoicing.application.port.out.NotificationSettingsRepository.Settings saveNotifications(UUID tenantId, com.invoicing.application.port.out.NotificationSettingsRepository.Settings settings);
+
     /** @throws InvalidDataException if a required field is missing or too long */
     IssuerProfile saveProfile(UUID tenantId, IssuerProfile profile);
 

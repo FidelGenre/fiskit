@@ -279,6 +279,18 @@ export const es: Messages = {
     expiresOn: (date) => `Vence el ${date}`,
     delegated: "Sin certificado: autorizaste a FisKit en ARCA. No vence.",
   },
+  notifications: {
+    title: "Avisos por email",
+    description: "Enterate de lo que pasa con tus facturas reales sin entrar al panel.",
+    copies: "Mandarme una copia de cada factura emitida",
+    copiesHelp: "Con el PDF adjunto: las de la API, las de Mercado Pago y todas las demás.",
+    alerts: "Avisarme si una factura es rechazada o falla",
+    alertsHelp: "Con el motivo de ARCA, para que puedas corregirla. Clave si facturás solo desde Mercado Pago.",
+    email: "Email para los avisos",
+    emailHint: (email) => `(si lo dejás vacío, ${email})`,
+    liveOnly: "Solo para facturas de producción: las de prueba no generan avisos.",
+    saved: "Guardado.",
+  },
   issuerProfile: {
     title: "Datos para la factura",
     description: "Lo que se imprime en el PDF de cada comprobante, tal como figura en ARCA. Se cargan una sola vez y sirven para prueba y producción.",

@@ -114,8 +114,9 @@ public class UseCaseConfiguration {
 
     @Bean
     public InvoiceDocumentService invoiceDocumentService(InvoiceRepository invoices, CredentialPort credentials,
-            IssuerProfileRepository profiles, InvoicePdfPort pdf, EmailOutboxPort outbox, EmailTemplates templates) {
-        return new InvoiceDocumentService(invoices, credentials, profiles, pdf, outbox, templates);
+            IssuerProfileRepository profiles, InvoicePdfPort pdf, EmailOutboxPort outbox, EmailTemplates templates,
+            com.invoicing.application.port.out.NotificationSettingsRepository notifications) {
+        return new InvoiceDocumentService(invoices, credentials, profiles, pdf, outbox, templates, notifications);
     }
 
     @Bean

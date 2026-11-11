@@ -189,6 +189,13 @@ export type PointOfSale = {
 
 export type ConnectionTest = { ok: boolean; steps: ConnectionStep[]; points_of_sale: PointOfSale[] };
 
+/** Email notices about live invoices. copy_email null means the account email. */
+export type NotificationSettings = {
+  invoice_copies: boolean;
+  copy_email: string | null;
+  failure_alerts: boolean;
+};
+
 export type IssuerVatCondition = "monotributo" | "registered" | "exempt";
 
 /** The company's data printed on its invoice PDFs; every field null until it is filled in. */

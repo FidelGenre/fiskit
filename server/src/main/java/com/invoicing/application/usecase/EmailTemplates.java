@@ -123,6 +123,44 @@ public class EmailTemplates {
         return new Email(recipient, voucher + " de " + issuerName, text, html, replyTo, pdf);
     }
 
+    /** A copy of an authorized live invoice for the company that issued it, with the PDF. */
+    Email invoiceCopy(String recipient, String voucher, String total, String receiver, String cae, Attachment pdf) {
+        return notice(recipient, "Copia: " + voucher + " por " + total,
+                "Emitiste la " + voucher + " por " + total + " a " + receiver + ".",
+                "CAE " + cae + ". El PDF va adjunto.", dashboardUrl + "/dashboard/invoices", "Ver tus facturas", pdf);
+    }
+
+    /** A live invoice that could not be issued: the company has to look at it. */
+    Email invoiceFailed(String recipient, String voucher, String total, String reason) {
+        return notice(recipient, "No se pudo emitir una " + voucher + " por " + total,
+                "ARCA no autorizó la " + voucher + " por " + total + ".",
+                "Motivo: " + reason, dashboardUrl + "/dashboard/invoices?status=rejected", "Ver el detalle", null);
+    }
+
+    /** Short notices to the company, in Spanish like its vouchers. */
+    private Email notice(String recipient, String subject, String intro, String detail, String link, String action,
+            Attachment attachment) {
+        String footer = "Lo podés desactivar en " + product + " → Conectar con ARCA → Avisos por email.";
+        String text = intro + "\n\n" + detail + "\n\n" + action + ": " + link + "\n\n" + footer;
+        String html = """
+                <!doctype html>
+                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+                <tr><td align="center">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
+                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px"><img src="%s/brand/icon-dark.png" width="28" height="28" alt="" style="vertical-align:middle;border:0;margin-right:10px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
+                <tr><td style="padding-bottom:24px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
+                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
+                </table>
+                </td></tr></table>
+                </body></html>
+                """.formatted(html(dashboardUrl), html(product), html(intro), html(detail), html(link), html(action),
+                html(footer));
+        return new Email(recipient, subject, text, html, null, attachment);
+    }
+
     private Email build(String recipient, String name, String kind, String link, Locale locale) {
         return build(recipient, name, kind, link, Message.of(kind + ".intro"), locale);
     }
