@@ -5,7 +5,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Every couple of minutes, invoices the new payments of the connected Mercado Pago accounts. Several
+ * Every 30 seconds, invoices the new payments of the connected Mercado Pago accounts. Several
  * servers may run it at once: the idempotency key of each payment prevents a second invoice.
  */
 @Component
@@ -17,7 +17,7 @@ public class SellerPaymentsSync {
         this.payments = payments;
     }
 
-    @Scheduled(fixedDelayString = "${app.sellers.sync-interval:PT2M}", initialDelayString = "PT1M")
+    @Scheduled(fixedDelayString = "${app.sellers.sync-interval:PT30S}", initialDelayString = "PT1M")
     void sync() {
         if (payments.available()) {
             payments.syncRecentPayments();
