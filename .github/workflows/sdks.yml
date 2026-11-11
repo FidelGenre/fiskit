@@ -1,7 +1,7 @@
 # Tests of the official SDKs on every change, and publishing when a version tag is pushed:
 #   git tag sdk-node-v0.1.0 && git push origin sdk-node-v0.1.0      -> npm (needs the NPM_TOKEN secret)
 #   git tag sdk-python-v0.1.0 && git push origin sdk-python-v0.1.0  -> PyPI (trusted publishing, no token)
-#   git tag sdk-dotnet-v0.1.0 && git push origin sdk-dotnet-v0.1.0  -> NuGet (needs the NUGET_API_KEY secret)
+#   git tag sdk-dotnet-v0.1.0 && git push origin sdk-dotnet-v0.1.0  -> NuGet (trusted publishing, no token)
 # PHP is published from its own public repository (FidelGenre/fiskit-php), which Packagist reads.
 name: SDKs
 
@@ -103,6 +103,9 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/sdk-dotnet-v')
     needs: dotnet
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: sdks/dotnet
@@ -114,7 +117,12 @@ jobs:
       # The tag and the project must agree: sdk-dotnet-v0.1.0 publishes version 0.1.0
       - run: test "sdk-dotnet-v$(grep -oPm1 '(?<=<Version>)[^<]+' src/Fiskit/Fiskit.csproj)" = "${GITHUB_REF_NAME}"
       - run: dotnet pack src/Fiskit -c Release -o out
-      - run: dotnet nuget push "out/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+      # Trusted publishing: GitHub's OIDC token is exchanged for a short-lived NuGet key, no stored secret
+      - uses: NuGet/login@v1
+        id: nuget
+        with:
+          user: FidelGenre
+      - run: dotnet nuget push "out/*.nupkg" --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
 
   publish-node:
     name: Publish to npm
