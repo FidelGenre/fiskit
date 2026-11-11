@@ -103,6 +103,7 @@ export function MercadoPagoIntegration({
               )}
             </h2>
             <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{m.pitch}</p>
+            <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-subtle">{m.storeWarning}</p>
             {status.connected && status.connected_at && (
               <p className="mt-1 text-xs text-subtle">{m.since(formatDate(status.connected_at, locale))}</p>
             )}

@@ -184,6 +184,7 @@ export const es: Messages = {
     mercadopago: {
       name: "Mercado Pago",
       pitch: "Cada pago aprobado en tu cuenta de Mercado Pago se factura solo en ARCA, y el PDF le llega por email a tu cliente. Si devolvés el dinero, emitimos la nota de crédito.",
+      storeWarning: "Si tu tienda online (por ejemplo, WooCommerce con el plugin de FisKit) ya factura sus ventas, no conectes Mercado Pago acá: esas ventas se facturarían dos veces.",
       unavailable: "La conexión con Mercado Pago todavía no está habilitada. Volvé a intentar en unas horas.",
       connect: "Conectar Mercado Pago",
       connecting: "Abriendo Mercado Pago…",

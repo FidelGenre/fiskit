@@ -185,6 +185,7 @@ export const en = {
     mercadopago: {
       name: "Mercado Pago",
       pitch: "Every approved payment in your Mercado Pago account is invoiced with ARCA on its own, and the PDF is emailed to your customer. If you refund it, we issue the credit note.",
+      storeWarning: "If your online store (for example, WooCommerce with the FisKit plugin) already invoices its sales, do not connect Mercado Pago here: those sales would be invoiced twice.",
       unavailable: "The Mercado Pago connection is not enabled yet. Try again in a few hours.",
       connect: "Connect Mercado Pago",
       connecting: "Opening Mercado Pago…",
