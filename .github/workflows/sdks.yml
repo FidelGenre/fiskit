@@ -1,0 +1,95 @@
+# Tests of the official SDKs on every change, and publishing when a version tag is pushed:
+#   git tag sdk-node-v0.1.0 && git push origin sdk-node-v0.1.0      -> npm (needs the NPM_TOKEN secret)
+#   git tag sdk-python-v0.1.0 && git push origin sdk-python-v0.1.0  -> PyPI (trusted publishing, no token)
+name: SDKs
+
+on:
+  push:
+    paths:
+      - "sdks/**"
+      - ".github/workflows/sdks.yml"
+    tags:
+      - "sdk-node-v*"
+      - "sdk-python-v*"
+  pull_request:
+    paths:
+      - "sdks/**"
+
+jobs:
+  node:
+    name: Node SDK tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["18", "20", "22"]
+    defaults:
+      run:
+        working-directory: sdks/node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  python:
+    name: Python SDK tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: sdks/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -t .
+
+  publish-node:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/sdk-node-v')
+    needs: node
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: sdks/node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      # The tag and package.json must agree: sdk-node-v0.1.0 publishes version 0.1.0
+      - run: test "sdk-node-v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  publish-python:
+    name: Publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/sdk-python-v')
+    needs: python
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: sdks/python
+        run: |
+          test "sdk-python-v$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)" = "${GITHUB_REF_NAME}"
+          python -m pip install --upgrade build
+          python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: sdks/python/dist
