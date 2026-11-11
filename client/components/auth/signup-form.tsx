@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { createAccount } from "@/app/auth-actions";
 import { Notice } from "@/components/auth/notice";
@@ -78,6 +79,17 @@ export function SignupForm() {
       </Button>
       <p className="text-center text-[12px] text-subtle">
         {t.auth.signup.testModeNote}
+      </p>
+      <p className="text-center text-[12px] text-subtle">
+        {t.auth.signup.acceptPrefix}{" "}
+        <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-foreground">
+          {t.auth.signup.acceptTerms}
+        </Link>{" "}
+        {t.auth.signup.acceptAnd}{" "}
+        <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-foreground">
+          {t.auth.signup.acceptPrivacy}
+        </Link>
+        .
       </p>
     </form>
   );

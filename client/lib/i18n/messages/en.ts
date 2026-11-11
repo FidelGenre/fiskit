@@ -69,6 +69,10 @@ export const en = {
       submitting: "Creating the account…",
       submit: "Create account",
       testModeNote: "You start in test mode: nothing you do has tax validity until you move to production.",
+      acceptPrefix: "By creating the account you accept the",
+      acceptTerms: "Terms of service",
+      acceptAnd: "and the",
+      acceptPrivacy: "Privacy policy",
     },
     forgot: {
       metaTitle: "Recover password",
@@ -864,7 +868,13 @@ export const en = {
       disclaimer: "Independent service, not affiliated with ARCA (formerly AFIP), an agency of the Argentine government.",
       madeBy: "Made in Argentina by",
       portfolio: "Portfolio",
+      legal: "Legal",
+      terms: "Terms of service",
+      privacy: "Privacy policy",
     },
+  },
+  legal: {
+    updated: (date: string) => `Last updated: ${date}`,
   },
   guide: {
     metaTitle: "Step-by-step guide",

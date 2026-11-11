@@ -68,6 +68,10 @@ export const es: Messages = {
       submitting: "Creando la cuenta…",
       submit: "Crear cuenta",
       testModeNote: "Empezás en modo test: nada de lo que hagas tiene validez fiscal hasta pasar a producción.",
+      acceptPrefix: "Al crear la cuenta aceptás los",
+      acceptTerms: "Términos y condiciones",
+      acceptAnd: "y la",
+      acceptPrivacy: "Política de privacidad",
     },
     forgot: {
       metaTitle: "Recuperar contraseña",
@@ -861,7 +865,13 @@ export const es: Messages = {
       disclaimer: "Servicio independiente, sin afiliación con ARCA (ex AFIP), organismo del Estado argentino.",
       madeBy: "Hecho en Argentina por",
       portfolio: "Portfolio",
+      legal: "Legal",
+      terms: "Términos y condiciones",
+      privacy: "Política de privacidad",
     },
+  },
+  legal: {
+    updated: (date) => `Última actualización: ${date}`,
   },
   guide: {
     metaTitle: "Guía paso a paso",

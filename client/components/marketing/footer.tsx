@@ -46,10 +46,17 @@ export async function Footer() {
         { href: `mailto:${CONTACT_EMAIL}`, text: CONTACT_EMAIL },
       ],
     },
+    {
+      title: f.legal,
+      links: [
+        { href: "/terms", text: f.terms },
+        { href: "/privacy", text: f.privacy },
+      ],
+    },
   ];
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 md:grid-cols-[1.5fr_repeat(4,1fr)]">
         <div>
           <Link href="/" aria-label={t.common.home} className="inline-block">
             <Logo />
