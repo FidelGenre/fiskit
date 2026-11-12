@@ -45,6 +45,7 @@ public interface SellerPaymentsPort {
      * @param collectorId the account that received the payment
      * @param status approved, refunded, cancelled, pending, etc.
      * @param payerDocumentType DNI or CUIT as the payer gave it; null if none
+     * @param payerId the payer's account; null if unknown
      */
     record SellerPayment(
             String id,
@@ -60,13 +61,14 @@ public interface SellerPaymentsPort {
             List<Item> items,
             Instant createdAt,
             String operationType,
-            String externalReference) {
+            String externalReference,
+            String payerId) {
 
         public SellerPayment(String id, String collectorId, String status, BigDecimal amount, String currency,
                 String payerDocumentType, String payerDocumentNumber, String payerEmail, String payerName,
                 String description, List<Item> items, Instant createdAt, String operationType) {
             this(id, collectorId, status, amount, currency, payerDocumentType, payerDocumentNumber, payerEmail,
-                    payerName, description, items, createdAt, operationType, null);
+                    payerName, description, items, createdAt, operationType, null, null);
         }
 
         /**

@@ -166,7 +166,8 @@ public class MercadoPagoSellers implements SellerPaymentsPort {
         return new SellerPayment(text(p.get("id")), text(collector), text(p.get("status")),
                 decimal(p.get("transaction_amount")), text(p.get("currency_id")), text(identification.get("type")),
                 text(identification.get("number")), text(payer.get("email")), name, text(p.get("description")),
-                items, instant(p.get("date_created")), text(p.get("operation_type")), text(p.get("external_reference")));
+                items, instant(p.get("date_created")), text(p.get("operation_type")), text(p.get("external_reference")),
+                text(payer.get("id")));
     }
 
     private static Instant instant(Object value) {

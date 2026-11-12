@@ -164,8 +164,14 @@ class ConnectPaymentsServiceTest {
                 null, null, null, "Anterior", List.of(), NOW.minusSeconds(3600), null);
         SellerPayment pending = new SellerPayment("201", "1170630456", "pending", new BigDecimal("10"), "ARS", null,
                 null, null, null, "Pendiente", List.of(), NOW.plusSeconds(60), null);
+        // Something the seller bought: the search returns it without a collector, and it is not a sale
+        SellerPayment bought = new SellerPayment("202", null, "approved", new BigDecimal("3000"), "ARS", "CUIT",
+                "20458475971", null, null, "Kiosco", List.of(), NOW.plusSeconds(60), null);
+        // And one the account paid to itself
+        SellerPayment own = new SellerPayment("203", "1170630456", "approved", new BigDecimal("5"), "ARS", null,
+                null, null, null, "Propio", List.of(), NOW.plusSeconds(60), null, null, "1170630456");
         when(provider.recentPayments("APP_USR-access", ConnectPaymentsService.SYNC_HOURS))
-                .thenReturn(List.of(link, old, pending));
+                .thenReturn(List.of(link, old, pending, bought, own));
 
         service.syncRecentPayments();
 
@@ -182,7 +188,7 @@ class ConnectPaymentsServiceTest {
     void fiskitPlanPaymentsAreLeftToThePlatformInvoicing() {
         for (String reference : List.of("sub:9fdf051e-e0f1-4d50-abd6-40c625214247:PRO", "overage:abc:2026-10")) {
             SellerPayment plan = new SellerPayment("400", "1170630456", "approved", new BigDecimal("30000"), "ARS",
-                    "DNI", "30111222", null, null, "FisKit Pro", List.of(), null, "regular_payment", reference);
+                    "DNI", "30111222", null, null, "FisKit Pro", List.of(), null, "regular_payment", reference, null);
             when(provider.payment("APP_USR-access", "400")).thenReturn(Optional.of(plan));
             connected(Settings.DEFAULT);
 

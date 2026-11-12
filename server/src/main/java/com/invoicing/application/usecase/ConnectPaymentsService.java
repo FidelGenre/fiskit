@@ -179,8 +179,7 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
         }
         Connection connection = found.get();
         Optional<SellerPayment> payment = provider.payment(accessToken(connection), paymentId);
-        if (payment.isEmpty()
-                || payment.get().collectorId() != null && !payment.get().collectorId().equals(accountId)) {
+        if (payment.isEmpty() || !receivedBy(payment.get(), accountId)) {
             return;
         }
         if (payment.get().approved()) {
@@ -199,7 +198,7 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
                     if (payment.createdAt() != null && payment.createdAt().isBefore(connection.connectedAt())) {
                         continue;
                     }
-                    if (payment.collectorId() != null && !payment.collectorId().equals(connection.accountId())) {
+                    if (!receivedBy(payment, connection.accountId())) {
                         continue;
                     }
                     TenantContext context = new TenantContext(connection.tenantId(), connection.environment());
@@ -214,6 +213,16 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
                 log.warn("Could not read the payments of tenant {}: {}", connection.tenantId(), e.getMessage());
             }
         }
+    }
+
+    /**
+     * Only sales: payments the connected account received. The payment search also returns what the account
+     * paid to others, sometimes without a collector, so a missing collector is never taken as a sale. A
+     * payment the account made itself is not a sale either.
+     */
+    static boolean receivedBy(SellerPayment payment, String accountId) {
+        return payment.collectorId() != null && payment.collectorId().equals(accountId)
+                && !accountId.equals(payment.payerId());
     }
 
     private void invoice(Connection connection, SellerPayment payment) {
