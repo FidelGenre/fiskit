@@ -4,8 +4,8 @@ import { Logo } from "@/components/brand/logo";
 import { Globe } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
 
-const AUTHOR = "FidelGenre";
-const GITHUB_URL = "https://github.com/FidelGenre";
+const AUTHOR = "FisKit";
+const GITHUB_URL = "https://github.com/fiskitapp";
 const PORTFOLIO_URL = "https://fidelgenre.com";
 
 /** GitHub mark (lucide no longer ships brand icons). */

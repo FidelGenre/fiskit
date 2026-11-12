@@ -36,8 +36,8 @@ const GROUPS: Group[] = [
   {
     key: "product",
     items: [
-      { key: "features", href: "/#product", icon: Layers },
       { key: "integrations", href: "/#integrations", icon: Plug },
+      { key: "features", href: "/#product", icon: Layers },
       { key: "howItWorks", href: "/#how-it-works", icon: Workflow },
       { key: "pricing", href: "/#pricing", icon: Tag },
       { key: "faq", href: "/#faq", icon: CircleHelp },
