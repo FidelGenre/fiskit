@@ -698,6 +698,18 @@ export const es: Messages = {
       closeMenu: "Cerrar menú",
     },
     hero: {
+      flow: {
+        sources: { tiendanube: "Tiendanube", woocommerce: "WooCommerce", mercadopago: "Mercado Pago", api: "Tu sistema (API)", agent: "Tu agente de IA" },
+        hub: "FisKit",
+        hubDetail: "Certificado, numeración, IVA y reintentos",
+        authority: "ARCA",
+        authorityDetail: "Autoriza la factura",
+        customer: "Tu cliente",
+        customerDetail: "Recibe el PDF por email",
+        cae: "CAE",
+        pdf: "PDF",
+        caption: "Tus ventas de Tiendanube, WooCommerce, Mercado Pago, tu sistema o tu agente de IA llegan a FisKit, que obtiene el CAE de ARCA y le envía el PDF de la factura a tu cliente.",
+      },
       badge: "Preparada para la RG 5616: condición de IVA del receptor",
       titleStart: "Facturación electrónica de ARCA en ",
       titleHighlight: "una sola llamada",

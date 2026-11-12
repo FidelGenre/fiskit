@@ -2,6 +2,7 @@ import { PUBLIC_API_URL } from "@/lib/public-api";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
+import { FlowDiagram } from "@/components/marketing/flow-diagram";
 
 const REQUEST = [
   ["curl", ` ${PUBLIC_API_URL}/v1/invoices \\`],
@@ -55,8 +56,19 @@ export async function Hero() {
           </div>
         </div>
 
-        <CodeView response={h.response} points={h.points} />
+        <FlowDiagram labels={h.flow} />
       </div>
+    </section>
+  );
+}
+
+/** The same thing seen from code: one request, the CAE in the answer. */
+export async function HeroCode() {
+  const { t } = await getMessages();
+  const h = t.marketing.hero;
+  return (
+    <section aria-label={h.response} className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+      <CodeView response={h.response} points={h.points} />
     </section>
   );
 }

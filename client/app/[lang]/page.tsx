@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/marketing/navbar";
-import { Hero } from "@/components/marketing/hero";
+import { Hero, HeroCode } from "@/components/marketing/hero";
 import { HowItWorks, Comparison, Faq, Features, FinalCta, Integrations, MercadoPago, Pricing, WorksWith } from "@/components/marketing/sections";
 import { Footer } from "@/components/marketing/footer";
 import { PRODUCT_NAME } from "@/lib/brand";
@@ -19,6 +19,7 @@ export default function Landing() {
         <Hero />
         <WorksWith />
         <Integrations />
+        <HeroCode />
         <Comparison />
         <Features />
         <MercadoPago />

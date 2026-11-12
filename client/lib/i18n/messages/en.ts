@@ -701,6 +701,18 @@ export const en = {
       closeMenu: "Close menu",
     },
     hero: {
+      flow: {
+        sources: { tiendanube: "Tiendanube", woocommerce: "WooCommerce", mercadopago: "Mercado Pago", api: "Your system (API)", agent: "Your AI agent" },
+        hub: "FisKit",
+        hubDetail: "Certificate, numbering, VAT and retries",
+        authority: "ARCA",
+        authorityDetail: "Authorizes the invoice",
+        customer: "Your customer",
+        customerDetail: "Gets the PDF by email",
+        cae: "CAE",
+        pdf: "PDF",
+        caption: "Your sales from Tiendanube, WooCommerce, Mercado Pago, your system or your AI agent reach FisKit, which gets the CAE from ARCA and emails the invoice PDF to your customer.",
+      },
       badge: "Ready for RG 5616: receiver's VAT condition",
       titleStart: "ARCA electronic invoicing in ",
       titleHighlight: "a single call",
