@@ -18,6 +18,11 @@ public interface CredentialPort {
         return Optional.empty();
     }
 
+    /** Whether the tenant is the platform itself, whose certificate signs for delegated companies. */
+    default boolean isPlatform(UUID tenantId) {
+        return false;
+    }
+
     /**
      * The platform company's own credential in that environment, used for queries the platform makes on
      * its own behalf (for example the taxpayer registry). Empty if not configured.

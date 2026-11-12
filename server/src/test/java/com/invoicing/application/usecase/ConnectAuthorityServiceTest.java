@@ -170,6 +170,17 @@ class ConnectAuthorityServiceTest {
     }
 
     @Test
+    void thePlatformIsNotOfferedToAuthorizeItself() {
+        when(credentials.delegateCuit(Environment.LIVE)).thenReturn(java.util.Optional.of(20458475971L));
+        when(requests.pending(any(), any())).thenReturn(java.util.List.of());
+
+        assertThat(service.settings(SESSION).delegateCuit()).isEqualTo(20458475971L);
+
+        when(credentials.isPlatform(SESSION.tenantId())).thenReturn(true);
+        assertThat(service.settings(SESSION).delegateCuit()).isNull();
+    }
+
+    @Test
     void delegationIsOnlyInProductionAndNotifiesThePlatform() {
         when(credentials.delegateCuit(Environment.LIVE)).thenReturn(java.util.Optional.of(20458475971L));
         var owner = users.registerCompany("Acme", "Ana", "ana@acme.test", "hash", java.util.Locale.forLanguageTag("es"));

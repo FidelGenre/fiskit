@@ -314,7 +314,7 @@ export const es: Messages = {
     replaced: "Reemplazado",
     expiresIn: (days) => `Vence en ${days} días`,
     expiresOn: (date) => `Vence el ${date}`,
-    delegated: "Sin certificado: autorizaste a FisKit en ARCA. No vence.",
+    delegated: "Autorizaste a FisKit en ARCA. No vence.",
   },
   account: {
     title: "Mi cuenta",
@@ -380,8 +380,8 @@ export const es: Messages = {
         button: "Usar mi propio certificado",
       },
       delegation: {
-        title: "Sin certificado",
-        description: "Autorizás a FisKit en ARCA y listo. Sin archivos ni certificados que renovar.",
+        title: "Autorizá a FisKit",
+        description: "Le das permiso a FisKit desde ARCA y listo. Sin archivos ni certificados que renovar.",
       },
       certificate: {
         title: "Con tu propio certificado",
@@ -437,7 +437,7 @@ export const es: Messages = {
     },
     stepLabel: (number, done) => `Paso ${number}${done ? ", completo" : ""}: `,
     environmentLive: "Los comprobantes tienen validez fiscal. Necesitás un certificado de producción, distinto al de homologación.",
-    environmentLiveDelegated: "Los comprobantes tienen validez fiscal. Sin certificado: alcanza con autorizar a FisKit en ARCA.",
+    environmentLiveDelegated: "Los comprobantes tienen validez fiscal. Alcanza con autorizar a FisKit en ARCA, sin certificado.",
     environmentTest: "Para probar sin validez fiscal. Cuando termines, cambiá a Producción arriba y repetí los pasos.",
     haveCertificate: "¿Ya tenés certificado y clave?",
     haveCertificateHelp: "Si los generaste vos con OpenSSL, subilos juntos y saltá al paso 4.",

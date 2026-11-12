@@ -125,7 +125,7 @@ export function ConnectWizard({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col gap-4">
-      {production && (
+      {production && delegateCuit && (
         <div role="radiogroup" aria-label={t.connect.mode.label} className="grid gap-3 sm:grid-cols-2">
           {(["delegation", "certificate"] as const).map((option) => {
             const soon = option === "delegation" && !delegateCuit;

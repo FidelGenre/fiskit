@@ -59,6 +59,11 @@ public class CredentialReaderAdapter implements CredentialPort {
     }
 
     @Override
+    public boolean isPlatform(UUID tenantId) {
+        return tenantId.equals(platformTenantId);
+    }
+
+    @Override
     public long cuitOf(UUID tenantId, UUID credentialId) {
         return transactions.executeInNewTransaction(tenantId, () -> jdbc.sql("""
                                 SELECT cuit_ciphertext, wrapped_dek, kek_id FROM credentials WHERE id = :id

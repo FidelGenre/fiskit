@@ -315,7 +315,7 @@ export const en = {
     replaced: "Replaced",
     expiresIn: (days: number) => `Expires in ${days} days`,
     expiresOn: (date: string) => `Expires on ${date}`,
-    delegated: "No certificate: you authorized FisKit in ARCA. It does not expire.",
+    delegated: "You authorized FisKit in ARCA. It does not expire.",
   },
   account: {
     title: "My account",
@@ -381,8 +381,8 @@ export const en = {
         button: "Use my own certificate",
       },
       delegation: {
-        title: "Without a certificate",
-        description: "You authorize FisKit in ARCA and that is it. No files and no certificates to renew.",
+        title: "Authorize FisKit",
+        description: "You give FisKit permission in ARCA and that is it. No files and no certificates to renew.",
       },
       certificate: {
         title: "With your own certificate",
@@ -439,7 +439,7 @@ export const en = {
     },
     stepLabel: (number: number, done: boolean) => `Step ${number}${done ? ", complete" : ""}: `,
     environmentLive: "Vouchers have tax validity. You need a production certificate, different from the testing one.",
-    environmentLiveDelegated: "Vouchers have tax validity. No certificate needed: authorizing FisKit in ARCA is enough.",
+    environmentLiveDelegated: "Vouchers have tax validity. Authorizing FisKit in ARCA is enough, no certificate needed.",
     environmentTest: "To test without tax validity. When you finish, switch to Production at the top and repeat the steps.",
     haveCertificate: "Already have a certificate and key?",
     haveCertificateHelp: "If you generated them yourself with OpenSSL, upload them together and skip to step 4.",
