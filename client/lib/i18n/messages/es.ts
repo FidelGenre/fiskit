@@ -778,7 +778,7 @@ export const es: Messages = {
         creditNotes: { title: "Notas de crédito automáticas", text: "Si cancelás o devolvés una venta, emitimos la nota de crédito." },
         dashboard: { title: "Todo en tu panel", text: "Tus facturas, sus PDF y su estado, ordenados y listos para descargar." },
         test: { title: "Modo prueba gratis", text: "Probá todo contra la homologación de ARCA, sin validez fiscal y sin límite." },
-        security: { title: "Sin compartir tu clave fiscal", text: "Autorizás a FisKit desde ARCA y lo revocás cuando quieras. Lo sensible se guarda cifrado." },
+        security: { title: "Sin compartir tu clave fiscal", text: "Nunca te pedimos tu clave fiscal, revocás el acceso desde ARCA cuando quieras y lo sensible se guarda cifrado." },
       },
     },
     mercadopago: {
@@ -786,7 +786,7 @@ export const es: Messages = {
       title: "¿Cobrás con Mercado Pago? Conectás ARCA y Mercado Pago, y listo",
       description: "No necesitás tienda online ni programar nada. Desde ese momento, cada cobro aprobado se factura solo en ARCA y el PDF le llega por email a tu cliente.",
       steps: [
-        { title: "Conectá ARCA y Mercado Pago", text: "Autorizás a FisKit en ARCA, sin certificados, y Mercado Pago se conecta con un clic." },
+        { title: "Conectá ARCA y Mercado Pago", text: "El asistente te guía paso a paso para conectar ARCA, y Mercado Pago se conecta con un clic." },
         { title: "Cobrá como siempre", text: "Link de pago, QR o tarjeta: no cambia nada para vos ni para tu cliente." },
         { title: "La factura sale sola", text: "En segundos, con CAE y a nombre del comprador si dio su DNI o CUIT." },
       ],
@@ -899,7 +899,8 @@ export const es: Messages = {
         {
           question: "¿Necesito un certificado de ARCA?",
           answer:
-            "No. Para facturar de verdad autorizás a FisKit desde el Administrador de Relaciones de ARCA, sin archivos ni certificados, y lo revocás cuando quieras. Nunca te pedimos tu clave fiscal. Si preferís, también podés usar tu propio certificado. El modo de prueba (homologación) sí usa un certificado de prueba, que el asistente te ayuda a generar.",
+            "Tenés dos formas. Con tu certificado: el panel genera el pedido por vos, lo subís a ARCA y nosotros firmamos en tu nombre. O, en beta, autorizás a FisKit desde el Administrador de Relaciones de ARCA, sin archivos. En las dos podés revocar el permiso desde ARCA cuando quieras, y nunca te pedimos tu clave fiscal.",
+
         },
         {
           question: "¿Qué comprobantes puedo emitir?",

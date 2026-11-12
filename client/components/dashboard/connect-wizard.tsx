@@ -34,9 +34,9 @@ import { useMessages } from "@/components/i18n/i18n-provider";
 import type { Messages } from "@/lib/i18n/messages";
 
 /**
- * Connecting without a certificate (delegation) is the recommended way in production. The connection test
- * at the end tells the person right away if ARCA did not accept it, and offers the certificate instead, so a
- * failed delegation is never left half connected.
+ * Connecting without a certificate (delegation) is open as a beta, second to the certificate, until a real
+ * client tries it. The connection test at the end tells the person right away if ARCA did not accept it, and
+ * offers the certificate instead, so a failed delegation is never left half connected.
  */
 const DELEGATION_READY = true;
 
@@ -100,10 +100,9 @@ export function ConnectWizard({
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
   const delegateCuit = production && DELEGATION_READY ? settings.delegate_cuit : null;
-  // Delegation by default; whoever already has a certificate, or is halfway through one, stays on that path
-  const onCertificate = Boolean((initialActive && !initialActive.delegated) || pendingRequest);
+  // Own certificate by default; whoever already connected without one sees that path
   const [mode, setMode] = useState<"delegation" | "certificate">(
-    delegateCuit && !onCertificate && !settings.platform ? "delegation" : "certificate",
+    delegateCuit && initialActive?.delegated ? "delegation" : "certificate",
   );
   const activeCredential = credential?.delegated ? null : credential;
   const setActiveCredential = setCredential;
@@ -127,7 +126,7 @@ export function ConnectWizard({
       <div className="flex min-w-0 flex-col gap-4">
       {production && (
         <div role="radiogroup" aria-label={t.connect.mode.label} className="grid gap-3 sm:grid-cols-2">
-          {(["delegation", "certificate"] as const).map((option) => {
+          {(["certificate", "delegation"] as const).map((option) => {
             const soon = option === "delegation" && !delegateCuit;
             return (
             <button
@@ -149,7 +148,7 @@ export function ConnectWizard({
               <span className="flex items-center gap-2 text-sm font-medium">
                 {t.connect.mode[option].title}
                 {option === "delegation" &&
-                  (settings.platform ? <Badge>{t.connect.mode.platformBadge}</Badge> : soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.recommended}</Badge>)}
+                  (settings.platform ? <Badge>{t.connect.mode.platformBadge}</Badge> : soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.beta}</Badge>)}
               </span>
               <span className="mt-1 block text-[13px] leading-relaxed text-muted">{option === "delegation" && settings.platform ? t.connect.mode.platformHelp : t.connect.mode[option].description}</span>
             </button>
