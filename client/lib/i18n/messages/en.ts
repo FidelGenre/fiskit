@@ -699,6 +699,17 @@ export const en = {
       start: "Start for free",
       openMenu: "Open menu",
       closeMenu: "Close menu",
+      menu: {
+        features: ["Features", "Everything FisKit handles for you"],
+        integrations: ["Integrations", "Tiendanube, WooCommerce and Mercado Pago"],
+        howItWorks: ["How it works", "From zero to your first invoice"],
+        pricing: ["Pricing", "50 invoices a month for free"],
+        faq: ["FAQ", "What people ask us most"],
+        docs: ["Documentation", "How to integrate FisKit step by step"],
+        sdks: ["SDKs", "Node, Python, PHP, Java, .NET and Go"],
+        api: ["API reference", "OpenAPI with every field"],
+        agents: ["For AI agents", "llms.txt and MCP server"],
+      },
     },
     hero: {
       flow: {
@@ -711,16 +722,25 @@ export const en = {
         customerDetail: "Gets the PDF by email",
         cae: "CAE",
         pdf: "PDF",
+        tagline: "Your sales reach FisKit, ARCA authorizes them and your customer gets the PDF by email.",
+        invoice: { types: ["Invoice C", "Invoice B", "Invoice A", "Credit note C"], issuer: "Your business · CUIT 20-31455678-3", number: "Number", date: "Date", customer: "Customer", customerValue: "DNI 30.111.222", total: "Total", stamp: "Authorized by ARCA", after: ["Emailing the PDF", "Retrying if ARCA is down", "Looking up the customer", "Saving to your dashboard"] },
         caption: "Your sales from Tiendanube, WooCommerce, Mercado Pago, your system or your AI agent reach FisKit, which gets the CAE from ARCA and emails the invoice PDF to your customer.",
       },
       badge: "Ready for RG 5616: receiver's VAT condition",
-      titleStart: "ARCA electronic invoicing in ",
-      titleHighlight: "a single call",
-      subtitle:
-        "Your fiscal kit for ARCA: you send JSON and get the CAE back. We handle SOAP, signing with your certificate, WSAA tickets, numbering and ARCA outages.",
-      start: "Start for free in testing",
+      eyebrow: "Electronic invoicing for Argentina",
+      titleStart: "Your sales, ",
+      titleHighlight: "invoiced with ARCA on their own.",
+      subtitle: "Connect your store, your system or your AI agent. FisKit does the rest.",
+      start: "Start for free",
       reference: "See how to integrate",
       response: "Response",
+      skip: {
+        title: "What you no longer have to do",
+        before: "Without FisKit · SOAP against ARCA",
+        after: "With FisKit · one call",
+        slider: "Move the line to compare",
+        items: ["Sign CMS tickets with your certificate", "Request and renew WSAA access every 12 hours", "Build and parse SOAP XML", "Look up the last number before every invoice"],
+      },
       points: ["Consecutive number assigned by us", "Safe retries with Idempotency-Key", "ARCA errors as JSON, never SOAP"],
     },
     comparison: {
@@ -733,54 +753,27 @@ export const en = {
       footer: "The certificate, the access ticket and the numbering stay on our side.",
     },
     features: {
-      label: "Product",
-      title: "The hard part of ARCA, solved",
-      description: "Built for teams that invoice from their own software and do not want to maintain a SOAP integration.",
+      label: "What FisKit does",
+      title: "Invoice with ARCA without thinking about ARCA",
+      description: "What you do by hand today, or what your system would have to handle, FisKit does on its own.",
       items: {
-        idempotency: {
-          title: "No duplicate invoices",
-          text: "Send one Idempotency-Key per sale: if the connection drops and you retry, you get the same invoice back, not a new one.",
-        },
-        reconciliation: {
-          title: "Resilient to ARCA outages",
-          text: "When ARCA does not answer, we check whether the voucher was issued before retrying. You only look up the status.",
-        },
-        vat: {
-          title: "Automatic VAT calculation",
-          text: "From the total and the rate we build the net, the VAT and the breakdown. For C invoices the total is enough.",
-        },
-        numbering: {
-          title: "Guaranteed sequential numbering",
-          text: "Simultaneous invoices on the same point of sale line up on their own: each one gets the number ARCA expects.",
-        },
-        environments: {
-          title: "Free testing environment",
-          text: "sk_test keys go to ARCA's testing environment. To invoice for real you use sk_live: the code is the same.",
-        },
-        errors: {
-          title: "Clear, consistent errors",
-          text: "Every error has a stable code, the field that caused it and ARCA's original message, in JSON and never in SOAP.",
-        },
-        tickets: {
-          title: "Managed ARCA authentication",
-          text: "We request and renew the access permits (WSAA tickets) for you, and respect the waits ARCA requires.",
-        },
-        encryption: {
-          title: "Encrypted certificates",
-          text: "The certificate and the private key are stored encrypted (AES-256-GCM), with a different key per company.",
-        },
-        isolation: {
-          title: "Per-company data isolation",
-          text: "The database itself prevents one company from seeing another's data (Row Level Security), not just the code.",
-        },
+        email: { title: "Your customer gets the invoice", text: "As soon as ARCA authorizes it, we email the PDF with its QR." },
+        retries: { title: "If ARCA is down, it carries on", text: "We check whether the invoice went through and retry until it does. Nothing for you to do." },
+        duplicates: { title: "Never invoices twice", text: "Even if the same sale arrives twice, only one invoice is issued." },
+        taxes: { title: "VAT and numbering, handled", text: "We work out the net and the VAT, and every invoice gets the next number ARCA expects." },
+        registry: { title: "Customer data, on its own", text: "From the CUIT we look up the legal name and VAT condition in ARCA's registry." },
+        creditNotes: { title: "Automatic credit notes", text: "If you cancel or refund a sale, we issue the credit note." },
+        dashboard: { title: "Everything in your dashboard", text: "Your invoices, their PDFs and status, organized and ready to download." },
+        test: { title: "Free test mode", text: "Try everything against ARCA's testing service, with no fiscal effect and no limit." },
+        security: { title: "Your certificate, protected", text: "Stored encrypted, with a different key per company, and nobody else sees your data." },
       },
     },
     mercadopago: {
-      label: "No code",
-      title: "Do you get paid with Mercado Pago? Your invoice issues itself",
-      description: "Connect your account once and every approved payment is invoiced with ARCA automatically, with the PDF emailed to your customer. No programming.",
+      label: "The simplest path",
+      title: "Paid through Mercado Pago? Connect ARCA and Mercado Pago, and you are done",
+      description: "No online store and no programming needed. From then on, every approved payment is invoiced with ARCA on its own and the PDF is emailed to your customer.",
       steps: [
-        { title: "Connect your account", text: "One click from the dashboard. We only ask permission to read your payments." },
+        { title: "Connect ARCA and Mercado Pago", text: "The wizard walks you through your ARCA certificate, and Mercado Pago connects in one click." },
         { title: "Get paid as usual", text: "Payment link, QR or card: nothing changes for you or your customer." },
         { title: "The invoice issues itself", text: "In seconds, with CAE and to the buyer's name if they gave their DNI or CUIT." },
       ],
@@ -799,7 +792,7 @@ export const en = {
       label: "Integrations",
       worksWith: "Works with",
       title: "Invoice from wherever you already sell",
-      description: "Connect your store or your payments account and every sale is invoiced with ARCA on its own, with the PDF emailed to your customer. No programming.",
+      description: "Connect your store or your payments account with no programming, or plug FisKit into your system with the API. Every sale is invoiced with ARCA on its own, with the PDF emailed to your customer.",
       available: "Available",
       soon: "In review",
       items: {
@@ -826,8 +819,8 @@ export const en = {
       },
     },
     howItWorks: {
-      label: "How it works",
-      title: "From zero to your first CAE in minutes",
+      label: "For developers",
+      title: "Plug it into your system in minutes",
       description: "No ARCA libraries to install and no certificates to handle on your server.",
       steps: {
         upload: {
@@ -922,8 +915,8 @@ export const en = {
       ],
     },
     finalCta: {
-      title: "Stop fighting with SOAP",
-      text: "Create a test key and issue your first invoice in testing today.",
+      title: "Start invoicing for free today",
+      text: "Connect your store or your system and issue your first test invoice in minutes.",
       start: "Start for free",
     },
     footer: {

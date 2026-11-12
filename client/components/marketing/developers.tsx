@@ -57,7 +57,7 @@ const MCP_CONFIG = `claude mcp add fiskit --env FISKIT_API_KEY=sk_test_... -- np
   }
 }`;
 
-const SDK_SAMPLES: Partial<Samples> = {
+export const SDK_SAMPLES: Partial<Samples> = {
   node: `npm install @fiskit/node
 
 import { Fiskit } from "@fiskit/node";
@@ -126,7 +126,7 @@ invoice, err := client.Invoices.Create(ctx, map[string]any{
 fmt.Println(*invoice.Number, invoice.CAE)`,
 };
 
-const SDK_LANGUAGES: readonly SampleLanguage[] = ["node", "python", "php", "csharp", "java", "go"];
+export const SDK_LANGUAGES: readonly SampleLanguage[] = ["node", "python", "php", "csharp", "java", "go"];
 
 /** Where each library is published and where its code lives. */
 const SDK_LINKS: { label: string; registry: [string, string]; repo: string }[] = [

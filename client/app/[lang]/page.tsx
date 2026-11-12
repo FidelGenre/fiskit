@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/marketing/navbar";
 import { Hero, HeroCode } from "@/components/marketing/hero";
-import { HowItWorks, Comparison, Faq, Features, FinalCta, Integrations, MercadoPago, Pricing, WorksWith } from "@/components/marketing/sections";
+import { HowItWorks, Faq, Features, FinalCta, Integrations, MercadoPago, Pricing } from "@/components/marketing/sections";
 import { Footer } from "@/components/marketing/footer";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { getMessages } from "@/lib/i18n/server";
@@ -17,13 +17,15 @@ export default function Landing() {
       <Navbar />
       <main>
         <Hero />
-        <WorksWith />
-        <Integrations />
-        <HeroCode />
-        <Comparison />
-        <Features />
         <MercadoPago />
-        <HowItWorks />
+        <Integrations />
+        <Features />
+        {/* Everything for developers, together: the steps, the request and what it saves you */}
+        <div id="developers" className="relative scroll-mt-20 overflow-hidden border-y border-border bg-surface/40 pb-12">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgb(57_135_229/0.14),transparent)]" aria-hidden />
+          <HowItWorks />
+          <HeroCode />
+        </div>
         <Pricing />
         <Faq />
         <FinalCta />

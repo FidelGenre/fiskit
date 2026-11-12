@@ -1,23 +1,23 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  LayoutDashboard,
+  Mail,
+  Search,
+  Undo2,
   Calculator,
   Cloud,
-  Code2,
   Check,
   FileKey2,
   FlaskConical,
   KeyRound,
-  Layers,
-  LockKeyhole,
   RefreshCcw,
   Repeat,
-  Webhook,
   ShieldCheck,
   Zap,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { siClaude, siDotnet, siGo, siMercadopago, siNodedotjs, siOpenjdk, siPhp, siPython, siWoocommerce, siWordpress } from "simple-icons";
+import { siMercadopago, siWoocommerce } from "simple-icons";
 import { BrandIcon } from "@/components/marketing/brand-icon";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
@@ -37,7 +37,7 @@ function Header({ label, title, description }: { label: string; title: string; d
 
 /* ---------------------------------------------------------------- Before and after */
 
-const SOAP = `<soap:Envelope xmlns:soap="…" xmlns:ar="http://ar.gov.afip.dif.FEV1/">
+export const SOAP = `<soap:Envelope xmlns:soap="…" xmlns:ar="http://ar.gov.afip.dif.FEV1/">
   <soap:Body>
     <ar:FECAESolicitar>
       <ar:Auth>
@@ -114,15 +114,15 @@ export async function Features() {
   const { t } = await getMessages();
   const f = t.marketing.features;
   const items: { icon: typeof Zap; title: string; text: string; classes?: string }[] = [
-    { icon: Repeat, ...f.items.idempotency },
-    { icon: RefreshCcw, ...f.items.reconciliation },
-    { icon: Calculator, ...f.items.vat },
-    { icon: Layers, ...f.items.numbering },
-    { icon: FlaskConical, ...f.items.environments },
-    { icon: FileKey2, ...f.items.errors },
-    { icon: Zap, ...f.items.tickets },
-    { icon: LockKeyhole, ...f.items.encryption },
-    { icon: ShieldCheck, ...f.items.isolation },
+    { icon: Mail, ...f.items.email },
+    { icon: RefreshCcw, ...f.items.retries },
+    { icon: Repeat, ...f.items.duplicates },
+    { icon: Calculator, ...f.items.taxes },
+    { icon: Search, ...f.items.registry },
+    { icon: Undo2, ...f.items.creditNotes },
+    { icon: LayoutDashboard, ...f.items.dashboard },
+    { icon: FlaskConical, ...f.items.test },
+    { icon: ShieldCheck, ...f.items.security },
   ];
   return (
     <section id="product" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
@@ -136,13 +136,13 @@ export async function Features() {
           <div
             key={title}
             className={cn(
-              "group relative overflow-hidden rounded-xl border border-border bg-surface p-6 transition-colors hover:border-border-strong",
+              "group relative overflow-hidden rounded-xl border border-border bg-surface p-6 transition-colors hover:border-accent/40",
               classes,
             )}
           >
             <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/0 blur-2xl transition-colors duration-500 group-hover:bg-accent/15" aria-hidden />
-            <div className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-surface-raised">
-              <Icon className="h-4 w-4 text-foreground" aria-hidden />
+            <div className="grid h-9 w-9 place-items-center rounded-lg border border-accent/25 bg-accent/10">
+              <Icon className="h-4 w-4 text-[#8fbaf0]" aria-hidden />
             </div>
             <h3 className="mt-5 text-[15px] font-medium">{title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
@@ -154,56 +154,6 @@ export async function Features() {
 }
 
 /* ---------------------------------------------------------------- How it works */
-
-/* ---------------------------------------------------------------- Mercado Pago without code */
-
-/** Everything FisKit plugs into, as a moving strip right under the hero. */
-const WORKS_WITH: { name: string; icon: ReactNode }[] = [
-  { name: "Tiendanube", icon: <Cloud className="h-[55%] w-[55%] text-[#6f8cff]" aria-hidden /> },
-  { name: "WooCommerce", icon: <BrandIcon icon={siWoocommerce} className="h-[90%] w-[90%]" /> },
-  { name: "Mercado Pago", icon: <BrandIcon icon={siMercadopago} className="h-[60%] w-[60%]" /> },
-  { name: "WordPress", icon: <BrandIcon icon={siWordpress} className="h-[55%] w-[55%]" /> },
-  { name: "Node.js", icon: <BrandIcon icon={siNodedotjs} className="h-[55%] w-[55%]" /> },
-  { name: "Python", icon: <BrandIcon icon={siPython} className="h-[55%] w-[55%]" /> },
-  { name: "PHP", icon: <BrandIcon icon={siPhp} className="h-[60%] w-[60%]" /> },
-  { name: "Java", icon: <BrandIcon icon={siOpenjdk} className="h-[55%] w-[55%]" /> },
-  { name: ".NET", icon: <BrandIcon icon={siDotnet} className="h-[60%] w-[60%]" /> },
-  { name: "Go", icon: <BrandIcon icon={siGo} className="h-[65%] w-[65%]" /> },
-  { name: "MCP", icon: <BrandIcon icon={siClaude} className="h-[55%] w-[55%]" /> },
-  { name: "API REST", icon: <Code2 className="h-[50%] w-[50%] text-[#8fbaf0]" aria-hidden /> },
-  { name: "Webhooks", icon: <Webhook className="h-[50%] w-[50%] text-foreground" aria-hidden /> },
-];
-
-export async function WorksWith() {
-  const { t } = await getMessages();
-  const pills = (copy: boolean) =>
-    WORKS_WITH.map((item) => (
-      <li
-        key={(copy ? "copy-" : "") + item.name}
-        className={cn(
-          "mx-1.5 my-1.5 flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-4 text-sm text-muted",
-          copy && "marquee-copy",
-        )}
-        aria-hidden={copy || undefined}
-      >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-[#141414]">{item.icon}</span>
-        {item.name}
-      </li>
-    ));
-  return (
-    <section aria-label={t.marketing.integrations.worksWith} className="mx-auto max-w-6xl px-4 pb-4 pt-2 sm:px-6">
-      <p className="text-center font-mono text-xs uppercase tracking-[0.18em] text-subtle">
-        {t.marketing.integrations.worksWith}
-      </p>
-      <div className="marquee mt-5">
-        <ul className="marquee-track">
-          {pills(false)}
-          {pills(true)}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 const WOOCOMMERCE_DOWNLOAD ="https://github.com/fiskitapp/fiskit-woocommerce/releases/latest";
 
@@ -226,12 +176,6 @@ export async function Integrations() {
       ready: true,
     },
     {
-      key: "mercadopago",
-      badge: <span className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-[#141414]"><BrandIcon icon={siMercadopago} className="h-6 w-6" /></span>,
-      href: "/dashboard/integrations",
-      ready: true,
-    },
-    {
       key: "developers",
       badge: (
         <span className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-surface-raised">
@@ -245,7 +189,7 @@ export async function Integrations() {
   return (
     <section id="integrations" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
       <Header label={m.label} title={m.title} description={m.description} />
-      <div className="mt-12 grid gap-4 sm:grid-cols-2">
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(({ key, badge, href, external, ready }) => {
           const item = m.items[key];
           const linkClass =
@@ -401,8 +345,8 @@ export async function HowItWorks() {
     { icon: Zap, ...h.steps.issue, detail: <span className="font-mono">status: &quot;authorized&quot;</span> },
   ];
   return (
-    <section id="how-it-works" className="scroll-mt-20 border-y border-border bg-surface/40">
-      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section id="how-it-works" className="scroll-mt-20">
+      <div className="mx-auto max-w-6xl px-4 pb-12 pt-24 sm:px-6">
         <Header
           label={h.label}
           title={h.title}
@@ -410,10 +354,10 @@ export async function HowItWorks() {
         />
         <ol className="mt-12 grid gap-4 md:grid-cols-3">
           {steps.map(({ icon: Icon, title, text, detail }, i) => (
-            <li key={title} className="relative rounded-xl border border-border bg-background p-6">
+            <li key={title} className="relative rounded-xl border border-border bg-background p-6 transition-colors hover:border-accent/40">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-subtle">0{i + 1}</span>
-                <Icon className="h-4 w-4 text-muted" aria-hidden />
+                <span className="font-mono text-xs text-accent">0{i + 1}</span>
+                <Icon className="h-4 w-4 text-[#8fbaf0]" aria-hidden />
               </div>
               <h3 className="mt-6 text-lg font-medium">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
@@ -451,7 +395,8 @@ export async function Pricing() {
     };
   });
   return (
-    <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+    <section id="pricing" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 h-2/3 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgb(57_135_229/0.12),transparent)]" aria-hidden />
       <Header label={p.label} title={p.title} description={p.description} />
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => (
@@ -535,8 +480,9 @@ export async function FinalCta() {
   const f = t.marketing.finalCta;
   return (
     <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-surface px-6 py-16 text-center">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgb(57_135_229/0.22),transparent_60%)]" aria-hidden />
+      <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-b from-[#0f1a2b] to-surface px-6 py-16 text-center shadow-[0_0_80px_-30px_rgb(57_135_229/0.5)]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgb(57_135_229/0.35),transparent_65%)]" aria-hidden />
+        <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden />
         <h2 className="relative text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
           {f.title}
         </h2>

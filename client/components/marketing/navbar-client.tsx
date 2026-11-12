@@ -1,10 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import {
+  BookOpen,
+  Bot,
+  Braces,
+  ChevronDown,
+  CircleHelp,
+  Layers,
+  Menu,
+  Package,
+  Plug,
+  Tag,
+  Workflow,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import { API_DOCS_URL } from "@/lib/public-api";
 import { useMessages } from "@/components/i18n/i18n-provider";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 
@@ -12,6 +27,32 @@ export type NavLabels = Record<
   "product" | "howItWorks" | "pricing" | "faq" | "guide" | "developers" | "login" | "start",
   string[]
 >;
+
+type MenuKey = "features" | "integrations" | "howItWorks" | "pricing" | "faq" | "docs" | "sdks" | "api" | "agents";
+type Item = { key: MenuKey; href: string; icon: LucideIcon; external?: boolean };
+type Group = { key: "product" | "developers"; items: Item[] };
+
+const GROUPS: Group[] = [
+  {
+    key: "product",
+    items: [
+      { key: "features", href: "/#product", icon: Layers },
+      { key: "integrations", href: "/#integrations", icon: Plug },
+      { key: "howItWorks", href: "/#how-it-works", icon: Workflow },
+      { key: "pricing", href: "/#pricing", icon: Tag },
+      { key: "faq", href: "/#faq", icon: CircleHelp },
+    ],
+  },
+  {
+    key: "developers",
+    items: [
+      { key: "docs", href: "/developers", icon: BookOpen },
+      { key: "sdks", href: "/developers#sdks", icon: Package },
+      { key: "api", href: API_DOCS_URL, icon: Braces, external: true },
+      { key: "agents", href: "/developers#agents", icon: Bot },
+    ],
+  },
+];
 
 /** Shows the current text but takes the width of the longest translation, so switching language moves nothing. */
 function Stable({ options, current }: { options: string[]; current: string }) {
@@ -30,19 +71,87 @@ function Stable({ options, current }: { options: string[]; current: string }) {
   );
 }
 
+function ItemLink({ item, onPick, children, className }: { item: Item; onPick: () => void; children: ReactNode; className: string }) {
+  return item.external ? (
+    <a href={item.href} target="_blank" rel="noreferrer" onClick={onPick} className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link href={item.href} onClick={onPick} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+/** A top link that opens its panel on hover, on click and with the keyboard; Escape or a click outside closes it. */
+function Dropdown({ group, label, open, onOpen, onClose }: { group: Group; label: ReactNode; open: boolean; onOpen: () => void; onClose: () => void }) {
+  const { t } = useMessages();
+  const menu = t.marketing.nav.menu;
+  const leave = useRef<number | undefined>(undefined);
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => {
+        window.clearTimeout(leave.current);
+        onOpen();
+      }}
+      onMouseLeave={() => {
+        leave.current = window.setTimeout(onClose, 120);
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => (open ? onClose() : onOpen())}
+        className={cn(
+          "flex items-center gap-1 rounded-md px-3 py-2 text-sm transition-colors hover:text-foreground",
+          open ? "text-foreground" : "text-muted",
+        )}
+      >
+        {label}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div
+        className={cn(
+          "absolute left-1/2 top-full z-50 w-[340px] -translate-x-1/2 pt-2 transition-all duration-150",
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
+        )}
+      >
+        <div className="rounded-xl border border-border bg-surface/95 p-2 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur">
+          {group.items.map((item) => {
+            const [title, text] = menu[item.key];
+            const Icon = item.icon;
+            return (
+              <ItemLink
+                key={item.key}
+                item={item}
+                onPick={onClose}
+                className="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-raised"
+              >
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-background">
+                  <Icon className="h-4 w-4 text-accent" aria-hidden />
+                </span>
+                <span>
+                  <span className="block text-sm font-medium text-foreground">{title}</span>
+                  <span className="block text-xs text-muted">{text}</span>
+                </span>
+              </ItemLink>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function NavbarClient({ labels }: { labels: NavLabels }) {
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<Group["key"] | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const { t } = useMessages();
   const n = t.marketing.nav;
-  const links = [
-    { href: "/#product", key: "product" },
-    { href: "/#how-it-works", key: "howItWorks" },
-    { href: "/#pricing", key: "pricing" },
-    { href: "/#faq", key: "faq" },
-    { href: "/guide", key: "guide" },
-    { href: "/developers", key: "developers" },
-  ] as const;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -50,6 +159,20 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenu(null);
+    const onClick = (event: MouseEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onClick);
+    };
+  }, [menu]);
 
   return (
     <header
@@ -63,16 +186,20 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={n.main}>
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground"
-            >
-              <Stable options={labels[link.key]} current={n[link.key]} />
-            </a>
+        <nav ref={navRef} className="hidden items-center gap-1 lg:flex" aria-label={n.main}>
+          {GROUPS.map((group) => (
+            <Dropdown
+              key={group.key}
+              group={group}
+              label={<Stable options={labels[group.key]} current={n[group.key]} />}
+              open={menu === group.key}
+              onOpen={() => setMenu(group.key)}
+              onClose={() => setMenu((current) => (current === group.key ? null : current))}
+            />
           ))}
+          <Link href="/guide" className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground">
+            <Stable options={labels.guide} current={n.guide} />
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
@@ -100,17 +227,25 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
       </div>
 
       {open && (
-        <nav className="border-t border-border px-4 pb-4 pt-2 lg:hidden" aria-label={n.main}>
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="block rounded-md px-2 py-2.5 text-sm text-muted hover:text-foreground"
-            >
-              {n[link.key]}
-            </a>
+        <nav className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-border px-4 pb-4 pt-2 lg:hidden" aria-label={n.main}>
+          {GROUPS.map((group) => (
+            <div key={group.key} className="mt-2">
+              <p className="px-2 pb-1 pt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">{n[group.key]}</p>
+              {group.items.map((item) => (
+                <ItemLink
+                  key={item.key}
+                  item={item}
+                  onPick={() => setOpen(false)}
+                  className="block rounded-md px-2 py-2 text-sm text-muted hover:text-foreground"
+                >
+                  {n.menu[item.key][0]}
+                </ItemLink>
+              ))}
+            </div>
           ))}
+          <Link href="/guide" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-2.5 text-sm text-muted hover:text-foreground">
+            {n.guide}
+          </Link>
           <LanguageSwitch className="mt-3 w-fit" />
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link href="/login" className="flex h-10 items-center justify-center rounded-md border border-border text-sm">

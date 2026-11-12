@@ -268,3 +268,163 @@ pre::-webkit-scrollbar-thumb:hover {
     animation: none;
   }
 }
+
+/* Hero icons drift gently in place, each at its own pace */
+.flow-float {
+  animation: flow-float 5s ease-in-out infinite;
+}
+@keyframes flow-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(1.5px, -5px);
+  }
+  66% {
+    transform: translate(-1.5px, 3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-float {
+    animation: none;
+  }
+}
+
+/* The hero invoice: a field shows its placeholder until ARCA's comet fills it (without the animation it is filled) */
+[data-beam-field] .field-value,
+[data-beam-field] .field-wait {
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+[data-beam-field] .field-wait {
+  opacity: 0;
+}
+[data-beam-field][data-filled="false"] .field-value {
+  opacity: 0;
+  transform: scale(0.96);
+}
+[data-beam-field][data-filled="false"] .field-wait {
+  opacity: 1;
+}
+
+/* The hero's invoice: rests slightly tilted; when the round ends it crumples into a ball and falls, and a
+   blank one rises from the stack */
+.invoice-sheet {
+  transform: rotate(-2deg);
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 600ms ease;
+}
+.invoice-sheet > div {
+  transition: border-radius 350ms ease;
+}
+[data-phase="in"] .invoice-sheet {
+  transform: translateY(14px) rotate(1deg) scale(0.94);
+  opacity: 0;
+  transition: none;
+}
+[data-phase="crumple"] .invoice-sheet {
+  transform: translate(130%, -12%) rotate(20deg);
+  opacity: 0;
+  transition: transform 900ms cubic-bezier(0.5, 0, 0.75, 0.2), opacity 800ms ease-in 100ms;
+}
+/* Chips around the sheet: hidden while it fills, popping up once it is issued, gone with it */
+.invoice-chip {
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: opacity 400ms ease, transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* In blue as soon as the comets reach the invoice; green once ARCA stamps it */
+[data-arrived="true"] .invoice-chip {
+  opacity: 1;
+  transform: none;
+}
+.chip-stripe,
+.chip-icon,
+.chip-glyph {
+  transition: background 700ms ease, border-color 700ms ease, color 700ms ease;
+}
+.chip-stripe {
+  background: linear-gradient(90deg, rgb(57 135 229 / 0.85), rgb(57 135 229 / 0.2));
+}
+.chip-icon {
+  border-color: rgb(57 135 229 / 0.35);
+  background: rgb(57 135 229 / 0.12);
+}
+.chip-glyph {
+  color: #8fbaf0;
+}
+[data-stamped="true"] .chip-stripe {
+  background: linear-gradient(90deg, rgb(12 163 12 / 0.85), rgb(12 163 12 / 0.2));
+}
+[data-stamped="true"] .chip-icon {
+  border-color: rgb(12 163 12 / 0.35);
+  background: rgb(12 163 12 / 0.12);
+}
+[data-stamped="true"] .chip-glyph {
+  color: #57e057;
+}
+[data-phase="crumple"] .invoice-chip {
+  transition-delay: 0ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invoice-chip {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The invoices waiting behind follow the front one off, slower and a little later, then come back in */
+.invoice-back {
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 600ms ease;
+}
+[data-phase="crumple"] .invoice-back {
+  transform: translate(115%, -8%) rotate(14deg);
+  opacity: 0;
+  transition: transform 1500ms cubic-bezier(0.45, 0, 0.75, 0.3), opacity 1300ms ease-in;
+}
+[data-phase="crumple"] .invoice-back[data-back="1"] {
+  transition-delay: 220ms;
+}
+[data-phase="crumple"] .invoice-back[data-back="2"] {
+  transition-delay: 420ms;
+}
+[data-phase="in"] .invoice-back {
+  transform: translateY(18px) scale(0.95);
+  opacity: 0;
+  transition: none;
+}
+
+/* The sheets behind come in while the front one fills, and all of them turn green with the stamp */
+.invoice-back > div,
+.invoice-sheet > div {
+  transition: opacity 600ms ease, border-color 600ms ease, box-shadow 600ms ease;
+}
+[data-backs="0"] .invoice-back > div,
+[data-backs="1"] .invoice-back[data-back="2"] > div {
+  opacity: 0;
+}
+.back-stamp {
+  transition: opacity 500ms ease;
+}
+[data-stamped="false"] .back-stamp {
+  opacity: 0;
+}
+[data-stamped="true"] .invoice-back > div,
+[data-stamped="true"] .invoice-sheet > div {
+  border-color: rgb(63 209 63 / 0.45);
+  box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.95), 0 0 36px rgb(12 163 12 / 0.22);
+}
+
+/* A soft fade between pages; opacity only, so sticky and fixed elements keep working */
+.page-enter {
+  animation: page-enter 280ms ease-out both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}

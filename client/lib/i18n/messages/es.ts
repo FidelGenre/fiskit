@@ -696,6 +696,17 @@ export const es: Messages = {
       start: "Empezar gratis",
       openMenu: "Abrir menú",
       closeMenu: "Cerrar menú",
+      menu: {
+        features: ["Funciones", "Todo lo que resuelve FisKit por vos"],
+        integrations: ["Integraciones", "Tiendanube, WooCommerce y Mercado Pago"],
+        howItWorks: ["Cómo funciona", "De cero a tu primera factura"],
+        pricing: ["Precios", "50 facturas por mes gratis"],
+        faq: ["Preguntas frecuentes", "Lo que más nos consultan"],
+        docs: ["Documentación", "Cómo integrar FisKit paso a paso"],
+        sdks: ["SDKs", "Node, Python, PHP, Java, .NET y Go"],
+        api: ["Referencia de la API", "OpenAPI con todos los campos"],
+        agents: ["Para agentes de IA", "llms.txt y servidor MCP"],
+      },
     },
     hero: {
       flow: {
@@ -708,16 +719,25 @@ export const es: Messages = {
         customerDetail: "Recibe el PDF por email",
         cae: "CAE",
         pdf: "PDF",
+        tagline: "Tus ventas entran a FisKit, ARCA las autoriza y tu cliente recibe el PDF por email.",
+        invoice: { types: ["Factura C", "Factura B", "Factura A", "Nota de crédito C"], issuer: "Tu comercio · CUIT 20-31455678-3", number: "Número", date: "Fecha", customer: "Cliente", customerValue: "DNI 30.111.222", total: "Total", stamp: "Autorizada por ARCA", after: ["Enviando el PDF por email", "Reintentando si ARCA se cae", "Buscando al cliente en el padrón", "Guardando en tu panel"] },
         caption: "Tus ventas de Tiendanube, WooCommerce, Mercado Pago, tu sistema o tu agente de IA llegan a FisKit, que obtiene el CAE de ARCA y le envía el PDF de la factura a tu cliente.",
       },
       badge: "Preparada para la RG 5616: condición de IVA del receptor",
-      titleStart: "Facturación electrónica de ARCA en ",
-      titleHighlight: "una sola llamada",
-      subtitle:
-        "Tu kit fiscal para ARCA: mandás JSON y recibís el CAE. Nosotros nos ocupamos del SOAP, la firma con tu certificado, los tickets de WSAA, la numeración y las caídas de ARCA.",
-      start: "Empezar gratis en homologación",
+      eyebrow: "Facturación electrónica para Argentina",
+      titleStart: "Tus ventas, ",
+      titleHighlight: "facturadas solas en ARCA.",
+      subtitle: "Conectá tu tienda, tu sistema o tu agente de IA. FisKit hace el resto.",
+      start: "Empezar gratis",
       reference: "Ver cómo integrar",
       response: "Respuesta",
+      skip: {
+        title: "Lo que ya no tenés que hacer",
+        before: "Sin FisKit · SOAP contra ARCA",
+        after: "Con FisKit · una llamada",
+        slider: "Mové la línea para comparar",
+        items: ["Firmar tickets CMS con tu certificado", "Pedir y renovar el acceso a WSAA cada 12 horas", "Armar y leer XML SOAP", "Consultar el último número antes de cada factura"],
+      },
       points: ["Número correlativo asignado por nosotros", "Reintentos seguros con Idempotency-Key", "Errores de ARCA en JSON, nunca SOAP"],
     },
     comparison: {
@@ -730,54 +750,27 @@ export const es: Messages = {
       footer: "El certificado, el ticket de acceso y la numeración quedan de nuestro lado.",
     },
     features: {
-      label: "Producto",
-      title: "La parte difícil de ARCA, resuelta",
-      description: "Pensada para equipos que facturan desde su propio software y no quieren mantener una integración SOAP.",
+      label: "Qué hace FisKit",
+      title: "Facturar en ARCA, sin pensar en ARCA",
+      description: "Lo que hoy hacés a mano, o lo que tu sistema tendría que resolver, FisKit lo hace solo.",
       items: {
-        idempotency: {
-          title: "Sin facturas duplicadas",
-          text: "Mandás un Idempotency-Key por venta: si se corta la conexión y reintentás, recibís la misma factura, no una nueva.",
-        },
-        reconciliation: {
-          title: "Tolerancia a caídas de ARCA",
-          text: "Cuando ARCA no responde, verificamos si el comprobante quedó emitido antes de reintentar. Vos solo consultás el estado.",
-        },
-        vat: {
-          title: "Cálculo automático del IVA",
-          text: "Con el total y la alícuota armamos el neto, el IVA y el desglose. Para facturas C alcanza con el total.",
-        },
-        numbering: {
-          title: "Numeración correlativa garantizada",
-          text: "Las facturas simultáneas del mismo punto de venta se ordenan solas: cada una recibe el número que ARCA espera.",
-        },
-        environments: {
-          title: "Entorno de pruebas gratuito",
-          text: "Las claves sk_test van a la homologación de ARCA. Para facturar de verdad usás sk_live: el código es el mismo.",
-        },
-        errors: {
-          title: "Errores claros y consistentes",
-          text: "Cada error trae un código estable, el campo que lo causó y el mensaje original de ARCA, en JSON y nunca en SOAP.",
-        },
-        tickets: {
-          title: "Autenticación con ARCA gestionada",
-          text: "Pedimos y renovamos los permisos de acceso (tickets de WSAA) por vos, y respetamos las esperas que exige ARCA.",
-        },
-        encryption: {
-          title: "Certificados cifrados",
-          text: "El certificado y la clave privada se guardan cifrados (AES-256-GCM), con una clave distinta por empresa.",
-        },
-        isolation: {
-          title: "Aislamiento de datos por empresa",
-          text: "La propia base de datos impide que una empresa vea los datos de otra (Row Level Security), no solo el código.",
-        },
+        email: { title: "Tu cliente recibe la factura", text: "Apenas ARCA la autoriza, le mandamos el PDF con el QR por email." },
+        retries: { title: "Si ARCA se cae, sigue solo", text: "Revisamos si la factura quedó emitida y reintentamos hasta que salga. Vos no hacés nada." },
+        duplicates: { title: "Nunca factura dos veces", text: "Aunque la misma venta llegue repetida, se emite una sola factura." },
+        taxes: { title: "IVA y numeración al día", text: "Calculamos el neto y el IVA, y cada factura recibe el número correlativo que ARCA espera." },
+        registry: { title: "Datos del cliente, solos", text: "Con el CUIT buscamos la razón social y la condición de IVA en el padrón de ARCA." },
+        creditNotes: { title: "Notas de crédito automáticas", text: "Si cancelás o devolvés una venta, emitimos la nota de crédito." },
+        dashboard: { title: "Todo en tu panel", text: "Tus facturas, sus PDF y su estado, ordenados y listos para descargar." },
+        test: { title: "Modo prueba gratis", text: "Probá todo contra la homologación de ARCA, sin validez fiscal y sin límite." },
+        security: { title: "Tu certificado, protegido", text: "Se guarda cifrado, con una clave distinta por empresa, y nadie más ve tus datos." },
       },
     },
     mercadopago: {
-      label: "Sin código",
-      title: "¿Cobrás con Mercado Pago? Tu factura sale sola",
-      description: "Conectá tu cuenta una vez y cada cobro aprobado se factura en ARCA automáticamente, con el PDF por email a tu cliente. Sin programar nada.",
+      label: "El camino más simple",
+      title: "¿Cobrás con Mercado Pago? Conectás ARCA y Mercado Pago, y listo",
+      description: "No necesitás tienda online ni programar nada. Desde ese momento, cada cobro aprobado se factura solo en ARCA y el PDF le llega por email a tu cliente.",
       steps: [
-        { title: "Conectá tu cuenta", text: "Un clic desde el panel. Solo pedimos permiso para leer tus cobros." },
+        { title: "Conectá ARCA y Mercado Pago", text: "El asistente te guía con tu certificado de ARCA, y Mercado Pago se conecta con un clic." },
         { title: "Cobrá como siempre", text: "Link de pago, QR o tarjeta: no cambia nada para vos ni para tu cliente." },
         { title: "La factura sale sola", text: "En segundos, con CAE y a nombre del comprador si dio su DNI o CUIT." },
       ],
@@ -796,7 +789,7 @@ export const es: Messages = {
       label: "Integraciones",
       worksWith: "Funciona con",
       title: "Factura desde donde ya vendés",
-      description: "Conectá tu tienda o tu cuenta de cobros y cada venta se factura sola en ARCA, con el PDF por email a tu cliente. Sin programar.",
+      description: "Conectá tu tienda o tu cuenta de cobros sin programar, o integrá FisKit a tu sistema con la API. Cada venta se factura sola en ARCA, con el PDF por email a tu cliente.",
       available: "Disponible",
       soon: "En revisión",
       items: {
@@ -823,8 +816,8 @@ export const es: Messages = {
       },
     },
     howItWorks: {
-      label: "Cómo funciona",
-      title: "De cero a tu primer CAE en minutos",
+      label: "Para desarrolladores",
+      title: "Integralo a tu sistema en minutos",
       description: "Sin instalar librerías de ARCA ni manejar certificados en tu servidor.",
       steps: {
         upload: {
@@ -919,8 +912,8 @@ export const es: Messages = {
       ],
     },
     finalCta: {
-      title: "Dejá de pelear con SOAP",
-      text: "Creá una clave de test y emití tu primera factura en homologación hoy.",
+      title: "Empezá a facturar gratis hoy",
+      text: "Conectá tu tienda o tu sistema y emití tu primera factura de prueba en minutos.",
       start: "Empezar gratis",
     },
     footer: {

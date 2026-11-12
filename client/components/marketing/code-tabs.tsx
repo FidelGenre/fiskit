@@ -51,10 +51,13 @@ export function CodeTabs({
   samples,
   title,
   languages = SAMPLE_LANGUAGES,
+  className,
 }: {
   samples: Partial<Samples>;
   title?: string;
   languages?: readonly SampleLanguage[];
+  /** Extra classes for the box, for example to stretch it to the height of its neighbour */
+  className?: string;
 }) {
   const remembered = useSyncExternalStore(subscribe, () => memory ?? stored(), () => "curl" as SampleLanguage);
   const options = languages.filter((option) => samples[option] !== undefined);
@@ -72,7 +75,7 @@ export function CodeTabs({
   const lines = code.split("\n");
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-surface">
+    <div className={cn("flex flex-col overflow-hidden rounded-lg border border-border bg-surface", className)}>
       <div className="flex items-center justify-between gap-2 border-b border-border pl-2 pr-1">
         <div role="tablist" aria-label={title} className="flex min-w-0 overflow-x-auto" onKeyDown={onKeyDown}>
           {options.map((option) => (
@@ -100,7 +103,7 @@ export function CodeTabs({
         role="tabpanel"
         id={`${id}-panel`}
         aria-labelledby={`${id}-${language}`}
-        className="overflow-x-auto py-4 font-mono text-[12.5px] leading-relaxed"
+        className="flex-1 overflow-x-auto py-4 font-mono text-[12.5px] leading-relaxed"
       >
         <pre className="min-w-fit">
           <code>
