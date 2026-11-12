@@ -439,6 +439,7 @@ export const en = {
     },
     stepLabel: (number: number, done: boolean) => `Step ${number}${done ? ", complete" : ""}: `,
     environmentLive: "Vouchers have tax validity. You need a production certificate, different from the testing one.",
+    environmentLiveDelegated: "Vouchers have tax validity. No certificate needed: authorizing FisKit in ARCA is enough.",
     environmentTest: "To test without tax validity. When you finish, switch to Production at the top and repeat the steps.",
     haveCertificate: "Already have a certificate and key?",
     haveCertificateHelp: "If you generated them yourself with OpenSSL, upload them together and skip to step 4.",

@@ -299,9 +299,10 @@ export function ConnectWizard({
             <Badge tone={production ? "good" : "warning"}>{production ? t.common.production : t.common.testing}</Badge>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-subtle">
-            {production ? t.connect.environmentLive : t.connect.environmentTest}
+            {!production ? t.connect.environmentTest : mode === "delegation" && delegateCuit ? t.connect.environmentLiveDelegated : t.connect.environmentLive}
           </p>
         </Card>
+        {!(mode === "delegation" && delegateCuit) && (
         <Card className="p-5">
           <p className="text-[13px] text-muted">{t.connect.haveCertificate}</p>
           <p className="mt-2 text-xs leading-relaxed text-subtle">
@@ -311,6 +312,7 @@ export function ConnectWizard({
             {t.connect.uploadBoth}
           </Link>
         </Card>
+        )}
       </aside>
     </div>
   );

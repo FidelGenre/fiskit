@@ -437,6 +437,7 @@ export const es: Messages = {
     },
     stepLabel: (number, done) => `Paso ${number}${done ? ", completo" : ""}: `,
     environmentLive: "Los comprobantes tienen validez fiscal. Necesitás un certificado de producción, distinto al de homologación.",
+    environmentLiveDelegated: "Los comprobantes tienen validez fiscal. Sin certificado: alcanza con autorizar a FisKit en ARCA.",
     environmentTest: "Para probar sin validez fiscal. Cuando termines, cambiá a Producción arriba y repetí los pasos.",
     haveCertificate: "¿Ya tenés certificado y clave?",
     haveCertificateHelp: "Si los generaste vos con OpenSSL, subilos juntos y saltá al paso 4.",
