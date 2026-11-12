@@ -193,33 +193,12 @@ pre::-webkit-scrollbar-thumb:hover {
     transform: translateY(4px);
   }
 }
-/* The source tiles float a little, each at its own pace */
-.flow-float {
-  animation: flow-float 5s ease-in-out infinite;
-}
-@keyframes flow-float {
-  50% {
-    transform: translateY(-0.6cqw);
-  }
-}
-/* Rings around FisKit breathe */
-.flow-ring {
-  animation: flow-ring 3.2s ease-in-out infinite;
-}
-@keyframes flow-ring {
-  50% {
-    opacity: 0.35;
-    transform: scale(1.04);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .flow-dot {
     display: none;
   }
   .flow-spin,
-  .flow-bounce,
-  .flow-float,
-  .flow-ring {
+  .flow-bounce {
     animation: none;
   }
 }
