@@ -193,31 +193,6 @@ pre::-webkit-scrollbar-thumb:hover {
     transform: translateY(4px);
   }
 }
-/* Light streaks that fly into FisKit and on to ARCA: a bright head with a fading tail */
-.flow-streak {
-  height: 0.45cqw;
-  background: linear-gradient(90deg, transparent, rgb(120 176 245 / 0.7) 60%, #eaf3ff);
-  box-shadow: 0 0 1.6cqw 0.3cqw rgb(57 135 229 / 0.7);
-  filter: blur(0.04cqw);
-  opacity: 0;
-  animation: flow-streak 2.2s cubic-bezier(0.45, 0, 0.75, 1) infinite;
-}
-@keyframes flow-streak {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(var(--travel));
-    opacity: 0;
-  }
-}
 /* The source tiles float a little, each at its own pace */
 .flow-float {
   animation: flow-float 5s ease-in-out infinite;
@@ -238,8 +213,7 @@ pre::-webkit-scrollbar-thumb:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flow-dot,
-  .flow-streak {
+  .flow-dot {
     display: none;
   }
   .flow-spin,

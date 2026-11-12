@@ -1,8 +1,8 @@
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowDown,
-  Bot,
+  Cloud,
   Code2,
   FileText,
   Globe,
@@ -12,12 +12,27 @@ import {
   QrCode,
   RefreshCw,
   Search,
-  Smartphone,
   Store,
   Undo2,
-  Webhook,
 } from "lucide-react";
+import {
+  siClaude,
+  siCursor,
+  siDotnet,
+  siGo,
+  siLaravel,
+  siMercadopago,
+  siN8n,
+  siNodedotjs,
+  siOpenjdk,
+  siPhp,
+  siPython,
+  siTypescript,
+  siWoocommerce,
+  siWordpress,
+} from "simple-icons";
 import { cn } from "@/lib/utils";
+import { BrandIcon } from "@/components/marketing/brand-icon";
 import iconLight from "@/public/brand/icon-light.png";
 
 type Labels = {
@@ -38,81 +53,94 @@ type Labels = {
 };
 
 /*
- * The drawing is laid out on a 1000 x 460 grid and scales with its container (container query units), so the
- * streak angles stay right at any width. u(n) turns a grid length into a CSS length.
+ * The drawing is laid out on a 1000 x 460 grid and scales with its container (container query units).
+ * u(n) turns a grid length into a CSS length; the particle layer is an SVG with the same grid as viewBox.
  */
 const u = (n: number) => `${n / 10}cqw`;
 const HUB = { x: 500, y: 200 };
 const AUTHORITY = { x: 845, y: 200 };
+const ORBIT_RADIUS = 118;
 
-type Tile = { x: number; y: number; size: number; delay: number; content: ReactNode; className?: string; title: string };
-
-function badge(text: string, background: string, color = "#fff") {
-  return (
-    <span className="grid h-full w-full place-items-center rounded-[inherit] text-[1.2cqw] font-bold" style={{ background, color }}>
-      {text}
-    </span>
-  );
-}
-
-function icon(Icon: typeof Store, color = "text-foreground") {
-  return <Icon className={cn("h-[45%] w-[45%]", color)} aria-hidden />;
-}
+type Tile = { x: number; y: number; size: number; delay: number; title: string; content: ReactNode };
 
 function tiles(labels: Labels): Tile[] {
+  const lucide = (Icon: typeof Cloud, color: string) => <Icon className="h-[46%] w-[46%]" style={{ color }} aria-hidden />;
   return [
-    { x: 40, y: 70, size: 52, delay: 0, title: labels.sources.tiendanube, content: badge("TN", "#2c3357") },
-    { x: 118, y: 40, size: 44, delay: 0.6, title: "Node.js", content: badge("JS", "#1f2a1c", "#7fd16b") },
-    { x: 190, y: 82, size: 50, delay: 1.2, title: labels.sources.woocommerce, content: badge("Woo", "#7f54b3") },
-    { x: 262, y: 48, size: 42, delay: 0.3, title: "Python", content: badge("Py", "#1c2a3a", "#ffd43b") },
-    { x: 90, y: 140, size: 46, delay: 0.9, title: labels.sources.api, content: icon(Code2, "text-accent") },
-    { x: 160, y: 156, size: 54, delay: 1.5, title: labels.sources.mercadopago, content: badge("MP", "#00b1ea") },
-    { x: 240, y: 128, size: 44, delay: 0.2, title: "PHP", content: badge("php", "#2a2b45", "#a5a8e6") },
-    { x: 30, y: 200, size: 44, delay: 1.1, title: "Web", content: icon(Globe) },
-    { x: 300, y: 178, size: 48, delay: 0.7, title: labels.sources.agent, content: icon(Bot, "text-accent") },
-    { x: 110, y: 222, size: 42, delay: 0.4, title: "Java", content: badge("J", "#3a2414", "#f89820") },
-    { x: 200, y: 236, size: 50, delay: 1.3, title: "Tu tienda", content: icon(Store, "text-good") },
-    { x: 60, y: 286, size: 48, delay: 0.8, title: ".NET", content: badge("C#", "#512bd4") },
-    { x: 140, y: 300, size: 42, delay: 0.1, title: "Go", content: badge("Go", "#0f2d36", "#00add8") },
-    { x: 270, y: 262, size: 42, delay: 1.0, title: "Webhooks", content: icon(Webhook) },
-    { x: 220, y: 320, size: 46, delay: 0.5, title: "App", content: icon(Smartphone) },
-    { x: 310, y: 108, size: 40, delay: 1.4, title: "MCP", content: badge("AI", "#ededed", "#0a0a0a") },
+    { x: 60, y: 62, size: 58, delay: 0, title: labels.sources.tiendanube, content: lucide(Cloud, "#6f8cff") },
+    { x: 152, y: 34, size: 50, delay: 0.7, title: labels.sources.woocommerce, content: <BrandIcon icon={siWoocommerce} className="h-[80%] w-[80%]" /> },
+    { x: 238, y: 66, size: 58, delay: 1.3, title: labels.sources.mercadopago, content: <BrandIcon icon={siMercadopago} /> },
+    { x: 330, y: 40, size: 44, delay: 0.4, title: "WordPress", content: <BrandIcon icon={siWordpress} /> },
+    { x: 384, y: 108, size: 40, delay: 1.6, title: labels.sources.api, content: lucide(Code2, "#8fbaf0") },
+    { x: 36, y: 148, size: 46, delay: 1.0, title: "Node.js", content: <BrandIcon icon={siNodedotjs} /> },
+    { x: 122, y: 126, size: 54, delay: 0.2, title: "Python", content: <BrandIcon icon={siPython} /> },
+    { x: 208, y: 150, size: 46, delay: 1.4, title: "PHP", content: <BrandIcon icon={siPhp} /> },
+    { x: 296, y: 124, size: 52, delay: 0.6, title: labels.sources.agent, content: <BrandIcon icon={siClaude} /> },
+    { x: 66, y: 224, size: 44, delay: 1.2, title: "Java", content: <BrandIcon icon={siOpenjdk} /> },
+    { x: 146, y: 206, size: 52, delay: 0.3, title: ".NET", content: <BrandIcon icon={siDotnet} /> },
+    { x: 236, y: 226, size: 44, delay: 0.9, title: "Go", content: <BrandIcon icon={siGo} /> },
+    { x: 316, y: 202, size: 44, delay: 1.7, title: "Cursor", content: <BrandIcon icon={siCursor} /> },
+    { x: 26, y: 294, size: 42, delay: 0.5, title: "TypeScript", content: <BrandIcon icon={siTypescript} /> },
+    { x: 104, y: 288, size: 48, delay: 1.5, title: "Laravel", content: <BrandIcon icon={siLaravel} /> },
+    { x: 190, y: 300, size: 44, delay: 0.1, title: "n8n", content: <BrandIcon icon={siN8n} /> },
+    { x: 270, y: 284, size: 48, delay: 1.1, title: "Web", content: lucide(Globe, "#ededed") },
+    { x: 352, y: 276, size: 42, delay: 0.8, title: "Store", content: lucide(Store, "#3fd13f") },
   ];
 }
 
-/** Light streaks from the left cloud into FisKit, and from FisKit out to ARCA. */
-const IN_STREAKS = [
-  { x: 200, y: 110, delay: 0 },
-  { x: 230, y: 175, delay: 0.55 },
-  { x: 215, y: 215, delay: 1.1 },
-  { x: 235, y: 265, delay: 0.3 },
-  { x: 195, y: 320, delay: 0.85 },
-  { x: 250, y: 60, delay: 1.4 },
-  { x: 180, y: 160, delay: 1.75 },
+/** Where the particles leave the cloud: the centre of a tile on its right side. */
+const STARTS = [
+  { x: 352, y: 62, delay: 0, dur: 2.8 },
+  { x: 322, y: 150, delay: 0.5, dur: 2.4 },
+  { x: 404, y: 128, delay: 1.1, dur: 2.2 },
+  { x: 338, y: 224, delay: 0.25, dur: 2.5 },
+  { x: 373, y: 297, delay: 1.4, dur: 2.9 },
+  { x: 294, y: 308, delay: 0.8, dur: 3.1 },
+  { x: 267, y: 95, delay: 1.8, dur: 2.7 },
+  { x: 258, y: 248, delay: 2.1, dur: 2.6 },
 ];
-const OUT_STREAKS = [
-  { x: 560, y: 168, delay: 0.2 },
-  { x: 565, y: 190, delay: 0.9 },
-  { x: 565, y: 212, delay: 0.5 },
-  { x: 560, y: 234, delay: 1.25 },
-  { x: 570, y: 200, delay: 1.6 },
+const OUT = [
+  { y: 176, delay: 0.3 },
+  { y: 192, delay: 1.0 },
+  { y: 208, delay: 0.6 },
+  { y: 224, delay: 1.4 },
 ];
 
-function Streak({ from, to, stop, delay, width }: { from: { x: number; y: number }; to: { x: number; y: number }; stop: number; delay: number; width: number }) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-  const distance = Math.hypot(dx, dy) - stop - width;
+function inPath(x: number, y: number) {
+  const end = { x: HUB.x - 62, y: HUB.y + (y - HUB.y) * 0.12 };
+  return `M${x} ${y} C ${x + (end.x - x) * 0.55} ${y}, ${end.x - 70} ${end.y}, ${end.x} ${end.y}`;
+}
+
+function outPath(y: number) {
+  const startX = HUB.x + 62;
+  const endX = AUTHORITY.x - ORBIT_RADIUS - 10;
+  const endY = AUTHORITY.y + (y - AUTHORITY.y) * 0.5;
+  return `M${startX} ${y} C ${startX + 60} ${y}, ${endX - 60} ${endY}, ${endX} ${endY}`;
+}
+
+/** A glowing particle with a short fading trail, travelling along a path. */
+function Particle({ d, delay, dur, tone }: { d: string; delay: number; dur: number; tone: string }) {
+  const trail = [
+    { r: 3.4, opacity: 1, lag: 0 },
+    { r: 2.8, opacity: 0.55, lag: 0.05 },
+    { r: 2.2, opacity: 0.3, lag: 0.1 },
+    { r: 1.6, opacity: 0.15, lag: 0.15 },
+  ];
   return (
-    <div
-      className="absolute origin-left"
-      style={{ left: u(from.x), top: u(from.y), transform: `rotate(${angle}deg)` }}
-    >
-      <span
-        className="flow-streak block rounded-full"
-        style={{ width: u(width), "--travel": u(Math.max(distance, 10)), animationDelay: `${delay}s` } as CSSProperties}
-      />
-    </div>
+    <>
+      {trail.map(({ r, opacity, lag }) => (
+        <circle key={r} r={r} fill={tone} opacity="0" filter="url(#particle-glow)">
+          <animateMotion dur={`${dur}s`} begin={`${delay + lag}s`} repeatCount="indefinite" path={d} />
+          <animate
+            attributeName="opacity"
+            dur={`${dur}s`}
+            begin={`${delay + lag}s`}
+            repeatCount="indefinite"
+            values={`0;${opacity};${opacity};0`}
+            keyTimes="0;0.2;0.8;1"
+          />
+        </circle>
+      ))}
+    </>
   );
 }
 
@@ -131,7 +159,7 @@ export function FlowDiagram({ labels }: { labels: Labels }) {
 }
 
 function Desktop({ labels }: { labels: Labels }) {
-  const orbit: { icon: typeof Store; title: string }[] = [
+  const orbit: { icon: typeof Cloud; title: string }[] = [
     { icon: FileText, title: labels.orbit.invoice },
     { icon: QrCode, title: labels.orbit.qr },
     { icon: Mail, title: labels.orbit.email },
@@ -141,37 +169,50 @@ function Desktop({ labels }: { labels: Labels }) {
     { icon: Hash, title: labels.orbit.numbering },
     { icon: RefreshCw, title: labels.orbit.retries },
   ];
-  const ORBIT_RADIUS = 118;
   return (
     <div className="hidden [container-type:inline-size] md:block" aria-hidden>
       <div className="relative w-full" style={{ height: u(460) }}>
         {/* Background glows */}
         <div
-          className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgb(57_135_229/0.28),transparent)]"
-          style={{ left: u(HUB.x - 230), top: u(HUB.y - 230), width: u(460), height: u(460) }}
+          className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgb(57_135_229/0.3),transparent)]"
+          style={{ left: u(HUB.x - 240), top: u(HUB.y - 240), width: u(480), height: u(480) }}
         />
         <div
           className="pointer-events-none absolute rounded-full bg-[radial-gradient(closest-side,rgb(57_135_229/0.14),transparent)]"
           style={{ left: u(AUTHORITY.x - 190), top: u(AUTHORITY.y - 190), width: u(380), height: u(380) }}
         />
 
-        {/* Streaks into FisKit and out to ARCA */}
-        {IN_STREAKS.map((s) => (
-          <Streak key={`in-${s.x}-${s.y}`} from={s} to={HUB} stop={70} delay={s.delay} width={110} />
-        ))}
-        {OUT_STREAKS.map((s) => (
-          <Streak key={`out-${s.x}-${s.y}`} from={s} to={{ x: AUTHORITY.x, y: s.y + (AUTHORITY.y - s.y) * 0.6 }} stop={128} delay={s.delay} width={80} />
-        ))}
+        {/* Particles, under the tiles so they seem to come out of the cloud */}
+        <svg viewBox="0 0 1000 460" className="flow-dot absolute inset-0 h-full w-full">
+          <defs>
+            <filter id="particle-glow" x="-200%" y="-200%" width="500%" height="500%">
+              <feGaussianBlur stdDeviation="2.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {/* Two particles per route, half a lap apart */}
+          {[0, 0.5].map((phase) =>
+            STARTS.map((s) => (
+              <Particle key={`in-${phase}-${s.x}-${s.y}`} d={inPath(s.x, s.y)} delay={s.delay + s.dur * phase} dur={s.dur} tone="#b9d7ff" />
+            )),
+          )}
+          {[0, 0.5].map((phase) =>
+            OUT.map((o) => (
+              <Particle key={`out-${phase}-${o.y}`} d={outPath(o.y)} delay={o.delay + 1.9 * phase} dur={1.9} tone="#b9d7ff" />
+            )),
+          )}
+        </svg>
 
         {/* The left cloud: where the company sells */}
         {tiles(labels).map((tile) => (
           <div
             key={tile.title}
             title={tile.title}
-            className={cn(
-              "flow-float absolute grid place-items-center overflow-hidden rounded-[22%] border border-border bg-surface shadow-[0_10px_30px_-10px_rgb(0_0_0/0.9)]",
-              tile.className,
-            )}
+            className="flow-float absolute grid place-items-center rounded-[26%] border border-white/[0.07] bg-[#141414] shadow-[0_12px_30px_-12px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.04)]"
             style={{ left: u(tile.x), top: u(tile.y), width: u(tile.size), height: u(tile.size), animationDelay: `${tile.delay}s` }}
           >
             {tile.content}
@@ -179,7 +220,7 @@ function Desktop({ labels }: { labels: Labels }) {
         ))}
 
         {/* FisKit */}
-        {[96, 124].map((r) => (
+        {[96, 126].map((r) => (
           <div
             key={r}
             className="flow-ring absolute rounded-full border border-accent/25"
@@ -230,7 +271,7 @@ function Desktop({ labels }: { labels: Labels }) {
 
         {/* What each part is */}
         {[
-          { x: 185, text: labels.where },
+          { x: 215, text: labels.where },
           { x: HUB.x, text: labels.work },
           { x: AUTHORITY.x, text: labels.result },
         ].map(({ x, text }) => (
@@ -247,13 +288,13 @@ function Desktop({ labels }: { labels: Labels }) {
   );
 }
 
-const SOURCES = [
-  { key: "tiendanube", badge: "TN", color: "#2c3357", text: "#fff" },
-  { key: "woocommerce", badge: "Woo", color: "#7f54b3", text: "#fff" },
-  { key: "mercadopago", badge: "MP", color: "#00b1ea", text: "#fff" },
-  { key: "api", badge: "{ }", color: "#232323", text: "#ededed" },
-  { key: "agent", badge: "AI", color: "#ededed", text: "#0a0a0a" },
-] as const;
+const SOURCES: { key: keyof Labels["sources"]; icon: ReactNode }[] = [
+  { key: "tiendanube", icon: <Cloud className="h-3.5 w-3.5 text-[#6f8cff]" aria-hidden /> },
+  { key: "woocommerce", icon: <BrandIcon icon={siWoocommerce} className="h-6 w-6" /> },
+  { key: "mercadopago", icon: <BrandIcon icon={siMercadopago} /> },
+  { key: "api", icon: <Code2 className="h-3.5 w-3.5 text-[#8fbaf0]" aria-hidden /> },
+  { key: "agent", icon: <BrandIcon icon={siClaude} /> },
+];
 
 /** On phones the same story reads top to bottom. */
 function Mobile({ labels }: { labels: Labels }) {
@@ -264,12 +305,7 @@ function Mobile({ labels }: { labels: Labels }) {
       <ul className="flex flex-wrap justify-center gap-2">
         {SOURCES.map((source) => (
           <li key={source.key} className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-[13px]">
-            <span
-              className="grid h-6 min-w-6 place-items-center rounded-full px-1 text-[9px] font-bold"
-              style={{ background: source.color, color: source.text }}
-            >
-              {source.badge}
-            </span>
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#141414]">{source.icon}</span>
             {labels.sources[source.key]}
           </li>
         ))}

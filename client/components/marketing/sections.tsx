@@ -2,6 +2,8 @@ import Link from "next/link";
 import {
   ArrowRight,
   Calculator,
+  Cloud,
+  Code2,
   Check,
   FileKey2,
   FlaskConical,
@@ -10,10 +12,13 @@ import {
   LockKeyhole,
   RefreshCcw,
   Repeat,
+  Webhook,
   ShieldCheck,
   Zap,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { siClaude, siDotnet, siGo, siMercadopago, siNodedotjs, siOpenjdk, siPhp, siPython, siWoocommerce, siWordpress } from "simple-icons";
+import { BrandIcon } from "@/components/marketing/brand-icon";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { getMessages } from "@/lib/i18n/server";
@@ -153,19 +158,20 @@ export async function Features() {
 /* ---------------------------------------------------------------- Mercado Pago without code */
 
 /** Everything FisKit plugs into, as a moving strip right under the hero. */
-const WORKS_WITH: { name: string; badge: string; color: string }[] = [
-  { name: "Tiendanube", badge: "TN", color: "bg-[#2c3357] text-white" },
-  { name: "WooCommerce", badge: "Woo", color: "bg-[#7f54b3] text-white" },
-  { name: "Mercado Pago", badge: "MP", color: "bg-[#00b1ea] text-white" },
-  { name: "Node.js", badge: "JS", color: "bg-[#3c873a] text-white" },
-  { name: "Python", badge: "Py", color: "bg-[#306998] text-white" },
-  { name: "PHP", badge: "php", color: "bg-[#777bb4] text-white" },
-  { name: "Java", badge: "J", color: "bg-[#e76f00] text-white" },
-  { name: ".NET", badge: "C#", color: "bg-[#512bd4] text-white" },
-  { name: "Go", badge: "Go", color: "bg-[#00add8] text-white" },
-  { name: "MCP", badge: "AI", color: "bg-foreground text-background" },
-  { name: "API REST", badge: "{ }", color: "bg-surface-raised text-foreground border border-border" },
-  { name: "Webhooks", badge: "↗", color: "bg-surface-raised text-foreground border border-border" },
+const WORKS_WITH: { name: string; icon: ReactNode }[] = [
+  { name: "Tiendanube", icon: <Cloud className="h-[55%] w-[55%] text-[#6f8cff]" aria-hidden /> },
+  { name: "WooCommerce", icon: <BrandIcon icon={siWoocommerce} className="h-[90%] w-[90%]" /> },
+  { name: "Mercado Pago", icon: <BrandIcon icon={siMercadopago} className="h-[60%] w-[60%]" /> },
+  { name: "WordPress", icon: <BrandIcon icon={siWordpress} className="h-[55%] w-[55%]" /> },
+  { name: "Node.js", icon: <BrandIcon icon={siNodedotjs} className="h-[55%] w-[55%]" /> },
+  { name: "Python", icon: <BrandIcon icon={siPython} className="h-[55%] w-[55%]" /> },
+  { name: "PHP", icon: <BrandIcon icon={siPhp} className="h-[60%] w-[60%]" /> },
+  { name: "Java", icon: <BrandIcon icon={siOpenjdk} className="h-[55%] w-[55%]" /> },
+  { name: ".NET", icon: <BrandIcon icon={siDotnet} className="h-[60%] w-[60%]" /> },
+  { name: "Go", icon: <BrandIcon icon={siGo} className="h-[65%] w-[65%]" /> },
+  { name: "MCP", icon: <BrandIcon icon={siClaude} className="h-[55%] w-[55%]" /> },
+  { name: "API REST", icon: <Code2 className="h-[50%] w-[50%] text-[#8fbaf0]" aria-hidden /> },
+  { name: "Webhooks", icon: <Webhook className="h-[50%] w-[50%] text-foreground" aria-hidden /> },
 ];
 
 export async function WorksWith() {
@@ -180,9 +186,7 @@ export async function WorksWith() {
         )}
         aria-hidden={copy || undefined}
       >
-        <span className={cn("grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[10px] font-bold", item.color)}>
-          {item.badge}
-        </span>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-[#141414]">{item.icon}</span>
         {item.name}
       </li>
     ));
@@ -210,20 +214,20 @@ export async function Integrations() {
   const items: { key: keyof typeof m.items; badge: ReactNode; href: string; external?: boolean; ready: boolean }[] = [
     {
       key: "tiendanube",
-      badge: <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#2c3357] text-xs font-bold text-white">TN</span>,
+      badge: <span className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-[#141414]"><Cloud className="h-5 w-5 text-[#6f8cff]" aria-hidden /></span>,
       href: "/dashboard/integrations",
       ready: false,
     },
     {
       key: "woocommerce",
-      badge: <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#7f54b3] text-xs font-bold text-white">Woo</span>,
+      badge: <span className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-[#141414]"><BrandIcon icon={siWoocommerce} className="h-9 w-9" /></span>,
       href: WOOCOMMERCE_DOWNLOAD,
       external: true,
       ready: true,
     },
     {
       key: "mercadopago",
-      badge: <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#00b1ea] text-xs font-bold text-white">MP</span>,
+      badge: <span className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-[#141414]"><BrandIcon icon={siMercadopago} className="h-6 w-6" /></span>,
       href: "/dashboard/integrations",
       ready: true,
     },
@@ -329,7 +333,7 @@ export async function MercadoPago() {
           <div className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-[radial-gradient(closest-side,rgb(0_177_234/0.18),transparent)] blur-2xl" />
           <ol className="flex flex-col gap-3">
             <DemoStep
-              badge={<span className="grid h-9 w-9 place-items-center rounded-lg bg-[#00b1ea] text-[11px] font-bold text-white">MP</span>}
+              badge={<span className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-[#141414]"><BrandIcon icon={siMercadopago} className="h-5 w-5" /></span>}
               title={m.demo.paid}
               detail={m.demo.paidDetail}
               value="$ 12.500,00"
