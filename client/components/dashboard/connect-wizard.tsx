@@ -99,11 +99,11 @@ export function ConnectWizard({
 
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
-  const delegateCuit = production && DELEGATION_READY && !settings.platform ? settings.delegate_cuit : null;
+  const delegateCuit = production && DELEGATION_READY ? settings.delegate_cuit : null;
   // Delegation by default; whoever already has a certificate, or is halfway through one, stays on that path
   const onCertificate = Boolean((initialActive && !initialActive.delegated) || pendingRequest);
   const [mode, setMode] = useState<"delegation" | "certificate">(
-    delegateCuit && !onCertificate ? "delegation" : "certificate",
+    delegateCuit && !onCertificate && !settings.platform ? "delegation" : "certificate",
   );
   const activeCredential = credential?.delegated ? null : credential;
   const setActiveCredential = setCredential;

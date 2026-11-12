@@ -376,7 +376,7 @@ export const en = {
       beta: "Beta",
       recommended: "Recommended",
       platformBadge: "FisKit's account",
-      platformHelp: "This is FisKit's own account: it signs for the other companies and cannot authorize itself.",
+      platformHelp: "You can see the steps, but this is FisKit's own account: it signs for the others and cannot authorize itself.",
       fallback: {
         title: "Authorization did not work?",
         text: "Check that the relationship in ARCA was made with FisKit's CUIT and the electronic invoicing service. If you prefer, connect with your own certificate: the wizard guides you step by step.",
