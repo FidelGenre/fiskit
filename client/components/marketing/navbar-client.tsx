@@ -186,7 +186,7 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
           <Logo />
         </Link>
 
-        <nav ref={navRef} className="hidden items-center gap-1 lg:flex" aria-label={n.main}>
+        <nav ref={navRef} className="hidden items-center gap-1 lg:ml-auto lg:mr-4 lg:flex" aria-label={n.main}>
           {GROUPS.map((group) => (
             <Dropdown
               key={group.key}
