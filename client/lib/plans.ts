@@ -11,8 +11,8 @@ export const PLAN_CODES: PlanCode[] = ["free", "starter", "pro", "enterprise"];
  */
 export const PLANS: Record<PlanCode, { quota: number | null; price: number | null; extraInvoice: number | null }> = {
   free: { quota: 50, price: 0, extraInvoice: null },
-  starter: { quota: 500, price: 13_000, extraInvoice: 30 },
-  pro: { quota: 3_000, price: 30_000, extraInvoice: 15 },
+  starter: { quota: 500, price: 10_000, extraInvoice: 30 },
+  pro: { quota: 3_000, price: 20_000, extraInvoice: 15 },
   enterprise: { quota: null, price: null, extraInvoice: null },
 };
 

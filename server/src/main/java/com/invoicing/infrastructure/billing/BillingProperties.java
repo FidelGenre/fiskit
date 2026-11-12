@@ -26,8 +26,8 @@ public record BillingProperties(
         String webhookSecret,
         String notificationUrl,
         @NotNull @DefaultValue(MercadoPagoGateway.DEFAULT_URL) String apiUrl,
-        @NotNull @Positive @DefaultValue("13000") BigDecimal priceStarter,
-        @NotNull @Positive @DefaultValue("30000") BigDecimal pricePro,
+        @NotNull @Positive @DefaultValue("10000") BigDecimal priceStarter,
+        @NotNull @Positive @DefaultValue("20000") BigDecimal pricePro,
         @NotNull @Positive @DefaultValue("30") BigDecimal extraStarter,
         @NotNull @Positive @DefaultValue("15") BigDecimal extraPro) {
 

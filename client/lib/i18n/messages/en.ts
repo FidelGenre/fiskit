@@ -843,6 +843,7 @@ export const en = {
       title: "Free to start, cheap when you grow",
       description: "Testing is always free and unlimited. Real invoices are counted per CUIT and calendar month.",
       recommended: "Recommended",
+      launch: "Launch price",
       perMonth: "/ month",
       invoicesPerMonth: (count: string) => `${count} real invoices per month`,
       extraInvoice: (price: string) => `Past the limit you keep issuing: ${price} per extra invoice`,

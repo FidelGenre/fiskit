@@ -89,20 +89,20 @@ class BillingIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.plan").value("starter"))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(new BigDecimal(JsonPath.read(response, "$.upgrade_charges.pro").toString()))
-                .isBetween(new BigDecimal("16000"), new BigDecimal("17000"));
+                .isBetween(new BigDecimal("9000"), new BigDecimal("10000"));
 
         mvc.perform(dashboard(post("/internal/billing/plan"), session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"plan\": \"pro\"}"))
                 .andExpect(jsonPath("$.checkout_url").value("https://mp.test/pay"));
         String paymentId = "pay-" + tenant;
         when(gateway.payment(paymentId)).thenReturn(new ProviderPayment(paymentId,
-                "upgrade:" + tenant + ":PRO:sub-" + tenant, true, new BigDecimal("16500"), null));
+                "upgrade:" + tenant + ":PRO:sub-" + tenant, true, new BigDecimal("9700"), null));
         mvc.perform(post("/webhooks/mercadopago").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\": \"payment\", \"data\": {\"id\": \"" + paymentId + "\"}}"))
                 .andExpect(status().isOk());
 
         assertThat(plan(tenant)).isEqualTo("PRO");
-        verify(gateway).changeAmount(eq("sub-" + tenant), eq(new BigDecimal("30000")), anyString());
+        verify(gateway).changeAmount(eq("sub-" + tenant), eq(new BigDecimal("20000")), anyString());
     }
 
     @Test

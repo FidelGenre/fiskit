@@ -420,6 +420,11 @@ export async function Pricing() {
               {plan.paid && <span className="ml-1 text-sm font-normal text-subtle">ARS {p.perMonth}</span>}
             </p>
             {plan.usd && <p className="mt-0.5 text-xs text-subtle">{plan.usd}</p>}
+            {plan.paid && (
+              <span className="mt-2 inline-flex w-fit items-center rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-[#8fbaf0]">
+                {p.launch}
+              </span>
+            )}
             <p className="mt-1 text-sm text-subtle">{plan.detail}</p>
             <ul className="mb-8 mt-6 space-y-2.5 text-sm">
               {plan.includes.map((item) => (

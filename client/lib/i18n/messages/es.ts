@@ -840,6 +840,7 @@ export const es: Messages = {
       title: "Gratis para empezar, barato cuando crecés",
       description: "Las pruebas son siempre gratis e ilimitadas. Las facturas reales se cuentan por CUIT y mes calendario.",
       recommended: "Recomendado",
+      launch: "Precio de lanzamiento",
       perMonth: "/ mes",
       invoicesPerMonth: (count) => `${count} facturas reales por mes`,
       extraInvoice: (price) => `Si te pasás, seguís facturando: ${price} cada factura extra`,
