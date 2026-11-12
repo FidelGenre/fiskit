@@ -374,6 +374,12 @@ export const en = {
       simpler: "Simpler",
       comingSoon: "Coming soon",
       beta: "Beta",
+      recommended: "Recommended",
+      fallback: {
+        title: "Authorization did not work?",
+        text: "Check that the relationship in ARCA was made with FisKit's CUIT and the electronic invoicing service. If you prefer, connect with your own certificate: the wizard guides you step by step.",
+        button: "Use my own certificate",
+      },
       delegation: {
         title: "Without a certificate",
         description: "You authorize FisKit in ARCA and that is it. No files and no certificates to renew.",
@@ -772,7 +778,7 @@ export const en = {
         creditNotes: { title: "Automatic credit notes", text: "If you cancel or refund a sale, we issue the credit note." },
         dashboard: { title: "Everything in your dashboard", text: "Your invoices, their PDFs and status, organized and ready to download." },
         test: { title: "Free test mode", text: "Try everything against ARCA's testing service, with no fiscal effect and no limit." },
-        security: { title: "Your certificate, protected", text: "Stored encrypted, with a different key per company, and nobody else sees your data." },
+        security: { title: "No tax password shared", text: "You authorize FisKit in ARCA and revoke it whenever you want. Anything sensitive is stored encrypted." },
       },
     },
     mercadopago: {
@@ -780,7 +786,7 @@ export const en = {
       title: "Paid through Mercado Pago? Connect ARCA and Mercado Pago, and you are done",
       description: "No online store and no programming needed. From then on, every approved payment is invoiced with ARCA on its own and the PDF is emailed to your customer.",
       steps: [
-        { title: "Connect ARCA and Mercado Pago", text: "The wizard walks you through your ARCA certificate, and Mercado Pago connects in one click." },
+        { title: "Connect ARCA and Mercado Pago", text: "You authorize FisKit in ARCA, with no certificates, and Mercado Pago connects in one click." },
         { title: "Get paid as usual", text: "Payment link, QR or card: nothing changes for you or your customer." },
         { title: "The invoice issues itself", text: "In seconds, with CAE and to the buyer's name if they gave their DNI or CUIT." },
       ],
@@ -891,9 +897,9 @@ export const en = {
       description: "If you have any other question, write to us.",
       items: [
         {
-          question: "Do I need my own ARCA certificate?",
+          question: "Do I need an ARCA certificate?",
           answer:
-            "Yes. You issue with your CUIT, so the certificate is yours: you generate it in ARCA, authorize the electronic invoicing service and upload it in the dashboard. We sign on your behalf.",
+            "No. To invoice for real you authorize FisKit in ARCA's Administrador de Relaciones, with no files or certificates, and you can revoke it at any time. We never ask for your tax password. If you prefer, you can also use your own certificate. Test mode (homologación) does use a test certificate, which the wizard helps you generate.",
         },
         {
           question: "Which vouchers can I issue?",

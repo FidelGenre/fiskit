@@ -373,6 +373,12 @@ export const es: Messages = {
       simpler: "Más simple",
       comingSoon: "Próximamente",
       beta: "Beta",
+      recommended: "Recomendada",
+      fallback: {
+        title: "¿No funcionó la autorización?",
+        text: "Revisá que la relación en ARCA esté hecha con el CUIT de FisKit y con el servicio de facturación electrónica. Si preferís, conectá con tu propio certificado: el asistente te guía paso a paso.",
+        button: "Usar mi propio certificado",
+      },
       delegation: {
         title: "Sin certificado",
         description: "Autorizás a FisKit en ARCA y listo. Sin archivos ni certificados que renovar.",
@@ -769,7 +775,7 @@ export const es: Messages = {
         creditNotes: { title: "Notas de crédito automáticas", text: "Si cancelás o devolvés una venta, emitimos la nota de crédito." },
         dashboard: { title: "Todo en tu panel", text: "Tus facturas, sus PDF y su estado, ordenados y listos para descargar." },
         test: { title: "Modo prueba gratis", text: "Probá todo contra la homologación de ARCA, sin validez fiscal y sin límite." },
-        security: { title: "Tu certificado, protegido", text: "Se guarda cifrado, con una clave distinta por empresa, y nadie más ve tus datos." },
+        security: { title: "Sin compartir tu clave fiscal", text: "Autorizás a FisKit desde ARCA y lo revocás cuando quieras. Lo sensible se guarda cifrado." },
       },
     },
     mercadopago: {
@@ -777,7 +783,7 @@ export const es: Messages = {
       title: "¿Cobrás con Mercado Pago? Conectás ARCA y Mercado Pago, y listo",
       description: "No necesitás tienda online ni programar nada. Desde ese momento, cada cobro aprobado se factura solo en ARCA y el PDF le llega por email a tu cliente.",
       steps: [
-        { title: "Conectá ARCA y Mercado Pago", text: "El asistente te guía con tu certificado de ARCA, y Mercado Pago se conecta con un clic." },
+        { title: "Conectá ARCA y Mercado Pago", text: "Autorizás a FisKit en ARCA, sin certificados, y Mercado Pago se conecta con un clic." },
         { title: "Cobrá como siempre", text: "Link de pago, QR o tarjeta: no cambia nada para vos ni para tu cliente." },
         { title: "La factura sale sola", text: "En segundos, con CAE y a nombre del comprador si dio su DNI o CUIT." },
       ],
@@ -888,9 +894,9 @@ export const es: Messages = {
       description: "Si te queda alguna duda, escribinos.",
       items: [
         {
-          question: "¿Necesito mi propio certificado de ARCA?",
+          question: "¿Necesito un certificado de ARCA?",
           answer:
-            "Sí. Emitís con tu CUIT, así que el certificado es tuyo: lo generás en ARCA, autorizás el servicio de facturación electrónica y lo subís en el panel. Nosotros firmamos en tu nombre.",
+            "No. Para facturar de verdad autorizás a FisKit desde el Administrador de Relaciones de ARCA, sin archivos ni certificados, y lo revocás cuando quieras. Nunca te pedimos tu clave fiscal. Si preferís, también podés usar tu propio certificado. El modo de prueba (homologación) sí usa un certificado de prueba, que el asistente te ayuda a generar.",
         },
         {
           question: "¿Qué comprobantes puedo emitir?",

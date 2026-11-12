@@ -18,8 +18,8 @@ const securityEs: LegalDocument = {
         "Para emitir no necesitamos tu clave fiscal ni tu usuario de ARCA, y no te los vamos a pedir nunca. Hay dos formas de conectar FisKit, y en las dos sos vos quien da el permiso desde ARCA:",
       ],
       items: [
+        "Sin certificado (la recomendada): desde el Administrador de Relaciones de ARCA le autorizás a FisKit el servicio de facturación electrónica para tu CUIT. No subís ningún archivo y no hay nada que renovar.",
         "Con tu certificado: el panel genera el pedido de certificado por vos, sin comandos. Lo subís a ARCA, le habilitás el servicio de facturación electrónica y cargás el certificado que te devuelve. La clave privada se crea en nuestros servidores, se guarda cifrada y no se muestra ni se descarga nunca.",
-        "Sin certificado, por delegación (en beta): desde el Administrador de Relaciones de ARCA le autorizás a FisKit el servicio de facturación electrónica para tu CUIT. No subís ningún archivo.",
       ],
       after: [
         "En los dos casos, ARCA solo deja usar los servicios que vos habilitaste: con ese permiso se puede facturar, no entrar a tu cuenta de ARCA ni hacer otros trámites.",
@@ -28,8 +28,8 @@ const securityEs: LegalDocument = {
     {
       heading: "Cortás el acceso cuando quieras",
       items: [
+        "Si conectaste sin certificado, eliminás la relación en el Administrador de Relaciones.",
         "Si conectaste con certificado, lo revocás en ARCA, en Administración de Certificados Digitales.",
-        "Si conectaste por delegación, eliminás la relación en el Administrador de Relaciones.",
         "Desde ese momento FisKit ya no puede emitir con tu CUIT, aunque nuestros servidores siguieran funcionando. No hace falta que nos avises.",
       ],
     },
@@ -93,8 +93,8 @@ const securityEn: LegalDocument = {
         "We do not need your ARCA tax password (clave fiscal) or user to issue vouchers, and we will never ask for them. There are two ways to connect FisKit, and in both you grant the permission yourself in ARCA:",
       ],
       items: [
+        "Without a certificate (recommended): in ARCA's Administrador de Relaciones you authorize FisKit to use the electronic invoicing service for your CUIT. You upload no files and there is nothing to renew.",
         "With your certificate: the dashboard generates the certificate request for you, no commands needed. You upload it to ARCA, enable the electronic invoicing service for it and load the certificate ARCA returns. The private key is created on our servers, stored encrypted and is never shown or downloaded.",
-        "Without a certificate, by delegation (beta): in ARCA's Administrador de Relaciones you authorize FisKit to use the electronic invoicing service for your CUIT. You upload no files.",
       ],
       after: [
         "Either way, ARCA only allows the services you enabled: that permission can issue invoices, not sign in to your ARCA account or do anything else.",
@@ -103,8 +103,8 @@ const securityEn: LegalDocument = {
     {
       heading: "You can cut off access at any time",
       items: [
+        "If you connected without a certificate, remove the relationship in the Administrador de Relaciones.",
         "If you connected with a certificate, revoke it in ARCA under Administración de Certificados Digitales.",
-        "If you connected by delegation, remove the relationship in the Administrador de Relaciones.",
         "From then on FisKit can no longer issue with your CUIT, even if our servers kept running. You do not need to tell us.",
       ],
     },

@@ -34,9 +34,9 @@ import { useMessages } from "@/components/i18n/i18n-provider";
 import type { Messages } from "@/lib/i18n/messages";
 
 /**
- * Connecting without a certificate (delegation) is open as a beta: it has not been tried with a real
- * client yet. The connection test at the end of the wizard tells the person right away if it does not
- * work, so a failed delegation is never left half connected.
+ * Connecting without a certificate (delegation) is the recommended way in production. The connection test
+ * at the end tells the person right away if ARCA did not accept it, and offers the certificate instead, so a
+ * failed delegation is never left half connected.
  */
 const DELEGATION_READY = true;
 
@@ -100,9 +100,10 @@ export function ConnectWizard({
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
   const delegateCuit = production && DELEGATION_READY ? settings.delegate_cuit : null;
-  // Own certificate by default; whoever already connected without one sees that path
+  // Delegation by default; whoever already has a certificate, or is halfway through one, stays on that path
+  const onCertificate = Boolean((initialActive && !initialActive.delegated) || pendingRequest);
   const [mode, setMode] = useState<"delegation" | "certificate">(
-    delegateCuit && initialActive?.delegated ? "delegation" : "certificate",
+    delegateCuit && !onCertificate ? "delegation" : "certificate",
   );
   const activeCredential = credential?.delegated ? null : credential;
   const setActiveCredential = setCredential;
@@ -126,7 +127,7 @@ export function ConnectWizard({
       <div className="flex min-w-0 flex-col gap-4">
       {production && (
         <div role="radiogroup" aria-label={t.connect.mode.label} className="grid gap-3 sm:grid-cols-2">
-          {(["certificate", "delegation"] as const).map((option) => {
+          {(["delegation", "certificate"] as const).map((option) => {
             const soon = option === "delegation" && !delegateCuit;
             return (
             <button
@@ -148,7 +149,7 @@ export function ConnectWizard({
               <span className="flex items-center gap-2 text-sm font-medium">
                 {t.connect.mode[option].title}
                 {option === "delegation" &&
-                  (soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.beta}</Badge>)}
+                  (soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.recommended}</Badge>)}
               </span>
               <span className="mt-1 block text-[13px] leading-relaxed text-muted">{t.connect.mode[option].description}</span>
             </button>
@@ -198,6 +199,23 @@ export function ConnectWizard({
           <Step number={4} title={steps.test.title} done={testResult?.ok ?? false} description={steps.test.description}>
             {testAndPointOfSale}
           </Step>
+          {testResult && !testResult.ok && (
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-sm font-medium">{t.connect.mode.fallback.title}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">{t.connect.mode.fallback.text}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("certificate");
+                  setTestResult(null);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="mt-3 inline-flex h-8 items-center rounded-md border border-border px-3 text-[13px] font-medium text-foreground transition-colors hover:border-border-strong"
+              >
+                {t.connect.mode.fallback.button}
+              </button>
+            </div>
+          )}
         </ol>
       ) : (
       <ol className="flex min-w-0 flex-col gap-4">
