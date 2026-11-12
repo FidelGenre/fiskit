@@ -557,6 +557,13 @@ export const en = {
   invoices: {
     title: "Invoices",
     description: "This environment's invoices, newest first. Search by number, the receiver's CUIT or DNI, or CAE.",
+    export: {
+      button: "Export the month",
+      preparing: "Preparing…",
+      month: "Month to export",
+      help: "A ZIP with the PDFs and a spreadsheet, for your accountant.",
+      failed: "We could not prepare the export. Try again in a while.",
+    },
     searchLabel: "Search invoices",
     searchPlaceholder: "Number (0001-00000123), CUIT/DNI or CAE",
     statusLabel: "Status",
@@ -911,7 +918,7 @@ export const en = {
         {
           question: "How do you protect my certificate?",
           answer:
-            "It is encrypted with AES-256-GCM using a key of your own account, which is in turn protected by a master key. It is never shown again, not even to you.",
+            "The private key is encrypted with AES-256-GCM using a key of its own, in turn protected by a master key that is not in the database. It is never shown again, not even to you, and you can revoke it in ARCA at any time. More details on the Security page.",
         },
       ],
     },
@@ -942,6 +949,7 @@ export const en = {
       legal: "Legal",
       terms: "Terms of service",
       privacy: "Privacy policy",
+      security: "Security",
     },
   },
   legal: {

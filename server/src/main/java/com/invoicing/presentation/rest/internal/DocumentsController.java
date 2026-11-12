@@ -31,9 +31,12 @@ public class DocumentsController {
 
     private final InvoiceDocumentUseCase documents;
     private final com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers;
+    private final com.invoicing.application.port.in.MonthlyExportUseCase exports;
 
     public DocumentsController(InvoiceDocumentUseCase documents,
-            com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers) {
+            com.invoicing.application.port.in.LookupTaxpayerUseCase taxpayers,
+            com.invoicing.application.port.in.MonthlyExportUseCase exports) {
+        this.exports = exports;
         this.documents = documents;
         this.taxpayers = taxpayers;
     }
@@ -62,6 +65,32 @@ public class DocumentsController {
         String to = documents.email(new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment)),
                 id, payload.email());
         return ResponseEntity.accepted().body(new EmailSent(to));
+    }
+
+    /**
+     * The month's authorized vouchers for the accountant: a ZIP with their PDFs and a spreadsheet.
+     *
+     * @param month for example 2026-11
+     */
+    @GetMapping(path = "/export", produces = {"application/zip", MediaType.APPLICATION_JSON_VALUE})
+    public void export(@AuthenticationPrincipal DashboardSession session,
+            @RequestParam(name = "environment", defaultValue = "live") String environment,
+            @RequestParam(name = "month") String month, jakarta.servlet.http.HttpServletResponse response)
+            throws java.io.IOException {
+        java.time.YearMonth period;
+        try {
+            period = java.time.YearMonth.parse(month);
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new InvalidDataException("month", Message.of("export.month.invalid"));
+        }
+        // Found before anything is written, so an error still answers as JSON
+        var export = exports.export(new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment)),
+                period);
+        response.setContentType("application/zip");
+        response.setHeader(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                org.springframework.http.ContentDisposition.attachment().filename(export.fileName()).build().toString());
+        response.setHeader(org.springframework.http.HttpHeaders.CACHE_CONTROL, "private, no-store");
+        export.writeTo(response.getOutputStream());
     }
 
     record EmailRequest(String email) {

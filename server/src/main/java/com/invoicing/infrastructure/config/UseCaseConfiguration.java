@@ -120,6 +120,12 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.in.MonthlyExportUseCase monthlyExportUseCase(DashboardRepository dashboard,
+            InvoiceRepository invoices, InvoiceDocumentService documents) {
+        return new com.invoicing.application.usecase.MonthlyExportService(dashboard, invoices, documents);
+    }
+
+    @Bean
     public com.invoicing.application.port.in.LookupTaxpayerUseCase lookupTaxpayerUseCase(CredentialPort credentials,
             AuthorityAuthenticationPort authentication,
             com.invoicing.application.port.out.TaxpayerRegistryPort registry, Clock clock) {

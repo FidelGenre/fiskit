@@ -53,6 +53,7 @@ export async function Footer() {
       links: [
         { href: "/terms", text: f.terms },
         { href: "/privacy", text: f.privacy },
+        { href: "/security", text: f.security },
       ],
     },
   ];

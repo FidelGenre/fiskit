@@ -6,6 +6,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { EmailInvoiceButton } from "@/components/dashboard/email-invoice-button";
+import { ExportMonth } from "@/components/dashboard/export-month";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { RowTransition } from "@/components/dashboard/row-transition";
 import { Badge } from "@/components/ui/badge";
@@ -61,9 +62,13 @@ export default function InvoicesPage({
 }
 
 async function Header() {
-  const { t } = await getMessages();
+  const [{ t }, environment] = await Promise.all([getMessages(), currentEnvironment()]);
   return (
-    <PageHeader title={t.invoices.title} description={t.invoices.description} />
+    <PageHeader
+      title={t.invoices.title}
+      description={t.invoices.description}
+      action={<ExportMonth environment={environment} />}
+    />
   );
 }
 

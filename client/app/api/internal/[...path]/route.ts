@@ -21,6 +21,7 @@ const ALLOWED = [
   /^billing\/overage$/,
   /^documents\/issuer-profile$/,
   /^documents\/notifications$/,
+  /^documents\/export$/,
   /^documents\/taxpayers\/\d{11}$/,
   /^integrations\/mercadopago$/,
   /^integrations\/mercadopago\/(authorize|connect|settings|disconnect)$/,

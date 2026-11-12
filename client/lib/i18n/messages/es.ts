@@ -554,6 +554,13 @@ export const es: Messages = {
   invoices: {
     title: "Facturas",
     description: "Las facturas de este ambiente, de la más nueva a la más vieja. Buscá por número, CUIT o DNI del receptor, o CAE.",
+    export: {
+      button: "Exportar el mes",
+      preparing: "Preparando…",
+      month: "Mes a exportar",
+      help: "ZIP con los PDF y una planilla, para tu contador.",
+      failed: "No pudimos preparar la exportación. Probá de nuevo en un rato.",
+    },
     searchLabel: "Buscar facturas",
     searchPlaceholder: "Número (0001-00000123), CUIT/DNI o CAE",
     statusLabel: "Estado",
@@ -908,7 +915,7 @@ export const es: Messages = {
         {
           question: "¿Cómo protegen mi certificado?",
           answer:
-            "Se cifra con AES-256-GCM con una clave propia de tu cuenta, que a su vez está protegida por una clave maestra. Nunca se vuelve a mostrar, ni siquiera a vos.",
+            "La clave privada se cifra con AES-256-GCM con una clave propia de ese certificado, protegida a su vez por una llave maestra que no está en la base de datos. Nunca se vuelve a mostrar, ni siquiera a vos, y podés revocarlo desde ARCA cuando quieras. Más detalles en la página de Seguridad.",
         },
       ],
     },
@@ -939,6 +946,7 @@ export const es: Messages = {
       legal: "Legal",
       terms: "Términos y condiciones",
       privacy: "Política de privacidad",
+      security: "Seguridad",
     },
   },
   legal: {
