@@ -72,9 +72,12 @@ public interface ConnectAuthorityUseCase {
         }
     }
 
-    /** @param delegateCuit the CUIT to authorize in ARCA to connect without a certificate; null if not available */
+    /**
+     * @param delegateCuit the CUIT to authorize in ARCA to connect without a certificate; null if not available
+     * @param platform the company is the platform itself, which signs for the others and cannot authorize itself
+     */
     record Settings(Map<Environment, Integer> defaultPointsOfSale, List<PendingRequest> pendingRequests,
-            Long delegateCuit) {
+            Long delegateCuit, boolean platform) {
 
         public Settings {
             defaultPointsOfSale = Map.copyOf(defaultPointsOfSale);

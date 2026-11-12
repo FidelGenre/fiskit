@@ -97,14 +97,14 @@ public class AuthorityController {
     @JsonNaming(SnakeCaseStrategy.class)
     /** @param delegateCuit CUIT to authorize in ARCA to connect without a certificate (production); null if unavailable */
     record SettingsResponse(DefaultPointOfSale defaultPointOfSale, List<PendingRequestResponse> pendingRequests,
-            String delegateCuit) {
+            String delegateCuit, boolean platform) {
 
         static SettingsResponse from(Settings c) {
             return new SettingsResponse(
                     new DefaultPointOfSale(c.defaultPointsOfSale().get(Environment.TEST),
                             c.defaultPointsOfSale().get(Environment.LIVE)),
                     c.pendingRequests().stream().map(PendingRequestResponse::from).toList(),
-                    c.delegateCuit() == null ? null : Long.toString(c.delegateCuit()));
+                    c.delegateCuit() == null ? null : Long.toString(c.delegateCuit()), c.platform());
         }
     }
 

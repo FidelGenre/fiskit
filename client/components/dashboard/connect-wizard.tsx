@@ -99,7 +99,7 @@ export function ConnectWizard({
 
   const alias = pendingRequest?.alias ?? "fiskit";
   const production = environment === "live";
-  const delegateCuit = production && DELEGATION_READY ? settings.delegate_cuit : null;
+  const delegateCuit = production && DELEGATION_READY && !settings.platform ? settings.delegate_cuit : null;
   // Delegation by default; whoever already has a certificate, or is halfway through one, stays on that path
   const onCertificate = Boolean((initialActive && !initialActive.delegated) || pendingRequest);
   const [mode, setMode] = useState<"delegation" | "certificate">(
@@ -125,7 +125,7 @@ export function ConnectWizard({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col gap-4">
-      {production && delegateCuit && (
+      {production && (
         <div role="radiogroup" aria-label={t.connect.mode.label} className="grid gap-3 sm:grid-cols-2">
           {(["delegation", "certificate"] as const).map((option) => {
             const soon = option === "delegation" && !delegateCuit;
@@ -149,9 +149,9 @@ export function ConnectWizard({
               <span className="flex items-center gap-2 text-sm font-medium">
                 {t.connect.mode[option].title}
                 {option === "delegation" &&
-                  (soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.recommended}</Badge>)}
+                  (settings.platform ? <Badge>{t.connect.mode.platformBadge}</Badge> : soon ? <Badge>{t.connect.mode.comingSoon}</Badge> : <Badge tone="accent">{t.connect.mode.recommended}</Badge>)}
               </span>
-              <span className="mt-1 block text-[13px] leading-relaxed text-muted">{t.connect.mode[option].description}</span>
+              <span className="mt-1 block text-[13px] leading-relaxed text-muted">{option === "delegation" && settings.platform ? t.connect.mode.platformHelp : t.connect.mode[option].description}</span>
             </button>
             );
           })}

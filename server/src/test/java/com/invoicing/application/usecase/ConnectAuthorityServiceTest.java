@@ -174,10 +174,11 @@ class ConnectAuthorityServiceTest {
         when(credentials.delegateCuit(Environment.LIVE)).thenReturn(java.util.Optional.of(20458475971L));
         when(requests.pending(any(), any())).thenReturn(java.util.List.of());
 
-        assertThat(service.settings(SESSION).delegateCuit()).isEqualTo(20458475971L);
+        assertThat(service.settings(SESSION).platform()).isFalse();
 
         when(credentials.isPlatform(SESSION.tenantId())).thenReturn(true);
-        assertThat(service.settings(SESSION).delegateCuit()).isNull();
+        assertThat(service.settings(SESSION).platform()).isTrue();
+        assertThat(service.settings(SESSION).delegateCuit()).isEqualTo(20458475971L);
     }
 
     @Test

@@ -374,6 +374,8 @@ export const es: Messages = {
       comingSoon: "Próximamente",
       beta: "Beta",
       recommended: "Recomendada",
+      platformBadge: "Cuenta de FisKit",
+      platformHelp: "Esta es la cuenta de FisKit: firma por las demás empresas y no puede autorizarse a sí misma.",
       fallback: {
         title: "¿No funcionó la autorización?",
         text: "Revisá que la relación en ARCA esté hecha con el CUIT de FisKit y con el servicio de facturación electrónica. Si preferís, conectá con tu propio certificado: el asistente te guía paso a paso.",

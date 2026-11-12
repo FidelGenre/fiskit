@@ -168,6 +168,8 @@ export type AuthoritySettings = {
   pending_requests: PendingRequest[];
   /** CUIT to authorize in ARCA to connect without a certificate (production only); null if unavailable. */
   delegate_cuit: string | null;
+  /** This company is FisKit itself: it signs for the others and cannot authorize itself. */
+  platform: boolean;
 };
 
 export type CertificateRequest = { csr: string; filename: string };

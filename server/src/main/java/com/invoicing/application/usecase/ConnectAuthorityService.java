@@ -177,10 +177,8 @@ public class ConnectAuthorityService implements ConnectAuthorityUseCase {
         for (Environment environment : Environment.values()) {
             settings.defaultPointOfSale(session.tenantId(), environment).ifPresent(p -> points.put(environment, p));
         }
-        // The platform cannot authorize itself: it always connects with its own certificate
-        Long delegate = credentials.isPlatform(session.tenantId()) ? null
-                : credentials.delegateCuit(Environment.LIVE).orElse(null);
-        return new Settings(points, requests.pending(session.tenantId(), clock.instant()), delegate);
+        return new Settings(points, requests.pending(session.tenantId(), clock.instant()),
+                credentials.delegateCuit(Environment.LIVE).orElse(null), credentials.isPlatform(session.tenantId()));
     }
 
     @Override
