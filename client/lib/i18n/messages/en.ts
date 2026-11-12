@@ -936,6 +936,7 @@ export const en = {
       developerGuide: "Developer guide",
       disclaimer: "Independent service, not affiliated with ARCA (formerly AFIP), an agency of the Argentine government.",
       madeBy: "Made in Argentina by",
+      developedBy: "Developed by",
       portfolio: "Portfolio",
       legal: "Legal",
       terms: "Terms of service",

@@ -7,6 +7,7 @@ import { getMessages } from "@/lib/i18n/server";
 const AUTHOR = "FisKit";
 const GITHUB_URL = "https://github.com/fiskitapp";
 const PORTFOLIO_URL = "https://fidelgenre.com";
+const DEVELOPER = "Fidel Genre";
 
 /** GitHub mark (lucide no longer ships brand icons). */
 function GithubIcon() {
@@ -87,6 +88,11 @@ export async function Footer() {
               {f.madeBy}{" "}
               <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="text-muted hover:text-foreground">
                 {AUTHOR}
+              </a>
+              {" · "}
+              {f.developedBy}{" "}
+              <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer" className="whitespace-nowrap text-muted hover:text-foreground">
+                {DEVELOPER}
               </a>
             </span>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" className="text-muted transition-colors hover:text-foreground">

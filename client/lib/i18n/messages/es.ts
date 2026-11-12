@@ -933,6 +933,7 @@ export const es: Messages = {
       developerGuide: "Guía para desarrolladores",
       disclaimer: "Servicio independiente, sin afiliación con ARCA (ex AFIP), organismo del Estado argentino.",
       madeBy: "Hecho en Argentina por",
+      developedBy: "Desarrollado por",
       portfolio: "Portfolio",
       legal: "Legal",
       terms: "Términos y condiciones",
