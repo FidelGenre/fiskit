@@ -26,6 +26,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 /**
@@ -162,8 +163,20 @@ public class IssueInvoiceService implements IssueInvoiceUseCase, RetryInvoicesUs
         AccessTicket ticket = recordingFailure(issue, "loginCms",
                 () -> authentication.getTicket(credential, AuthorityService.WSFE));
 
-        Invoice result = lock.runWithLock(
-                context.tenantId(), numberingKey(issue), () -> process(issue, ticket));
+        // Only the request that decides the invoice tells the listener: the others that waited on the lock
+        // with the same key (a store notifying the same order three times) would email it again
+        AtomicBoolean decidedHere = new AtomicBoolean();
+        Invoice result = lock.runWithLock(context.tenantId(), numberingKey(issue), () -> {
+            Invoice current = invoices.get(issue.tenantId(), issue.invoiceId());
+            if (current.status().isFinal()) {
+                return current;
+            }
+            decidedHere.set(true);
+            return process(issue, ticket);
+        });
+        if (!decidedHere.get()) {
+            return result;
+        }
         if (result.status() == InvoiceStatus.AUTHORIZED) {
             quota.afterIssue(context, credential.id());
             listener.authorized(context, invoiceId);

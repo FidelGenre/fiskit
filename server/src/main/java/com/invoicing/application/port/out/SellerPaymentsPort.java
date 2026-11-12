@@ -59,7 +59,24 @@ public interface SellerPaymentsPort {
             String description,
             List<Item> items,
             Instant createdAt,
-            String operationType) {
+            String operationType,
+            String externalReference) {
+
+        public SellerPayment(String id, String collectorId, String status, BigDecimal amount, String currency,
+                String payerDocumentType, String payerDocumentNumber, String payerEmail, String payerName,
+                String description, List<Item> items, Instant createdAt, String operationType) {
+            this(id, collectorId, status, amount, currency, payerDocumentType, payerDocumentNumber, payerEmail,
+                    payerName, description, items, createdAt, operationType, null);
+        }
+
+        /**
+         * A payment for a FisKit plan, charged with the platform's own account: the platform invoices it to the
+         * subscriber, so the account's payment connection must leave it alone or it would be invoiced twice.
+         */
+        public boolean platformCharge() {
+            return externalReference != null
+                    && (externalReference.startsWith("sub:") || externalReference.startsWith("overage:"));
+        }
 
         /** Money sent from one person to another, not a sale. */
         public boolean transfer() {

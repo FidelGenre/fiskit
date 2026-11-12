@@ -179,6 +179,19 @@ class ConnectPaymentsServiceTest {
     }
 
     @Test
+    void fiskitPlanPaymentsAreLeftToThePlatformInvoicing() {
+        for (String reference : List.of("sub:9fdf051e-e0f1-4d50-abd6-40c625214247:PRO", "overage:abc:2026-10")) {
+            SellerPayment plan = new SellerPayment("400", "1170630456", "approved", new BigDecimal("30000"), "ARS",
+                    "DNI", "30111222", null, null, "FisKit Pro", List.of(), null, "regular_payment", reference);
+            when(provider.payment("APP_USR-access", "400")).thenReturn(Optional.of(plan));
+            connected(Settings.DEFAULT);
+
+            service.handleNotification("1170630456", "400");
+        }
+        verify(issue, never()).issue(any(), any());
+    }
+
+    @Test
     void transfersBetweenPeopleAreSkippedUnlessTheCompanyWantsThem() {
         SellerPayment transfer = new SellerPayment("300", "1170630456", "approved", new BigDecimal("10"), "ARS", null,
                 null, null, null, null, List.of(), null, "money_transfer");

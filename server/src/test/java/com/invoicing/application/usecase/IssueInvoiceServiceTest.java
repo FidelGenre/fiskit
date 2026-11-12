@@ -121,6 +121,40 @@ class IssueInvoiceServiceTest {
     }
 
     @Test
+    void twoRequestsWithTheSameKeyAtOnceTellTheListenerOnlyOnce() {
+        authorityApproves();
+        List<UUID> authorized = new ArrayList<>();
+        boolean[] otherRequestRan = {false};
+        IssueInvoiceService[] concurrent = new IssueInvoiceService[1];
+        // While this request waits on the lock, another one with the same key authorizes the invoice
+        NumberingLockPort lock = new NumberingLockPort() {
+            @Override
+            public <T> T runWithLock(UUID tenantId, String key, Supplier<T> action) {
+                if (!otherRequestRan[0]) {
+                    otherRequestRan[0] = true;
+                    concurrent[0].issue(CONTEXT, new IssueInvoiceCommand("key-1", DATA));
+                }
+                return action.get();
+            }
+        };
+        InvoiceQuota quota = new InvoiceQuota(quotas, new TestAccounts.InMemoryUsers(), emails::add,
+                new EmailTemplates("FisKit", "https://fiskit.test"), java.time.Clock.systemUTC());
+        concurrent[0] = new IssueInvoiceService((tenantId, environment) -> CREDENTIAL, authentication, wsfe, invoices,
+                lock, quota, java.time.Clock.systemUTC(), new AuthorizedInvoiceListener() {
+                    @Override
+                    public void authorized(TenantContext context, UUID invoiceId) {
+                        authorized.add(invoiceId);
+                    }
+                });
+
+        IssueResult result = concurrent[0].issue(CONTEXT, new IssueInvoiceCommand("key-1", DATA));
+
+        assertThat(result.status()).isEqualTo(InvoiceStatus.AUTHORIZED);
+        assertThat(authorized).containsExactly(result.invoiceId());
+        verify(wsfe).requestCae(any(), any(), any(), anyLong());
+    }
+
+    @Test
     void sameKeyWithOtherDataIsAConflict() {
         authorityApproves();
         issue("key-1");

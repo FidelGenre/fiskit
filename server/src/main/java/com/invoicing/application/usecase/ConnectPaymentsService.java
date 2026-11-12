@@ -220,6 +220,9 @@ public class ConnectPaymentsService implements ConnectPaymentsUseCase {
         if (payment.transfer() && connection.settings().skipTransfers()) {
             return;
         }
+        if (payment.platformCharge()) {
+            return;
+        }
         TenantContext context = new TenantContext(connection.tenantId(), connection.environment());
         if (payment.currency() != null && !"ARS".equals(payment.currency())) {
             log.warn("Payment {} of tenant {} in {} is not invoiced: only pesos", payment.id(), connection.tenantId(),
