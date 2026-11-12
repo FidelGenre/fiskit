@@ -780,6 +780,35 @@ export const es: Messages = {
         seconds: (n) => `${n} s después`,
       },
     },
+    integrations: {
+      label: "Integraciones",
+      title: "Factura desde donde ya vendés",
+      description: "Conectá tu tienda o tu cuenta de cobros y cada venta se factura sola en ARCA, con el PDF por email a tu cliente. Sin programar.",
+      available: "Disponible",
+      soon: "En revisión",
+      items: {
+        tiendanube: {
+          name: "Tiendanube",
+          text: "Instalá la app de FisKit: cada venta pagada se factura sola y las canceladas generan su nota de crédito.",
+          cta: "Conectar mi tienda",
+        },
+        woocommerce: {
+          name: "WooCommerce",
+          text: "Plugin para WordPress: factura los pedidos pagados y agrega el link al PDF en el email del pedido.",
+          cta: "Descargar el plugin",
+        },
+        mercadopago: {
+          name: "Mercado Pago",
+          text: "Cada cobro aprobado (link de pago, QR o tarjeta) se factura solo. Las devoluciones, con nota de crédito.",
+          cta: "Conectar Mercado Pago",
+        },
+        developers: {
+          name: "API, SDKs y agentes de IA",
+          text: "Node, Python, PHP, Java, .NET y Go, más un servidor MCP para que tu agente de IA emita facturas.",
+          cta: "Ver la documentación",
+        },
+      },
+    },
     howItWorks: {
       label: "Cómo funciona",
       title: "De cero a tu primer CAE en minutos",
@@ -886,6 +915,7 @@ export const es: Messages = {
       product: "Producto",
       features: "Funciones",
       pricing: "Precios",
+      integrations: "Integraciones",
       dashboard: "Dashboard",
       developers: "Desarrolladores",
       apiReference: "Referencia de la API",

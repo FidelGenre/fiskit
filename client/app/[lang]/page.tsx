@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/marketing/navbar";
 import { Hero } from "@/components/marketing/hero";
-import { HowItWorks, Comparison, Faq, Features, FinalCta, MercadoPago, Pricing } from "@/components/marketing/sections";
+import { HowItWorks, Comparison, Faq, Features, FinalCta, Integrations, MercadoPago, Pricing } from "@/components/marketing/sections";
 import { Footer } from "@/components/marketing/footer";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { getMessages } from "@/lib/i18n/server";
@@ -20,6 +20,7 @@ export default function Landing() {
         <Comparison />
         <Features />
         <MercadoPago />
+        <Integrations />
         <HowItWorks />
         <Pricing />
         <Faq />

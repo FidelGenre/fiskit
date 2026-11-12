@@ -783,6 +783,35 @@ export const en = {
         seconds: (n: number) => `${n} s later`,
       },
     },
+    integrations: {
+      label: "Integrations",
+      title: "Invoice from wherever you already sell",
+      description: "Connect your store or your payments account and every sale is invoiced with ARCA on its own, with the PDF emailed to your customer. No programming.",
+      available: "Available",
+      soon: "In review",
+      items: {
+        tiendanube: {
+          name: "Tiendanube",
+          text: "Install the FisKit app: every paid order is invoiced on its own and cancelled ones get their credit note.",
+          cta: "Connect my store",
+        },
+        woocommerce: {
+          name: "WooCommerce",
+          text: "WordPress plugin: invoices paid orders and adds the PDF link to the order email.",
+          cta: "Download the plugin",
+        },
+        mercadopago: {
+          name: "Mercado Pago",
+          text: "Every approved payment (payment link, QR or card) is invoiced on its own. Refunds get a credit note.",
+          cta: "Connect Mercado Pago",
+        },
+        developers: {
+          name: "API, SDKs and AI agents",
+          text: "Node, Python, PHP, Java, .NET and Go, plus an MCP server so your AI agent can issue invoices.",
+          cta: "Read the docs",
+        },
+      },
+    },
     howItWorks: {
       label: "How it works",
       title: "From zero to your first CAE in minutes",
@@ -889,6 +918,7 @@ export const en = {
       product: "Product",
       features: "Features",
       pricing: "Pricing",
+      integrations: "Integrations",
       dashboard: "Dashboard",
       developers: "Developers",
       apiReference: "API reference",

@@ -152,6 +152,89 @@ export async function Features() {
 
 /* ---------------------------------------------------------------- Mercado Pago without code */
 
+const WOOCOMMERCE_DOWNLOAD = "https://github.com/fiskitapp/fiskit-woocommerce/releases/latest";
+
+/** Where companies that sell without programming plug FisKit in, and the developer route next to them. */
+export async function Integrations() {
+  const { t } = await getMessages();
+  const m = t.marketing.integrations;
+  const items: { key: keyof typeof m.items; badge: ReactNode; href: string; external?: boolean; ready: boolean }[] = [
+    {
+      key: "tiendanube",
+      badge: <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#2c3357] text-xs font-bold text-white">TN</span>,
+      href: "/dashboard/integrations",
+      ready: false,
+    },
+    {
+      key: "woocommerce",
+      badge: <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#7f54b3] text-xs font-bold text-white">Woo</span>,
+      href: WOOCOMMERCE_DOWNLOAD,
+      external: true,
+      ready: true,
+    },
+    {
+      key: "mercadopago",
+      badge: <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#00b1ea] text-xs font-bold text-white">MP</span>,
+      href: "/dashboard/integrations",
+      ready: true,
+    },
+    {
+      key: "developers",
+      badge: (
+        <span className="grid h-10 w-10 place-items-center rounded-lg border border-border bg-surface-raised">
+          <KeyRound className="h-4 w-4 text-foreground" aria-hidden />
+        </span>
+      ),
+      href: "/developers",
+      ready: true,
+    },
+  ];
+  return (
+    <section id="integrations" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+      <Header label={m.label} title={m.title} description={m.description} />
+      <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        {items.map(({ key, badge, href, external, ready }) => {
+          const item = m.items[key];
+          const linkClass =
+            "group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:underline";
+          const content = (
+            <>
+              {item.cta}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </>
+          );
+          return (
+            <div key={key} className="flex flex-col rounded-xl border border-border bg-surface p-6 transition-colors hover:border-border-strong">
+              <div className="flex items-center justify-between gap-3">
+                {badge}
+                <span
+                  className={cn(
+                    "rounded-full border px-2.5 py-0.5 text-xs",
+                    ready ? "border-good/40 text-good" : "border-border text-muted",
+                  )}
+                >
+                  {ready ? m.available : m.soon}
+                </span>
+              </div>
+              <h3 className="mt-5 text-[15px] font-medium">{item.name}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{item.text}</p>
+              {external ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {content}
+                </a>
+              ) : (
+                <Link href={href} className={linkClass}>
+                  {content}
+                </Link>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export async function MercadoPago() {
   const { t } = await getMessages();
   const m = t.marketing.mercadopago;

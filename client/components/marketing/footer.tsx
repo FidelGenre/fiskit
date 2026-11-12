@@ -25,6 +25,7 @@ export async function Footer() {
       title: f.product,
       links: [
         { href: "/#product", text: f.features },
+        { href: "/#integrations", text: f.integrations },
         { href: "/#pricing", text: f.pricing },
         { href: "/dashboard", text: f.dashboard },
       ],
