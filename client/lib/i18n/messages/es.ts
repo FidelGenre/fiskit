@@ -352,7 +352,7 @@ export const es: Messages = {
     description: "Lo que se imprime en el PDF de cada comprobante, tal como figura en ARCA. Se cargan una sola vez y sirven para prueba y producción.",
     legalName: "Nombre o razón social",
     legalNameHint: "como figura en ARCA",
-    tradeName: "Nombre de fantasía",
+    tradeName: "Nombre comercial",
     address: "Domicilio comercial",
     addressHint: "calle, número, localidad y provincia",
     vatCondition: "Condición frente al IVA",
@@ -782,6 +782,7 @@ export const es: Messages = {
     },
     integrations: {
       label: "Integraciones",
+      worksWith: "Funciona con",
       title: "Factura desde donde ya vendés",
       description: "Conectá tu tienda o tu cuenta de cobros y cada venta se factura sola en ARCA, con el PDF por email a tu cliente. Sin programar.",
       available: "Disponible",

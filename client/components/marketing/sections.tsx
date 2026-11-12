@@ -152,7 +152,56 @@ export async function Features() {
 
 /* ---------------------------------------------------------------- Mercado Pago without code */
 
-const WOOCOMMERCE_DOWNLOAD = "https://github.com/fiskitapp/fiskit-woocommerce/releases/latest";
+/** Everything FisKit plugs into, as a moving strip right under the hero. */
+const WORKS_WITH: { name: string; badge: string; color: string }[] = [
+  { name: "Tiendanube", badge: "TN", color: "bg-[#2c3357] text-white" },
+  { name: "WooCommerce", badge: "Woo", color: "bg-[#7f54b3] text-white" },
+  { name: "Mercado Pago", badge: "MP", color: "bg-[#00b1ea] text-white" },
+  { name: "Node.js", badge: "JS", color: "bg-[#3c873a] text-white" },
+  { name: "Python", badge: "Py", color: "bg-[#306998] text-white" },
+  { name: "PHP", badge: "php", color: "bg-[#777bb4] text-white" },
+  { name: "Java", badge: "J", color: "bg-[#e76f00] text-white" },
+  { name: ".NET", badge: "C#", color: "bg-[#512bd4] text-white" },
+  { name: "Go", badge: "Go", color: "bg-[#00add8] text-white" },
+  { name: "MCP", badge: "AI", color: "bg-foreground text-background" },
+  { name: "API REST", badge: "{ }", color: "bg-surface-raised text-foreground border border-border" },
+  { name: "Webhooks", badge: "↗", color: "bg-surface-raised text-foreground border border-border" },
+];
+
+export async function WorksWith() {
+  const { t } = await getMessages();
+  const pills = (copy: boolean) =>
+    WORKS_WITH.map((item) => (
+      <li
+        key={(copy ? "copy-" : "") + item.name}
+        className={cn(
+          "mx-1.5 my-1.5 flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pl-1.5 pr-4 text-sm text-muted",
+          copy && "marquee-copy",
+        )}
+        aria-hidden={copy || undefined}
+      >
+        <span className={cn("grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[10px] font-bold", item.color)}>
+          {item.badge}
+        </span>
+        {item.name}
+      </li>
+    ));
+  return (
+    <section aria-label={t.marketing.integrations.worksWith} className="mx-auto max-w-6xl px-4 pb-4 pt-2 sm:px-6">
+      <p className="text-center font-mono text-xs uppercase tracking-[0.18em] text-subtle">
+        {t.marketing.integrations.worksWith}
+      </p>
+      <div className="marquee mt-5">
+        <ul className="marquee-track">
+          {pills(false)}
+          {pills(true)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+const WOOCOMMERCE_DOWNLOAD ="https://github.com/fiskitapp/fiskit-woocommerce/releases/latest";
 
 /** Where companies that sell without programming plug FisKit in, and the developer route next to them. */
 export async function Integrations() {
@@ -239,8 +288,8 @@ export async function MercadoPago() {
   const { t } = await getMessages();
   const m = t.marketing.mercadopago;
   return (
-    <section id="mercadopago" className="scroll-mt-20">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
+    <section id="mercadopago" className="scroll-mt-20 overflow-x-clip">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{m.label}</p>
           <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{m.title}</h2>

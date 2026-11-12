@@ -353,7 +353,7 @@ export const en = {
     description: "What is printed on every voucher PDF, as registered with ARCA. Filled in once, for both test and live.",
     legalName: "Name or company name",
     legalNameHint: "as registered with ARCA",
-    tradeName: "Trade name",
+    tradeName: "Business name",
     address: "Business address",
     addressHint: "street, number, city and province",
     vatCondition: "VAT condition",
@@ -785,6 +785,7 @@ export const en = {
     },
     integrations: {
       label: "Integrations",
+      worksWith: "Works with",
       title: "Invoice from wherever you already sell",
       description: "Connect your store or your payments account and every sale is invoiced with ARCA on its own, with the PDF emailed to your customer. No programming.",
       available: "Available",
