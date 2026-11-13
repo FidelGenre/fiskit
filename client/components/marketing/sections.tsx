@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { getMessages } from "@/lib/i18n/server";
 import { PLAN_CODES, PLANS, approximateUsd, formatCount, formatPesos } from "@/lib/plans";
-import { CONTACT_EMAIL } from "@/lib/public-api";
+import { ContactButton } from "@/components/marketing/contact-button";
 
 function Header({ label, title, description }: { label: string; title: string; description: string }) {
   return (
@@ -390,7 +390,7 @@ export async function Pricing() {
       paid: plan.price !== null && plan.price > 0,
       usd: plan.price !== null && plan.price > 0 ? approximateUsd(plan.price) : null,
       includes: [...limits, ...texts.includes],
-      href: code === "enterprise" ? `mailto:${CONTACT_EMAIL}` : "/signup",
+      contact: code === "enterprise",
       highlighted: code === "starter",
     };
   });
@@ -434,17 +434,30 @@ export async function Pricing() {
                 </li>
               ))}
             </ul>
-            <Link
-              href={plan.href}
-              className={cn(
+            {plan.contact ? (
+              <ContactButton
+                className={cn(
                 "mt-auto inline-flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all active:scale-[0.98]",
                 plan.highlighted
                   ? "bg-foreground text-background hover:bg-foreground/90"
                   : "border border-border text-foreground hover:border-border-strong hover:bg-surface-raised",
               )}
-            >
-              {plan.cta}
-            </Link>
+              >
+                {plan.cta}
+              </ContactButton>
+            ) : (
+              <Link
+                href="/signup"
+                className={cn(
+                "mt-auto inline-flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all active:scale-[0.98]",
+                plan.highlighted
+                  ? "bg-foreground text-background hover:bg-foreground/90"
+                  : "border border-border text-foreground hover:border-border-strong hover:bg-surface-raised",
+              )}
+              >
+                {plan.cta}
+              </Link>
+            )}
           </div>
         ))}
       </div>

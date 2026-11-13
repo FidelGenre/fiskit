@@ -67,6 +67,12 @@ export async function resetPassword(_previous: SubmitState, data: FormData): Pro
   redirect("/login?reset=1");
 }
 
+/** The pricing page's contact form: no session needed. */
+export async function sendContact(_previous: SubmitState, data: FormData): Promise<SubmitState> {
+  const error = await send("auth/contact", { email: text(data, "email"), message: text(data, "message") });
+  return error ?? { ok: true };
+}
+
 /** Sends another verification email to the session's person. */
 export async function resendVerification(): Promise<SubmitState> {
   const error = await send("account/verification-email", undefined);

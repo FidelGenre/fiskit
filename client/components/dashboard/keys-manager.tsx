@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, KeyRound, Loader2, Plus, ShieldAlert } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, KeyRound, Loader2, Plus, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,9 +10,12 @@ import type { ApiError, ApiKey, Environment } from "@/lib/types";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 import { useMessages } from "@/components/i18n/i18n-provider";
 
-const ENVIRONMENTS: Environment[] = ["test", "live"];
-
-export function KeysManager({ initial }: { initial: ApiKey[] }) {
+/**
+ * The keys of the environment chosen at the top of the dashboard. Revoked keys no longer work, so they are
+ * folded away under a toggle.
+ */
+export function KeysManager({ environment, initial }: { environment: Environment; initial: ApiKey[] }) {
+  const [showRevoked, setShowRevoked] = useState(false);
   const [keys, setKeys] = useState<ApiKey[]>(initial);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState<Environment | null>(null);
@@ -57,6 +60,11 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
     await load();
   }
 
+  const { title, description } = t.keys.sections[environment];
+  const ofEnvironment = keys.filter((k) => k.environment === environment);
+  const active = ofEnvironment.filter((k) => k.revoked_at === null);
+  const revoked = ofEnvironment.filter((k) => k.revoked_at !== null);
+
   return (
     <div className="flex flex-col gap-6">
       {error && (
@@ -64,42 +72,57 @@ export function KeysManager({ initial }: { initial: ApiKey[] }) {
           {error}
         </p>
       )}
-      {ENVIRONMENTS.map((environment) => {
-        const { title, description } = t.keys.sections[environment];
-        const ofEnvironment = keys.filter((k) => k.environment === environment);
-        return (
-          <Card key={environment}>
-            <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-medium">{title}</h2>
-                  <Badge tone={environment === "test" ? "warning" : "good"}>{environment === "test" ? t.common.test : t.common.production}</Badge>
-                </div>
-                <p className="mt-1 text-[13px] text-muted">{description}</p>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => create(environment)} disabled={creating !== null}>
-                {creating === environment ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                {t.keys.create}
-              </Button>
+      <Card key={environment}>
+        <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-medium">{title}</h2>
+              <Badge tone={environment === "test" ? "warning" : "good"}>{environment === "test" ? t.common.test : t.common.production}</Badge>
             </div>
+            <p className="mt-1 text-[13px] text-muted">{description}</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => create(environment)} disabled={creating !== null}>
+            {creating === environment ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+            {t.keys.create}
+          </Button>
+        </div>
 
-            {newKey?.environment === environment && newKey.secret && <NewSecret apiKey={newKey} onClose={() => setNewKey(null)} />}
+        {newKey?.environment === environment && newKey.secret && <NewSecret apiKey={newKey} onClose={() => setNewKey(null)} />}
 
-            {ofEnvironment.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
-                <KeyRound className="h-5 w-5 text-subtle" aria-hidden />
-                <p className="text-sm text-muted">{t.keys.empty(environment === "live")}</p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-border">
-                {ofEnvironment.map((key) => (
+        {active.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+            <KeyRound className="h-5 w-5 text-subtle" aria-hidden />
+            <p className="text-sm text-muted">{t.keys.empty(environment === "live")}</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border">
+            {active.map((key) => (
+              <KeyRow key={key.id} apiKey={key} onRevoke={() => revoke(key.id)} />
+            ))}
+          </ul>
+        )}
+
+        {revoked.length > 0 && (
+          <div className="border-t border-border">
+            <button
+              type="button"
+              aria-expanded={showRevoked}
+              onClick={() => setShowRevoked((v) => !v)}
+              className="flex w-full items-center gap-1.5 px-5 py-3 text-left text-[13px] text-muted hover:text-foreground"
+            >
+              <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", showRevoked && "rotate-180")} aria-hidden />
+              {showRevoked ? t.keys.hideRevoked : t.keys.showRevoked(revoked.length)}
+            </button>
+            {showRevoked && (
+              <ul className="divide-y divide-border border-t border-border">
+                {revoked.map((key) => (
                   <KeyRow key={key.id} apiKey={key} onRevoke={() => revoke(key.id)} />
                 ))}
               </ul>
             )}
-          </Card>
-        );
-      })}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

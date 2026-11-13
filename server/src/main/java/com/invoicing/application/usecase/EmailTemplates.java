@@ -63,6 +63,32 @@ public class EmailTemplates {
     }
 
     /**
+     * To the platform admin: a message from the contact form, with replies going straight to the sender.
+     * Always in Spanish, like the other admin emails. The message is shown as typed, escaped.
+     */
+    Email contactRequest(String recipient, String from, String message) {
+        Locale language = Locale.forLanguageTag("es");
+        String subject = Message.of("email.contactRequest.subject", from).in(language);
+        String intro = Message.of("email.contactRequest.intro", from).in(language);
+        String footer = Message.of("email.contactRequest.footer").in(language);
+        String text = intro + "\n\n" + message + "\n\n" + footer;
+        String html = """
+                <!doctype html>
+                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+                <tr><td align="center">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;padding:32px">
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:16px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding:16px;background:#f4f4f5;border-radius:6px;white-space:pre-wrap">%s</td></tr>
+                <tr><td style="font-size:13px;line-height:19px;color:#71717a;padding-top:16px">%s</td></tr>
+                </table>
+                </td></tr></table>
+                </body></html>
+                """.formatted(html(intro), html(message), html(footer));
+        return new Email(recipient, subject, text, html, from, null);
+    }
+
+    /**
      * Warning that the CUIT used 80% (or all) of the month's live invoices.
      *
      * @param full the quota was reached; the free plan stopped issuing, paid plans bill the extra ones

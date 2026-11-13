@@ -49,14 +49,15 @@ export default async function KeysPage() {
 }
 
 async function Keys() {
-  const { t } = await getMessages();
+  const [environment, { t }] = await Promise.all([currentEnvironment(), getMessages()]);
   let keys: ApiKey[];
   try {
     keys = await backendJson<ApiKey[]>("api-keys");
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  return <KeysManager initial={keys} />;
+  // Changing the environment shows that environment's keys
+  return <KeysManager key={environment} environment={environment} initial={keys} />;
 }
 
 async function Webhooks() {

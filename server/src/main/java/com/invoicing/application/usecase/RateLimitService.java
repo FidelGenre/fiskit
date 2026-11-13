@@ -52,6 +52,11 @@ public class RateLimitService implements RateLimitUseCase {
     }
 
     @Override
+    public Usage contact(String ip) {
+        return consume("contact:" + fingerprintIp(ip), limits.signup());
+    }
+
+    @Override
     public void clean() {
         counter.deletePrevious(clock.instant().minus(RETENTION));
     }

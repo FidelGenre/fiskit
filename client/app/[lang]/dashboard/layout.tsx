@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { FlaskConical } from "lucide-react";
 import { MobileNav, Sidebar, Logo } from "@/components/dashboard/sidebar";
 import { EnvironmentSwitch } from "@/components/dashboard/environment-switch";
+import { EnvironmentScope } from "@/components/dashboard/environment-scope";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { VerifyBanner } from "@/components/dashboard/verify-banner";
@@ -33,6 +34,7 @@ async function TopBar() {
             {account?.company_name ?? t.dashboard.yourCompany} / {t.dashboard.panel}
           </p>
         </div>
+        <EnvironmentScope fallback={<div />}>
         {environment === "test" ? (
           <div
             title={t.dashboard.testBanner}
@@ -45,9 +47,12 @@ async function TopBar() {
         ) : (
           <div />
         )}
+        </EnvironmentScope>
         <div className="flex items-center justify-end gap-3">
           <LanguageSwitch className="hidden sm:flex" />
-          <EnvironmentSwitch environment={environment} />
+          <EnvironmentScope>
+            <EnvironmentSwitch environment={environment} />
+          </EnvironmentScope>
           {account && <UserMenu name={account.name} email={account.email} />}
         </div>
       </header>

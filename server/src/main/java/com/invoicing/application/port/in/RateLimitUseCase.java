@@ -18,6 +18,9 @@ public interface RateLimitUseCase {
     /** Password-reset and verification requests per IP (emails and links). */
     Usage recovery(String ip);
 
+    /** Contact form messages per IP; same limit as sign-ups. */
+    Usage contact(String ip);
+
     /** Deletes old counters; called by a scheduled task. */
     void clean();
 

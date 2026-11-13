@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePublicPathname } from "@/components/i18n/use-public-pathname";
-import { Building2, History, Radio } from "lucide-react";
+import { Building2, History, Mail, Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMessages } from "@/components/i18n/i18n-provider";
 
@@ -14,6 +14,7 @@ export function AdminNav() {
     { href: "/admin", label: t.admin.nav.companies, icon: Building2 },
     { href: "/admin/live", label: t.admin.nav.live, icon: Radio },
     { href: "/admin/activity", label: t.admin.nav.activity, icon: History },
+    { href: "/admin/contacts", label: t.admin.nav.contacts, icon: Mail },
   ];
   return (
     <nav className="flex gap-1 overflow-x-auto" aria-label={t.admin.nav.label}>

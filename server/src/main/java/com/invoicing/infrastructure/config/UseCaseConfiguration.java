@@ -186,6 +186,13 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.in.ContactUseCase contactUseCase(
+            com.invoicing.application.port.out.ContactRequestRepository requests, EmailOutboxPort outbox,
+            EmailTemplates templates, @Value("${app.admin.bootstrap-email:}") String adminEmail) {
+        return new com.invoicing.application.usecase.ContactService(requests, outbox, templates, adminEmail);
+    }
+
+    @Bean
     public ManageCredentialsUseCase manageCredentialsUseCase(CertificateValidatorPort validator,
             CredentialRepository credentials, CertificateRequestRepository requests, Clock clock) {
         return new ManageCredentialsService(validator, credentials, requests, clock);

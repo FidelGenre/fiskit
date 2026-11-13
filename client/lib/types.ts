@@ -145,6 +145,13 @@ export type AdminCompany = {
   monthly_quota: number;
 };
 
+export type AdminContact = {
+  id: number;
+  email: string;
+  message: string;
+  created_at: string;
+};
+
 export type AdminActivity = {
   id: number;
   admin_email: string;
