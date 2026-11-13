@@ -31,6 +31,8 @@ const ALLOWED = [
   /^webhooks\/(test|live)$/,
   /^webhooks\/(test|live)\/(test|rotate-secret|delete)$/,
   /^documents\/invoices\/[0-9a-f-]{36}\/(pdf|email)$/,
+  /^dashboard\/invoices$/,
+  /^dashboard\/invoices\/[0-9a-f-]{36}\/(collection|paid|remind)$/,
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {
@@ -51,6 +53,9 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[.
   const headers = new Headers();
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
+  // Issuing from the dashboard: a retry of the same form never issues a second invoice
+  const idempotencyKey = request.headers.get("idempotency-key");
+  if (idempotencyKey) headers.set("idempotency-key", idempotencyKey);
   const body = request.method === "GET" ? undefined : await request.arrayBuffer();
 
   try {

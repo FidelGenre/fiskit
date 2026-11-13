@@ -47,10 +47,15 @@ public class DashboardJdbcRepository implements DashboardRepository {
     public List<InvoiceRow> invoices(UUID tenantId, Environment environment, InvoiceSearch search, int offset,
             int limit) {
         StringBuilder sql = new StringBuilder("""
-                SELECT id, created_at, voucher_date, point_of_sale, voucher_type, voucher_number, status,
+                SELECT i.id, i.created_at, voucher_date, point_of_sale, voucher_type, voucher_number, status,
                        receiver_doc_type, receiver_doc_number, total_amount, currency_id, cae, cae_due_date,
-                       authority_errors -> 0 ->> 'message' AS first_error
-                FROM invoices
+                       authority_errors -> 0 ->> 'message' AS first_error,
+                       document_details ->> 'receiverName' AS receiver_name,
+                       document_details ->> 'receiverEmail' AS receiver_email,
+                       c.invoice_id IS NOT NULL AS followed, c.due_date, c.auto_remind, c.paid_at,
+                       c.reminders_sent, c.last_reminder_at
+                FROM invoices i
+                LEFT JOIN invoice_collections c ON c.invoice_id = i.id
                 WHERE environment = :environment
                 """);
         var params = new java.util.HashMap<String, Object>();
@@ -79,7 +84,17 @@ public class DashboardJdbcRepository implements DashboardRepository {
             sql.append(" AND voucher_date <= :to");
             params.put("to", search.to());
         }
-        sql.append(" ORDER BY created_at DESC, id DESC LIMIT :limit OFFSET :offset");
+        if (search.collection() != null) {
+            sql.append(switch (search.collection()) {
+                case "paid" -> " AND c.paid_at IS NOT NULL";
+                case "overdue" -> " AND c.invoice_id IS NOT NULL AND c.paid_at IS NULL AND c.due_date < :today";
+                default -> " AND c.invoice_id IS NOT NULL AND c.paid_at IS NULL";
+            });
+            // Only authorized vouchers can be collected
+            sql.append(" AND status = 'AUTHORIZED'");
+            params.put("today", search.today());
+        }
+        sql.append(" ORDER BY i.created_at DESC, i.id DESC LIMIT :limit OFFSET :offset");
         params.put("limit", limit);
         params.put("offset", offset);
         return transactions.executeInNewTransaction(tenantId, () -> jdbc.sql(sql.toString())
@@ -98,8 +113,20 @@ public class DashboardJdbcRepository implements DashboardRepository {
                         rs.getString("currency_id"),
                         rs.getString("cae"),
                         rs.getObject("cae_due_date", java.time.LocalDate.class),
-                        rs.getString("first_error")))
+                        rs.getString("first_error"),
+                        rs.getString("receiver_name"),
+                        rs.getString("receiver_email"),
+                        rs.getBoolean("followed") ? new com.invoicing.application.port.in.DashboardQueryUseCase.Collection(
+                                rs.getObject("due_date", java.time.LocalDate.class),
+                                rs.getBoolean("auto_remind"),
+                                instant(rs.getObject("paid_at", OffsetDateTime.class)),
+                                rs.getInt("reminders_sent"),
+                                instant(rs.getObject("last_reminder_at", OffsetDateTime.class))) : null))
                 .list());
+    }
+
+    private static Instant instant(OffsetDateTime value) {
+        return value == null ? null : value.toInstant();
     }
 
     private static DocumentKind documentKind(int code) {

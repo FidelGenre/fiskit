@@ -85,14 +85,27 @@ final class InternalDtos {
     record InvoiceRowResponse(String id, Instant createdAt, java.time.LocalDate date, int pointOfSale,
             VoucherType voucherType, Long number, String status, String receiverDocumentType,
             String receiverDocumentNumber, java.math.BigDecimal total, String currency, String cae,
-            java.time.LocalDate caeDueDate, String error) {
+            java.time.LocalDate caeDueDate, String error, String receiverName, String receiverEmail,
+            CollectionResponse collection) {
 
         static InvoiceRowResponse from(com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceRow r) {
             return new InvoiceRowResponse(r.id().toString(), r.createdAt(), r.date(), r.pointOfSale(),
                     VoucherType.from(r.voucherType()), r.number(), r.status().toLowerCase(Locale.ROOT),
                     r.receiverDocumentType().name().toLowerCase(Locale.ROOT),
                     Long.toString(r.receiverDocumentNumber()), r.total(), r.currency(), r.cae(), r.caeDueDate(),
-                    r.error());
+                    r.error(), r.receiverName(), r.receiverEmail(),
+                    r.collection() == null ? null : CollectionResponse.from(r.collection()));
+        }
+    }
+
+    /** An invoice followed for payment. @param dueDate null if it has no date; paidAt null while unpaid */
+    @JsonNaming(SnakeCaseStrategy.class)
+    record CollectionResponse(java.time.LocalDate dueDate, boolean autoRemind, Instant paidAt, int remindersSent,
+            Instant lastReminderAt) {
+
+        static CollectionResponse from(com.invoicing.application.port.in.DashboardQueryUseCase.Collection c) {
+            return new CollectionResponse(c.dueDate(), c.autoRemind(), c.paidAt(), c.remindersSent(),
+                    c.lastReminderAt());
         }
     }
 

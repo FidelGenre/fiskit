@@ -46,7 +46,7 @@ export function IssuerProfileForm({ initial, cuit }: { initial: IssuerProfile; c
     setFilling(true);
     setError(null);
     try {
-      const response = await fetch(`/api/internal/documents/taxpayers/${cuit.replace(/D/g, "")}`);
+      const response = await fetch(`/api/internal/documents/taxpayers/${cuit.replace(/\D/g, "")}`);
       const data = await response.json();
       if (!response.ok) {
         setError((data as ApiError).error.message);

@@ -27,8 +27,15 @@ public interface DashboardRepository {
      *
      * @param number voucher number, or a receiver document with the same digits
      * @param statuses database statuses
+     * @param collection unpaid, overdue or paid; null for every invoice
+     * @param today in Argentina, to know which unpaid ones are overdue
      */
     record InvoiceSearch(Long number, Integer pointOfSale, String cae, List<String> statuses, LocalDate from,
-            LocalDate to) {
+            LocalDate to, String collection, LocalDate today) {
+
+        public InvoiceSearch(Long number, Integer pointOfSale, String cae, List<String> statuses, LocalDate from,
+                LocalDate to) {
+            this(number, pointOfSale, cae, statuses, from, to, null, null);
+        }
     }
 }

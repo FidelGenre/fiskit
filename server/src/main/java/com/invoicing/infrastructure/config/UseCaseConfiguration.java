@@ -120,6 +120,13 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.in.CollectionUseCase collectionUseCase(
+            com.invoicing.application.port.out.InvoiceCollectionRepository collections, InvoiceRepository invoices,
+            InvoiceDocumentService documents, Clock clock) {
+        return new com.invoicing.application.usecase.CollectionService(collections, invoices, documents, clock);
+    }
+
+    @Bean
     public com.invoicing.application.port.in.MonthlyExportUseCase monthlyExportUseCase(DashboardRepository dashboard,
             InvoiceRepository invoices, InvoiceDocumentService documents) {
         return new com.invoicing.application.usecase.MonthlyExportService(dashboard, invoices, documents);

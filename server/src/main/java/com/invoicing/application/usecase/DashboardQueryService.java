@@ -61,7 +61,14 @@ public class DashboardQueryService implements DashboardQueryUseCase {
     @Override
     public InvoicePage invoices(DashboardSession session, Environment environment, InvoiceFilter filter) {
         int page = Math.max(0, filter.page());
-        List<InvoiceRow> rows = dashboard.invoices(session.tenantId(), environment, search(filter),
+        InvoiceSearch base = search(filter);
+        String collection = filter.collection() == null ? null : switch (filter.collection()) {
+            case "unpaid", "overdue", "paid" -> filter.collection();
+            default -> null;
+        };
+        InvoiceSearch search = new InvoiceSearch(base.number(), base.pointOfSale(), base.cae(), base.statuses(),
+                base.from(), base.to(), collection, java.time.LocalDate.now(clock.withZone(ARGENTINA)));
+        List<InvoiceRow> rows = dashboard.invoices(session.tenantId(), environment, search,
                 page * PAGE_SIZE, PAGE_SIZE + 1);
         boolean more = rows.size() > PAGE_SIZE;
         return new InvoicePage(more ? rows.subList(0, PAGE_SIZE) : rows, page, more);

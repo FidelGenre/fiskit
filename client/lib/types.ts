@@ -83,6 +83,20 @@ export type InvoiceRow = {
   cae: string | null;
   cae_due_date: string | null;
   error: string | null;
+  receiver_name: string | null;
+  receiver_email: string | null;
+  /** Null if the invoice is not followed for payment. */
+  collection: InvoiceCollection | null;
+};
+
+/** An invoice the company collects later (it invoices first, the customer pays by transfer). */
+export type InvoiceCollection = {
+  /** YYYY-MM-DD, or null if it has no date. */
+  due_date: string | null;
+  auto_remind: boolean;
+  paid_at: string | null;
+  reminders_sent: number;
+  last_reminder_at: string | null;
 };
 
 export type InvoicePage = { invoices: InvoiceRow[]; page: number; has_more: boolean };

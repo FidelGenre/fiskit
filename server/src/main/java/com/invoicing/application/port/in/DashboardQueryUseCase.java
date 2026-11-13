@@ -28,8 +28,13 @@ public interface DashboardQueryUseCase {
      * @param from voucher date, inclusive; null for no limit
      * @param to voucher date, inclusive; null for no limit
      * @param page from 0
+     * @param collection unpaid, overdue or paid: only the invoices followed for payment; null for all
      */
-    record InvoiceFilter(String query, String status, LocalDate from, LocalDate to, int page) {
+    record InvoiceFilter(String query, String status, LocalDate from, LocalDate to, int page, String collection) {
+
+        public InvoiceFilter(String query, String status, LocalDate from, LocalDate to, int page) {
+            this(query, status, from, to, page, null);
+        }
     }
 
     /** @param hasMore there is another page after this one */
@@ -39,6 +44,9 @@ public interface DashboardQueryUseCase {
     /**
      * @param number null until the tax authority assigns it
      * @param error first reason of a rejection; null otherwise
+     * @param receiverName as written when it was issued; null if none
+     * @param receiverEmail the customer email it was issued with; null if none
+     * @param collection null if the invoice is not followed for payment
      */
     record InvoiceRow(
             UUID id,
@@ -54,7 +62,22 @@ public interface DashboardQueryUseCase {
             String currency,
             String cae,
             LocalDate caeDueDate,
-            String error) {
+            String error,
+            String receiverName,
+            String receiverEmail,
+            Collection collection) {
+
+        public InvoiceRow(UUID id, Instant createdAt, LocalDate date, int pointOfSale, VoucherKind voucherType,
+                Long number, String status, DocumentKind receiverDocumentType, long receiverDocumentNumber,
+                BigDecimal total, String currency, String cae, LocalDate caeDueDate, String error) {
+            this(id, createdAt, date, pointOfSale, voucherType, number, status, receiverDocumentType,
+                    receiverDocumentNumber, total, currency, cae, caeDueDate, error, null, null, null);
+        }
+    }
+
+    /** An invoice the company collects later. @param dueDate null if it has no date */
+    record Collection(LocalDate dueDate, boolean autoRemind, Instant paidAt, int remindersSent,
+            Instant lastReminderAt) {
     }
 
     /**

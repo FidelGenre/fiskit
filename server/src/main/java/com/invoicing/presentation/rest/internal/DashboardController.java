@@ -38,10 +38,12 @@ public class DashboardController {
             @RequestParam(name = "status", required = false) String status,
             @RequestParam(name = "from", required = false) java.time.LocalDate from,
             @RequestParam(name = "to", required = false) java.time.LocalDate to,
-            @RequestParam(name = "page", defaultValue = "0") int page) {
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "collection", required = false) String collection) {
         return InternalDtos.InvoicePageResponse.from(dashboard.invoices(session,
                 InternalDtos.parseEnvironment(environment),
-                new com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceFilter(query, status, from, to, page)));
+                new com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceFilter(query, status, from, to, page,
+                        collection)));
     }
 
     @GetMapping("/events")

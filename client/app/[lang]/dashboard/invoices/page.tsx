@@ -1,11 +1,12 @@
 import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, FileText, Search } from "lucide-react";
+import { Download, FileText, Plus, Search } from "lucide-react";
 import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { EmailInvoiceButton } from "@/components/dashboard/email-invoice-button";
+import { CollectionCell } from "@/components/dashboard/collection-cell";
 import { ExportMonth } from "@/components/dashboard/export-month";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { RowTransition } from "@/components/dashboard/row-transition";
@@ -21,7 +22,7 @@ import type {
   InvoiceRow,
   IssuerProfile,
 } from "@/lib/types";
-import { formatCuit, formatDate, formatDateTime } from "@/lib/utils";
+import { cn, formatCuit, formatDate, formatDateTime } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -67,7 +68,18 @@ async function Header() {
     <PageHeader
       title={t.invoices.title}
       description={t.invoices.description}
-      action={<ExportMonth environment={environment} />}
+      action={
+        <div className="flex flex-wrap items-start gap-2">
+          <ExportMonth environment={environment} />
+          <Link
+            href="/dashboard/invoices/new"
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.4)] hover:bg-foreground/90"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            {t.invoices.newInvoice.button}
+          </Link>
+        </div>
+      }
     />
   );
 }
@@ -88,6 +100,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
     from: one(raw.from) ?? "",
     to: one(raw.to) ?? "",
     page: Math.max(0, Number(one(raw.page)) || 0),
+    collection: ["unpaid", "overdue", "paid"].includes(one(raw.collection) ?? "") ? (one(raw.collection) as string) : "",
   };
   const query = new URLSearchParams({
     environment,
@@ -97,6 +110,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
   if (filters.status) query.set("status", filters.status);
   if (/^\d{4}-\d{2}-\d{2}$/.test(filters.from)) query.set("from", filters.from);
   if (/^\d{4}-\d{2}-\d{2}$/.test(filters.to)) query.set("to", filters.to);
+  if (filters.collection) query.set("collection", filters.collection);
 
   let result: InvoicePage;
   let profile: IssuerProfile | null;
@@ -109,14 +123,27 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
   const filtered = Boolean(
-    filters.q || filters.status || filters.from || filters.to,
+    filters.q || filters.status || filters.from || filters.to || filters.collection,
   );
+  // Today in Argentina, to tell which unpaid invoices are overdue
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const tabLink = (collection: string) => {
+    const next = new URLSearchParams();
+    if (filters.q) next.set("q", filters.q);
+    if (filters.status) next.set("status", filters.status);
+    if (filters.from) next.set("from", filters.from);
+    if (filters.to) next.set("to", filters.to);
+    if (collection) next.set("collection", collection);
+    const text = next.toString();
+    return text ? `/dashboard/invoices?${text}` : "/dashboard/invoices";
+  };
   const pageLink = (page: number) => {
     const next = new URLSearchParams();
     if (filters.q) next.set("q", filters.q);
     if (filters.status) next.set("status", filters.status);
     if (filters.from) next.set("from", filters.from);
     if (filters.to) next.set("to", filters.to);
+    if (filters.collection) next.set("collection", filters.collection);
     if (page > 0) next.set("page", String(page));
     const text = next.toString();
     return text ? `/dashboard/invoices?${text}` : "/dashboard/invoices";
@@ -126,10 +153,28 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
     <div className="flex flex-col gap-4">
       {/* Only the first page without filters is live: that is where new invoices show up */}
       {!filtered && filters.page === 0 && <LiveRefresh />}
+      <nav aria-label={t.invoices.collection.filterLabel} className="flex flex-wrap gap-1 border-b border-border">
+        {(["", "unpaid", "overdue", "paid"] as const).map((tab) => (
+          <Link
+            key={tab || "all"}
+            href={tabLink(tab)}
+            aria-current={filters.collection === tab ? "page" : undefined}
+            className={cn(
+              "-mb-px border-b-2 px-3 py-2 text-[13px] transition-colors",
+              filters.collection === tab
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted hover:text-foreground",
+            )}
+          >
+            {t.invoices.collection.filters[tab || "all"]}
+          </Link>
+        ))}
+      </nav>
       <form
         method="get"
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_9.5rem_9.5rem_auto]"
       >
+        {filters.collection && <input type="hidden" name="collection" value={filters.collection} />}
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
@@ -204,16 +249,20 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
         <Card className="flex flex-col items-center gap-2 px-6 py-16 text-center">
           <FileText className="h-5 w-5 text-subtle" aria-hidden />
           <p className="text-sm font-medium">
-            {filtered ? t.invoices.noResults : t.invoices.emptyTitle}
+            {filters.collection === "unpaid" || filters.collection === "overdue"
+              ? t.invoices.collection.emptyUnpaid
+              : filtered ? t.invoices.noResults : t.invoices.emptyTitle}
           </p>
           <p className="text-[13px] text-muted">
-            {filtered ? t.invoices.noResultsHelp : t.invoices.emptyHelp}
+            {filters.collection === "unpaid" || filters.collection === "overdue"
+              ? t.invoices.collection.emptyUnpaidHelp
+              : filtered ? t.invoices.noResultsHelp : t.invoices.emptyHelp}
           </p>
         </Card>
       ) : (
         <Card className="overflow-hidden">
           <div className="table-scroll">
-            <table className="w-full min-w-[900px] text-left text-[13px]">
+            <table className="w-full min-w-[1080px] text-left text-[13px]">
               <thead className="border-b border-border text-xs text-subtle">
                 <tr>
                   <th className="px-5 py-3 font-medium">
@@ -229,6 +278,9 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
                     {t.invoices.columns.total}
                   </th>
                   <th className="px-5 py-3 font-medium">
+                    {t.invoices.columns.collection}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
                     {t.invoices.columns.status}
                   </th>
                   <th className="px-5 py-3 font-medium">
@@ -242,7 +294,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
               <tbody className="divide-y divide-border">
                 {result.invoices.map((invoice) => (
                   <RowTransition key={invoice.id}>
-                    <Row invoice={invoice} environment={environment} locale={locale} t={t} />
+                    <Row invoice={invoice} environment={environment} locale={locale} t={t} today={today} />
                   </RowTransition>
                 ))}
               </tbody>
@@ -290,11 +342,13 @@ function Row({
   environment,
   locale,
   t,
+  today,
 }: {
   invoice: InvoiceRow;
   environment: Environment;
   locale: Locale;
   t: Messages;
+  today: string;
 }) {
   const statuses: Record<string, string> = t.logs.statuses;
   const [kind, letter] = splitType(invoice.voucher_type);
@@ -316,6 +370,11 @@ function Row({
         <span className="ml-2 font-mono text-muted">{number}</span>
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-muted">
+        {invoice.receiver_name && (
+          <p className="max-w-[220px] truncate text-foreground" title={invoice.receiver_name}>
+            {invoice.receiver_name}
+          </p>
+        )}
         {invoice.receiver_document_type === "final_consumer" ? (
           t.invoices.finalConsumer
         ) : (
@@ -333,6 +392,22 @@ function Row({
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-right font-mono tabular-nums text-foreground">
         {money(invoice.total, invoice.currency, locale)}
+      </td>
+      <td className="whitespace-nowrap px-5 py-3">
+        {invoice.status === "authorized" && kind === "invoice" ? (
+          <CollectionCell
+            invoiceId={invoice.id}
+            environment={environment}
+            collection={invoice.collection}
+            overdue={Boolean(invoice.collection?.due_date && invoice.collection.due_date < today)}
+            dueLabel={invoice.collection?.due_date ? formatDate(`${invoice.collection.due_date}T12:00:00Z`, locale) : null}
+            paidLabel={invoice.collection?.paid_at ? formatDate(invoice.collection.paid_at, locale) : null}
+            hasEmail={Boolean(invoice.receiver_email)}
+            voucher={`${t.invoices.kinds[kind]} ${letter} ${number}`}
+          />
+        ) : (
+          <span className="text-subtle">—</span>
+        )}
       </td>
       <td className="px-5 py-3">
         <Badge tone={TONES[invoice.status] ?? "neutral"}>

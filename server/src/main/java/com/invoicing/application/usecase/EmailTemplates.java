@@ -149,6 +149,39 @@ public class EmailTemplates {
         return new Email(recipient, voucher + " de " + issuerName, text, html, replyTo, pdf);
     }
 
+    /**
+     * A friendly reminder to the customer that an invoice is still unpaid, with the PDF attached.
+     *
+     * @param dueDate already formatted, for example 15/11/2026; null if there is no date
+     */
+    Email paymentReminder(String recipient, String issuerName, String receiverName, String voucher, String total,
+            String dueDate, Attachment pdf, String replyTo) {
+        String greeting = receiverName == null ? "Hola," : "Hola, " + receiverName + ":";
+        String intro = "Te recordamos que la " + voucher + " de " + issuerName + " por " + total
+                + (dueDate == null ? " sigue pendiente de pago." : ", con vencimiento el " + dueDate
+                        + ", sigue pendiente de pago.")
+                + " Te la volvemos a enviar adjunta en PDF.";
+        String footer = "Si ya la pagaste, no hace falta que hagas nada y disculpá la molestia. Ante cualquier duda, "
+                + "respondé este email. Enviado con " + product + ".";
+        String text = greeting + "\n\n" + intro + "\n\n" + footer;
+        String html = """
+                <!doctype html>
+                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+                <tr><td align="center">
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
+                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
+                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
+                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
+                </table>
+                </td></tr></table>
+                </body></html>
+                """.formatted(html(issuerName), html(greeting), html(intro), html(footer));
+        return new Email(recipient, "Recordatorio de pago: " + voucher + " de " + issuerName, text, html, replyTo,
+                pdf);
+    }
+
     /** A copy of an authorized live invoice for the company that issued it, with the PDF. */
     Email invoiceCopy(String recipient, String voucher, String total, String receiver, String cae, Attachment pdf) {
         return notice(recipient, "Copia: " + voucher + " por " + total,
