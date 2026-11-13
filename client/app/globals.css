@@ -438,9 +438,7 @@ pre::-webkit-scrollbar-thumb:hover {
 .mflow-shake,
 .mflow-card,
 .mflow-back1,
-.mflow-back2,
-.mflow-chip,
-.mflow-chiptone {
+.mflow-back2 {
   animation-duration: 7s;
   animation-iteration-count: infinite;
   animation-fill-mode: backwards;
@@ -659,44 +657,6 @@ pre::-webkit-scrollbar-thumb:hover {
     opacity: 0;
   }
 }
-/* Mini sheets around the invoice: pop up once ARCA gets the sale, gone with the sheet */
-.mflow-chip {
-  animation-name: mflow-chip;
-}
-@keyframes mflow-chip {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.92);
-  }
-  5%,
-  44% {
-    opacity: 1;
-    transform: none;
-  }
-  48%,
-  100% {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.96);
-  }
-}
-/* Their colour: blue, green from the stamp on */
-.mflow-chiptone {
-  animation-name: mflow-chiptone;
-}
-@keyframes mflow-chiptone {
-  0%,
-  47.5% {
-    color: #8fbaf0;
-  }
-  49%,
-  76% {
-    color: #57e057;
-  }
-  77%,
-  100% {
-    color: #8fbaf0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .mflow-value,
   .mflow-bar,
@@ -706,9 +666,7 @@ pre::-webkit-scrollbar-thumb:hover {
   .mflow-shake,
   .mflow-card,
   .mflow-back1,
-  .mflow-back2,
-  .mflow-chip,
-  .mflow-chiptone {
+  .mflow-back2 {
     animation: none;
   }
 }

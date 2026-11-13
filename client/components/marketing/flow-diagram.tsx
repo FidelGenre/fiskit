@@ -705,25 +705,6 @@ export function MobileFlow({ labels, className }: { labels: FlowLabels; classNam
           </div>
         ))}
 
-        {/* What happens once it is issued: two mini sheets, blue when ARCA gets the sale, green with the stamp */}
-        {[
-          { text: m.after[0], icon: Mail, at: { left: HUB.x - 40, top: 0 }, tilt: -5, delay: 2.1 },
-          { text: m.after[3], icon: LayoutDashboard, at: { left: HUB.x - 46, top: H - 30 }, tilt: 4, delay: 2.35 },
-        ].map(({ text, icon: Icon, at, tilt, delay }) => (
-          <div key={text} className="mflow-chip absolute z-10" style={{ ...at, width: 96, animationDelay: `${delay}s` }}>
-            <div
-              className="mflow-chiptone relative flex items-start gap-1.5 overflow-hidden rounded-md border border-white/[0.12] bg-[#121722] px-2 pb-1.5 pt-2 shadow-[0_12px_28px_-10px_rgb(0_0_0/0.95)]"
-              style={{ transform: `rotate(${tilt}deg)` }}
-            >
-              <span className="absolute inset-x-0 top-0 h-0.5 bg-current opacity-80" />
-              <span className="grid h-4 w-4 shrink-0 place-items-center rounded border border-current">
-                <Icon className="h-2.5 w-2.5" strokeWidth={2.2} aria-hidden />
-              </span>
-              <span className="text-[8.5px] font-medium leading-tight text-foreground/90">{text}</span>
-            </div>
-          </div>
-        ))}
-
         {/* ARCA's invoice, small: fills in, gets the stamp, flies off and a blank one comes up */}
         <div
           className="mflow-card absolute overflow-hidden rounded-lg border border-white/[0.1] bg-[#181d26] px-2.5 pb-2 pt-2.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.9)]"
