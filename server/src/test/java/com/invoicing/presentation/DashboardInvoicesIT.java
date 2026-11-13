@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -77,7 +78,7 @@ class DashboardInvoicesIT extends PostgresIntegrationTest {
         when(credentials.cuitOf(any(), any())).thenReturn(20111111112L);
         when(authentication.getTicket(any(), any()))
                 .thenReturn(new AccessTicket("T", "S", Instant.now(), Instant.now().plus(Duration.ofHours(12))));
-        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(7L, 8L, 9L, 10L, 11L, 12L, 13L, 14L);
+        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(7L, 8L, 9L, 10L, 11L, 12L, 13L, 14L, 15L, 16L, 17L, 18L);
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(true, "76451234567890", LocalDate.now().plusDays(10), List.of(), List.of()));
     }
@@ -244,6 +245,61 @@ class DashboardInvoicesIT extends PostgresIntegrationTest {
         mvc.perform(dashboard(post(notes).param("environment", "test"), otherSession).header("Idempotency-Key", "n-6")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"debit\", \"amount\": 10}"))
                 .andExpect(status().isNotFound());
+        // The detail shows the notes on it, and cancelling after a partial credit took only what was left
+        String detail = mvc.perform(dashboard(get("/internal/dashboard/invoices/" + id).param("environment", "test"), session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.invoice.credited").value(9020.0))
+                .andExpect(jsonPath("$.invoice.debited").value(120.0))
+                .andExpect(jsonPath("$.invoice.owed").value(0.0))
+                .andExpect(jsonPath("$.invoice.cancelled").value(true))
+                .andExpect(jsonPath("$.notes_on_it.length()").value(3))
+                .andExpect(jsonPath("$.receiver_vat_condition_id").value(1))
+                .andExpect(jsonPath("$.events").isArray())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String lastNote = JsonPath.read(detail, "$.notes_on_it[2].id");
+        mvc.perform(dashboard(get("/internal/dashboard/invoices/" + lastNote).param("environment", "test"), session))
+                .andExpect(jsonPath("$.invoice.total").value(8119.5))
+                .andExpect(jsonPath("$.original.id").value(id));
+        mvc.perform(dashboard(get("/internal/dashboard/invoices/" + id).param("environment", "test"), otherSession))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theBillingOverviewAndCustomerCorrections() throws Exception {
+        mvc.perform(dashboard(post("/internal/dashboard/invoices").param("environment", "test"), session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"invoice": {"point_of_sale": 1, "voucher_type": "invoice_c", "amounts": {"total": 1000},
+                                  "receiver": {"document_type": "dni", "document_number": 18351659, "name": "Ana"}},
+                                 "collection": {"due_date": "2020-01-01"}}
+                                """))
+                .andExpect(status().isOk());
+
+        mvc.perform(dashboard(get("/internal/dashboard/billing").param("environment", "test"), session))
+                .andExpect(jsonPath("$.month_amount").value(1000.0))
+                .andExpect(jsonPath("$.month_invoices").value(1))
+                .andExpect(jsonPath("$.unpaid").value(1))
+                .andExpect(jsonPath("$.overdue_amount").value(1000.0))
+                .andExpect(jsonPath("$.customers").value(1));
+
+        // No email on the invoice: reminders need the one the company adds to the customer
+        mvc.perform(dashboard(put("/internal/dashboard/customers/dni/18351659").param("environment", "test"), session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"email\": \"no-es-un-email\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(dashboard(put("/internal/dashboard/customers/dni/18351659").param("environment", "test"), session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Ana Gómez\", \"email\": \"ana@cliente.test\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(dashboard(get("/internal/dashboard/customers").param("environment", "test"), session))
+                .andExpect(jsonPath("$[0].name").value("Ana Gómez"))
+                .andExpect(jsonPath("$[0].email").value("ana@cliente.test"));
+        String invoice = JsonPath.read(mvc.perform(dashboard(get("/internal/dashboard/invoices")
+                        .param("environment", "test"), session))
+                .andExpect(jsonPath("$.invoices[0].receiver_email").value("ana@cliente.test"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8), "$.invoices[0].id");
+        mvc.perform(dashboard(post("/internal/dashboard/invoices/" + invoice + "/remind").param("environment", "test"), session))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.email").value("ana@cliente.test"));
     }
 
     /** @return the session token and the company id */

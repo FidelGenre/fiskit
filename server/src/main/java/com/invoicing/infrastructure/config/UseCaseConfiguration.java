@@ -122,16 +122,24 @@ public class UseCaseConfiguration {
     @Bean
     public com.invoicing.application.port.in.IssueNoteUseCase issueNoteUseCase(InvoiceRepository invoices,
             CredentialPort credentials, IssueInvoiceUseCase issuer,
-            com.invoicing.application.port.out.InvoiceCollectionRepository collections, Clock clock) {
+            com.invoicing.application.port.out.InvoiceCollectionRepository collections,
+            com.invoicing.application.port.out.InvoiceBookRepository book, Clock clock) {
         return new com.invoicing.application.usecase.IssueNoteService(invoices, credentials, issuer, collections,
-                clock);
+                book, clock);
     }
 
     @Bean
     public com.invoicing.application.port.in.CollectionUseCase collectionUseCase(
             com.invoicing.application.port.out.InvoiceCollectionRepository collections, InvoiceRepository invoices,
-            InvoiceDocumentService documents, Clock clock) {
-        return new com.invoicing.application.usecase.CollectionService(collections, invoices, documents, clock);
+            InvoiceDocumentService documents, com.invoicing.application.port.out.InvoiceBookRepository book,
+            Clock clock) {
+        return new com.invoicing.application.usecase.CollectionService(collections, invoices, documents, book, clock);
+    }
+
+    @Bean
+    public com.invoicing.application.port.in.InvoiceBookUseCase invoiceBookUseCase(
+            com.invoicing.application.port.out.InvoiceBookRepository book, InvoiceRepository invoices, Clock clock) {
+        return new com.invoicing.application.usecase.InvoiceBookService(book, invoices, clock);
     }
 
     @Bean

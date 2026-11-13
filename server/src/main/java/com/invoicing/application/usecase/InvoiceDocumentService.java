@@ -85,12 +85,15 @@ public class InvoiceDocumentService implements InvoiceDocumentUseCase, Authorize
      * Emails the customer a payment reminder with the invoice attached, to the email it was issued with.
      *
      * @param dueDate null if the invoice has no due date
+     * @param recipient the customer's corrected email; null for the one the invoice was issued with
      * @return the address it was sent to
-     * @throws InvalidDataException if the invoice has no customer email
+     * @throws InvalidDataException if there is no customer email
      */
-    public String sendReminder(TenantContext context, UUID invoiceId, java.time.LocalDate dueDate) {
+    public String sendReminder(TenantContext context, UUID invoiceId, java.time.LocalDate dueDate,
+            String recipient) {
         StoredInvoice stored = authorizedInvoice(context, invoiceId);
-        String to = stored.details() == null ? null : stored.details().receiverEmail();
+        String to = recipient != null ? recipient
+                : stored.details() == null ? null : stored.details().receiverEmail();
         if (to == null) {
             throw new InvalidDataException("email", Message.of("collection.reminder.noEmail"));
         }
@@ -102,7 +105,7 @@ public class InvoiceDocumentService implements InvoiceDocumentUseCase, Authorize
         String due = dueDate == null ? null
                 : dueDate.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT));
         outbox.enqueue(templates.paymentReminder(to, issuer,
-                stored.details().receiverName(), voucherTitle(invoice),
+                stored.details() == null ? null : stored.details().receiverName(), voucherTitle(invoice),
                 money(stored.data().amounts().total(), stored.data().currency().code()), due,
                 new EmailOutboxPort.Attachment(fileName(invoice), render(context, stored, profile)),
                 profiles.contactEmail(context.tenantId()).orElse(null)));

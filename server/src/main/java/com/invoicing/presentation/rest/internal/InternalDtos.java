@@ -86,7 +86,8 @@ final class InternalDtos {
             VoucherType voucherType, Long number, String status, String receiverDocumentType,
             String receiverDocumentNumber, java.math.BigDecimal total, String currency, String cae,
             java.time.LocalDate caeDueDate, String error, String receiverName, String receiverEmail,
-            CollectionResponse collection, boolean cancelled) {
+            CollectionResponse collection, boolean cancelled, java.math.BigDecimal credited,
+            java.math.BigDecimal debited, java.math.BigDecimal owed) {
 
         static InvoiceRowResponse from(com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceRow r) {
             return new InvoiceRowResponse(r.id().toString(), r.createdAt(), r.date(), r.pointOfSale(),
@@ -94,7 +95,8 @@ final class InternalDtos {
                     r.receiverDocumentType().name().toLowerCase(Locale.ROOT),
                     Long.toString(r.receiverDocumentNumber()), r.total(), r.currency(), r.cae(), r.caeDueDate(),
                     r.error(), r.receiverName(), r.receiverEmail(),
-                    r.collection() == null ? null : CollectionResponse.from(r.collection()), r.cancelled());
+                    r.collection() == null ? null : CollectionResponse.from(r.collection()), r.cancelled(), r.credited(),
+                    r.debited(), r.owed());
         }
     }
 

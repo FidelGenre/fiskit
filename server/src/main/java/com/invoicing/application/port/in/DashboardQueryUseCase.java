@@ -64,7 +64,9 @@ public interface DashboardQueryUseCase {
      * @param receiverName as written when it was issued; null if none
      * @param receiverEmail the customer email it was issued with; null if none
      * @param collection null if the invoice is not followed for payment
-     * @param cancelled a credit note on the whole invoice was authorized
+     * @param cancelled authorized credit notes cover the whole invoice
+     * @param credited total of the authorized credit notes on this invoice; zero for notes
+     * @param debited total of the authorized debit notes on this invoice; zero for notes
      */
     record InvoiceRow(
             UUID id,
@@ -84,13 +86,21 @@ public interface DashboardQueryUseCase {
             String receiverName,
             String receiverEmail,
             Collection collection,
-            boolean cancelled) {
+            boolean cancelled,
+            BigDecimal credited,
+            BigDecimal debited) {
+
+        /** What the customer still owes on it: the total, less credit notes, plus debit notes. */
+        public BigDecimal owed() {
+            return total.subtract(credited).add(debited);
+        }
 
         public InvoiceRow(UUID id, Instant createdAt, LocalDate date, int pointOfSale, VoucherKind voucherType,
                 Long number, String status, DocumentKind receiverDocumentType, long receiverDocumentNumber,
                 BigDecimal total, String currency, String cae, LocalDate caeDueDate, String error) {
             this(id, createdAt, date, pointOfSale, voucherType, number, status, receiverDocumentType,
-                    receiverDocumentNumber, total, currency, cae, caeDueDate, error, null, null, null, false);
+                    receiverDocumentNumber, total, currency, cae, caeDueDate, error, null, null, null, false,
+                    BigDecimal.ZERO, BigDecimal.ZERO);
         }
     }
 

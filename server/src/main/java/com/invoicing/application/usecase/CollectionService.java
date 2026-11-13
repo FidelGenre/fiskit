@@ -32,9 +32,12 @@ public class CollectionService implements CollectionUseCase {
     private final InvoiceRepository invoices;
     private final InvoiceDocumentService documents;
     private final Clock clock;
+    private final com.invoicing.application.port.out.InvoiceBookRepository book;
 
     public CollectionService(InvoiceCollectionRepository collections, InvoiceRepository invoices,
-            InvoiceDocumentService documents, Clock clock) {
+            InvoiceDocumentService documents, com.invoicing.application.port.out.InvoiceBookRepository book,
+            Clock clock) {
+        this.book = book;
         this.collections = collections;
         this.invoices = invoices;
         this.documents = documents;
@@ -69,7 +72,11 @@ public class CollectionService implements CollectionUseCase {
         if (collection.lastReminderAt() != null && collection.lastReminderAt().plus(MIN_GAP).isAfter(now)) {
             throw new InvalidDataException("id", Message.of("collection.reminder.tooSoon"));
         }
-        String to = documents.sendReminder(context, invoiceId, collection.dueDate());
+        String corrected = invoices.findStored(context, invoiceId)
+                .flatMap(stored -> book.customerEmail(context.tenantId(), context.environment(),
+                        stored.data().receiver().documentType(), stored.data().receiver().documentNumber()))
+                .orElse(null);
+        String to = documents.sendReminder(context, invoiceId, collection.dueDate(), corrected);
         collections.recordReminder(context.tenantId(), invoiceId, now);
         return to;
     }

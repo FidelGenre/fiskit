@@ -42,9 +42,12 @@ public class IssueNoteService implements IssueNoteUseCase {
     private final IssueInvoiceUseCase issuer;
     private final InvoiceCollectionRepository collections;
     private final Clock clock;
+    private final com.invoicing.application.port.out.InvoiceBookRepository book;
 
     public IssueNoteService(InvoiceRepository invoices, CredentialPort credentials, IssueInvoiceUseCase issuer,
-            InvoiceCollectionRepository collections, Clock clock) {
+            InvoiceCollectionRepository collections, com.invoicing.application.port.out.InvoiceBookRepository book,
+            Clock clock) {
+        this.book = book;
         this.invoices = invoices;
         this.credentials = credentials;
         this.issuer = issuer;
@@ -63,11 +66,18 @@ public class IssueNoteService implements IssueNoteUseCase {
             throw new InvalidDataException("id", Message.of("note.onlyAuthorizedInvoices"));
         }
         BigDecimal total = data.amounts().total();
-        boolean whole = kind == Kind.CREDIT && (amount == null || amount.compareTo(total) == 0);
+        // What is left of the invoice after the notes already on it
+        BigDecimal owed = book.invoice(context.tenantId(), context.environment(), invoiceId)
+                .map(com.invoicing.application.port.in.DashboardQueryUseCase.InvoiceRow::owed)
+                .orElse(total);
+        if (kind == Kind.CREDIT && owed.signum() <= 0) {
+            throw new InvalidDataException("id", Message.of("note.alreadyCancelled"));
+        }
+        boolean whole = kind == Kind.CREDIT && (amount == null || amount.compareTo(owed) == 0);
         if (!whole && (amount == null || amount.signum() <= 0 || amount.scale() > 2)) {
             throw new InvalidDataException("amount", Message.of("note.amount.invalid"));
         }
-        if (kind == Kind.CREDIT && !whole && amount.compareTo(total) > 0) {
+        if (kind == Kind.CREDIT && !whole && amount.compareTo(owed) > 0) {
             throw new InvalidDataException("amount", Message.of("note.amount.overTotal"));
         }
 
@@ -86,8 +96,11 @@ public class IssueNoteService implements IssueNoteUseCase {
                 : new ServicePeriod(data.servicePeriod().from(), data.servicePeriod().until(),
                         data.servicePeriod().paymentDueDate().isBefore(today) ? today
                                 : data.servicePeriod().paymentDueDate());
-        BigDecimal noteTotal = whole ? total : amount.setScale(2, RoundingMode.UNNECESSARY);
-        Scaled scaled = whole ? new Scaled(data.amounts(), data.vatBreakdown()) : scale(data, noteTotal);
+        // Cancelling an untouched invoice copies its amounts exactly; otherwise its rates are kept in proportion
+        BigDecimal noteTotal = whole ? owed.setScale(2, RoundingMode.UNNECESSARY)
+                : amount.setScale(2, RoundingMode.UNNECESSARY);
+        Scaled scaled = whole && owed.compareTo(total) == 0 ? new Scaled(data.amounts(), data.vatBreakdown())
+                : scale(data, noteTotal);
         InvoiceData note = new InvoiceData(data.pointOfSale(), type, data.concept(), today, data.receiver(),
                 scaled.amounts(), scaled.vat(), period, data.currency(),
                 List.of(new AssociatedVoucher(original.type(), original.pointOfSale(), original.number(), issuerCuit,

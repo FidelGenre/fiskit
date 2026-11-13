@@ -53,7 +53,8 @@ class CollectionServiceTest {
         InvoiceDocumentService documents = new InvoiceDocumentService(invoices, credentials, profiles,
                 printable -> "%PDF".getBytes(), sent::add, new EmailTemplates("FisKit", "https://fiskit.test"),
                 mock(NotificationSettingsRepository.class));
-        return new CollectionService(collections, invoices, documents, clock);
+        return new CollectionService(collections, invoices, documents,
+                mock(com.invoicing.application.port.out.InvoiceBookRepository.class), clock);
     }
 
     @BeforeEach
