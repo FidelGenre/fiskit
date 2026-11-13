@@ -74,10 +74,10 @@ class DashboardInvoicesIT extends PostgresIntegrationTest {
         }
         when(credentials.getActive(any(), any())).thenReturn(new DecryptedCredential(
                 credential, tenant, Environment.TEST, 20999999995L, new byte[0], new byte[0], new byte[32]));
-        when(credentials.cuitOf(any(), any())).thenReturn(20999999995L);
+        when(credentials.cuitOf(any(), any())).thenReturn(20111111112L);
         when(authentication.getTicket(any(), any()))
                 .thenReturn(new AccessTicket("T", "S", Instant.now(), Instant.now().plus(Duration.ofHours(12))));
-        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(7L, 8L, 9L, 10L);
+        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(7L, 8L, 9L, 10L, 11L, 12L, 13L, 14L);
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(true, "76451234567890", LocalDate.now().plusDays(10), List.of(), List.of()));
     }
@@ -201,12 +201,57 @@ class DashboardInvoicesIT extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    @Test
+    void anInvoiceIsCancelledOnceWithACreditNoteAndAdjustedWithPartialOnes() throws Exception {
+        String response = mvc.perform(dashboard(post("/internal/dashboard/invoices").param("environment", "test"), session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"invoice": {"point_of_sale": 1, "voucher_type": "invoice_c", "amounts": {"total": 8900},
+                                  "receiver": {"document_type": "cuit", "document_number": 30712345671,
+                                               "vat_condition_id": 1, "name": "Estudio Pérez SRL"}},
+                                 "collection": {"due_date": null, "auto_remind": false}}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String id = JsonPath.read(response, "$.id");
+        String notes = "/internal/dashboard/invoices/" + id + "/notes";
+
+        mvc.perform(dashboard(post(notes).param("environment", "test"), session).header("Idempotency-Key", "n-1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"credit\", \"amount\": 9000}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(dashboard(post(notes).param("environment", "test"), session).header("Idempotency-Key", "n-2")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"credit\", \"amount\": 900.50}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.voucher_type").value("credit_note_c"));
+        mvc.perform(dashboard(post(notes).param("environment", "test"), session).header("Idempotency-Key", "n-3")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"debit\", \"amount\": 120}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.voucher_type").value("debit_note_c"));
+
+        mvc.perform(dashboard(post(notes).param("environment", "test"), session).header("Idempotency-Key", "n-4")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"credit\", \"description\": \"Error en el monto\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.voucher_type").value("credit_note_c"));
+        // Cancelled: no longer owed, marked in the list, and it cannot be cancelled twice
+        mvc.perform(dashboard(get("/internal/dashboard/invoices").param("environment", "test")
+                        .param("q", "30712345671"), session))
+                .andExpect(jsonPath("$.invoices[?(@.id == '" + id + "')].cancelled").value(true))
+                .andExpect(jsonPath("$.invoices[?(@.id == '" + id + "')].collection").value(org.hamcrest.Matchers.contains((Object) null)));
+        mvc.perform(dashboard(post(notes).param("environment", "test"), session).header("Idempotency-Key", "n-5")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"credit\"}"))
+                .andExpect(status().isBadRequest());
+        // Notes go on invoices, not on other notes; and not on someone else's invoice
+        mvc.perform(dashboard(post(notes).param("environment", "test"), otherSession).header("Idempotency-Key", "n-6")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"kind\": \"debit\", \"amount\": 10}"))
+                .andExpect(status().isNotFound());
+    }
+
     /** @return the session token and the company id */
     private String[] signUp() throws Exception {
         String email = "collect-" + System.nanoTime() + "@example.com";
         String response = mvc.perform(post("/internal/auth/signup")
                         .header("X-Internal-Token", INTERNAL_TOKEN)
-                        .header("X-Client-Ip", "10.78." + (System.nanoTime() % 250) + ".1")
+                        .header("X-Client-Ip", "10." + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 250) + "." + java.util.concurrent.ThreadLocalRandom.current().nextInt(1, 250) + ".7")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"company_name": "Acme", "name": "Ana", "email": "%s", "password": "a-long-password-123"}

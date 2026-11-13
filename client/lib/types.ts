@@ -87,6 +87,8 @@ export type InvoiceRow = {
   receiver_email: string | null;
   /** Null if the invoice is not followed for payment. */
   collection: InvoiceCollection | null;
+  /** A credit note on the whole invoice was authorized. */
+  cancelled: boolean;
 };
 
 /** An invoice the company collects later (it invoices first, the customer pays by transfer). */

@@ -120,6 +120,14 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.in.IssueNoteUseCase issueNoteUseCase(InvoiceRepository invoices,
+            CredentialPort credentials, IssueInvoiceUseCase issuer,
+            com.invoicing.application.port.out.InvoiceCollectionRepository collections, Clock clock) {
+        return new com.invoicing.application.usecase.IssueNoteService(invoices, credentials, issuer, collections,
+                clock);
+    }
+
+    @Bean
     public com.invoicing.application.port.in.CollectionUseCase collectionUseCase(
             com.invoicing.application.port.out.InvoiceCollectionRepository collections, InvoiceRepository invoices,
             InvoiceDocumentService documents, Clock clock) {

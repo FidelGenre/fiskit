@@ -53,7 +53,10 @@ public class DashboardJdbcRepository implements DashboardRepository {
                        document_details ->> 'receiverName' AS receiver_name,
                        document_details ->> 'receiverEmail' AS receiver_email,
                        c.invoice_id IS NOT NULL AS followed, c.due_date, c.auto_remind, c.paid_at,
-                       c.reminders_sent, c.last_reminder_at
+                       c.reminders_sent, c.last_reminder_at,
+                       EXISTS (SELECT 1 FROM invoices n WHERE n.environment = i.environment
+                               AND n.idempotency_key = 'full-credit:' || i.id::text
+                               AND n.status = 'AUTHORIZED') AS cancelled
                 FROM invoices i
                 LEFT JOIN invoice_collections c ON c.invoice_id = i.id
                 WHERE environment = :environment
@@ -121,7 +124,8 @@ public class DashboardJdbcRepository implements DashboardRepository {
                                 rs.getBoolean("auto_remind"),
                                 instant(rs.getObject("paid_at", OffsetDateTime.class)),
                                 rs.getInt("reminders_sent"),
-                                instant(rs.getObject("last_reminder_at", OffsetDateTime.class))) : null))
+                                instant(rs.getObject("last_reminder_at", OffsetDateTime.class))) : null,
+                        rs.getBoolean("cancelled")))
                 .list());
     }
 

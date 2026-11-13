@@ -79,6 +79,14 @@ public class InvoiceCollectionJdbcRepository implements InvoiceCollectionReposit
     }
 
     @Override
+    public void untrack(UUID tenantId, UUID invoiceId) {
+        transactions.executeInNewTransaction(tenantId, () -> jdbc
+                .sql("DELETE FROM invoice_collections WHERE invoice_id = :invoiceId")
+                .param("invoiceId", invoiceId)
+                .update());
+    }
+
+    @Override
     public List<DueReminder> dueAutomaticReminders(LocalDate today, int limit) {
         List<UUID> tenants = jdbc.sql("SELECT id FROM tenants WHERE status = 'ACTIVE' ORDER BY id")
                 .query(UUID.class)

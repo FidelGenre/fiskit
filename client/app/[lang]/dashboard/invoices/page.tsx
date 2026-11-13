@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { EmailInvoiceButton } from "@/components/dashboard/email-invoice-button";
 import { CollectionCell } from "@/components/dashboard/collection-cell";
+import { NoteButton } from "@/components/dashboard/note-button";
 import { ExportMonth } from "@/components/dashboard/export-month";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { RowTransition } from "@/components/dashboard/row-transition";
@@ -394,7 +395,7 @@ function Row({
         {money(invoice.total, invoice.currency, locale)}
       </td>
       <td className="whitespace-nowrap px-5 py-3">
-        {invoice.status === "authorized" && kind === "invoice" ? (
+        {invoice.status === "authorized" && kind === "invoice" && !invoice.cancelled ? (
           <CollectionCell
             invoiceId={invoice.id}
             environment={environment}
@@ -413,6 +414,11 @@ function Row({
         <Badge tone={TONES[invoice.status] ?? "neutral"}>
           {statuses[invoice.status] ?? invoice.status}
         </Badge>
+        {invoice.cancelled && (
+          <Badge tone="critical" className="ml-1.5">
+            {t.invoices.note.cancelled}
+          </Badge>
+        )}
         {invoice.error && (
           <p className="mt-1 max-w-[260px] text-xs text-critical line-clamp-2">
             {invoice.error}
@@ -438,6 +444,16 @@ function Row({
       <td className="whitespace-nowrap px-5 py-3 text-right">
         {invoice.status === "authorized" && (
           <div className="flex items-center justify-end gap-1.5">
+            {kind === "invoice" && !invoice.cancelled && (
+              <NoteButton
+                invoiceId={invoice.id}
+                environment={environment}
+                voucher={`${t.invoices.kinds[kind]} ${letter} ${number}`}
+                total={Number(invoice.total)}
+                totalLabel={money(invoice.total, invoice.currency, locale)}
+                customerEmail={invoice.receiver_email}
+              />
+            )}
             <EmailInvoiceButton
               invoiceId={invoice.id}
               environment={environment}

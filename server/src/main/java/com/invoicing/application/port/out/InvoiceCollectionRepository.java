@@ -20,6 +20,9 @@ public interface InvoiceCollectionRepository {
 
     void recordReminder(UUID tenantId, UUID invoiceId, Instant at);
 
+    /** Stops following the invoice, for example once it is cancelled with a credit note. */
+    void untrack(UUID tenantId, UUID invoiceId);
+
     /**
      * Across every active company: unpaid, authorized invoices with the automatic reminder on, whose due date
      * is before {@code today} and that never got a reminder.

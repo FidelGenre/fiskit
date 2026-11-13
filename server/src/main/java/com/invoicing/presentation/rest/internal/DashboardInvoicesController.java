@@ -45,9 +45,12 @@ public class DashboardInvoicesController {
     private final ConnectAuthorityUseCase settings;
     private final ApiErrors errors;
     private final CollectionUseCase collections;
+    private final com.invoicing.application.port.in.IssueNoteUseCase notes;
 
     public DashboardInvoicesController(IssueInvoiceUseCase issueInvoice, InvoiceApiMapper mapper,
-            ConnectAuthorityUseCase settings, ApiErrors errors, CollectionUseCase collections) {
+            ConnectAuthorityUseCase settings, ApiErrors errors, CollectionUseCase collections,
+            com.invoicing.application.port.in.IssueNoteUseCase notes) {
+        this.notes = notes;
         this.issueInvoice = issueInvoice;
         this.mapper = mapper;
         this.settings = settings;
@@ -66,7 +69,7 @@ public class DashboardInvoicesController {
             @Valid @RequestBody IssueRequest payload, HttpServletRequest request) {
         TenantContext context = new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment));
         CollectionRequest collection = payload.collection();
-        if (collection != null && collection.autoRemind() && collection.dueDate() == null) {
+        if (collection != null && collection.remind() && collection.dueDate() == null) {
             throw new InvalidDataException("due_date", Message.of("collection.autoRemind.dueDate"));
         }
         CreateInvoiceRequest invoice = payload.invoice();
@@ -88,13 +91,39 @@ public class DashboardInvoicesController {
         };
     }
 
+    /**
+     * A credit or debit note on an authorized invoice: same receiver and VAT rates, associated to it. Without an
+     * amount, a credit note cancels the whole invoice. Answers like issuing an invoice.
+     */
+    @PostMapping(path = "/{id}/notes", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> note(@AuthenticationPrincipal DashboardSession session, @PathVariable UUID id,
+            @RequestParam(name = "environment", defaultValue = "live") String environment,
+            @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestBody NoteRequest payload, HttpServletRequest request) {
+        TenantContext context = new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment));
+        com.invoicing.application.port.in.IssueNoteUseCase.Kind kind = switch (payload.kind() == null ? "" : payload.kind()) {
+            case "credit" -> com.invoicing.application.port.in.IssueNoteUseCase.Kind.CREDIT;
+            case "debit" -> com.invoicing.application.port.in.IssueNoteUseCase.Kind.DEBIT;
+            default -> throw new InvalidDataException("kind", Message.of("field.required", "kind"));
+        };
+        IssueResult result = notes.issue(context, id, kind, payload.amount(), payload.description(),
+                !Boolean.FALSE.equals(payload.emailCustomer()), idempotencyKey);
+        InvoiceResponse body = mapper.toResponse(result);
+        return switch (result.status()) {
+            case AUTHORIZED -> ResponseEntity.ok(body);
+            case REJECTED, FAILED -> errors.response(request, HttpStatus.BAD_REQUEST, ApiErrors.AUTHORITY,
+                    "invoice_rejected", Message.of("invoice.rejected"), null, body.authorityErrors(), body);
+            case PENDING, PROCESSING, RECONCILING -> ResponseEntity.accepted().body(body);
+        };
+    }
+
     /** Starts following an invoice already issued (for example through the API) until it is paid. */
     @PostMapping(path = "/{id}/collection", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> collection(@AuthenticationPrincipal DashboardSession session, @PathVariable UUID id,
             @RequestParam(name = "environment", defaultValue = "live") String environment,
             @RequestBody CollectionRequest payload) {
         collections.track(new TenantContext(session.tenantId(), InternalDtos.parseEnvironment(environment)), id,
-                payload.dueDate(), payload.autoRemind());
+                payload.dueDate(), payload.remind());
         return ResponseEntity.noContent().build();
     }
 
@@ -117,7 +146,7 @@ public class DashboardInvoicesController {
 
     private void follow(TenantContext context, UUID invoiceId, CollectionRequest collection) {
         if (collection != null) {
-            collections.track(context, invoiceId, collection.dueDate(), collection.autoRemind());
+            collections.track(context, invoiceId, collection.dueDate(), collection.remind());
         }
     }
 
@@ -137,10 +166,24 @@ public class DashboardInvoicesController {
 
     /** @param dueDate when the customer should pay; null if there is no date */
     @JsonNaming(SnakeCaseStrategy.class)
-    public record CollectionRequest(LocalDate dueDate, boolean autoRemind) {
+    public record CollectionRequest(LocalDate dueDate, Boolean autoRemind) {
+
+        /** Off unless asked for. */
+        boolean remind() {
+            return Boolean.TRUE.equals(autoRemind);
+        }
     }
 
     public record PaidRequest(boolean paid) {
+    }
+
+    /**
+     * @param kind credit or debit
+     * @param amount the note's total; null to cancel the whole invoice with a credit note
+     * @param description the line on the PDF; null for a default one
+     */
+    @JsonNaming(SnakeCaseStrategy.class)
+    public record NoteRequest(String kind, java.math.BigDecimal amount, String description, Boolean emailCustomer) {
     }
 
     public record ReminderSent(String email) {

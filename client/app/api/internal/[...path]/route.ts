@@ -33,7 +33,7 @@ const ALLOWED = [
   /^documents\/invoices\/[0-9a-f-]{36}\/(pdf|email)$/,
   /^dashboard\/invoices$/,
   /^dashboard\/customers$/,
-  /^dashboard\/invoices\/[0-9a-f-]{36}\/(collection|paid|remind)$/,
+  /^dashboard\/invoices\/[0-9a-f-]{36}\/(collection|paid|remind|notes)$/,
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/internal/[...path]">) {

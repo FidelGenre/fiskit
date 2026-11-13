@@ -170,6 +170,11 @@ class CollectionServiceTest {
         }
 
         @Override
+        public void untrack(UUID tenantId, UUID invoiceId) {
+            rows.remove(invoiceId);
+        }
+
+        @Override
         public List<DueReminder> dueAutomaticReminders(LocalDate today, int limit) {
             return rows.values().stream()
                     .filter(c -> c.autoRemind() && c.paidAt() == null && c.remindersSent() == 0
