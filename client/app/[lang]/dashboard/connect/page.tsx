@@ -44,14 +44,14 @@ export default async function ConnectPage() {
 }
 
 async function Certificates() {
-  const { t } = await getMessages();
+  const [environment, { t }] = await Promise.all([currentEnvironment(), getMessages()]);
   let credentials: Credential[];
   try {
     credentials = await backendJson<Credential[]>("credentials");
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  return <CredentialsConfig initial={credentials} />;
+  return <CredentialsConfig key={environment} environment={environment} initial={credentials} />;
 }
 
 async function Wizard() {

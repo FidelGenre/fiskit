@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, ChevronDown, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,8 +22,15 @@ function maskCuit(value: string) {
   return `${d.slice(0, 2)}-${d.slice(2, 10)}-${d.slice(10)}`;
 }
 
-export function CredentialsConfig({ initial }: { initial: Credential[] }) {
-  const [environment, setEnvironment] = useState<Environment>("test");
+const OWN_ANCHOR = "own-certificate";
+
+/**
+ * The certificates already loaded, and a folded form for whoever generated the certificate and key on their own
+ * (the wizard covers everyone else). The environment is the one chosen at the top of the dashboard.
+ */
+export function CredentialsConfig({ environment, initial }: { environment: Environment; initial: Credential[] }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [cuit, setCuit] = useState("");
   const [certificate, setCertificate] = useState<File | null>(null);
   const [key, setKey] = useState<File | null>(null);
@@ -31,6 +39,16 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
   const [success, setSuccess] = useState<Credential | null>(null);
   const [credentials, setCredentials] = useState<Credential[]>(initial);
   const { locale, t } = useMessages();
+
+  // The wizard's "already have a certificate" link opens the form
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash === "#" + OWN_ANCHOR) setOpen(true);
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
 
   /** Called only after saving: the server does the initial load. */
   async function load() {
@@ -66,6 +84,8 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
       setCertificate(null);
       setKey(null);
       await load();
+      // The wizard above reads the active certificate on the server
+      router.refresh();
     } catch {
       setErrors({ general: t.common.serverUnreachableShort });
     } finally {
@@ -73,41 +93,30 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
     }
   }
 
+  const production = environment === "live";
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <Card>
-        <form onSubmit={send} className="flex flex-col gap-6 p-6" noValidate>
-          <div>
-            <Label>{t.common.environment}</Label>
-            <div role="radiogroup" aria-label={t.common.environment} className="mt-2 grid grid-cols-2 gap-2">
-              {(
-                [
-                  { value: "test", title: t.common.testing, detail: t.credentials.testingDetail },
-                  { value: "live", title: t.common.production, detail: t.credentials.productionDetail },
-                ] as const
-              ).map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={environment === option.value}
-                  onClick={() => setEnvironment(option.value)}
-                  className={cn(
-                    "rounded-lg border px-4 py-3 text-left transition-all",
-                    environment === option.value
-                      ? "border-foreground/70 bg-surface-raised shadow-[0_0_0_1px_rgb(237_237_237/0.15)]"
-                      : "border-border hover:border-border-strong",
-                  )}
-                >
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <span className={cn("h-1.5 w-1.5 rounded-full", option.value === "test" ? "bg-warning" : "bg-good")} aria-hidden />
-                    {option.title}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-subtle">{option.detail}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+    <div className="flex flex-col gap-4">
+      <CredentialList credentials={credentials} />
+      <Card id={OWN_ANCHOR} className="scroll-mt-20">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={OWN_ANCHOR + "-form"}
+          onClick={() => setOpen((o) => !o)}
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+        >
+          <span>
+            <span className="block text-sm font-medium">{t.credentials.own}</span>
+            <span className="mt-0.5 block text-xs text-subtle">{t.credentials.ownHelp}</span>
+          </span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-subtle transition-transform", open && "rotate-180")} aria-hidden />
+        </button>
+        {open && (
+        <form id={OWN_ANCHOR + "-form"} onSubmit={send} className="flex flex-col gap-6 border-t border-border p-6" noValidate>
+          <p className="flex items-center gap-2 text-[13px] text-muted">
+            {t.credentials.uploadsTo}
+            <Badge tone={production ? "good" : "warning"}>{production ? t.common.production : t.common.testing}</Badge>
+          </p>
 
           <div>
             <Label htmlFor="cuit">{t.credentials.issuerCuit}</Label>
@@ -175,9 +184,8 @@ export function CredentialsConfig({ initial }: { initial: Credential[] }) {
             </Button>
           </div>
         </form>
+        )}
       </Card>
-
-      <CredentialList credentials={credentials} />
     </div>
   );
 }
