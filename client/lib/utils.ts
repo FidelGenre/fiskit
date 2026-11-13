@@ -68,6 +68,18 @@ export function formatDecimal(value: number, locale: Locale) {
   return locale === "en" ? text : text.replace(".", ",");
 }
 
+/**
+ * Money with two decimals and the language's separators: $ 1.234,50 / $ 1,234.50. No Intl, so the server and
+ * the browser always print the same.
+ */
+export function formatMoney(amount: number | string, locale: Locale, currency = "PES") {
+  const value = Number(amount);
+  const [whole, cents] = Math.abs(value).toFixed(2).split(".");
+  const [thousands, decimal] = locale === "en" ? [",", "."] : [".", ","];
+  const text = `${value < 0 ? "-" : ""}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands)}${decimal}${cents}`;
+  return currency === "PES" ? `$ ${text}` : `${currency} ${text}`;
+}
+
 export function formatCuit(cuit: string) {
   return cuit.length === 11 ? `${cuit.slice(0, 2)}-${cuit.slice(2, 10)}-${cuit.slice(10)}` : cuit;
 }

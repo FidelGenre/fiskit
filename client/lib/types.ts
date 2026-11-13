@@ -87,8 +87,41 @@ export type InvoiceRow = {
   receiver_email: string | null;
   /** Null if the invoice is not followed for payment. */
   collection: InvoiceCollection | null;
-  /** A credit note on the whole invoice was authorized. */
+  /** Authorized credit notes take it to zero. */
   cancelled: boolean;
+  /** What the authorized credit and debit notes on it add up to. */
+  credited: number;
+  debited: number;
+  /** Total less credit notes plus debit notes. */
+  owed: number;
+};
+
+/** What was invoiced this month and what customers still owe. */
+export type MonthBilling = {
+  month_start: string;
+  month_amount: number;
+  month_invoices: number;
+  unpaid: number;
+  unpaid_amount: number;
+  overdue: number;
+  overdue_amount: number;
+  customers: number;
+};
+
+/** One voucher in full, with the notes on it and, for a note, the invoice it modifies. */
+export type InvoiceDetail = {
+  invoice: InvoiceRow;
+  concept: "products" | "services" | "products_and_services" | null;
+  service_period: { from: string; to: string; payment_due_date: string } | null;
+  amounts: { total: number; net: number; vat: number; untaxed: number; exempt: number } | null;
+  vat_breakdown: { rate: string; taxable_base: number; amount: number }[];
+  receiver_address: string | null;
+  receiver_vat_condition_id: number;
+  items: { description: string; quantity: number; unit_price: number }[];
+  notes: string | null;
+  events: InvoiceEvent[];
+  notes_on_it: InvoiceRow[];
+  original: InvoiceRow | null;
 };
 
 /** An invoice the company collects later (it invoices first, the customer pays by transfer). */

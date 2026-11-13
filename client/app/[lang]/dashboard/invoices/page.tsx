@@ -22,8 +22,15 @@ import type {
   InvoicePage,
   InvoiceRow,
   IssuerProfile,
+  MonthBilling,
 } from "@/lib/types";
-import { cn, formatCuit, formatDate, formatDateTime } from "@/lib/utils";
+import {
+  cn,
+  formatCuit,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+} from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -64,7 +71,10 @@ export default function InvoicesPage({
 }
 
 async function Header() {
-  const [{ t }, environment] = await Promise.all([getMessages(), currentEnvironment()]);
+  const [{ t }, environment] = await Promise.all([
+    getMessages(),
+    currentEnvironment(),
+  ]);
   return (
     <PageHeader
       title={t.invoices.title}
@@ -101,7 +111,11 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
     from: one(raw.from) ?? "",
     to: one(raw.to) ?? "",
     page: Math.max(0, Number(one(raw.page)) || 0),
-    collection: ["unpaid", "overdue", "paid"].includes(one(raw.collection) ?? "") ? (one(raw.collection) as string) : "",
+    collection: ["unpaid", "overdue", "paid"].includes(
+      one(raw.collection) ?? "",
+    )
+      ? (one(raw.collection) as string)
+      : "",
   };
   const query = new URLSearchParams({
     environment,
@@ -115,19 +129,29 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
 
   let result: InvoicePage;
   let profile: IssuerProfile | null;
+  let billing: MonthBilling | null;
   try {
-    [result, profile] = await Promise.all([
+    [result, profile, billing] = await Promise.all([
       backendJson<InvoicePage>(`dashboard/invoices?${query}`),
       backendJson<IssuerProfile>("documents/issuer-profile").catch(() => null),
+      backendJson<MonthBilling>(
+        `dashboard/billing?environment=${environment}`,
+      ).catch(() => null),
     ]);
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
   const filtered = Boolean(
-    filters.q || filters.status || filters.from || filters.to || filters.collection,
+    filters.q ||
+    filters.status ||
+    filters.from ||
+    filters.to ||
+    filters.collection,
   );
   // Today in Argentina, to tell which unpaid invoices are overdue
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
   const tabLink = (collection: string) => {
     const next = new URLSearchParams();
     if (filters.q) next.set("q", filters.q);
@@ -154,7 +178,41 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
     <div className="flex flex-col gap-4">
       {/* Only the first page without filters is live: that is where new invoices show up */}
       {!filtered && filters.page === 0 && <LiveRefresh />}
-      <nav aria-label={t.invoices.collection.filterLabel} className="flex flex-wrap gap-1 border-b border-border">
+      {billing && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border bg-surface px-4 py-3 text-[13px]">
+          {billing.unpaid > 0 ? (
+            <>
+              <span className="font-medium text-foreground">
+                {t.invoices.summary.owed(
+                  formatMoney(billing.unpaid_amount, locale),
+                  billing.unpaid,
+                )}
+              </span>
+              {billing.overdue > 0 && (
+                <span className="text-critical">
+                  {t.invoices.summary.overdue(
+                    formatMoney(billing.overdue_amount, locale),
+                  )}
+                </span>
+              )}
+              {filters.collection !== "unpaid" && (
+                <Link
+                  href="/dashboard/invoices?collection=unpaid"
+                  className="ml-auto text-muted underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  {t.invoices.summary.seeUnpaid} →
+                </Link>
+              )}
+            </>
+          ) : (
+            <span className="text-muted">{t.invoices.summary.none}</span>
+          )}
+        </div>
+      )}
+      <nav
+        aria-label={t.invoices.collection.filterLabel}
+        className="flex flex-wrap gap-1 border-b border-border"
+      >
         {(["", "unpaid", "overdue", "paid"] as const).map((tab) => (
           <Link
             key={tab || "all"}
@@ -175,7 +233,9 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
         method="get"
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_9.5rem_9.5rem_auto]"
       >
-        {filters.collection && <input type="hidden" name="collection" value={filters.collection} />}
+        {filters.collection && (
+          <input type="hidden" name="collection" value={filters.collection} />
+        )}
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
@@ -252,56 +312,80 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
           <p className="text-sm font-medium">
             {filters.collection === "unpaid" || filters.collection === "overdue"
               ? t.invoices.collection.emptyUnpaid
-              : filtered ? t.invoices.noResults : t.invoices.emptyTitle}
+              : filtered
+                ? t.invoices.noResults
+                : t.invoices.emptyTitle}
           </p>
           <p className="text-[13px] text-muted">
             {filters.collection === "unpaid" || filters.collection === "overdue"
               ? t.invoices.collection.emptyUnpaidHelp
-              : filtered ? t.invoices.noResultsHelp : t.invoices.emptyHelp}
+              : filtered
+                ? t.invoices.noResultsHelp
+                : t.invoices.emptyHelp}
           </p>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
-          <div className="table-scroll">
-            <table className="w-full min-w-[1080px] text-left text-[13px]">
-              <thead className="border-b border-border text-xs text-subtle">
-                <tr>
-                  <th className="px-5 py-3 font-medium">
-                    {t.invoices.columns.date}
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    {t.invoices.columns.voucher}
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    {t.invoices.columns.receiver}
-                  </th>
-                  <th className="px-5 py-3 text-right font-medium">
-                    {t.invoices.columns.total}
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    {t.invoices.columns.collection}
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    {t.invoices.columns.status}
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    {t.invoices.columns.cae}
-                  </th>
-                  <th className="px-5 py-3 font-medium">
-                    <span className="sr-only">{t.invoices.columns.pdf}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {result.invoices.map((invoice) => (
-                  <RowTransition key={invoice.id}>
-                    <Row invoice={invoice} environment={environment} locale={locale} t={t} today={today} />
-                  </RowTransition>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <>
+          <ul className="flex flex-col gap-3 md:hidden">
+            {result.invoices.map((invoice) => (
+              <MobileCard
+                key={invoice.id}
+                invoice={invoice}
+                environment={environment}
+                locale={locale}
+                t={t}
+                today={today}
+              />
+            ))}
+          </ul>
+          <Card className="hidden overflow-hidden md:block">
+            <div className="table-scroll">
+              <table className="w-full min-w-[1080px] text-left text-[13px]">
+                <thead className="border-b border-border text-xs text-subtle">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">
+                      {t.invoices.columns.date}
+                    </th>
+                    <th className="px-5 py-3 font-medium">
+                      {t.invoices.columns.voucher}
+                    </th>
+                    <th className="px-5 py-3 font-medium">
+                      {t.invoices.columns.receiver}
+                    </th>
+                    <th className="px-5 py-3 text-right font-medium">
+                      {t.invoices.columns.total}
+                    </th>
+                    <th className="px-5 py-3 font-medium">
+                      {t.invoices.columns.collection}
+                    </th>
+                    <th className="px-5 py-3 font-medium">
+                      {t.invoices.columns.status}
+                    </th>
+                    <th className="px-5 py-3 font-medium">
+                      {t.invoices.columns.cae}
+                    </th>
+                    <th className="px-5 py-3 font-medium">
+                      <span className="sr-only">{t.invoices.columns.pdf}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {result.invoices.map((invoice) => (
+                    <RowTransition key={invoice.id}>
+                      <Row
+                        invoice={invoice}
+                        environment={environment}
+                        locale={locale}
+                        t={t}
+                        today={today}
+                      />
+                    </RowTransition>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
       )}
 
       {(filters.page > 0 || result.has_more) && (
@@ -362,17 +446,36 @@ function Row({
       <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">
         {formatDate(`${invoice.date}T12:00:00Z`, locale)}
         {/* The voucher date has no time: the time shown is when it was issued */}
-        <p className="mt-0.5 text-xs text-subtle">{formatDateTime(invoice.created_at, locale).split(", ").pop()?.slice(0, 5)} hs</p>
+        <p className="mt-0.5 text-xs text-subtle">
+          {formatDateTime(invoice.created_at, locale)
+            .split(", ")
+            .pop()
+            ?.slice(0, 5)}{" "}
+          hs
+        </p>
       </td>
       <td className="whitespace-nowrap px-5 py-3">
-        <span className="text-foreground">
-          {t.invoices.kinds[kind]} {letter}
-        </span>
-        <span className="ml-2 font-mono text-muted">{number}</span>
+        <Link
+          href={`/dashboard/invoices/${invoice.id}`}
+          aria-label={t.invoices.open(
+            `${t.invoices.kinds[kind]} ${letter} ${number}`,
+          )}
+          className="group"
+        >
+          <span className="text-foreground group-hover:underline group-hover:underline-offset-4">
+            {t.invoices.kinds[kind]} {letter}
+          </span>
+          <span className="ml-2 font-mono text-muted group-hover:text-foreground">
+            {number}
+          </span>
+        </Link>
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-muted">
         {invoice.receiver_name && (
-          <p className="max-w-[220px] truncate text-foreground" title={invoice.receiver_name}>
+          <p
+            className="max-w-[220px] truncate text-foreground"
+            title={invoice.receiver_name}
+          >
             {invoice.receiver_name}
           </p>
         )}
@@ -393,16 +496,30 @@ function Row({
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-right font-mono tabular-nums text-foreground">
         {money(invoice.total, invoice.currency, locale)}
+        <NotesOnIt invoice={invoice} locale={locale} t={t} />
       </td>
       <td className="whitespace-nowrap px-5 py-3">
-        {invoice.status === "authorized" && kind === "invoice" && !invoice.cancelled ? (
+        {invoice.status === "authorized" &&
+        kind === "invoice" &&
+        !invoice.cancelled ? (
           <CollectionCell
             invoiceId={invoice.id}
             environment={environment}
             collection={invoice.collection}
-            overdue={Boolean(invoice.collection?.due_date && invoice.collection.due_date < today)}
-            dueLabel={invoice.collection?.due_date ? formatDate(`${invoice.collection.due_date}T12:00:00Z`, locale) : null}
-            paidLabel={invoice.collection?.paid_at ? formatDate(invoice.collection.paid_at, locale) : null}
+            overdue={Boolean(
+              invoice.collection?.due_date &&
+              invoice.collection.due_date < today,
+            )}
+            dueLabel={
+              invoice.collection?.due_date
+                ? formatDate(`${invoice.collection.due_date}T12:00:00Z`, locale)
+                : null
+            }
+            paidLabel={
+              invoice.collection?.paid_at
+                ? formatDate(invoice.collection.paid_at, locale)
+                : null
+            }
             hasEmail={Boolean(invoice.receiver_email)}
             voucher={`${t.invoices.kinds[kind]} ${letter} ${number}`}
           />
@@ -449,8 +566,8 @@ function Row({
                 invoiceId={invoice.id}
                 environment={environment}
                 voucher={`${t.invoices.kinds[kind]} ${letter} ${number}`}
-                total={Number(invoice.total)}
-                totalLabel={money(invoice.total, invoice.currency, locale)}
+                total={Number(invoice.owed)}
+                totalLabel={money(invoice.owed, invoice.currency, locale)}
                 customerEmail={invoice.receiver_email}
               />
             )}
@@ -481,6 +598,171 @@ function Row({
   );
 }
 
+/** Credit and debit notes on an invoice, and what is left of it. */
+function NotesOnIt({
+  invoice,
+  locale,
+  t,
+}: {
+  invoice: InvoiceRow;
+  locale: Locale;
+  t: Messages;
+}) {
+  const credited = Number(invoice.credited);
+  const debited = Number(invoice.debited);
+  if (credited === 0 && debited === 0) return null;
+  return (
+    <span className="mt-0.5 block text-xs font-normal text-subtle">
+      {credited > 0 && (
+        <span className="block">
+          {t.invoices.credited(formatMoney(credited, locale, invoice.currency))}
+        </span>
+      )}
+      {debited > 0 && (
+        <span className="block">
+          {t.invoices.debited(formatMoney(debited, locale, invoice.currency))}
+        </span>
+      )}
+      {!invoice.cancelled && (
+        <span className="block text-muted">
+          {t.invoices.owedLeft(
+            formatMoney(invoice.owed, locale, invoice.currency),
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Phones: one card per invoice instead of a wide table. */
+function MobileCard({
+  invoice,
+  environment,
+  locale,
+  t,
+  today,
+}: {
+  invoice: InvoiceRow;
+  environment: Environment;
+  locale: Locale;
+  t: Messages;
+  today: string;
+}) {
+  const statuses: Record<string, string> = t.logs.statuses;
+  const [kind, letter] = splitType(invoice.voucher_type);
+  const number =
+    invoice.number === null
+      ? `${pad(invoice.point_of_sale, 4)}-…`
+      : `${pad(invoice.point_of_sale, 4)}-${pad(invoice.number, 8)}`;
+  const voucher = `${t.invoices.kinds[kind]} ${letter} ${number}`;
+  const authorized = invoice.status === "authorized";
+  return (
+    <li>
+      <Card className="p-4">
+        <Link
+          href={`/dashboard/invoices/${invoice.id}`}
+          className="flex items-start justify-between gap-3"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium text-foreground">
+              {invoice.receiver_name ??
+                (invoice.receiver_document_type === "final_consumer"
+                  ? t.invoices.finalConsumer
+                  : invoice.receiver_document_type === "dni"
+                    ? invoice.receiver_document_number
+                    : formatCuit(invoice.receiver_document_number))}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted">
+              {t.invoices.kinds[kind]} {letter}{" "}
+              <span className="font-mono">{number}</span>
+            </span>
+            <span className="block text-xs text-subtle">
+              {formatDate(`${invoice.date}T12:00:00Z`, locale)}
+            </span>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block font-mono text-sm font-semibold tabular-nums">
+              {money(invoice.total, invoice.currency, locale)}
+            </span>
+            <NotesOnIt invoice={invoice} locale={locale} t={t} />
+          </span>
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <Badge tone={TONES[invoice.status] ?? "neutral"}>
+            {statuses[invoice.status] ?? invoice.status}
+          </Badge>
+          {invoice.cancelled && (
+            <Badge tone="critical">{t.invoices.note.cancelled}</Badge>
+          )}
+        </div>
+        {invoice.error && (
+          <p className="mt-2 text-xs text-critical line-clamp-3">
+            {invoice.error}
+          </p>
+        )}
+        {authorized && kind === "invoice" && !invoice.cancelled && (
+          <div className="mt-3 border-t border-border pt-3">
+            <CollectionCell
+              invoiceId={invoice.id}
+              environment={environment}
+              collection={invoice.collection}
+              overdue={Boolean(
+                invoice.collection?.due_date &&
+                invoice.collection.due_date < today,
+              )}
+              dueLabel={
+                invoice.collection?.due_date
+                  ? formatDate(
+                      `${invoice.collection.due_date}T12:00:00Z`,
+                      locale,
+                    )
+                  : null
+              }
+              paidLabel={
+                invoice.collection?.paid_at
+                  ? formatDate(invoice.collection.paid_at, locale)
+                  : null
+              }
+              hasEmail={Boolean(invoice.receiver_email)}
+              voucher={voucher}
+            />
+          </div>
+        )}
+        {authorized && (
+          <div className="mt-3 flex items-center justify-end gap-1.5">
+            {kind === "invoice" && !invoice.cancelled && (
+              <NoteButton
+                invoiceId={invoice.id}
+                environment={environment}
+                voucher={voucher}
+                total={Number(invoice.owed)}
+                totalLabel={money(invoice.owed, invoice.currency, locale)}
+                customerEmail={invoice.receiver_email}
+              />
+            )}
+            <EmailInvoiceButton
+              invoiceId={invoice.id}
+              environment={environment}
+              voucher={voucher}
+              label={t.invoices.emailPdf(voucher)}
+            />
+            <a
+              href={`/api/internal/documents/invoices/${invoice.id}/pdf?environment=${environment}`}
+              target="_blank"
+              rel="noopener"
+              aria-label={t.invoices.downloadPdf(voucher)}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              PDF
+            </a>
+          </div>
+        )}
+      </Card>
+    </li>
+  );
+}
+
 /** invoice_c → ["invoice", "C"]; credit_note_b → ["credit_note", "B"]. */
 function splitType(
   type: string,
@@ -494,14 +776,6 @@ function pad(value: number, size: number) {
   return String(value).padStart(size, "0");
 }
 
-/** Server-rendered only, so Intl is safe here (no hydration). */
 function money(amount: number | string, currency: string, locale: Locale) {
-  const value = Number(amount).toLocaleString(
-    locale === "es" ? "es-AR" : "en-US",
-    {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    },
-  );
-  return currency === "PES" ? `$ ${value}` : `${currency} ${value}`;
+  return formatMoney(amount, locale, currency);
 }
