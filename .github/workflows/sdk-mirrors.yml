@@ -10,6 +10,9 @@ name: SDK mirrors
 on:
   push:
     branches: [main]
+    paths:
+      - "sdks/**"
+      - ".github/workflows/sdk-mirrors.yml"
     tags:
       - "sdk-php-v*"
       - "sdk-go-v*"

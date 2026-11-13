@@ -7,10 +7,14 @@
 # PHP is published from its own public repository (fiskitapp/fiskit-php), which Packagist reads.
 name: SDKs
 
-# The tests are quick, so they run on every push; with only tags listed, branch pushes would not trigger it
+# Branch pushes run the tests only when an SDK (or this file) changed; tag pushes ignore the paths, so
+# publishing still triggers. With only tags listed, branch pushes would not trigger it at all
 on:
   push:
     branches: ["**"]
+    paths:
+      - "sdks/**"
+      - ".github/workflows/sdks.yml"
     tags:
       - "sdk-node-v*"
       - "sdk-mcp-v*"
@@ -18,6 +22,9 @@ on:
       - "sdk-dotnet-v*"
       - "sdk-java-v*"
   pull_request:
+    paths:
+      - "sdks/**"
+      - ".github/workflows/sdks.yml"
 
 jobs:
   node:

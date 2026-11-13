@@ -5,9 +5,32 @@ on:
   push:
   pull_request:
 
+# Shorter runs: a push that only touches the dashboard does not test or redeploy the backend, and the other
+# way round. The deploy jobs depend on the checks, so they are skipped along with them.
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.filter.outputs.server }}
+      client: ${{ steps.filter.outputs.client }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            server:
+              - "server/**"
+              - ".github/workflows/ci.yml"
+            client:
+              - "client/**"
+              - ".github/workflows/ci.yml"
+
   server:
     name: Backend (unit and integration tests)
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,6 +47,8 @@ jobs:
 
   client:
     name: Dashboard (types, lint and build)
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
