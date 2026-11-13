@@ -237,7 +237,7 @@ const privacyEs: LegalDocument = {
         "ARCA (ex AFIP): recibe los datos de cada comprobante y consulta de padrón, porque es quien los autoriza.",
         "Supabase: base de datos, alojada en San Pablo, Brasil.",
         "Fly.io: servidores de la API, en San Pablo, Brasil.",
-        "Vercel: aloja el sitio y el panel.",
+        "Vercel: aloja el sitio y el panel, y cuenta las visitas de forma anónima.",
         "Resend: envía los emails, incluidos los PDF a tus clientes.",
         "Mercado Pago: procesa los pagos de los planes y, si lo conectás, provee los datos de tus ventas.",
       ],
@@ -265,7 +265,7 @@ const privacyEs: LegalDocument = {
     {
       heading: "8. Cookies",
       paragraphs: [
-        "Usamos solo cookies necesarias para mantener tu sesión iniciada y el almacenamiento local del navegador para recordar preferencias, como el idioma. No usamos cookies de publicidad ni de seguimiento de terceros.",
+        "Usamos solo cookies necesarias para mantener tu sesión iniciada y el almacenamiento local del navegador para recordar preferencias, como el idioma. No usamos cookies de publicidad ni de seguimiento de terceros. Para saber cuántas personas visitan el sitio y qué páginas ven usamos Vercel Web Analytics, que no usa cookies ni identifica a nadie.",
       ],
     },
     {
@@ -330,7 +330,7 @@ const privacyEn: LegalDocument = {
         "ARCA (formerly AFIP): receives the data of each voucher and registry query, as the authority that authorizes them.",
         "Supabase: database, hosted in São Paulo, Brazil.",
         "Fly.io: API servers, in São Paulo, Brazil.",
-        "Vercel: hosts the website and dashboard.",
+        "Vercel: hosts the website and dashboard, and counts visits anonymously.",
         "Resend: sends the emails, including PDFs to your customers.",
         "Mercado Pago: processes plan payments and, if you connect it, provides your sales data.",
       ],
@@ -358,7 +358,7 @@ const privacyEn: LegalDocument = {
     {
       heading: "8. Cookies",
       paragraphs: [
-        "We only use cookies needed to keep you signed in, and the browser's local storage to remember preferences such as the language. We do not use advertising or third-party tracking cookies.",
+        "We only use cookies needed to keep you signed in, and the browser's local storage to remember preferences such as the language. We do not use advertising or third-party tracking cookies. To know how many people visit the site and which pages they see we use Vercel Web Analytics, which uses no cookies and identifies no one.",
       ],
     },
     {

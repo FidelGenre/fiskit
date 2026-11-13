@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 import { I18nProvider } from "@/components/i18n/i18n-provider";
 import { PRODUCT_NAME } from "@/lib/brand";
@@ -28,6 +29,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <I18nProvider locale={locale}>{children}</I18nProvider>
+        {/* Counts visits without cookies and without identifying anyone */}
+        <Analytics />
       </body>
     </html>
   );
