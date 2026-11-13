@@ -4,6 +4,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { KeysManager } from "@/components/dashboard/keys-manager";
 import { WebhooksManager } from "@/components/dashboard/webhooks-manager";
+import { ApiActivity } from "@/components/dashboard/api-activity";
 import { currentEnvironment } from "@/lib/environment";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,6 +42,17 @@ export default async function KeysPage() {
         <div className="mt-5">
           <Reveal fallback={<Skeleton className="h-40" />}>
             <Webhooks />
+          </Reveal>
+        </div>
+      </section>
+      <section id="activity" className="mt-12 scroll-mt-20" aria-labelledby="activity-title">
+        <h2 id="activity-title" className="text-lg font-semibold tracking-tight">
+          {t.overview.developersTitle}
+        </h2>
+        <p className="mt-1 text-[13px] text-muted">{t.overview.developersHelp}</p>
+        <div className="mt-5">
+          <Reveal fallback={<Skeleton className="h-64" />}>
+            <ApiActivity />
           </Reveal>
         </div>
       </section>

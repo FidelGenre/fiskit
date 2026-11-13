@@ -2,20 +2,17 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CircleCheck, CircleDashed, FileText, Plus, Terminal, Users, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, CircleCheck, CircleDashed, FileText, Plus, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { StatTile } from "@/components/dashboard/stat-tile";
 import { QuotaMeter } from "@/components/dashboard/quota-meter";
-import { CodeTabs } from "@/components/marketing/code-tabs";
-import { createInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { backendJson, errorMessage } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
-import type { ApiKey, Credential, Environment, InvoicePage, InvoiceRow, IssuerProfile, MonthBilling, Summary } from "@/lib/types";
-import { cn, formatDate, formatDecimal, formatMoney, formatNumber } from "@/lib/utils";
+import type { Credential, InvoicePage, InvoiceRow, IssuerProfile, MonthBilling, Summary } from "@/lib/types";
+import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -54,16 +51,15 @@ export default async function OverviewPage() {
 
 async function Overview() {
   const [environment, { locale, t }] = await Promise.all([currentEnvironment(), getMessages()]);
-  let summary: Summary, billing: MonthBilling, recent: InvoicePage, credentials: Credential[], keys: ApiKey[];
+  let summary: Summary, billing: MonthBilling, recent: InvoicePage, credentials: Credential[];
   let profile: IssuerProfile | null;
   try {
-    [summary, billing, recent, credentials, keys, profile] = await Promise.all([
+    [summary, billing, recent, credentials, profile] = await Promise.all([
       backendJson<Summary>(`dashboard/summary?environment=${environment}`),
       backendJson<MonthBilling>(`dashboard/billing?environment=${environment}`),
       backendJson<InvoicePage>(`dashboard/invoices?environment=${environment}&page=0`),
       // Only the setup ticks use these: if they fail, the rest of the page still shows
       backendJson<Credential[]>("credentials").catch(() => [] as Credential[]),
-      backendJson<ApiKey[]>("api-keys").catch(() => [] as ApiKey[]),
       backendJson<IssuerProfile>("documents/issuer-profile").catch(() => null),
     ]);
   } catch (e) {
@@ -72,9 +68,7 @@ async function Overview() {
 
   const b = t.overview.billing;
   const hasCertificate = credentials.some((c) => c.environment === environment && c.status === "active");
-  const hasKey = keys.some((k) => k.environment === environment && !k.revoked_at);
   const hasProfile = Boolean(profile?.legal_name);
-  const finished = summary.invoices_authorized + summary.invoices_rejected;
 
   return (
     <div className="flex flex-col gap-10">
@@ -123,33 +117,6 @@ async function Overview() {
         </div>
       </section>
 
-      {/* Only for those who integrate by API */}
-      <section aria-labelledby="developers-title">
-        <h2 id="developers-title" className="text-lg font-semibold tracking-tight">
-          {t.overview.developersTitle}
-        </h2>
-        <p className="mt-1 text-[13px] text-muted">{t.overview.developersHelp}</p>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile
-            label={t.overview.issued}
-            value={formatNumber(summary.invoices_authorized, locale)}
-            change={absoluteChange(summary.invoices_authorized, summary.invoices_authorized_previous, locale, t)}
-            detail={`${t.overview.rejected}: ${formatNumber(summary.invoices_rejected, locale)} · ${t.overview.inProgress}: ${formatNumber(summary.invoices_in_progress, locale)}`}
-          />
-          <StatTile
-            label={t.overview.successRate}
-            value={summary.success_rate === null ? "—" : `${formatDecimal(summary.success_rate * 100, locale)}%`}
-            change={pointChange(summary.success_rate, summary.success_rate_previous, locale, t)}
-            detail={finished === 0 ? t.overview.noneFinished : t.overview.finished(formatNumber(finished, locale))}
-          />
-          <Setup
-            className="sm:col-span-2"
-            t={t}
-            steps={[{ done: hasKey, text: t.overview.keyStep(environment === "live" ? "sk_live" : "sk_test"), href: "/dashboard/keys" }]}
-          />
-          <Quickstart environment={environment} t={t} />
-        </div>
-      </section>
     </div>
   );
 }
@@ -260,45 +227,6 @@ function Setup({ steps, t, className }: { steps: { done: boolean; text: string; 
       </ul>
     </Card>
   );
-}
-
-/** The minimal request in every language, with a link to the full guide. */
-function Quickstart({ t }: { environment: Environment; t: Messages }) {
-  return (
-    <Card className="overflow-hidden sm:col-span-2 lg:col-span-4">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <div className="flex items-center gap-2 text-[13px] text-muted">
-          <Terminal className="h-4 w-4 text-subtle" aria-hidden />
-          {t.overview.firstInvoice}
-        </div>
-        <Link href="/developers" className="text-[13px] text-muted transition-colors hover:text-foreground">
-          {t.overview.fullGuide} →
-        </Link>
-      </div>
-      <div className="p-4">
-        <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceC, "order-0001")} title={t.overview.firstInvoice} />
-      </div>
-    </Card>
-  );
-}
-
-function absoluteChange(current: number, previous: number, locale: Locale, t: Messages) {
-  const difference = current - previous;
-  return {
-    text: `${difference > 0 ? "+" : ""}${formatNumber(difference, locale)}`,
-    direction: difference > 0 ? "up" : difference < 0 ? "down" : "same",
-    reference: t.overview.vsSamePeriod,
-  } as const;
-}
-
-function pointChange(current: number | null, previous: number | null, locale: Locale, t: Messages) {
-  if (current === null || previous === null) return null;
-  const points = (current - previous) * 100;
-  return {
-    text: `${points > 0 ? "+" : ""}${formatDecimal(points, locale)} pp`,
-    direction: points > 0.05 ? "up" : points < -0.05 ? "down" : "same",
-    reference: t.overview.vsLastMonth,
-  } as const;
 }
 
 function OverviewSkeleton() {
