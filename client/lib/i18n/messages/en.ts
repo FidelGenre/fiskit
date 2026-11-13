@@ -685,6 +685,7 @@ export const en = {
       followed: "It stays under \"Unpaid\" until you mark it as paid.",
       pending: "ARCA has not answered yet. The invoice stays in progress and shows up in the list once authorized.",
       rejected: "ARCA did not authorize the invoice",
+      inactiveHint: "If you registered recently, check \"Service from\": ARCA rejects services billed for days before your registration. Add your start of activities in My company and the form takes it into account.",
       viewPdf: "View PDF",
       another: "Make another",
       goToList: "See invoices",

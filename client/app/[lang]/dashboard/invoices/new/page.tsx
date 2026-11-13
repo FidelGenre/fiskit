@@ -56,6 +56,7 @@ async function Form({ searchParams }: { searchParams: Promise<Params> }) {
       environment={environment}
       issuer={condition === "monotributo" || condition === "registered" || condition === "exempt" ? condition : null}
       today={today}
+      activityStart={profile?.activity_start ?? null}
       initialCustomer={initialCustomer}
     />
   );

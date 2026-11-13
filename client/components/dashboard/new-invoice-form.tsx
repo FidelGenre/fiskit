@@ -23,7 +23,7 @@ type IssuerCondition = "monotributo" | "registered" | "exempt" | null;
 type Outcome =
   | { kind: "issued"; id: string; voucher: string; cae: string; email: string | null; followed: boolean }
   | { kind: "pending" }
-  | { kind: "rejected"; message: string; reasons: string[] };
+  | { kind: "rejected"; message: string; reasons: string[]; inactive: boolean };
 
 type InvoiceAnswer = {
   id: string;
@@ -68,11 +68,14 @@ function newKey() {
 export function NewInvoiceForm({
   environment,
   issuer,
+  activityStart = null,
   today,
   initialCustomer = null,
 }: {
   environment: Environment;
   issuer: IssuerCondition;
+  /** The company's start of activities, YYYY-MM-DD: ARCA rejects services billed for days before it. */
+  activityStart?: string | null;
   /** Today in Argentina, YYYY-MM-DD. */
   today: string;
   /** A customer to start with, from the contacts book's "Invoice them". */
@@ -112,7 +115,11 @@ export function NewInvoiceForm({
   }
   const [lookup, setLookup] = useState<"idle" | "loading" | "failed">("idle");
   const [concept, setConcept] = useState<"products" | "services">("services");
-  const [periodFrom, setPeriodFrom] = useState(`${today.slice(0, 8)}01`);
+  // The month so far, but never before the start of activities (ARCA error 10000)
+  const [periodFrom, setPeriodFrom] = useState(() => {
+    const monthStart = `${today.slice(0, 8)}01`;
+    return activityStart && activityStart > monthStart && activityStart <= today ? activityStart : monthStart;
+  });
   const [periodTo, setPeriodTo] = useState(today);
   const [paymentDue, setPaymentDue] = useState(addDays(today, 10));
   const [lines, setLines] = useState<Line[]>([{ description: "", quantity: "1", price: "" }]);
@@ -275,6 +282,8 @@ export function NewInvoiceForm({
             kind: "rejected",
             message: failure.message,
             reasons: (failure.authority_errors ?? []).map((reason) => `${reason.code}: ${reason.message}`),
+            // 10000: the issuer was not registered on some day of the billed period
+            inactive: concept === "services" && (failure.authority_errors ?? []).some((reason) => reason.code === 10000),
           });
           // A rejected invoice can be fixed and sent again: that is a new invoice
           setIdempotencyKey(newKey());
@@ -657,6 +666,7 @@ export function NewInvoiceForm({
               ))}
             </ul>
           )}
+          {outcome.inactive && <p className="mt-2 text-foreground">{m.inactiveHint}</p>}
         </div>
       )}
       {error && (

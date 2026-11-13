@@ -682,6 +682,7 @@ export const es: Messages = {
       followed: "Quedó en \"Sin cobrar\" hasta que la marques como cobrada.",
       pending: "ARCA todavía no respondió. La factura queda en curso y aparece en la lista apenas se autorice.",
       rejected: "ARCA no autorizó la factura",
+      inactiveHint: "Si te diste de alta hace poco, revisá \"Servicio desde\": ARCA rechaza servicios facturados por días anteriores a tu alta. Cargá tu inicio de actividades en Mi empresa y el formulario lo tiene en cuenta.",
       viewPdf: "Ver PDF",
       another: "Hacer otra",
       goToList: "Ver facturas",
