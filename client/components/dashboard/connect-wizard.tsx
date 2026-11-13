@@ -8,6 +8,7 @@ import {
   CircleMinus,
   CircleX,
   Download,
+  ArrowRight,
   ExternalLink,
   Loader2,
   LockKeyhole,
@@ -870,6 +871,15 @@ function TestStep({
         </div>
       )}
       {error && <Notice tone="error">{error}</Notice>}
+      {testResult?.ok && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-good/40 bg-good/10 px-4 py-3">
+          <p className="text-[13px] text-foreground">{t.connect.test.next}</p>
+          <Link href="/dashboard/company" className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-foreground underline-offset-4 hover:underline">
+            {t.connect.test.goToCompany}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-subtle">{enabled ? t.connect.test.takesSeconds : t.connect.test.uploadFirst}</p>
         <Button type="button" className="shrink-0" variant={testResult?.ok ? "secondary" : "primary"} disabled={!enabled || testing} onClick={runTest}>

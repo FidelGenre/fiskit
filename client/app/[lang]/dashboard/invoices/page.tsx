@@ -192,7 +192,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
           <p className="rounded-md border border-border bg-surface px-4 py-3 text-[13px] text-muted">
             {t.invoices.profileMissing}{" "}
             <Link
-              href="/dashboard/connect#invoice-details"
+              href="/dashboard/company#invoice-details"
               className="font-medium text-foreground underline-offset-4 hover:underline"
             >
               {t.invoices.profileMissingLink}

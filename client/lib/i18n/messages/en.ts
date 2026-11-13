@@ -125,6 +125,7 @@ export const en = {
     nav: {
       overview: "Overview",
       connect: "Connect to ARCA",
+      company: "My company",
       keys: "API Keys",
       credentials: "Certificates",
       invoices: "Invoices",
@@ -336,6 +337,10 @@ export const en = {
     mismatch: "They do not match.",
     changePassword: "Change password",
   },
+  company: {
+    title: "My company",
+    description: "What is printed on your invoices and where we let you know what happens with them.",
+  },
   notifications: {
     title: "Email notices",
     description: "Know what happens with your real invoices without opening the dashboard.",
@@ -349,7 +354,7 @@ export const en = {
     saved: "Saved.",
   },
   issuerProfile: {
-    title: "Invoice details",
+    title: "Company details",
     description: "What is printed on every voucher PDF, as registered with ARCA. Filled in once, for both test and live.",
     legalName: "Name or company name",
     legalNameHint: "as registered with ARCA",
@@ -509,6 +514,8 @@ export const en = {
       blocked: " · blocked",
       dropped: " · deactivated",
       takesSeconds: "Takes a few seconds.",
+      next: "Done. One last step: fill in your company details so they show on the PDF.",
+      goToCompany: "Go to My company",
       uploadFirst: "First upload the certificate.",
       again: "Test again",
       run: "Test connection",
@@ -594,7 +601,7 @@ export const en = {
       send: "Send",
       sentTo: (email: string) => `Done. The invoice is on its way to ${email}.`,
     },
-    profileMissing: "To show your company name and address on the PDF, fill in your invoice details.",
+    profileMissing: "To show your company name and address on the PDF, fill in your company details.",
     profileMissingLink: "Fill in details",
     kinds: { invoice: "Invoice", credit_note: "Credit note", debit_note: "Debit note" },
     finalConsumer: "Final consumer",

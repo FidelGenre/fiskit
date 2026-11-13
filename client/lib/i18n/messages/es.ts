@@ -124,6 +124,7 @@ export const es: Messages = {
     nav: {
       overview: "Overview",
       connect: "Conectar con ARCA",
+      company: "Mi empresa",
       keys: "API Keys",
       credentials: "Certificados",
       invoices: "Facturas",
@@ -335,6 +336,10 @@ export const es: Messages = {
     mismatch: "No coinciden.",
     changePassword: "Cambiar contraseña",
   },
+  company: {
+    title: "Mi empresa",
+    description: "Lo que sale impreso en tus facturas y a dónde te avisamos lo que pasa con ellas.",
+  },
   notifications: {
     title: "Avisos por email",
     description: "Enterate de lo que pasa con tus facturas reales sin entrar al panel.",
@@ -348,7 +353,7 @@ export const es: Messages = {
     saved: "Guardado.",
   },
   issuerProfile: {
-    title: "Datos para la factura",
+    title: "Datos de tu empresa",
     description: "Lo que se imprime en el PDF de cada comprobante, tal como figura en ARCA. Se cargan una sola vez y sirven para prueba y producción.",
     legalName: "Nombre o razón social",
     legalNameHint: "como figura en ARCA",
@@ -507,6 +512,8 @@ export const es: Messages = {
       blocked: " · bloqueado",
       dropped: " · dado de baja",
       takesSeconds: "Tarda unos segundos.",
+      next: "Listo. Último paso: completá los datos de tu empresa para que salgan en el PDF.",
+      goToCompany: "Ir a Mi empresa",
       uploadFirst: "Primero subí el certificado.",
       again: "Probar de nuevo",
       run: "Probar conexión",
@@ -591,7 +598,7 @@ export const es: Messages = {
       send: "Enviar",
       sentTo: (email) => `Listo. La factura va en camino a ${email}.`,
     },
-    profileMissing: "Para que el PDF muestre tu razón social y domicilio, completá los datos para la factura.",
+    profileMissing: "Para que el PDF muestre tu razón social y domicilio, completá los datos de tu empresa.",
     profileMissingLink: "Completar datos",
     kinds: { invoice: "Factura", credit_note: "Nota de crédito", debit_note: "Nota de débito" },
     finalConsumer: "Consumidor final",
