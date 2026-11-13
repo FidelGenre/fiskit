@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { useMessages } from "@/components/i18n/i18n-provider";
-import type { ApiError, Environment } from "@/lib/types";
+import type { ApiError, Customer, Environment } from "@/lib/types";
+import { CustomerPicker } from "@/components/dashboard/customer-picker";
 import { cn } from "@/lib/utils";
 
 const SELECT = "mt-2 h-9 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground";
@@ -68,24 +69,47 @@ export function NewInvoiceForm({
   environment,
   issuer,
   today,
+  initialCustomer = null,
 }: {
   environment: Environment;
   issuer: IssuerCondition;
   /** Today in Argentina, YYYY-MM-DD. */
   today: string;
+  /** A customer to start with, from the contacts book's "Invoice them". */
+  initialCustomer?: Customer | null;
 }) {
   const { t, locale } = useMessages();
   const m = t.invoices.newInvoice;
   const onlyC = issuer === "monotributo" || issuer === "exempt";
 
-  const [type, setType] = useState<VoucherType>(onlyC ? "invoice_c" : issuer === "registered" ? "invoice_b" : "invoice_c");
-  const [customerKind, setCustomerKind] = useState<CustomerKind>("cuit");
-  const [cuit, setCuit] = useState("");
-  const [dni, setDni] = useState("");
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [vatCondition, setVatCondition] = useState("");
-  const [email, setEmail] = useState("");
+  const letterFor = (vatConditionId: number): VoucherType => ([1, 6].includes(vatConditionId) ? "invoice_a" : "invoice_b");
+  const [type, setType] = useState<VoucherType>(
+    onlyC ? "invoice_c" : issuer === "registered" ? (initialCustomer ? letterFor(initialCustomer.vat_condition_id) : "invoice_b") : "invoice_c",
+  );
+  const [customerKind, setCustomerKind] = useState<CustomerKind>(initialCustomer?.document_type === "dni" ? "dni" : "cuit");
+  const [cuit, setCuit] = useState(initialCustomer && initialCustomer.document_type !== "dni" ? initialCustomer.document_number : "");
+  const [dni, setDni] = useState(initialCustomer?.document_type === "dni" ? initialCustomer.document_number : "");
+  const [name, setName] = useState(initialCustomer?.name ?? "");
+  const [address, setAddress] = useState(initialCustomer?.address ?? "");
+  const [vatCondition, setVatCondition] = useState(
+    initialCustomer && initialCustomer.document_type !== "dni" ? String(initialCustomer.vat_condition_id) : "",
+  );
+  const [email, setEmail] = useState(initialCustomer?.email ?? "");
+
+  /** Fills the customer fields from someone invoiced before. */
+  function applyCustomer(customer: Customer) {
+    const isDni = customer.document_type === "dni";
+    setCustomerKind(isDni ? "dni" : "cuit");
+    setCuit(isDni ? "" : customer.document_number);
+    setDni(isDni ? customer.document_number : "");
+    setName(customer.name ?? "");
+    setAddress(customer.address ?? "");
+    setVatCondition(isDni ? "" : String(customer.vat_condition_id));
+    setEmail(customer.email ?? "");
+    setLookup("idle");
+    setError(null);
+    if (issuer === "registered") setType(letterFor(customer.vat_condition_id));
+  }
   const [lookup, setLookup] = useState<"idle" | "loading" | "failed">("idle");
   const [concept, setConcept] = useState<"products" | "services">("services");
   const [periodFrom, setPeriodFrom] = useState(`${today.slice(0, 8)}01`);
@@ -361,6 +385,12 @@ export function NewInvoiceForm({
 
       {/* Customer */}
       <Card className="flex flex-col gap-4 p-5">
+        <div>
+          <Label>{m.pickCustomer}</Label>
+          <div className="mt-2">
+            <CustomerPicker environment={environment} onPick={applyCustomer} />
+          </div>
+        </div>
         <fieldset>
           <legend className="text-[13px] font-medium">{m.customer}</legend>
           <div className="mt-2 inline-flex rounded-md border border-border p-0.5" role="radiogroup">

@@ -125,6 +125,60 @@ public class DashboardJdbcRepository implements DashboardRepository {
                 .list());
     }
 
+    @Override
+    public List<com.invoicing.application.port.in.DashboardQueryUseCase.Customer> customers(UUID tenantId,
+            Environment environment, String query, int limit) {
+        // The latest non-empty name, email and address of each document, so a later invoice without them
+        // does not erase what an earlier one had. Only invoices: credit and debit notes are not new sales.
+        String sql = """
+                SELECT i.receiver_doc_type, i.receiver_doc_number,
+                       (array_agg(i.receiver_vat_condition_id ORDER BY i.created_at DESC))[1] AS vat_condition_id,
+                       (array_agg(i.document_details ->> 'receiverName' ORDER BY i.created_at DESC)
+                           FILTER (WHERE i.document_details ->> 'receiverName' IS NOT NULL))[1] AS name,
+                       (array_agg(i.document_details ->> 'receiverEmail' ORDER BY i.created_at DESC)
+                           FILTER (WHERE i.document_details ->> 'receiverEmail' IS NOT NULL))[1] AS email,
+                       (array_agg(i.document_details ->> 'receiverAddress' ORDER BY i.created_at DESC)
+                           FILTER (WHERE i.document_details ->> 'receiverAddress' IS NOT NULL))[1] AS address,
+                       count(*) AS invoices,
+                       sum(i.total_amount) AS invoiced,
+                       count(c.invoice_id) FILTER (WHERE c.paid_at IS NULL) AS unpaid,
+                       coalesce(sum(i.total_amount) FILTER (WHERE c.invoice_id IS NOT NULL AND c.paid_at IS NULL), 0)
+                           AS unpaid_amount,
+                       max(i.created_at) AS last_invoice_at
+                FROM invoices i
+                LEFT JOIN invoice_collections c ON c.invoice_id = i.id
+                WHERE i.environment = :environment AND i.status = 'AUTHORIZED' AND i.receiver_doc_type <> 99
+                  AND i.receiver_doc_number > 0 AND i.voucher_type IN (1, 6, 11)
+                GROUP BY i.receiver_doc_type, i.receiver_doc_number
+                """ + (query == null ? "" : """
+                HAVING i.receiver_doc_number::text LIKE :prefix
+                    OR bool_or(lower(i.document_details ->> 'receiverName') LIKE :contains)
+                """) + " ORDER BY max(i.created_at) DESC LIMIT :limit";
+        var params = new java.util.HashMap<String, Object>();
+        params.put("environment", environment.name());
+        params.put("limit", limit);
+        if (query != null) {
+            String escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+            params.put("prefix", escaped + "%");
+            params.put("contains", "%" + escaped + "%");
+        }
+        return transactions.executeInNewTransaction(tenantId, () -> jdbc.sql(sql)
+                .params(params)
+                .query((rs, row) -> new com.invoicing.application.port.in.DashboardQueryUseCase.Customer(
+                        documentKind(rs.getInt("receiver_doc_type")),
+                        rs.getLong("receiver_doc_number"),
+                        rs.getInt("vat_condition_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("address"),
+                        rs.getLong("invoices"),
+                        rs.getBigDecimal("invoiced"),
+                        rs.getLong("unpaid"),
+                        rs.getBigDecimal("unpaid_amount"),
+                        rs.getObject("last_invoice_at", OffsetDateTime.class).toInstant()))
+                .list());
+    }
+
     private static Instant instant(OffsetDateTime value) {
         return value == null ? null : value.toInstant();
     }

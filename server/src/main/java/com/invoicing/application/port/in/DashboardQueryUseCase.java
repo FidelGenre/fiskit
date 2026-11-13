@@ -19,6 +19,23 @@ public interface DashboardQueryUseCase {
     /** Most recent events from the invoice history, newest first. */
     List<InvoiceEvent> events(DashboardSession session, Environment environment, int limit);
 
+    /**
+     * The company's customers: everyone it issued an authorized invoice to with a CUIT, CUIL or DNI, with the
+     * latest name, email and address it used, most recent first.
+     *
+     * @param query part of the name or of the document number; blank for all
+     */
+    List<Customer> customers(DashboardSession session, Environment environment, String query, int limit);
+
+    /**
+     * @param vatConditionId the receiver VAT condition of the latest invoice
+     * @param unpaid invoices followed for payment and not paid yet
+     */
+    record Customer(DocumentKind documentType, long documentNumber, int vatConditionId, String name, String email,
+            String address, long invoices, BigDecimal invoiced, long unpaid, BigDecimal unpaidAmount,
+            Instant lastInvoiceAt) {
+    }
+
     /** The company's invoices in the environment, newest first, filtered and one page at a time. */
     InvoicePage invoices(DashboardSession session, Environment environment, InvoiceFilter filter);
 

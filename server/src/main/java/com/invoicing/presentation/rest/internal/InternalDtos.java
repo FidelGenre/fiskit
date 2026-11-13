@@ -98,6 +98,19 @@ final class InternalDtos {
         }
     }
 
+    /** A customer invoiced before; document_type is cuit, cuil or dni. */
+    @JsonNaming(SnakeCaseStrategy.class)
+    record CustomerResponse(String documentType, String documentNumber, int vatConditionId, String name,
+            String email, String address, long invoices, java.math.BigDecimal invoiced, long unpaid,
+            java.math.BigDecimal unpaidAmount, Instant lastInvoiceAt) {
+
+        static CustomerResponse from(com.invoicing.application.port.in.DashboardQueryUseCase.Customer c) {
+            return new CustomerResponse(c.documentType().name().toLowerCase(Locale.ROOT),
+                    Long.toString(c.documentNumber()), c.vatConditionId(), c.name(), c.email(), c.address(),
+                    c.invoices(), c.invoiced(), c.unpaid(), c.unpaidAmount(), c.lastInvoiceAt());
+        }
+    }
+
     /** An invoice followed for payment. @param dueDate null if it has no date; paidAt null while unpaid */
     @JsonNaming(SnakeCaseStrategy.class)
     record CollectionResponse(java.time.LocalDate dueDate, boolean autoRemind, Instant paidAt, int remindersSent,

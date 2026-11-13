@@ -8,14 +8,16 @@ import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { backendJson } from "@/lib/backend";
 import { currentEnvironment } from "@/lib/environment";
-import type { IssuerProfile } from "@/lib/types";
+import type { Customer, IssuerProfile } from "@/lib/types";
+
+type Params = Record<string, string | string[] | undefined>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
   return { title: t.invoices.newInvoice.title };
 }
 
-export default async function NewInvoicePage() {
+export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<Params> }) {
   const { t } = await getMessages();
   const m = t.invoices.newInvoice;
   return (
@@ -26,18 +28,26 @@ export default async function NewInvoicePage() {
       </Link>
       <PageHeader title={m.title} description={m.description} />
       <Reveal fallback={<Skeleton className="h-[900px]" />}>
-        <Form />
+        <Form searchParams={searchParams} />
       </Reveal>
     </div>
   );
 }
 
 /** Reads the environment cookie and the company's VAT condition, so it streams in after the shell. */
-async function Form() {
-  const [environment, profile] = await Promise.all([
+async function Form({ searchParams }: { searchParams: Promise<Params> }) {
+  const [environment, profile, raw] = await Promise.all([
     currentEnvironment(),
     backendJson<IssuerProfile>("documents/issuer-profile").catch(() => null),
+    searchParams,
   ]);
+  // From the contacts book: ?customer=cuit-30712345671 starts with that customer loaded
+  const wanted = (Array.isArray(raw.customer) ? raw.customer[0] : raw.customer)?.match(/^(cuit|cuil|dni)-(\d{7,11})$/);
+  const initialCustomer = wanted
+    ? ((await backendJson<Customer[]>(`dashboard/customers?environment=${environment}&q=${wanted[2]}&limit=5`).catch(() => [])).find(
+        (customer) => customer.document_type === wanted[1] && customer.document_number === wanted[2],
+      ) ?? null)
+    : null;
   const condition = profile?.vat_condition;
   // Today in Argentina, computed here so the form renders the same on the server and in the browser
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
@@ -46,6 +56,7 @@ async function Form() {
       environment={environment}
       issuer={condition === "monotributo" || condition === "registered" || condition === "exempt" ? condition : null}
       today={today}
+      initialCustomer={initialCustomer}
     />
   );
 }

@@ -54,6 +54,18 @@ public class DashboardQueryService implements DashboardQueryUseCase {
         return dashboard.recentEvents(session.tenantId(), environment, Math.clamp(limit, 1, MAX_LIMIT));
     }
 
+    @Override
+    public List<Customer> customers(DashboardSession session, Environment environment, String query, int limit) {
+        String clean = query == null ? "" : query.strip().toLowerCase(java.util.Locale.ROOT);
+        // A CUIT may come with dashes or dots: search its digits
+        String digits = clean.replaceAll("[-. ]", "");
+        if (!digits.isEmpty() && digits.chars().allMatch(Character::isDigit)) {
+            clean = digits;
+        }
+        return dashboard.customers(session.tenantId(), environment, clean.isEmpty() ? null : clean,
+                Math.clamp(limit, 1, MAX_LIMIT));
+    }
+
     /** Rows per page of the invoice list. */
     static final int PAGE_SIZE = 25;
     private static final java.util.regex.Pattern POINT_AND_NUMBER = java.util.regex.Pattern.compile("^(\\d{1,5})-(\\d{1,8})$");

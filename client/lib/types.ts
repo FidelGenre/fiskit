@@ -99,6 +99,21 @@ export type InvoiceCollection = {
   last_reminder_at: string | null;
 };
 
+/** Someone the company invoiced before, with the details of their latest invoice. */
+export type Customer = {
+  document_type: "cuit" | "cuil" | "dni";
+  document_number: string;
+  vat_condition_id: number;
+  name: string | null;
+  email: string | null;
+  address: string | null;
+  invoices: number;
+  invoiced: number;
+  unpaid: number;
+  unpaid_amount: number;
+  last_invoice_at: string;
+};
+
 export type InvoicePage = { invoices: InvoiceRow[]; page: number; has_more: boolean };
 
 export type InvoiceEvent = {

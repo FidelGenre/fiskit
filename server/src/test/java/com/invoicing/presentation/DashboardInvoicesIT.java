@@ -77,7 +77,7 @@ class DashboardInvoicesIT extends PostgresIntegrationTest {
         when(credentials.cuitOf(any(), any())).thenReturn(20999999995L);
         when(authentication.getTicket(any(), any()))
                 .thenReturn(new AccessTicket("T", "S", Instant.now(), Instant.now().plus(Duration.ofHours(12))));
-        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(7L);
+        when(wsfe.lastAuthorized(any(), any(), anyInt(), any())).thenReturn(7L, 8L, 9L, 10L);
         when(wsfe.requestCae(any(), any(), any(), anyLong()))
                 .thenReturn(new CaeResponse(true, "76451234567890", LocalDate.now().plusDays(10), List.of(), List.of()));
     }
@@ -162,6 +162,43 @@ class DashboardInvoicesIT extends PostgresIntegrationTest {
         mvc.perform(dashboard(get("/internal/dashboard/invoices").param("environment", "test")
                         .param("collection", "unpaid"), session))
                 .andExpect(jsonPath("$.invoices[0].id").value(id));
+    }
+
+    @Test
+    void customersAreRememberedWithTheirLatestDetails() throws Exception {
+        for (String details : List.of(
+                "\"name\": \"Estudio Pérez SRL\", \"email\": \"viejo@perez.test\"",
+                "\"name\": \"Estudio Pérez SRL\", \"email\": \"pagos@perez.test\", \"address\": \"Mitre 100\"")) {
+            mvc.perform(dashboard(post("/internal/dashboard/invoices").param("environment", "test"), session)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"invoice": {"point_of_sale": 1, "voucher_type": "invoice_c", "amounts": {"total": 1000},
+                                      "receiver": {"document_type": "cuit", "document_number": 30712345671,
+                                                   "vat_condition_id": 1, %s}},
+                                     "collection": {"due_date": null, "auto_remind": false}}
+                                    """.formatted(details)))
+                    .andExpect(status().isOk());
+        }
+
+        for (String query : List.of("pérez", "30-7123", "")) {
+            mvc.perform(dashboard(get("/internal/dashboard/customers").param("environment", "test")
+                            .param("q", query), session))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$[0].document_type").value("cuit"))
+                    .andExpect(jsonPath("$[0].document_number").value("30712345671"))
+                    .andExpect(jsonPath("$[0].name").value("Estudio Pérez SRL"))
+                    .andExpect(jsonPath("$[0].email").value("pagos@perez.test"))
+                    .andExpect(jsonPath("$[0].address").value("Mitre 100"))
+                    .andExpect(jsonPath("$[0].invoices").value(2))
+                    .andExpect(jsonPath("$[0].unpaid").value(2))
+                    .andExpect(jsonPath("$[0].unpaid_amount").value(2000.0));
+        }
+        mvc.perform(dashboard(get("/internal/dashboard/customers").param("environment", "test").param("q", "gómez"),
+                        session))
+                .andExpect(jsonPath("$").isEmpty());
+        mvc.perform(dashboard(get("/internal/dashboard/customers").param("environment", "test"), otherSession))
+                .andExpect(jsonPath("$").isEmpty());
     }
 
     /** @return the session token and the company id */

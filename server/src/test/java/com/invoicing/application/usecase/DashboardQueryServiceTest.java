@@ -32,6 +32,12 @@ class DashboardQueryServiceTest {
         }
 
         @Override
+        public List<com.invoicing.application.port.in.DashboardQueryUseCase.Customer> customers(UUID tenantId,
+                Environment environment, String query, int limit) {
+            return List.of();
+        }
+
+        @Override
         public List<InvoiceEvent> recentEvents(UUID tenantId, Environment environment, int limit) {
             limits.add(limit);
             return List.of();
@@ -93,6 +99,12 @@ class DashboardQueryServiceTest {
 
             @Override
             public List<InvoiceEvent> recentEvents(UUID tenantId, Environment environment, int limit) {
+                return List.of();
+            }
+
+            @Override
+            public List<com.invoicing.application.port.in.DashboardQueryUseCase.Customer> customers(UUID tenantId,
+                    Environment environment, String query, int limit) {
                 return List.of();
             }
 

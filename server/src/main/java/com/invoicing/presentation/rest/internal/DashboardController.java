@@ -46,6 +46,18 @@ public class DashboardController {
                         collection)));
     }
 
+    /** Customers invoiced before, for the contacts book and the new invoice form. */
+    @GetMapping("/customers")
+    public List<InternalDtos.CustomerResponse> customers(
+            @AuthenticationPrincipal DashboardSession session,
+            @RequestParam(name = "environment", defaultValue = "live") String environment,
+            @RequestParam(name = "q", required = false) String query,
+            @RequestParam(name = "limit", defaultValue = "50") int limit) {
+        return dashboard.customers(session, InternalDtos.parseEnvironment(environment), query, limit).stream()
+                .map(InternalDtos.CustomerResponse::from)
+                .toList();
+    }
+
     @GetMapping("/events")
     public List<EventResponse> events(
             @AuthenticationPrincipal DashboardSession session,

@@ -19,6 +19,10 @@ public interface DashboardRepository {
     /** Invoices matching the search, newest first; at most {@code limit}, skipping {@code offset}. */
     List<InvoiceRow> invoices(UUID tenantId, Environment environment, InvoiceSearch search, int offset, int limit);
 
+    /** @param query lowercase part of the name or digits of the document; null for all */
+    List<com.invoicing.application.port.in.DashboardQueryUseCase.Customer> customers(UUID tenantId,
+            Environment environment, String query, int limit);
+
     record Count(long authorized, long rejected, long inProgress) {
     }
 

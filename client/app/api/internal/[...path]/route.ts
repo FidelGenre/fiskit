@@ -32,6 +32,7 @@ const ALLOWED = [
   /^webhooks\/(test|live)\/(test|rotate-secret|delete)$/,
   /^documents\/invoices\/[0-9a-f-]{36}\/(pdf|email)$/,
   /^dashboard\/invoices$/,
+  /^dashboard\/customers$/,
   /^dashboard\/invoices\/[0-9a-f-]{36}\/(collection|paid|remind)$/,
 ];
 
