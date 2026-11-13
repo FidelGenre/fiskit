@@ -182,6 +182,8 @@ export const es: Messages = {
     copyExample: "Copiar ejemplo",
   },
   integrations: {
+    invoicingLive: "Facturando en Producción",
+    invoicingTest: "Facturando en Prueba · sin validez fiscal",
     environmentFromTop: "Se elige arriba a la derecha (Test o Producción) y se aplica al guardar.",
     environmentChange: (now, next) => `Hoy tus ventas se facturan en ${now}. Si guardás, pasan a ${next}.`,
     title: "Integraciones",

@@ -183,6 +183,8 @@ export const en = {
     copyExample: "Copy example",
   },
   integrations: {
+    invoicingLive: "Invoicing in Production",
+    invoicingTest: "Invoicing in Test · no tax validity",
     environmentFromTop: "Chosen at the top right (Test or Production) and applied when you save.",
     environmentChange: (now: string, next: string) => `Your sales are invoiced in ${now} today. If you save, they move to ${next}.`,
     title: "Integrations",

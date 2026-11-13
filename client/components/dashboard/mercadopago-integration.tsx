@@ -102,6 +102,11 @@ export function MercadoPagoIntegration({
               {status.connected && (
                 <Badge tone="good">{m.connected(status.account_id ?? "")}</Badge>
               )}
+              {status.connected && status.environment && (
+                <Badge tone={status.environment === "live" ? "good" : "warning"}>
+                  {status.environment === "live" ? t.integrations.invoicingLive : t.integrations.invoicingTest}
+                </Badge>
+              )}
             </h2>
             <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{m.pitch}</p>
             <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-subtle">{m.storeWarning}</p>
