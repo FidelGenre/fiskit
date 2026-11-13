@@ -22,7 +22,7 @@ export async function Hero() {
       </div>
 
       {/* The scene: where you sell on the left, FisKit over the text, ARCA on the right; comets join them */}
-      <div className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center px-4 py-6 sm:px-6 sm:py-14 lg:px-0 lg:py-10">
+      <div className="relative isolate flex flex-col px-4 pb-10 pt-8 sm:px-6 sm:py-14 lg:min-h-[calc(100svh-4rem)] lg:justify-center lg:px-0 lg:py-10">
         <BeamCanvas />
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] lg:gap-4">
           <SourceCluster labels={h.flow} className="ml-auto hidden w-full max-w-[640px] lg:block" />
