@@ -6,6 +6,7 @@ import { BillingManager } from "@/components/dashboard/billing-manager";
 import { ErrorCard } from "@/components/dashboard/error-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { backendJson, errorMessage } from "@/lib/backend";
+import { currentAccount } from "@/lib/auth";
 import type { BillingOverview } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,5 +34,6 @@ async function Billing() {
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  return <BillingManager initial={overview} />;
+  const account = await currentAccount();
+  return <BillingManager initial={overview} accountEmail={account?.email ?? ""} />;
 }

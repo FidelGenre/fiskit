@@ -1117,6 +1117,7 @@ export const en = {
     title: "Integrate FisKit in your code",
     description: "A JSON REST API. One request to issue, another to look up. This guide covers what you need to take it to production.",
     contents: "On this page",
+    groups: { start: "Get started", build: "Build the invoice", responses: "Responses and errors", more: "More" },
     reference: "Full reference (OpenAPI)",
     forAgents: "For AI agents (llms.txt)",
     sections: {

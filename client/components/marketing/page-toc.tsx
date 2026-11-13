@@ -10,8 +10,15 @@ const OFFSET = 120;
  * "On this page" index that marks, while scrolling, the section being read: the last one whose title has
  * passed the top of the window. At the very bottom it marks the last one, even if it is short.
  */
-export function PageToc({ items, label }: { items: readonly (readonly [string, string])[]; label: string }) {
+export function PageToc({
+  groups,
+  label,
+}: {
+  groups: readonly { label: string; items: readonly (readonly [string, string])[] }[];
+  label: string;
+}) {
   const [active, setActive] = useState<string | null>(null);
+  const items = groups.flatMap((group) => group.items);
 
   useEffect(() => {
     let frame = 0;
@@ -36,30 +43,37 @@ export function PageToc({ items, label }: { items: readonly (readonly [string, s
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [items]);
+    // groups is static for the page: the ids never change while it is open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="sticky top-24">
+    <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-6">
       <p className="text-xs font-medium uppercase tracking-wider text-subtle">{label}</p>
-      <ul className="mt-3 flex flex-col gap-0.5 border-l border-border text-sm">
-        {items.map(([id, title]) => {
-          const isActive = active === id;
-          return (
-            <li key={id}>
-              <a
-                href={`#${id}`}
-                aria-current={isActive ? "location" : undefined}
-                className={cn(
-                  "-ml-px block border-l py-1 pl-3 transition-colors",
-                  isActive ? "border-foreground font-medium text-foreground" : "border-transparent text-muted hover:text-foreground",
-                )}
-              >
-                {title}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {groups.map((group) => (
+        <div key={group.label} className="mt-4">
+          <p className="pb-1.5 text-[13px] font-medium text-foreground">{group.label}</p>
+          <ul className="flex flex-col gap-0.5 border-l border-border text-sm">
+            {group.items.map(([id, title]) => {
+              const isActive = active === id;
+              return (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    aria-current={isActive ? "location" : undefined}
+                    className={cn(
+                      "-ml-px block border-l py-1 pl-3 transition-colors",
+                      isActive ? "border-foreground font-medium text-foreground" : "border-transparent text-muted hover:text-foreground",
+                    )}
+                  >
+                    {title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

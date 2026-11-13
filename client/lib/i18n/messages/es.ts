@@ -1114,6 +1114,7 @@ export const es: Messages = {
     title: "Integrá FisKit en tu código",
     description: "Una API REST con JSON. Un pedido para emitir, otro para consultar. Esta guía cubre lo que necesitás para llevarla a producción.",
     contents: "En esta página",
+    groups: { start: "Empezar", build: "Armar la factura", responses: "Respuestas y errores", more: "Más" },
     reference: "Referencia completa (OpenAPI)",
     forAgents: "Para agentes de IA (llms.txt)",
     sections: {

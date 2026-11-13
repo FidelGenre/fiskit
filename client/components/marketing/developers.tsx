@@ -317,25 +317,12 @@ export async function Developers() {
   const { t } = await getMessages();
   const d = t.developers;
   const s = d.sections;
+  // Index in four groups, in the same order as the sections below
   const toc = [
-    ["issue", s.issue.title],
-    ["sdks", s.sdks.title],
-    ["agents", s.agents.title],
-    ["basics", s.basics.title],
-    ["auth", s.auth.title],
-    ["project", s.project.title],
-    ["examples", s.examples.title],
-    ["types", s.types.title],
-    ["statuses", s.statuses.title],
-    ["pdf", s.pdf.title],
-    ["taxpayers", s.taxpayers.title],
-    ["webhooks", s.webhooks.title],
-    ["idempotency", s.idempotency.title],
-    ["amounts", s.amounts.title],
-    ["receiver", s.receiver.title],
-    ["errors", s.errors.title],
-    ["limits", s.limits.title],
-    ["checklist", s.checklist.title],
+    { label: d.groups.start, items: [["issue", s.issue.title], ["sdks", s.sdks.title], ["agents", s.agents.title], ["basics", s.basics.title], ["auth", s.auth.title], ["project", s.project.title]] },
+    { label: d.groups.build, items: [["types", s.types.title], ["amounts", s.amounts.title], ["receiver", s.receiver.title], ["examples", s.examples.title]] },
+    { label: d.groups.responses, items: [["statuses", s.statuses.title], ["idempotency", s.idempotency.title], ["errors", s.errors.title], ["webhooks", s.webhooks.title]] },
+    { label: d.groups.more, items: [["pdf", s.pdf.title], ["taxpayers", s.taxpayers.title], ["limits", s.limits.title], ["checklist", s.checklist.title]] },
   ] as const;
 
   return (
@@ -361,7 +348,7 @@ export async function Developers() {
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[12rem_minmax(0,1fr)]">
         <nav aria-label={d.contents} className="hidden lg:block">
-          <PageToc items={toc} label={d.contents} />
+          <PageToc groups={toc} label={d.contents} />
         </nav>
 
         <div className="min-w-0 max-w-3xl">
@@ -464,6 +451,27 @@ export async function Developers() {
             <CodeTabs samples={serviceSamples()} title={s.project.service} />
           </Section>
 
+          <Section id="types" title={s.types.title}>
+            <Table head={[s.types.columns.type, s.types.columns.issuer, s.types.columns.receiver]} rows={s.types.rows.map(([a, b, c]) => [c, a, b])} />
+            <p className="text-sm">
+              <Rich text={s.types.notes} />
+            </p>
+          </Section>
+
+          <Section id="amounts" title={s.amounts.title}>
+            <Bullets items={s.amounts.items} />
+          </Section>
+
+          <Section id="receiver" title={s.receiver.title}>
+            <p>
+              <Rich text={s.receiver.defaults} />
+            </p>
+            <h3 className="font-mono text-sm text-foreground">{s.receiver.documentTypes}</h3>
+            <Table head={[s.receiver.columns.value, s.receiver.columns.meaning]} rows={s.receiver.documentRows} />
+            <h3 className="mt-2 font-mono text-sm text-foreground">{s.receiver.vatConditions}</h3>
+            <Table head={[s.receiver.columns.value, s.receiver.columns.meaning]} rows={s.receiver.vatRows} />
+          </Section>
+
           <Section id="examples" title={s.examples.title}>
             <h3 className="text-base font-medium text-foreground">{s.examples.invoiceB}</h3>
             <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceB, "order-1002")} title={s.examples.invoiceB} />
@@ -475,18 +483,49 @@ export async function Developers() {
             <CodeTabs samples={createInvoiceSamples(SAMPLE_BODIES.invoiceBDetailed, "order-1004")} title={s.examples.detailed} />
           </Section>
 
-          <Section id="types" title={s.types.title}>
-            <Table head={[s.types.columns.type, s.types.columns.issuer, s.types.columns.receiver]} rows={s.types.rows.map(([a, b, c]) => [c, a, b])} />
-            <p className="text-sm">
-              <Rich text={s.types.notes} />
-            </p>
-          </Section>
-
           <Section id="statuses" title={s.statuses.title}>
             <p>{s.statuses.text}</p>
             <Table head={[s.statuses.columns.http, s.statuses.columns.status, s.statuses.columns.meaning]} rows={s.statuses.rows} mono={[0, 1]} />
             <h3 className="mt-2 text-base font-medium text-foreground">{s.statuses.poll}</h3>
             <CodeTabs samples={getInvoiceSamples(INVOICE_ID)} title={s.statuses.poll} />
+          </Section>
+
+          <Section id="idempotency" title={s.idempotency.title}>
+            <p>
+              <Rich text={s.idempotency.text} />
+            </p>
+            <Bullets items={s.idempotency.items} />
+          </Section>
+
+          <Section id="errors" title={s.errors.title}>
+            <p>
+              <Rich text={s.errors.text} />
+            </p>
+            <Code title="400" code={ERROR} />
+            <Table head={[s.errors.columns.http, s.errors.columns.code, s.errors.columns.meaning]} rows={s.errors.rows} mono={[0, 1]} />
+          </Section>
+
+          <Section id="webhooks" title={s.webhooks.title}>
+            <p>{s.webhooks.text}</p>
+            <ul className="flex flex-col gap-2">
+              {s.webhooks.events.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-subtle" aria-hidden />
+                  <span>
+                    <Rich text={item} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Rich text={s.webhooks.delivery} />
+            </p>
+            <Code title="invoice.authorized" code={WEBHOOK_EVENT} />
+            <h3 className="mt-2 text-base font-medium text-foreground">{s.webhooks.verify}</h3>
+            <p>
+              <Rich text={s.webhooks.verifyText} />
+            </p>
+            <Code title="Node.js" code={WEBHOOK_VERIFY} />
           </Section>
 
           <Section id="pdf" title={s.pdf.title}>
@@ -514,59 +553,6 @@ export async function Developers() {
             </p>
             <Code title={s.taxpayers.sample} code={TAXPAYER_REQUEST} />
             <Code title={s.taxpayers.response} code={TAXPAYER_RESPONSE} />
-          </Section>
-
-          <Section id="webhooks" title={s.webhooks.title}>
-            <p>{s.webhooks.text}</p>
-            <ul className="flex flex-col gap-2">
-              {s.webhooks.events.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-subtle" aria-hidden />
-                  <span>
-                    <Rich text={item} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p>
-              <Rich text={s.webhooks.delivery} />
-            </p>
-            <Code title="invoice.authorized" code={WEBHOOK_EVENT} />
-            <h3 className="mt-2 text-base font-medium text-foreground">{s.webhooks.verify}</h3>
-            <p>
-              <Rich text={s.webhooks.verifyText} />
-            </p>
-            <Code title="Node.js" code={WEBHOOK_VERIFY} />
-          </Section>
-
-          <Section id="idempotency" title={s.idempotency.title}>
-            <p>
-              <Rich text={s.idempotency.text} />
-            </p>
-            <Bullets items={s.idempotency.items} />
-          </Section>
-
-
-          <Section id="amounts" title={s.amounts.title}>
-            <Bullets items={s.amounts.items} />
-          </Section>
-
-          <Section id="receiver" title={s.receiver.title}>
-            <p>
-              <Rich text={s.receiver.defaults} />
-            </p>
-            <h3 className="font-mono text-sm text-foreground">{s.receiver.documentTypes}</h3>
-            <Table head={[s.receiver.columns.value, s.receiver.columns.meaning]} rows={s.receiver.documentRows} />
-            <h3 className="mt-2 font-mono text-sm text-foreground">{s.receiver.vatConditions}</h3>
-            <Table head={[s.receiver.columns.value, s.receiver.columns.meaning]} rows={s.receiver.vatRows} />
-          </Section>
-
-          <Section id="errors" title={s.errors.title}>
-            <p>
-              <Rich text={s.errors.text} />
-            </p>
-            <Code title="400" code={ERROR} />
-            <Table head={[s.errors.columns.http, s.errors.columns.code, s.errors.columns.meaning]} rows={s.errors.rows} mono={[0, 1]} />
           </Section>
 
           <Section id="limits" title={s.limits.title}>

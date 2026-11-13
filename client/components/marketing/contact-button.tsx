@@ -12,7 +12,16 @@ import { cn } from "@/lib/utils";
  * Opens a small form instead of a mailto: link, which does nothing for people whose browser has no mail
  * app set up. The message is stored and emailed to us, with replies going to the person.
  */
-export function ContactButton({ className, children }: { className?: string; children: ReactNode }) {
+/** @param defaultEmail filled in when the person is signed in */
+export function ContactButton({
+  className,
+  children,
+  defaultEmail,
+}: {
+  className?: string;
+  children: ReactNode;
+  defaultEmail?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   // A new form every time it opens, so a sent message does not stay on screen
   const [round, setRound] = useState(0);
@@ -37,13 +46,13 @@ export function ContactButton({ className, children }: { className?: string; chi
           if (e.target === dialog.current) dialog.current?.close();
         }}
       >
-        <ContactForm key={round} onClose={() => dialog.current?.close()} />
+        <ContactForm key={round} defaultEmail={defaultEmail} onClose={() => dialog.current?.close()} />
       </dialog>
     </>
   );
 }
 
-function ContactForm({ onClose }: { onClose: () => void }) {
+function ContactForm({ onClose, defaultEmail }: { onClose: () => void; defaultEmail?: string }) {
   const [state, action, pending] = useActionState(sendContact, undefined);
   const { t } = useMessages();
   const c = t.marketing.pricing.contact;
@@ -78,6 +87,7 @@ function ContactForm({ onClose }: { onClose: () => void }) {
               type="email"
               required
               autoComplete="email"
+              defaultValue={defaultEmail}
               className="mt-2"
               aria-invalid={state?.field === "email"}
             />

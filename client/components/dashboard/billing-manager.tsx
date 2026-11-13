@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useMessages } from "@/components/i18n/i18n-provider";
 import { cn, formatDate } from "@/lib/utils";
 import { CONTACT_EMAIL } from "@/lib/public-api";
+import { ContactButton } from "@/components/marketing/contact-button";
 import { PLANS, formatCount, formatPesos, type PlanCode } from "@/lib/plans";
 import type { ApiError, BillingOverview } from "@/lib/types";
 
@@ -19,7 +20,7 @@ const ORDER: Record<PlanCode, number> = { free: 0, starter: 1, pro: 2, enterpris
  * Plan cards with what each change costs. Paying happens at Mercado Pago: this page only sends the person
  * there, and the plan changes when Mercado Pago confirms the payment to the backend.
  */
-export function BillingManager({ initial }: { initial: BillingOverview }) {
+export function BillingManager({ initial, accountEmail }: { initial: BillingOverview; accountEmail: string }) {
   const { locale, t } = useMessages();
   const b = t.billing;
   const router = useRouter();
@@ -136,9 +137,9 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
           <span>
             {b.unavailable(CONTACT_EMAIL)}{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground underline underline-offset-4">
+            <ContactButton defaultEmail={accountEmail} className="text-foreground underline underline-offset-4">
               {b.contact}
-            </a>
+            </ContactButton>
           </span>
         </p>
       )}
@@ -291,9 +292,9 @@ export function BillingManager({ initial }: { initial: BillingOverview }) {
 
       <p className="text-sm text-muted">
         {b.enterprise}{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground underline underline-offset-4">
+        <ContactButton defaultEmail={accountEmail} className="text-foreground underline underline-offset-4">
           {b.contact}
-        </a>
+        </ContactButton>
       </p>
     </div>
   );

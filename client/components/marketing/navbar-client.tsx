@@ -160,6 +160,16 @@ function Dropdown({ group, label, open, onOpen, onClose }: { group: Group; label
 export function NavbarClient({ labels }: { labels: NavLabels }) {
   const signedIn = useSignedIn();
   const [open, setOpen] = useState(false);
+
+  // While the full-screen menu is open the page behind stays still
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
   const [menu, setMenu] = useState<Group["key"] | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -253,23 +263,24 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
       </div>
 
       {open && (
-        <nav className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-border px-4 pb-4 pt-2 lg:hidden" aria-label={n.main}>
+        // Covers the whole screen under the bar; the page behind does not scroll while it is open
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-50 overflow-y-auto border-t border-border bg-background px-6 pb-10 pt-4 lg:hidden" aria-label={n.main}>
           {GROUPS.map((group) => (
             <div key={group.key} className="mt-2">
-              <p className="px-2 pb-1 pt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">{n[group.key]}</p>
+              <p className="px-2 pb-1 pt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">{n[group.key]}</p>
               {group.items.map((item) => (
                 <ItemLink
                   key={item.key}
                   item={item}
                   onPick={() => setOpen(false)}
-                  className="block rounded-md px-2 py-2 text-sm text-muted hover:text-foreground"
+                  className="block rounded-md px-2 py-2.5 text-lg text-muted hover:text-foreground"
                 >
                   {n.menu[item.key][0]}
                 </ItemLink>
               ))}
             </div>
           ))}
-          <Link href="/guide" onClick={() => setOpen(false)} className="mt-2 block rounded-md px-2 py-2.5 text-sm text-muted hover:text-foreground">
+          <Link href="/guide" onClick={() => setOpen(false)} className="mt-4 block rounded-md px-2 py-2.5 text-lg text-muted hover:text-foreground">
             {n.guide}
           </Link>
           <LanguageSwitch className="mt-3 w-fit" />
