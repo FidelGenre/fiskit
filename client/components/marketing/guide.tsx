@@ -10,6 +10,8 @@ import { CodeTabs } from "@/components/marketing/code-tabs";
 import { createInvoiceSamples, SAMPLE_BODIES } from "@/lib/code-samples";
 import { API_DOCS_URL, CONTACT_EMAIL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
+import type { Messages } from "@/lib/i18n/messages";
+import { GuideChooser } from "@/components/marketing/guide-chooser";
 import fiskitRequestImage from "@/public/guide/fiskit-1-pedido.png";
 import fiskitCopyImage from "@/public/guide/fiskit-2-pedido-listo.png";
 import fiskitPasteImage from "@/public/guide/fiskit-3-pegar.png";
@@ -45,7 +47,7 @@ import posAddImage from "@/public/guide/pv-3-agregar.png";
 import posSystemImage from "@/public/guide/pv-4-sistema.png";
 
 /** ARCA pages. WSASS only opens after logging in to ARCA. */
-const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
+export const ARCA_LOGIN_URL = "https://auth.afip.gob.ar/contribuyente_/login.xhtml";
 const WSASS_URL = "https://wsass-homo.afip.gob.ar/wsass/portal/main.aspx";
 
 const RESPONSE = `{
@@ -59,7 +61,7 @@ const RESPONSE = `{
 }`;
 
 /** Renders {text} in bold and replaces {product} with the brand. */
-function Rich({ text }: { text: string }) {
+export function Rich({ text }: { text: string }) {
   return (
     <>
       {text.split(/\{([^}]+)\}/).map((part, i) =>
@@ -91,7 +93,7 @@ function Code({ title, code }: { title: string; code: string }) {
   );
 }
 
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a
       href={href}
@@ -105,7 +107,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   );
 }
 
-function InternalLink({ href, children }: { href: string; children: ReactNode }) {
+export function InternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
       {children} →
@@ -113,7 +115,7 @@ function InternalLink({ href, children }: { href: string; children: ReactNode })
   );
 }
 
-function Step({ number, word, title, children }: { number: number; word: string; title: string; children: ReactNode }) {
+export function Step({ number, word, title, children }: { number: number; word: string; title: string; children: ReactNode }) {
   return (
     <section className="relative grid gap-4 border-t border-border py-10 sm:grid-cols-[9rem_1fr]" aria-labelledby={`step-${number}`}>
       <p className="font-mono text-xs uppercase tracking-[0.18em] text-subtle">
@@ -129,7 +131,7 @@ function Step({ number, word, title, children }: { number: number; word: string;
   );
 }
 
-type Shot = { src: StaticImageData; alt: string };
+export type Shot = { src: StaticImageData; alt: string };
 
 /**
  * ARCA screenshot (with sample data) with a red frame where to click.
@@ -160,7 +162,7 @@ function Screenshot({ shot, inGrid = false }: { shot: Shot; inGrid?: boolean }) 
   );
 }
 
-function Numbered({ items, shots = {} }: { items: string[]; shots?: Record<number, Shot[]> }) {
+export function Numbered({ items, shots = {} }: { items: string[]; shots?: Record<number, Shot[]> }) {
   return (
     <ol className="flex flex-col gap-3">
       {items.map((item, i) => (
@@ -189,6 +191,36 @@ function Numbered({ items, shots = {} }: { items: string[]; shots?: Record<numbe
   );
 }
 
+/** ARCA screenshots for the three production steps: certificate, permission and point of sale. */
+export function liveShots(images: Messages["guide"]["live"]["images"]): Shot[][] {
+  return [
+    [
+      { src: certSearchImage, alt: images.certSearch },
+      { src: certListImage, alt: images.certList },
+      { src: certAddImage, alt: images.certAdd },
+      { src: certCreatedImage, alt: images.certCreated },
+      { src: certDownloadImage, alt: images.certDownload },
+    ],
+    [
+      { src: relationNewImage, alt: images.relationNew },
+      { src: relationArcaImage, alt: images.relationArca },
+      { src: relationServiceImage, alt: images.relationService },
+      { src: relationRepresentativeImage, alt: images.relationRepresentative },
+      { src: relationComputerImage, alt: images.relationComputer },
+      { src: relationConfirmImage, alt: images.relationConfirm },
+      { src: relationConfirmedImage, alt: images.relationConfirmed },
+    ],
+    [
+      { src: posCompanyImage, alt: images.posCompany },
+      { src: posMenuImage, alt: images.posMenu },
+      { src: posAddImage, alt: images.posAdd },
+      { src: posSystemImage, alt: images.posSystem },
+    ],
+  ];
+}
+
+export { fiskitRequestImage, fiskitTestImage };
+
 export async function Guide() {
   const { t } = await getMessages();
   const g = t.guide;
@@ -199,6 +231,8 @@ export async function Guide() {
         <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight">{g.title}</h1>
         <p className="mt-4 text-pretty text-muted">{g.description}</p>
       </header>
+
+      <GuideChooser current="api" />
 
       <div className="mt-10 rounded-xl border border-border bg-surface p-6">
         <h2 className="text-sm font-medium">{g.how.title}</h2>
@@ -285,33 +319,7 @@ export async function Guide() {
           <p>
             <Rich text={g.live.text} />
           </p>
-          <Numbered
-            items={g.live.steps}
-            shots={{
-              0: [
-                { src: certSearchImage, alt: g.live.images.certSearch },
-                { src: certListImage, alt: g.live.images.certList },
-                { src: certAddImage, alt: g.live.images.certAdd },
-                { src: certCreatedImage, alt: g.live.images.certCreated },
-                { src: certDownloadImage, alt: g.live.images.certDownload },
-              ],
-              1: [
-                { src: relationNewImage, alt: g.live.images.relationNew },
-                { src: relationArcaImage, alt: g.live.images.relationArca },
-                { src: relationServiceImage, alt: g.live.images.relationService },
-                { src: relationRepresentativeImage, alt: g.live.images.relationRepresentative },
-                { src: relationComputerImage, alt: g.live.images.relationComputer },
-                { src: relationConfirmImage, alt: g.live.images.relationConfirm },
-                { src: relationConfirmedImage, alt: g.live.images.relationConfirmed },
-              ],
-              2: [
-                { src: posCompanyImage, alt: g.live.images.posCompany },
-                { src: posMenuImage, alt: g.live.images.posMenu },
-                { src: posAddImage, alt: g.live.images.posAdd },
-                { src: posSystemImage, alt: g.live.images.posSystem },
-              ],
-            }}
-          />
+          <Numbered items={g.live.steps} shots={{ ...liveShots(g.live.images) }} />
           <ExternalLink href={ARCA_LOGIN_URL}>{g.arca.arcaLink}</ExternalLink>
         </Step>
       </div>

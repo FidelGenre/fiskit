@@ -1107,6 +1107,81 @@ export const es: Messages = {
     },
     help: (email) => `¿Te trabaste? Escribinos a ${email} y te ayudamos.`,
   },
+  guideChooser: {
+    label: "Elegí tu guía",
+    current: "Estás acá",
+    noCode: { title: "Sin programar", text: "Conectás Mercado Pago y cada venta se factura sola. Para monotributistas y comercios." },
+    api: { title: "Con la API", text: "Para programadores: tu sistema emite la factura con una llamada." },
+  },
+  guideNoCode: {
+    metaTitle: "Facturá tus ventas de Mercado Pago sin programar",
+    metaDescription: "Conectá ARCA y Mercado Pago una vez y cada pago se factura solo, con el PDF por email a tu cliente. Paso a paso y sin programar.",
+    label: "Guía sin programar",
+    title: "Cada venta de Mercado Pago, facturada sola",
+    description: "Lo configurás una vez, en unos 20 minutos y con tu clave fiscal a mano. Desde ahí, cada pago que recibís por Mercado Pago se factura solo en ARCA.",
+    how: {
+      title: "Cómo funciona",
+      items: [
+        "{Una vez, en el panel:} conectás ARCA, cargás los datos de tu empresa y conectás Mercado Pago.",
+        "{Cada vez que te pagan:} {product} emite la factura en ARCA y le manda el PDF por email a tu cliente.",
+        "{Si devolvés la plata:} emitimos la nota de crédito, sin que hagas nada.",
+      ],
+    },
+    needs: {
+      title: "Qué necesitás",
+      items: [
+        "Tu {CUIT} y tu {clave fiscal nivel 3}.",
+        "Ser {monotributista} o {responsable inscripto}.",
+        "La {cuenta de Mercado Pago} donde cobrás.",
+      ],
+    },
+    account: {
+      title: "Creá tu cuenta y confirmá tu email",
+      text: "Con el nombre de tu negocio y tu email. Te llega un mail para confirmarlo: hasta que no lo confirmes no podés facturar de verdad (en {Producción}).",
+    },
+    arca: {
+      title: "Conectá ARCA",
+      text: "En el panel elegí {Producción} arriba a la derecha y entrá a {Conectar con ARCA}. El asistente te guía paso a paso; esto es lo que hacés vos, con tu CUIT y clave fiscal:",
+      request: "En {product}, paso 1: poné tu CUIT, un alias (solo letras y números, por ejemplo {miempresa}) y tu nombre o razón social. Tocá {Generar y descargar .csr}: se descarga un archivo que vas a subir a ARCA.",
+      test: "De vuelta en {product}: tocá {Probar conexión} (tienen que quedar los tres en verde) y elegí como punto de venta por defecto el que creaste.",
+      delegation: "¿No querés manejar certificados? En el asistente está la opción {Autorizá a FisKit} (en beta): le das permiso desde ARCA y listo.",
+    },
+    company: {
+      title: "Completá los datos de tu empresa",
+      text: "En {Mi empresa}, tocá {Completar con los datos de ARCA} o cargalos a mano: nombre o razón social, domicilio y condición frente al IVA. Es lo que sale impreso en cada factura.",
+      link: "Ir a Mi empresa",
+    },
+    mercadopago: {
+      title: "Conectá Mercado Pago",
+      text: "En {Integraciones}, con {Producción} elegido arriba a la derecha:",
+      steps: [
+        "Tocá {Conectar Mercado Pago} y aceptá el permiso en Mercado Pago, con la cuenta donde cobrás.",
+        "{Comprobante:} Factura C si sos monotributista; Factura B si sos responsable inscripto (elegís la alícuota de IVA).",
+        "{Qué vendés:} productos, servicios o los dos.",
+        "Dejá tildado {No facturar transferencias entre personas}: así se facturan solo los cobros (links de pago, QR y tarjetas), no la plata que te manda un amigo.",
+        "Tocá {Guardar}. La tarjeta tiene que decir {Facturando en Producción}.",
+      ],
+      twice: "Si tu tienda online ya factura con {product} (con la app de Tiendanube o el plugin de WooCommerce), no conectes también Mercado Pago: esas ventas se facturarían dos veces.",
+      link: "Ir a Integraciones",
+    },
+    done: {
+      title: "Listo: así funciona desde ahora",
+      items: [
+        "{Cada pago aprobado} se factura solo en ARCA. Si el comprador dejó su DNI o CUIT, sale a su nombre; si no, a consumidor final. Solo se facturan pagos en pesos.",
+        "{Si devolvés el dinero,} emitimos la nota de crédito.",
+        "{Tus facturas} están en {Facturas}, con su PDF. A fin de mes, {Exportar el mes} te da un archivo para tu contador.",
+        "{Si una factura falla,} te llega un mail con el motivo. Los avisos se configuran en {Mi empresa}.",
+        "{Plan Gratis:} 50 facturas reales por mes. Si vendés más, pasás a Inicial o Pro desde {Plan y pagos}.",
+      ],
+    },
+    problems: [
+      { q: "No puedo elegir Producción", a: "Confirmá tu email: te mandamos un link cuando te registraste. Si no te llegó, en el panel tocá Reenviar email, arriba de todo." },
+      { q: "Conecté Mercado Pago pero no se factura nada", a: "Revisá en Integraciones que la tarjeta diga Facturando en Producción y que esté tildado Facturar automáticamente los pagos, y en Conectar con ARCA que haya un punto de venta por defecto. Solo se facturan pagos aprobados y en pesos." },
+      { q: "\"Acceso a ARCA\" sale en rojo al probar la conexión", a: "Falta el permiso del certificado: en ARCA, Administrador de Relaciones de Clave Fiscal → Nueva relación → ARCA → WebServices → Facturación Electrónica, con tu certificado como representante." },
+      { q: "No aparece mi punto de venta", a: "Tiene que ser un punto de venta para web services: \"Factura Electrónica - Monotributo - Web Services\" o \"RECE para aplicativo y web services\". Los creados para el facturador en línea de ARCA no sirven." },
+      { q: "¿Necesito saber programar?", a: "No. Todo se hace desde el panel y desde ARCA. La API es solo para quien quiere facturar desde su propio sistema." },
+    ],
+  },
   developers: {
     metaTitle: "Guía para desarrolladores",
     metaDescription: "Integrá la facturación electrónica de ARCA en tu software: autenticación, ejemplos, idempotencia, estados y errores.",

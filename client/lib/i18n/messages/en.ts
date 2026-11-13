@@ -1110,6 +1110,81 @@ export const en = {
     },
     help: (email: string) => `Stuck? Write to ${email} and we will help you.`,
   },
+  guideChooser: {
+    label: "Choose your guide",
+    current: "You are here",
+    noCode: { title: "No coding", text: "Connect Mercado Pago and every sale is invoiced on its own. For sole traders and shops." },
+    api: { title: "With the API", text: "For developers: your system issues the invoice with one call." },
+  },
+  guideNoCode: {
+    metaTitle: "Invoice your Mercado Pago sales without coding",
+    metaDescription: "Connect ARCA and Mercado Pago once and every payment is invoiced on its own, with the PDF emailed to your customer. Step by step, no coding.",
+    label: "No-code guide",
+    title: "Every Mercado Pago sale, invoiced on its own",
+    description: "You set it up once, in about 20 minutes and with your tax password at hand. From then on, every payment you receive through Mercado Pago is invoiced in ARCA on its own.",
+    how: {
+      title: "How it works",
+      items: [
+        "{Once, in the dashboard:} you connect ARCA, fill in your company details and connect Mercado Pago.",
+        "{Every time you get paid:} {product} issues the invoice in ARCA and emails the PDF to your customer.",
+        "{If you refund the money:} we issue the credit note, with nothing to do on your side.",
+      ],
+    },
+    needs: {
+      title: "What you need",
+      items: [
+        "Your {CUIT} and your {level 3 tax password}.",
+        "To be a {monotributista} or {responsable inscripto}.",
+        "The {Mercado Pago account} where you get paid.",
+      ],
+    },
+    account: {
+      title: "Create your account and confirm your email",
+      text: "With your business name and your email. You get an email to confirm it: until you do, you cannot issue real invoices (in {Production}).",
+    },
+    arca: {
+      title: "Connect ARCA",
+      text: "In the dashboard choose {Production} at the top right and open {Connect to ARCA}. The wizard guides you step by step; this is what you do yourself, with your CUIT and tax password:",
+      request: "In {product}, step 1: enter your CUIT, an alias (letters and numbers only, for example {mycompany}) and your name or company name. Tap {Generate and download .csr}: a file downloads that you will upload to ARCA.",
+      test: "Back in {product}: tap {Test connection} (all three must turn green) and choose the point of sale you created as the default.",
+      delegation: "Rather not deal with certificates? The wizard has the {Authorize FisKit} option (beta): you give permission in ARCA and that is it.",
+    },
+    company: {
+      title: "Fill in your company details",
+      text: "In {My company}, tap {Fill in from ARCA} or enter them by hand: name or company name, address and VAT condition. This is what is printed on every invoice.",
+      link: "Go to My company",
+    },
+    mercadopago: {
+      title: "Connect Mercado Pago",
+      text: "In {Integrations}, with {Production} chosen at the top right:",
+      steps: [
+        "Tap {Connect Mercado Pago} and accept the permission in Mercado Pago, with the account where you get paid.",
+        "{Voucher:} Factura C if you are a monotributista; Factura B if you are responsable inscripto (you choose the VAT rate).",
+        "{What you sell:} products, services or both.",
+        "Leave {Do not invoice transfers between people} ticked: only charges are invoiced (payment links, QR and cards), not money a friend sends you.",
+        "Tap {Save}. The card must say {Invoicing in Production}.",
+      ],
+      twice: "If your online store already invoices with {product} (with the Tiendanube app or the WooCommerce plugin), do not also connect Mercado Pago: those sales would be invoiced twice.",
+      link: "Go to Integrations",
+    },
+    done: {
+      title: "Done: this is how it works from now on",
+      items: [
+        "{Every approved payment} is invoiced in ARCA on its own. If the buyer left their DNI or CUIT, it is in their name; otherwise, to a final consumer. Only payments in pesos are invoiced.",
+        "{If you refund the money,} we issue the credit note.",
+        "{Your invoices} are in {Invoices}, with their PDF. At the end of the month, {Export the month} gives you a file for your accountant.",
+        "{If an invoice fails,} you get an email with the reason. Notices are set up in {My company}.",
+        "{Free plan:} 50 real invoices a month. If you sell more, move to Starter or Pro from {Plan and payments}.",
+      ],
+    },
+    problems: [
+      { q: "I cannot choose Production", a: "Confirm your email: we sent you a link when you signed up. If it did not arrive, tap Resend email at the top of the dashboard." },
+      { q: "I connected Mercado Pago but nothing is invoiced", a: "In Integrations, check that the card says Invoicing in Production and that Invoice payments automatically is ticked; in Connect to ARCA, check there is a default point of sale. Only approved payments in pesos are invoiced." },
+      { q: "\"ARCA access\" shows in red when testing the connection", a: "The certificate is missing its permission: in ARCA, Administrador de Relaciones de Clave Fiscal → Nueva relación → ARCA → WebServices → Facturación Electrónica, with your certificate as the representative." },
+      { q: "My point of sale does not show up", a: "It has to be a point of sale for web services: \"Factura Electrónica - Monotributo - Web Services\" or \"RECE para aplicativo y web services\". Those created for ARCA's online invoicing tool do not work." },
+      { q: "Do I need to know how to code?", a: "No. Everything is done from the dashboard and from ARCA. The API is only for those who want to invoice from their own system." },
+    ],
+  },
   developers: {
     metaTitle: "Developer guide",
     metaDescription: "Add ARCA electronic invoicing to your software: authentication, examples, idempotency, statuses and errors.",
