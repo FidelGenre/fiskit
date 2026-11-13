@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -129,16 +130,23 @@ function Step({ number, word, title, children }: { number: number; word: string;
 
 type Shot = { src: StaticImageData; alt: string };
 
-/** ARCA screenshot (with sample data) with a red frame where to click. */
-function Screenshot({ shot }: { shot: Shot }) {
+/**
+ * ARCA screenshot (with sample data) with a red frame where to click.
+ *
+ * @param inGrid shown next to others: it takes its column's width instead of its own
+ */
+function Screenshot({ shot, inGrid = false }: { shot: Shot; inGrid?: boolean }) {
   return (
     // Images are exported at 2x; showing them at 75% of their real size keeps the same text size in all of them
     <figure
-      className="mt-3 w-fit max-w-full overflow-hidden rounded-lg border border-border bg-white"
-      style={{ width: Math.min(560, Math.round((shot.src.width / 2) * 0.75)) }}
+      className={cn(
+        "overflow-hidden rounded-lg border border-border bg-white",
+        inGrid ? "w-full" : "mt-3 w-fit max-w-full",
+      )}
+      style={inGrid ? undefined : { width: Math.min(560, Math.round((shot.src.width / 2) * 0.75)) }}
     >
       <a href={shot.src.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
-        <Image src={shot.src} alt={shot.alt} sizes="560px" className="h-auto w-full" placeholder="blur" />
+        <Image src={shot.src} alt={shot.alt} sizes="(min-width: 640px) 560px, 100vw" className="h-auto w-full" placeholder="blur" />
       </a>
     </figure>
   );
@@ -154,7 +162,16 @@ function Numbered({ items, shots = {} }: { items: string[]; shots?: Record<numbe
           </span>
           <div className="min-w-0 flex-1">
             <Rich text={item} />
-            {shots[i]?.map((shot) => <Screenshot key={shot.alt} shot={shot} />)}
+            {shots[i] && shots[i].length > 1 ? (
+              // Several screenshots of one step: two per row (one on phones), in reading order
+              <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+                {shots[i].map((shot) => (
+                  <Screenshot key={shot.alt} shot={shot} inGrid />
+                ))}
+              </div>
+            ) : (
+              shots[i]?.map((shot) => <Screenshot key={shot.alt} shot={shot} />)
+            )}
           </div>
         </li>
       ))}
