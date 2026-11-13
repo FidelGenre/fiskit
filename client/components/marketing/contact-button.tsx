@@ -104,7 +104,7 @@ function ContactForm({ onClose }: { onClose: () => void }) {
               {state.error}
             </p>
           )}
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" className="justify-center" disabled={pending}>
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {pending ? c.sending : c.send}
           </Button>
