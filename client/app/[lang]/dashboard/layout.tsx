@@ -58,7 +58,9 @@ async function TopBar() {
         <div className="flex items-center justify-end gap-3">
           <LanguageSwitch className="hidden sm:flex" />
           <EnvironmentScope>
-            <EnvironmentSwitch environment={environment} />
+            <div data-tour="environment">
+              <EnvironmentSwitch environment={environment} />
+            </div>
           </EnvironmentScope>
           {account && <UserMenu name={account.name} email={account.email} />}
         </div>

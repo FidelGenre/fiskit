@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowRight, CircleCheck, CircleDashed, FileText, Plus, U
 import { PageHeader } from "@/components/dashboard/page-header";
 import { QuotaMeter } from "@/components/dashboard/quota-meter";
 import { ErrorCard } from "@/components/dashboard/error-card";
+import { OnboardingTour } from "@/components/dashboard/onboarding-tour";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,6 +36,7 @@ export default async function OverviewPage() {
         action={
           <Link
             href="/dashboard/invoices/new"
+            data-tour="new-invoice"
             className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90"
           >
             <Plus className="h-4 w-4" aria-hidden />
@@ -73,6 +75,7 @@ async function Overview() {
   return (
     <div className="flex flex-col gap-10">
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-tour="billing" className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-4">
         <BillingTile
           icon={FileText}
           label={b.month}
@@ -102,6 +105,7 @@ async function Overview() {
           detail={b.customersHelp}
           href="/dashboard/customers"
         />
+        </div>
 
         <Recent invoices={recent.invoices.slice(0, 6)} locale={locale} t={t} />
 
@@ -113,6 +117,9 @@ async function Overview() {
               { done: hasProfile, text: t.overview.companyStep, href: "/dashboard/company#invoice-details" },
             ]}
           />
+          <div className="-mt-2 px-1">
+            <OnboardingTour restartLabel={t.tour.restart} />
+          </div>
           <QuotaMeter used={summary.invoices_authorized} quota={summary.monthly_quota} plan={summary.plan} environment={environment} />
         </div>
       </section>

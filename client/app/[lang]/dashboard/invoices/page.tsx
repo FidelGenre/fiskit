@@ -323,6 +323,22 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
                 ? t.invoices.noResultsHelp
                 : t.invoices.emptyHelp}
           </p>
+          {!filtered ? (
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <Link href="/dashboard/invoices/new" className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90">
+                <Plus className="h-4 w-4" aria-hidden />
+                {t.invoices.emptyActions.newInvoice}
+              </Link>
+              <Link href="/dashboard/integrations" className="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm text-foreground hover:border-border-strong">
+                {t.invoices.emptyActions.integrations}
+              </Link>
+            </div>
+          ) : filters.collection === "unpaid" || filters.collection === "overdue" ? (
+            <Link href="/dashboard/invoices/new" className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border border-border px-4 text-sm text-foreground hover:border-border-strong">
+              <Plus className="h-4 w-4" aria-hidden />
+              {t.invoices.emptyActions.newInvoice}
+            </Link>
+          ) : null}
         </Card>
       ) : (
         <>

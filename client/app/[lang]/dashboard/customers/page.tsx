@@ -116,6 +116,12 @@ async function List({ searchParams }: { searchParams: Promise<Params> }) {
           {!q && (
             <p className="max-w-md text-[13px] text-muted">{c.emptyHelp}</p>
           )}
+          {!q && (
+            <Link href="/dashboard/invoices/new" className="mt-3 inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90">
+              <Plus className="h-4 w-4" aria-hidden />
+              {c.emptyAction}
+            </Link>
+          )}
         </Card>
       ) : (
         <Card className="overflow-hidden">

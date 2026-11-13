@@ -121,6 +121,7 @@ export function Sidebar({ company }: { company: ReactNode }) {
                 <Link
                   key={href}
                   href={href}
+                  data-tour={`nav-${href.split("/").pop()}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "group relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors",
@@ -179,6 +180,7 @@ export function MobileNav() {
         <Link
           key={href}
           href={href}
+          data-tour={`nav-${href.split("/").pop()}`}
           className={cn(
             "flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[13px]",
             active(pathname, href)
