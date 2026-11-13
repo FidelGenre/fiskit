@@ -113,6 +113,8 @@ export const es: Messages = {
     yourCompany: "Tu empresa",
     testBanner: "Modo test: las facturas van a la homologación de ARCA y no tienen validez fiscal.",
     testBadge: "Modo test · sin validez fiscal",
+    liveBanner: "Modo producción: las facturas son reales y tienen validez fiscal.",
+    liveBadge: "Producción · facturas reales",
     environmentChange: {
       switching: (environment) => `Cambiando a ${environment}…`,
       nowLive: "Estás en Producción",
@@ -180,6 +182,8 @@ export const es: Messages = {
     copyExample: "Copiar ejemplo",
   },
   integrations: {
+    environmentFromTop: "Se elige arriba a la derecha (Test o Producción) y se aplica al guardar.",
+    environmentChange: (now, next) => `Hoy tus ventas se facturan en ${now}. Si guardás, pasan a ${next}.`,
     title: "Integraciones",
     description: "Facturá sin escribir código: conectá tu cuenta y cada venta se factura sola.",
     mercadopago: {

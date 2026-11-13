@@ -114,6 +114,8 @@ export const en = {
     yourCompany: "Your company",
     testBanner: "Test mode: invoices go to ARCA's testing environment and have no tax validity.",
     testBadge: "Test mode · no tax validity",
+    liveBanner: "Production mode: invoices are real and have tax validity.",
+    liveBadge: "Production · real invoices",
     environmentChange: {
       switching: (environment: string) => `Switching to ${environment}…`,
       nowLive: "You are in Production",
@@ -181,6 +183,8 @@ export const en = {
     copyExample: "Copy example",
   },
   integrations: {
+    environmentFromTop: "Chosen at the top right (Test or Production) and applied when you save.",
+    environmentChange: (now: string, next: string) => `Your sales are invoiced in ${now} today. If you save, they move to ${next}.`,
     title: "Integrations",
     description: "Invoice without writing code: connect your account and every sale is invoiced on its own.",
     mercadopago: {

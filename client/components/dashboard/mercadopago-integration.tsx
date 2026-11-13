@@ -27,7 +27,8 @@ export function MercadoPagoIntegration({
   const m = t.integrations.mercadopago;
   const [status, setStatus] = useState(initial);
   const [form, setForm] = useState({
-    environment: initial.environment ?? environment,
+    // Always the one chosen at the top of the dashboard; it is stored when saving or connecting
+    environment: environment,
     voucher_type: initial.voucher_type ?? "invoice_c",
     vat_rate: initial.vat_rate ?? "21",
     concept: initial.concept ?? "products",
@@ -153,13 +154,22 @@ export function MercadoPagoIntegration({
             </select>
           </div>
           <div>
-            <Label htmlFor="mp-environment">{m.environment}</Label>
-            <select id="mp-environment" className={SELECT} value={form.environment}
-              onChange={(e) => setForm({ ...form, environment: e.target.value as Environment })}>
-              <option value="live">{m.environmentLive}</option>
-              <option value="test">{m.environmentTest}</option>
-            </select>
+            <p className="text-[13px] font-medium">{m.environment}</p>
+            <p className="mt-2 flex h-9 items-center">
+              <Badge tone={form.environment === "live" ? "good" : "warning"}>
+                {form.environment === "live" ? m.environmentLive : m.environmentTest}
+              </Badge>
+            </p>
+            <p className="mt-1 text-xs text-subtle">{t.integrations.environmentFromTop}</p>
           </div>
+          {status.connected && status.environment && status.environment !== form.environment && (
+            <p className="rounded-md border border-warning/30 bg-warning/[0.07] px-3 py-2 text-[13px] sm:col-span-2">
+              {t.integrations.environmentChange(
+                status.environment === "live" ? m.environmentLive : m.environmentTest,
+                form.environment === "live" ? m.environmentLive : m.environmentTest,
+              )}
+            </p>
+          )}
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
               className="h-4 w-4 accent-[rgb(57_135_229)]" />

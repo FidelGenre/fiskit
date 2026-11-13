@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, ShieldCheck } from "lucide-react";
 import { MobileNav, Sidebar, Logo } from "@/components/dashboard/sidebar";
 import { EnvironmentSwitch } from "@/components/dashboard/environment-switch";
 import { EnvironmentScope } from "@/components/dashboard/environment-scope";
@@ -45,7 +45,14 @@ async function TopBar() {
             <span className="sr-only md:not-sr-only md:whitespace-nowrap xl:hidden">{t.dashboard.testBadge}</span>
           </div>
         ) : (
-          <div />
+          <div
+            title={t.dashboard.liveBanner}
+            className="relative flex items-center justify-center gap-2 rounded-md border border-good/25 bg-good/[0.07] px-3 py-1.5 text-xs text-foreground xl:px-5"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-good" aria-hidden />
+            <span className="hidden whitespace-nowrap xl:inline">{t.dashboard.liveBanner}</span>
+            <span className="sr-only md:not-sr-only md:whitespace-nowrap xl:hidden">{t.dashboard.liveBadge}</span>
+          </div>
         )}
         </EnvironmentScope>
         <div className="flex items-center justify-end gap-3">

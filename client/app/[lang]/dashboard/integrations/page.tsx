@@ -44,12 +44,12 @@ async function MercadoPago() {
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  const invoicesEnvironment = integration.environment ?? environment;
   return (
     <MercadoPagoIntegration
+      key={environment}
       initial={integration}
       environment={environment}
-      hasPointOfSale={settings.default_point_of_sale[invoicesEnvironment] !== null}
+      hasPointOfSale={settings.default_point_of_sale[environment] !== null}
     />
   );
 }
@@ -66,12 +66,12 @@ async function Tiendanube() {
   } catch (e) {
     return <ErrorCard message={errorMessage(e, t)} />;
   }
-  const invoicesEnvironment = integration.environment ?? environment;
   return (
     <TiendanubeIntegration
+      key={environment}
       initial={integration}
       environment={environment}
-      hasPointOfSale={settings.default_point_of_sale[invoicesEnvironment] !== null}
+      hasPointOfSale={settings.default_point_of_sale[environment] !== null}
     />
   );
 }
