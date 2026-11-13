@@ -745,6 +745,8 @@ export const es: Messages = {
         sdks: ["SDKs", "Node, Python, PHP, Java, .NET y Go"],
         api: ["Referencia de la API", "OpenAPI con todos los campos"],
         agents: ["Para agentes de IA", "llms.txt y servidor MCP"],
+        guideNoCode: ["Sin programar", "Conectá Mercado Pago y cada venta se factura sola"],
+        guideApi: ["Con la API", "Para programadores: de cero a tu primera factura"],
       },
     },
     hero: {

@@ -8,10 +8,12 @@ import {
   Braces,
   ChevronDown,
   CircleHelp,
+  Code2,
   Layers,
   Menu,
   Package,
   Plug,
+  Store,
   Tag,
   Workflow,
   X,
@@ -40,9 +42,20 @@ export type NavLabels = Record<
   string[]
 >;
 
-type MenuKey = "features" | "integrations" | "howItWorks" | "pricing" | "faq" | "docs" | "sdks" | "api" | "agents";
+type MenuKey =
+  | "features"
+  | "integrations"
+  | "howItWorks"
+  | "pricing"
+  | "faq"
+  | "docs"
+  | "sdks"
+  | "api"
+  | "agents"
+  | "guideNoCode"
+  | "guideApi";
 type Item = { key: MenuKey; href: string; icon: LucideIcon; external?: boolean };
-type Group = { key: "product" | "developers"; items: Item[] };
+type Group = { key: "product" | "developers" | "guide"; items: Item[] };
 
 const GROUPS: Group[] = [
   {
@@ -62,6 +75,14 @@ const GROUPS: Group[] = [
       { key: "sdks", href: "/developers#sdks", icon: Package },
       { key: "api", href: API_DOCS_URL, icon: Braces, external: true },
       { key: "agents", href: "/developers#agents", icon: Bot },
+    ],
+  },
+  {
+    // Two guides, so each visitor sees right away which one is theirs
+    key: "guide",
+    items: [
+      { key: "guideNoCode", href: "/guide/mercado-pago", icon: Store },
+      { key: "guideApi", href: "/guide", icon: Code2 },
     ],
   },
 ];
@@ -220,9 +241,6 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
               onClose={() => setMenu((current) => (current === group.key ? null : current))}
             />
           ))}
-          <Link href="/guide" className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground">
-            <Stable options={labels.guide} current={n.guide} />
-          </Link>
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
@@ -280,10 +298,7 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
               ))}
             </div>
           ))}
-          <Link href="/guide" onClick={() => setOpen(false)} className="mt-4 block rounded-md px-2 py-2.5 text-lg text-muted hover:text-foreground">
-            {n.guide}
-          </Link>
-          <LanguageSwitch className="mt-3 w-fit" />
+          <LanguageSwitch className="mt-6 w-fit" />
           {signedIn ? (
             <Link
               href="/dashboard"

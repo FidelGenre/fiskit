@@ -748,6 +748,8 @@ export const en = {
         sdks: ["SDKs", "Node, Python, PHP, Java, .NET and Go"],
         api: ["API reference", "OpenAPI with every field"],
         agents: ["For AI agents", "llms.txt and MCP server"],
+        guideNoCode: ["No coding", "Connect Mercado Pago and every sale is invoiced on its own"],
+        guideApi: ["With the API", "For developers: from zero to your first invoice"],
       },
     },
     hero: {
