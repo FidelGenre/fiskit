@@ -27,8 +27,10 @@ export async function Hero() {
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] lg:gap-4">
           <SourceCluster labels={h.flow} className="ml-auto hidden w-full max-w-[640px] lg:block" />
           <div>
-            <HubIcon label={h.flow.hub} />
-            <div className="animate-enter mx-auto mt-14 max-w-3xl text-center">
+            <div className="hidden lg:block">
+              <HubIcon label={h.flow.hub} />
+            </div>
+            <div className="animate-enter mx-auto max-w-3xl text-center lg:mt-14">
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">{h.eyebrow}</p>
               <h1 className="mt-4 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-[46px] xl:text-[54px]">
                 {h.titleStart}
@@ -60,7 +62,7 @@ export async function Hero() {
           </div>
           <InvoiceBuild labels={h.flow} className="hidden lg:block" />
         </div>
-        <MobileFlow labels={h.flow} className="mt-14 lg:hidden" />
+        <MobileFlow labels={h.flow} className="mt-12 lg:hidden" />
       </div>
     </section>
   );

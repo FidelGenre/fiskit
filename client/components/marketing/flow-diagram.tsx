@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import {
-  ArrowDown,
   Bot,
   Cloud,
   Code2,
@@ -564,93 +563,165 @@ export function InvoiceBuild({
   );
 }
 
-function SmallMark({
-  icon,
-  className,
-}: {
-  icon: SimpleIcon;
-  className?: string;
-}) {
+
+/** One loop of the phone scene, in seconds; every animation below shares it. */
+const CYCLE = 7;
+/** Width of the phone scene; the SVG paths are drawn on this grid. */
+const W = 340;
+const COLUMN = W / 5;
+const SOURCE_X = [0, 1, 2, 3, 4].map((i) => COLUMN / 2 + COLUMN * i);
+const HUB_X = W / 2;
+const BAND = 92;
+const DROP = 60;
+
+/** A comet along a path: travels during [start, start + travel] of the cycle and is hidden the rest of it. */
+function Comet({ path, start, travel, tone }: { path: string; start: number; travel: number; tone: "blue" | "green" }) {
+  const end = travel / CYCLE;
+  const colors = tone === "blue" ? { core: "#dbe8ff", halo: "#3987e5" } : { core: "#d6ffd6", halo: "#16b316" };
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d={icon.path} fill={`#${icon.hex}`} />
-    </svg>
+    <g opacity="0">
+      <circle r="9" fill={colors.halo} opacity="0.35" />
+      <circle r="3.2" fill={colors.core} />
+      <animateMotion
+        path={path}
+        dur={`${CYCLE}s`}
+        begin={`${start}s`}
+        repeatCount="indefinite"
+        keyPoints="0;1;1"
+        keyTimes={`0;${end.toFixed(3)};1`}
+        calcMode="spline"
+        keySplines="0.45 0 0.55 1;0 0 1 1"
+      />
+      <animate
+        attributeName="opacity"
+        values="1;1;0;0"
+        keyTimes={`0;${(end - 0.005).toFixed(3)};${end.toFixed(3)};1`}
+        dur={`${CYCLE}s`}
+        begin={`${start}s`}
+        repeatCount="indefinite"
+      />
+    </g>
   );
 }
 
-const MOBILE_SOURCES: { key: keyof FlowLabels["sources"]; icon: ReactNode }[] =
-  [
-    {
-      key: "tiendanube",
-      icon: <Cloud className="h-3.5 w-3.5 text-[#8aa4ff]" aria-hidden />,
-    },
-    {
-      key: "woocommerce",
-      icon: <SmallMark icon={siWoocommerce} className="h-5 w-5" />,
-    },
-    {
-      key: "mercadopago",
-      icon: <SmallMark icon={siMercadopago} className="h-4 w-4" />,
-    },
-    {
-      key: "api",
-      icon: <Code2 className="h-3.5 w-3.5 text-[#9cc3f3]" aria-hidden />,
-    },
-    {
-      key: "agent",
-      icon: <Bot className="h-3.5 w-3.5 text-foreground" aria-hidden />,
-    },
-  ];
+const MOBILE_SOURCES: { key: keyof FlowLabels["sources"]; icon: ReactNode }[] = [
+  { key: "tiendanube", icon: <Cloud className="h-5 w-5 text-[#8aa4ff]" aria-hidden /> },
+  { key: "woocommerce", icon: <Mark icon={siWoocommerce} className="h-[78%] w-[78%]" /> },
+  { key: "mercadopago", icon: <Mark icon={siMercadopago} className="h-[60%] w-[60%]" /> },
+  { key: "api", icon: <Code2 className="h-5 w-5 text-[#9cc3f3]" aria-hidden /> },
+  { key: "agent", icon: <Bot className="h-5 w-5 text-foreground" aria-hidden /> },
+];
 
-/** Phones and tablets: the same story, top to bottom, under the text. */
-export function MobileFlow({
-  labels,
-  className,
-}: {
-  labels: FlowLabels;
-  className?: string;
-}) {
-  const card =
-    "rounded-xl border border-border bg-surface px-4 py-3 text-center";
+/**
+ * Phones and tablets: the hero's story top to bottom, animated. The sales come down from where you sell
+ * into FisKit, FisKit sends them to ARCA, the invoice fills in and gets its stamp, and the CAE goes back up
+ * in green. Pure SVG and CSS, so it needs no script; with reduced motion it shows the finished invoice.
+ */
+export function MobileFlow({ labels, className }: { labels: FlowLabels; className?: string }) {
+  const m = labels.invoice;
+  const down = SOURCE_X.map((x) => `M ${x} 0 C ${x} ${BAND * 0.55}, ${HUB_X} ${BAND * 0.4}, ${HUB_X} ${BAND}`);
+  const up = SOURCE_X.map((x) => `M ${HUB_X} ${BAND} C ${HUB_X} ${BAND * 0.4}, ${x} ${BAND * 0.55}, ${x} 0`);
+  const fields: [string, string][] = [
+    [m.number, "0001-00000127"],
+    [m.date, "12/11/2026"],
+    [m.customer, m.customerValue],
+    [m.total, "$ 8.900,00"],
+    ["CAE", "76451234567889"],
+  ];
+  // Timeline (seconds within the cycle): sources → FisKit, FisKit → ARCA, fields, stamp, CAE back
+  const FILL = 2.9;
+  const STEP = 0.3;
+  const STAMP = FILL + fields.length * STEP + 0.1;
   return (
-    <figure
-      className={cn(
-        "mx-auto flex max-w-md flex-col items-center gap-3",
-        className,
-      )}
-    >
+    <figure className={cn("mx-auto w-[340px] origin-top max-[371px]:scale-[0.9]", className)}>
       <figcaption className="sr-only">{labels.caption}</figcaption>
-      <ul className="flex flex-wrap justify-center gap-2" aria-hidden>
-        {MOBILE_SOURCES.map((source) => (
-          <li
-            key={source.key}
-            className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-[13px]"
-          >
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#141414]">
-              {source.icon}
+      <div aria-hidden>
+        {/* Where you sell */}
+        <ul className="grid grid-cols-5">
+          {MOBILE_SOURCES.map((source, i) => (
+            <li key={source.key} className="flex flex-col items-center gap-1.5">
+              <span
+                className="mflow-tile grid h-12 w-12 place-items-center rounded-[26%] border border-white/15 bg-[#191919] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.95),inset_0_1px_0_rgb(255_255_255/0.08)]"
+                style={{ animationDelay: `${STAMP + 1.15 + i * 0.07}s` }}
+              >
+                {source.icon}
+              </span>
+              <span className="px-0.5 text-center text-[10px] leading-tight text-foreground/75">{labels.sources[source.key]}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Down into FisKit, and the CAE back up */}
+        <svg viewBox={`0 0 ${W} ${BAND}`} width={W} height={BAND} className="block overflow-visible">
+          {down.map((d) => (
+            <path key={d} d={d} fill="none" stroke="rgb(57 135 229 / 0.18)" strokeWidth="1.2" strokeDasharray="3 4" />
+          ))}
+          <g className="motion-reduce:hidden">
+            {down.map((d, i) => (
+              <Comet key={`in${i}`} path={d} start={i * 0.12} travel={1.1} tone="blue" />
+            ))}
+            {up.map((d, i) => (
+              <Comet key={`back${i}`} path={d} start={STAMP + 0.55 + i * 0.07} travel={0.7} tone="green" />
+            ))}
+          </g>
+        </svg>
+
+        {/* FisKit */}
+        <div className="relative mx-auto grid h-16 w-16 place-items-center">
+          <div className="flow-spin absolute inset-[-10px] rounded-full border border-dashed border-accent/30" />
+          <div className="mflow-pulse absolute inset-0 rounded-[28%] bg-accent/60 blur-xl" style={{ animationDelay: "1.45s" }} />
+          <div className="relative grid h-16 w-16 place-items-center rounded-[28%] border border-white/20 bg-gradient-to-br from-[#5aa4f3] to-[#1a4c97] shadow-[0_0_34px_rgb(57_135_229/0.45)]">
+            <Image src={iconLight} alt="" width={40} height={40} className="h-10 w-10" />
+          </div>
+        </div>
+        <p className="mt-2 text-center text-sm font-semibold tracking-tight">{labels.hub}</p>
+        <p className="text-center text-[11px] text-muted">{labels.hubDetail}</p>
+
+        {/* FisKit → ARCA, and the CAE coming back */}
+        <svg viewBox={`0 0 ${W} ${DROP}`} width={W} height={DROP} className="block overflow-visible">
+          <path d={`M ${HUB_X} 4 L ${HUB_X} ${DROP}`} fill="none" stroke="rgb(57 135 229 / 0.25)" strokeWidth="1.2" strokeDasharray="3 4" />
+          <g className="motion-reduce:hidden">
+            {[-1, 0, 1].map((n) => (
+              <Comet key={`out${n}`} path={`M ${HUB_X} 4 C ${HUB_X + n * 30} ${DROP * 0.4}, ${HUB_X + n * 20} ${DROP * 0.7}, ${HUB_X} ${DROP}`} start={1.6 + Math.abs(n) * 0.1} travel={0.9} tone="blue" />
+            ))}
+            <Comet path={`M ${HUB_X} ${DROP} L ${HUB_X} 4`} start={STAMP + 0.1} travel={0.45} tone="green" />
+          </g>
+        </svg>
+
+        {/* ARCA's invoice, filling in */}
+        <div className="relative mx-auto w-[290px] overflow-hidden rounded-xl border border-white/[0.1] bg-[#181d26] p-4 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)]">
+          <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent to-accent/20" />
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[15px] font-bold tracking-tight">{m.types[0]}</p>
+              <p className="mt-0.5 text-[10px] text-muted">{m.issuer}</p>
+            </div>
+            <span className="rounded border border-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-foreground/80">{labels.authority}</span>
+          </div>
+          <div className="mt-3 text-[11.5px]">
+            {fields.map(([key, value], i) => (
+              <div key={key} className="relative flex items-center justify-between gap-3 border-b border-white/[0.06] py-1.5">
+                <span className="text-muted">{key}</span>
+                <span className="relative">
+                  {/* Empty bar until ARCA fills the field */}
+                  <span className="mflow-bar absolute inset-y-0.5 right-0 w-24 rounded bg-white/[0.07] motion-reduce:hidden" style={{ animationDelay: `${FILL + i * STEP}s` }} />
+                  <span className="mflow-value relative font-mono text-foreground/85 motion-reduce:opacity-100" style={{ animationDelay: `${FILL + i * STEP}s` }}>
+                    {value}
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex justify-end">
+            <span
+              className="mflow-stamp block -rotate-6 rounded-md border-2 border-[#3fd13f]/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#57e057] motion-reduce:opacity-100"
+              style={{ animationDelay: `${STAMP}s` }}
+            >
+              {m.stamp}
             </span>
-            {labels.sources[source.key]}
-          </li>
-        ))}
-      </ul>
-      <ArrowDown className="flow-bounce h-5 w-5 text-accent" aria-hidden />
-      <div
-        className={cn(card, "w-full max-w-xs border-accent/40 py-3")}
-        aria-hidden
-      >
-        <p className="text-base font-semibold">{labels.hub}</p>
-        <p className="mt-1 text-xs text-muted">{labels.hubDetail}</p>
-      </div>
-      <ArrowDown className="flow-bounce h-5 w-5 text-accent" aria-hidden />
-      <div className="grid w-full grid-cols-2 gap-3" aria-hidden>
-        <div className={card}>
-          <p className="font-semibold">{labels.authority}</p>
-          <p className="mt-1 text-xs text-muted">{labels.authorityDetail}</p>
+          </div>
         </div>
-        <div className={card}>
-          <p className="font-semibold">{labels.customer}</p>
-          <p className="mt-1 text-xs text-muted">{labels.customerDetail}</p>
-        </div>
+        <p className="mx-auto mt-4 max-w-[290px] text-center text-[12px] text-muted">{labels.tagline}</p>
       </div>
     </figure>
   );

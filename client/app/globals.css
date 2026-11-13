@@ -428,3 +428,113 @@ pre::-webkit-scrollbar-thumb:hover {
     animation: none;
   }
 }
+
+/* Phone hero scene: one 7 s loop, each piece placed with animation-delay */
+.mflow-value,
+.mflow-bar,
+.mflow-stamp,
+.mflow-pulse,
+.mflow-tile {
+  animation-duration: 7s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+}
+.mflow-value {
+  animation-name: mflow-value;
+}
+@keyframes mflow-value {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  4%,
+  52% {
+    opacity: 1;
+    transform: none;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
+}
+.mflow-bar {
+  animation-name: mflow-bar;
+}
+@keyframes mflow-bar {
+  0% {
+    opacity: 1;
+  }
+  4%,
+  52% {
+    opacity: 0;
+  }
+  58%,
+  100% {
+    opacity: 1;
+  }
+}
+.mflow-stamp {
+  animation-name: mflow-stamp;
+}
+@keyframes mflow-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.6);
+  }
+  5%,
+  32% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+  38%,
+  100% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+.mflow-pulse {
+  animation-name: mflow-pulse;
+  opacity: 0.35;
+}
+@keyframes mflow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  6% {
+    opacity: 0.9;
+    transform: scale(1.25);
+  }
+  16% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+}
+.mflow-tile {
+  animation-name: mflow-tile;
+}
+@keyframes mflow-tile {
+  0%,
+  100% {
+    border-color: rgb(255 255 255 / 0.15);
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.95);
+  }
+  4% {
+    border-color: rgb(63 209 63 / 0.7);
+    box-shadow: 0 0 18px rgb(63 209 63 / 0.45);
+  }
+  14% {
+    border-color: rgb(255 255 255 / 0.15);
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mflow-value,
+  .mflow-bar,
+  .mflow-stamp,
+  .mflow-pulse,
+  .mflow-tile {
+    animation: none;
+  }
+}
