@@ -1147,7 +1147,7 @@ export const en = {
       },
       auth: {
         title: "Authentication",
-        text: "Send the key in the {Authorization: Bearer} header. Keep it in an environment variable on your server: never in the code, the repository, the browser or a mobile app. If it leaks, revoke it from the dashboard and create another.",
+        text: "Send the key in the {Authorization: Bearer} header. Where to keep it is just below, in Where it goes in your project. If it leaks, revoke it from the dashboard and create another.",
         live: "Live keys only work once the account email is confirmed.",
       },
       project: {
@@ -1187,7 +1187,7 @@ export const en = {
       },
       pdf: {
         title: "Invoice PDF",
-        text: "Every authorized invoice has its PDF ready to send to your customer, in the ARCA layout, with the CAE and the mandatory QR code. Your company details (name, address, VAT condition) are filled in once in the dashboard, under Connect with ARCA.",
+        text: "Every authorized invoice has its PDF ready to send to your customer, in the ARCA layout, with the CAE and the mandatory QR code. Your company details (name, address, VAT condition) are filled in once in the dashboard, under My company.",
         extras: "Optionally add data that only goes on the PDF; ARCA does not receive it and it does not change the amounts:",
         items: [
           "{receiver.name} and {receiver.address}: who buys. Without {document_type} it is still a final consumer.",

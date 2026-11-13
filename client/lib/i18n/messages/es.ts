@@ -1144,7 +1144,7 @@ export const es: Messages = {
       },
       auth: {
         title: "Autenticación",
-        text: "Mandá la clave en el header {Authorization: Bearer}. Guardala como variable de entorno en tu servidor: nunca en el código, en el repositorio ni en el navegador o una app móvil. Si se filtra, revocala desde el panel y creá otra.",
+        text: "Mandá la clave en el header {Authorization: Bearer}. Dónde guardarla está más abajo, en Dónde va en tu proyecto. Si se filtra, revocala desde el panel y creá otra.",
         live: "Las claves live solo funcionan con el email de la cuenta confirmado.",
       },
       project: {
@@ -1184,7 +1184,7 @@ export const es: Messages = {
       },
       pdf: {
         title: "PDF de la factura",
-        text: "Cada factura autorizada tiene su PDF listo para mandarle a tu cliente, con el diseño de ARCA, el CAE y el código QR obligatorio. Tus datos (razón social, domicilio, condición frente al IVA) se cargan una vez en el panel, en Conectar con ARCA.",
+        text: "Cada factura autorizada tiene su PDF listo para mandarle a tu cliente, con el diseño de ARCA, el CAE y el código QR obligatorio. Tus datos (razón social, domicilio, condición frente al IVA) se cargan una vez en el panel, en Mi empresa.",
         extras: "Opcionalmente sumá datos que solo van al PDF; ARCA no los recibe y no cambian los montos:",
         items: [
           "{receiver.name} y {receiver.address}: quién compra. Sin {document_type} sigue siendo consumidor final.",

@@ -14,6 +14,7 @@ import {
 } from "@/lib/code-samples";
 import { API_DOCS_URL, CONTACT_EMAIL, PUBLIC_API_URL, SITE_URL } from "@/lib/public-api";
 import { getMessages } from "@/lib/i18n/server";
+import { PageToc } from "@/components/marketing/page-toc";
 
 const INVOICE_ID = "20e0287c-eba4-4e17-803a-e60a4561298f";
 
@@ -360,18 +361,7 @@ export async function Developers() {
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[12rem_minmax(0,1fr)]">
         <nav aria-label={d.contents} className="hidden lg:block">
-          <div className="sticky top-24">
-            <p className="text-xs font-medium uppercase tracking-wider text-subtle">{d.contents}</p>
-            <ul className="mt-3 flex flex-col gap-2 text-sm">
-              {toc.map(([id, title]) => (
-                <li key={id}>
-                  <a href={`#${id}`} className="text-muted transition-colors hover:text-foreground">
-                    {title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <PageToc items={toc} label={d.contents} />
         </nav>
 
         <div className="min-w-0 max-w-3xl">
