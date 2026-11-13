@@ -735,6 +735,7 @@ export const en = {
       main: "Main",
       login: "Log in",
       start: "Start for free",
+      dashboard: "Go to dashboard",
       openMenu: "Open menu",
       closeMenu: "Close menu",
       menu: {

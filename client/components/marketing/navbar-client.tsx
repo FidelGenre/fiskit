@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -22,9 +22,21 @@ import { cn } from "@/lib/utils";
 import { API_DOCS_URL } from "@/lib/public-api";
 import { useMessages } from "@/components/i18n/i18n-provider";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
+import { SIGNED_IN_COOKIE } from "@/lib/session-cookie";
+
+const SIGNED_IN = new RegExp(`(?:^|; )${SIGNED_IN_COOKIE}=`);
+
+/** Whether the browser has a session; false on the server, so the static page renders the logged-out bar. */
+function useSignedIn() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => SIGNED_IN.test(document.cookie),
+    () => false,
+  );
+}
 
 export type NavLabels = Record<
-  "product" | "howItWorks" | "pricing" | "faq" | "guide" | "developers" | "login" | "start",
+  "product" | "howItWorks" | "pricing" | "faq" | "guide" | "developers" | "login" | "start" | "dashboard",
   string[]
 >;
 
@@ -146,6 +158,7 @@ function Dropdown({ group, label, open, onOpen, onClose }: { group: Group; label
 }
 
 export function NavbarClient({ labels }: { labels: NavLabels }) {
+  const signedIn = useSignedIn();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<Group["key"] | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -204,15 +217,28 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
 
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageSwitch className="mr-1" />
-          <Link href="/login" className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground">
-            <Stable options={labels.login} current={n.login} />
-          </Link>
-          <Link
-            href="/signup"
-            className="inline-flex h-9 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
-          >
-            <Stable options={labels.start} current={n.start} />
-          </Link>
+          {/* Both states share one grid cell, so "Go to dashboard" takes exactly the space of the other two */}
+          <div className="grid">
+            <div className={cn("col-start-1 row-start-1 flex items-center gap-2", signedIn && "invisible")} aria-hidden={signedIn || undefined}>
+              <Link href="/login" className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground">
+                <Stable options={labels.login} current={n.login} />
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex h-9 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
+              >
+                <Stable options={labels.start} current={n.start} />
+              </Link>
+            </div>
+            <div className={cn("col-start-1 row-start-1 flex items-center", !signedIn && "invisible")} aria-hidden={!signedIn || undefined}>
+              <Link
+                href="/dashboard"
+                className="inline-flex h-9 w-full items-center justify-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-all hover:bg-foreground/90 active:scale-[0.98]"
+              >
+                <Stable options={labels.dashboard} current={n.dashboard} />
+              </Link>
+            </div>
+          </div>
         </div>
 
         <button
@@ -247,17 +273,27 @@ export function NavbarClient({ labels }: { labels: NavLabels }) {
             {n.guide}
           </Link>
           <LanguageSwitch className="mt-3 w-fit" />
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link href="/login" className="flex h-10 items-center justify-center rounded-md border border-border text-sm">
-              {n.login}
-            </Link>
+          {signedIn ? (
             <Link
-              href="/signup"
-              className="flex h-10 items-center justify-center rounded-md bg-foreground text-sm font-medium text-background"
+              href="/dashboard"
+              onClick={() => setOpen(false)}
+              className="mt-3 flex h-10 items-center justify-center rounded-md bg-foreground text-sm font-medium text-background"
             >
-              {n.start}
+              {n.dashboard}
             </Link>
-          </div>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/login" className="flex h-10 items-center justify-center rounded-md border border-border text-sm">
+                {n.login}
+              </Link>
+              <Link
+                href="/signup"
+                className="flex h-10 items-center justify-center rounded-md bg-foreground text-sm font-medium text-background"
+              >
+                {n.start}
+              </Link>
+            </div>
+          )}
         </nav>
       )}
     </header>

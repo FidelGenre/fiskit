@@ -732,6 +732,7 @@ export const es: Messages = {
       main: "Principal",
       login: "Ingresar",
       start: "Empezar gratis",
+      dashboard: "Ir al panel",
       openMenu: "Abrir menú",
       closeMenu: "Cerrar menú",
       menu: {

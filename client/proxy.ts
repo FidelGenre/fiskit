@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, ADMIN_SESSION_COOKIE } from "@/lib/session-cookie";
+import { SESSION_COOKIE, ADMIN_SESSION_COOKIE, SIGNED_IN_COOKIE } from "@/lib/session-cookie";
 import { chosenLocale, LOCALE_COOKIE, LOCALE_HEADER, LOCALES, type Locale } from "@/lib/i18n/locales";
 
 /**
@@ -32,7 +32,19 @@ export function proxy(request: NextRequest) {
   }
   // The same URL answers in different languages: caches must keep one copy per language
   response.headers.set("Vary", "Cookie");
+  syncSignedIn(request, response);
   return response;
+}
+
+/** Sets or clears the browser-readable hint so it always matches whether there is a session cookie. */
+function syncSignedIn(request: NextRequest, response: NextResponse) {
+  const session = request.cookies.has(SESSION_COOKIE);
+  const hint = request.cookies.has(SIGNED_IN_COOKIE);
+  if (session && !hint) {
+    response.cookies.set(SIGNED_IN_COOKIE, "1", { sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  } else if (!session && hint) {
+    response.cookies.delete(SIGNED_IN_COOKIE);
+  }
 }
 
 function loginRedirect(request: NextRequest, path: string) {

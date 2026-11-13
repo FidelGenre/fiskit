@@ -2,7 +2,7 @@ import { NavbarClient, type NavLabels } from "@/components/marketing/navbar-clie
 import { MESSAGES } from "@/lib/i18n/messages";
 import { LOCALES } from "@/lib/i18n/locales";
 
-const KEYS = ["product", "howItWorks", "pricing", "faq", "guide", "developers", "login", "start"] as const;
+const KEYS = ["product", "howItWorks", "pricing", "faq", "guide", "developers", "login", "start", "dashboard"] as const;
 
 /**
  * The marketing navbar. Each label comes with its text in every language, so it can keep the width of the
