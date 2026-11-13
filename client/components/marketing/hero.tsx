@@ -22,7 +22,7 @@ export async function Hero() {
       </div>
 
       {/* The scene: where you sell on the left, FisKit over the text, ARCA on the right; comets join them */}
-      <div className="relative isolate flex flex-col justify-center px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:min-h-[calc(100svh-4rem)] lg:px-0 lg:py-10">
+      <div className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center px-4 py-6 sm:px-6 sm:py-14 lg:px-0 lg:py-10">
         <BeamCanvas />
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] lg:gap-4">
           <SourceCluster labels={h.flow} className="ml-auto hidden w-full max-w-[640px] lg:block" />
@@ -32,26 +32,26 @@ export async function Hero() {
             </div>
             <div className="animate-enter mx-auto max-w-3xl text-center lg:mt-14">
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">{h.eyebrow}</p>
-              <h1 className="mt-4 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-[46px] xl:text-[54px]">
+              <h1 className="mt-3 text-balance text-[34px] font-semibold leading-[1.05] tracking-tight sm:mt-4 sm:text-6xl lg:text-[46px] xl:text-[54px]">
                 {h.titleStart}
                 <span className="block bg-gradient-to-r from-[#9ec5f4] to-accent bg-clip-text text-transparent">
                   {h.titleHighlight}
                 </span>
               </h1>
-              <p className="mx-auto mt-5 max-w-lg text-pretty text-base font-medium text-foreground/85 sm:text-lg">
+              <p className="mx-auto mt-4 max-w-lg text-pretty text-[15px] font-medium text-foreground/85 sm:mt-5 sm:text-lg">
                 {h.subtitle}
               </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3">
                 <Link
                   href="/signup"
-                  className="group inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_8px_30px_rgb(57_135_229/0.25)] transition-all hover:bg-foreground/90 active:scale-[0.98]"
+                  className="group inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-3.5 text-[13.5px] min-[390px]:px-4 min-[390px]:text-sm sm:px-5 font-medium text-background shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_8px_30px_rgb(57_135_229/0.25)] transition-all hover:bg-foreground/90 active:scale-[0.98]"
                 >
                   {h.start}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
                 <Link
                   href="/developers"
-                  className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-surface/60 px-5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:border-border-strong hover:bg-surface"
+                  className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-surface/60 px-3.5 text-[13.5px] min-[390px]:px-4 min-[390px]:text-sm sm:px-5 font-medium text-foreground backdrop-blur transition-colors hover:border-border-strong hover:bg-surface"
                 >
                   <BookOpen className="h-4 w-4 text-muted" aria-hidden />
                   {h.reference}
@@ -62,7 +62,7 @@ export async function Hero() {
           </div>
           <InvoiceBuild labels={h.flow} className="hidden lg:block" />
         </div>
-        <MobileFlow labels={h.flow} className="mt-12 lg:hidden" />
+        <MobileFlow labels={h.flow} className="mt-10 lg:hidden" />
       </div>
     </section>
   );

@@ -566,16 +566,16 @@ export function InvoiceBuild({
 
 /** One loop of the phone scene, in seconds; every animation below shares it (see .mflow-* in globals.css). */
 const CYCLE = 7;
-/** The phone scene is drawn on a 340 px grid; the SVG paths use the same numbers. */
-const W = 340;
-const ROW = 44;
+/** The phone scene is drawn on a 320 × 190 grid; the SVG paths use the same numbers. */
+const W = 320;
+const H = 190;
+const ROW = 38;
+const TILE = 32;
 const ROWS_Y = [0, 1, 2, 3, 4].map((i) => ROW / 2 + ROW * i);
-/** Where the lines leave the column of sources, and FisKit's centre. */
-const PORT_X = 150;
-const HUB = { x: 262, y: ROWS_Y[2], size: 64 };
-/** Top of the invoice card. */
-const CARD_Y = 238;
-const DROP_FROM = HUB.y + HUB.size / 2 + 34;
+const MID = H / 2;
+const HUB = { x: 140, size: 56 };
+/** The small invoice on the right. */
+const CARD = { left: 196, width: 124, height: 150 };
 
 /** A comet along a path: travels during [start, start + travel] of the cycle and is hidden the rest of it. */
 function Comet({ path, start, travel, tone }: { path: string; start: number; travel: number; tone: "blue" | "green" }) {
@@ -583,8 +583,8 @@ function Comet({ path, start, travel, tone }: { path: string; start: number; tra
   const colors = tone === "blue" ? { core: "#dbe8ff", halo: "#3987e5" } : { core: "#d6ffd6", halo: "#16b316" };
   return (
     <g opacity="0">
-      <circle r="9" fill={colors.halo} opacity="0.35" />
-      <circle r="3.2" fill={colors.core} />
+      <circle r="7" fill={colors.halo} opacity="0.35" />
+      <circle r="2.6" fill={colors.core} />
       <animateMotion
         path={path}
         dur={`${CYCLE}s`}
@@ -609,46 +609,43 @@ function Comet({ path, start, travel, tone }: { path: string; start: number; tra
 
 const MOBILE_SOURCES: { key: keyof FlowLabels["sources"]; icon: ReactNode }[] = [
   { key: "tiendanube", icon: <Cloud className="h-4 w-4 text-[#8aa4ff]" aria-hidden /> },
-  { key: "woocommerce", icon: <Mark icon={siWoocommerce} className="h-[78%] w-[78%]" /> },
-  { key: "mercadopago", icon: <Mark icon={siMercadopago} className="h-[62%] w-[62%]" /> },
+  { key: "woocommerce", icon: <Mark icon={siWoocommerce} className="h-[80%] w-[80%]" /> },
+  { key: "mercadopago", icon: <Mark icon={siMercadopago} className="h-[64%] w-[64%]" /> },
   { key: "api", icon: <Code2 className="h-4 w-4 text-[#9cc3f3]" aria-hidden /> },
   { key: "agent", icon: <Bot className="h-4 w-4 text-foreground" aria-hidden /> },
 ];
 
 /**
- * Phones and tablets: the hero's story in one screen, animated. Where you sell is on the left and the sales
- * fly into FisKit on the right; FisKit sends them down to ARCA, the invoice below fills in and gets its stamp,
- * and the CAE goes back up in green. Pure SVG and CSS, no script; with reduced motion it shows the finished
- * invoice.
+ * Phones and tablets: the desktop scene in small, left to right, so the whole hero fits in one screen. The
+ * sales fly from where you sell into FisKit, FisKit sends them to ARCA, the small invoice fills in and gets
+ * its stamp, and the CAE goes back in green. Pure SVG and CSS, no script; with reduced motion it shows the
+ * finished invoice.
  */
 export function MobileFlow({ labels, className }: { labels: FlowLabels; className?: string }) {
   const m = labels.invoice;
-  const into = ROWS_Y.map((y) => `M ${PORT_X} ${y} C ${PORT_X + 50} ${y}, ${HUB.x - 70} ${HUB.y}, ${HUB.x - HUB.size / 2} ${HUB.y}`);
-  const back = ROWS_Y.map((y) => `M ${HUB.x - HUB.size / 2} ${HUB.y} C ${HUB.x - 70} ${HUB.y}, ${PORT_X + 50} ${y}, ${PORT_X} ${y}`);
-  const down = `M ${HUB.x} ${DROP_FROM} L ${HUB.x} ${CARD_Y}`;
-  const up = `M ${HUB.x} ${CARD_Y} L ${HUB.x} ${DROP_FROM}`;
+  const hubLeft = HUB.x - HUB.size / 2;
+  const hubRight = HUB.x + HUB.size / 2;
+  const into = ROWS_Y.map((y) => `M ${TILE / 2} ${y} C ${TILE + 30} ${y}, ${hubLeft - 40} ${MID}, ${hubLeft} ${MID}`);
+  const home = ROWS_Y.map((y) => `M ${hubLeft} ${MID} C ${hubLeft - 40} ${MID}, ${TILE + 30} ${y}, ${TILE / 2} ${y}`);
   const fields: [string, string][] = [
-    [m.number, "0001-00000127"],
-    [m.total, "$ 8.900,00"],
-    ["CAE", "76451234567889"],
+    [m.number, "0001-127"],
+    [m.total, "$ 8.900"],
+    ["CAE", "7645123…"],
   ];
   // Timeline (seconds within the cycle): sources → FisKit, FisKit → ARCA, fields, stamp, CAE back
   const FILL = 2.2;
   const STEP = 0.35;
   const STAMP = FILL + fields.length * STEP + 0.1;
   return (
-    <figure className={cn("mx-auto w-[340px] origin-top max-[371px]:scale-[0.9]", className)}>
+    <figure className={cn("relative left-1/2 -translate-x-1/2 origin-top max-[351px]:scale-90", className)} style={{ width: W, height: H }}>
       <figcaption className="sr-only">{labels.caption}</figcaption>
-      <div className="relative" aria-hidden>
+      <div aria-hidden>
         {/* The lines and comets, under the tiles */}
-        <svg viewBox={`0 0 ${W} ${CARD_Y}`} width={W} height={CARD_Y} className="absolute left-0 top-0 overflow-visible">
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="absolute inset-0 overflow-visible">
           {into.map((d) => (
-            <path key={d} d={d} fill="none" stroke="rgb(57 135 229 / 0.2)" strokeWidth="1.2" strokeDasharray="3 4" />
+            <path key={d} d={d} fill="none" stroke="rgb(57 135 229 / 0.2)" strokeWidth="1.1" strokeDasharray="3 4" />
           ))}
-          {ROWS_Y.map((y) => (
-            <circle key={y} cx={PORT_X} cy={y} r="2.5" fill="rgb(57 135 229 / 0.6)" />
-          ))}
-          <path d={down} fill="none" stroke="rgb(57 135 229 / 0.25)" strokeWidth="1.2" strokeDasharray="3 4" />
+          <path d={`M ${hubRight} ${MID} L ${CARD.left} ${MID}`} fill="none" stroke="rgb(57 135 229 / 0.25)" strokeWidth="1.1" strokeDasharray="3 4" />
           <g className="motion-reduce:hidden">
             {into.map((d, i) => (
               <Comet key={`in${i}`} path={d} start={i * 0.12} travel={0.95} tone="blue" />
@@ -656,63 +653,62 @@ export function MobileFlow({ labels, className }: { labels: FlowLabels; classNam
             {[-1, 0, 1].map((n) => (
               <Comet
                 key={`out${n}`}
-                path={`M ${HUB.x} ${DROP_FROM} C ${HUB.x + n * 26} ${DROP_FROM + 25}, ${HUB.x + n * 16} ${CARD_Y - 25}, ${HUB.x} ${CARD_Y}`}
+                path={`M ${hubRight} ${MID} C ${hubRight + 14} ${MID + n * 12}, ${CARD.left - 16} ${MID + n * 26}, ${CARD.left + 6} ${MID + n * 30}`}
                 start={1.55 + Math.abs(n) * 0.1}
-                travel={0.6}
+                travel={0.55}
                 tone="blue"
               />
             ))}
-            <Comet path={up} start={STAMP + 0.1} travel={0.4} tone="green" />
-            {back.map((d, i) => (
-              <Comet key={`back${i}`} path={d} start={STAMP + 0.5 + i * 0.07} travel={0.75} tone="green" />
+            <Comet path={`M ${CARD.left} ${MID} L ${hubRight} ${MID}`} start={STAMP + 0.1} travel={0.4} tone="green" />
+            {home.map((d, i) => (
+              <Comet key={`home${i}`} path={d} start={STAMP + 0.5 + i * 0.07} travel={0.75} tone="green" />
             ))}
           </g>
         </svg>
 
-        {/* Where you sell */}
-        <ul className="relative w-[150px]" style={{ height: CARD_Y - 18 }}>
+        {/* Where you sell: icons only, the text above already names them */}
+        <ul className="absolute left-0 top-0">
           {MOBILE_SOURCES.map((source, i) => (
-            <li key={source.key} className="flex items-center gap-2.5" style={{ height: ROW }}>
+            <li key={source.key} className="flex items-center" style={{ height: ROW }}>
               <span
-                className="mflow-tile grid h-9 w-9 shrink-0 place-items-center rounded-[26%] border border-white/15 bg-[#191919] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.95),inset_0_1px_0_rgb(255_255_255/0.08)]"
-                style={{ animationDelay: `${STAMP + 1.2 + i * 0.07}s` }}
+                title={labels.sources[source.key]}
+                className="mflow-tile grid place-items-center rounded-[26%] border border-white/15 bg-[#191919] shadow-[0_8px_20px_-8px_rgb(0_0_0/0.95),inset_0_1px_0_rgb(255_255_255/0.08)]"
+                style={{ width: TILE, height: TILE, animationDelay: `${STAMP + 1.2 + i * 0.07}s` }}
               >
                 {source.icon}
               </span>
-              <span className="text-[12.5px] leading-tight text-foreground/80">{labels.sources[source.key]}</span>
             </li>
           ))}
         </ul>
 
         {/* FisKit */}
-        <div className="absolute" style={{ left: HUB.x - HUB.size / 2, top: HUB.y - HUB.size / 2, width: HUB.size }}>
-          <div className="relative grid h-16 w-16 place-items-center">
-            <div className="flow-spin absolute inset-[-10px] rounded-full border border-dashed border-accent/30" />
+        <div className="absolute" style={{ left: hubLeft, top: MID - HUB.size / 2, width: HUB.size }}>
+          <div className="relative grid place-items-center" style={{ width: HUB.size, height: HUB.size }}>
+            <div className="flow-spin absolute inset-[-9px] rounded-full border border-dashed border-accent/30" />
             <div className="mflow-pulse absolute inset-0 rounded-[28%] bg-accent/60 blur-xl" style={{ animationDelay: "1.3s" }} />
-            <div className="relative grid h-16 w-16 place-items-center rounded-[28%] border border-white/20 bg-gradient-to-br from-[#5aa4f3] to-[#1a4c97] shadow-[0_0_34px_rgb(57_135_229/0.45)]">
-              <Image src={iconLight} alt="" width={40} height={40} className="h-10 w-10" />
+            <div className="relative grid h-full w-full place-items-center rounded-[28%] border border-white/20 bg-gradient-to-br from-[#5aa4f3] to-[#1a4c97] shadow-[0_0_30px_rgb(57_135_229/0.45)]">
+              <Image src={iconLight} alt="" width={34} height={34} className="h-[34px] w-[34px]" />
             </div>
           </div>
-          <p className="mt-2.5 text-center text-sm font-semibold tracking-tight">{labels.hub}</p>
+          <p className="mt-3 text-center text-[13px] font-semibold tracking-tight">{labels.hub}</p>
         </div>
 
-        {/* ARCA's invoice, filling in */}
-        <div className="relative mt-[18px] overflow-hidden rounded-xl border border-white/[0.1] bg-[#181d26] px-4 pb-3 pt-4 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)]">
-          <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent to-accent/20" />
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[15px] font-bold tracking-tight">{m.types[0]}</p>
-              <p className="mt-0.5 text-[10px] text-muted">{m.issuer}</p>
-            </div>
-            <span className="rounded border border-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-foreground/80">{labels.authority}</span>
+        {/* ARCA's invoice, small */}
+        <div
+          className="absolute overflow-hidden rounded-lg border border-white/[0.1] bg-[#181d26] px-2.5 pb-2 pt-2.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.9)]"
+          style={{ left: CARD.left, top: MID - CARD.height / 2, width: CARD.width, height: CARD.height }}
+        >
+          <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-accent to-accent/20" />
+          <div className="flex items-center justify-between gap-1">
+            <p className="text-[12px] font-bold tracking-tight">{m.types[0]}</p>
+            <span className="rounded border border-white/15 px-1 text-[8px] font-bold tracking-wide text-foreground/80">{labels.authority}</span>
           </div>
-          <div className="mt-2 text-[12px]">
+          <div className="mt-1.5 text-[9.5px]">
             {fields.map(([key, value], i) => (
-              <div key={key} className="flex items-center justify-between gap-3 border-b border-white/[0.06] py-1.5">
+              <div key={key} className="flex items-center justify-between gap-1.5 border-b border-white/[0.06] py-[5px]">
                 <span className="text-muted">{key}</span>
                 <span className="relative">
-                  {/* Empty bar until ARCA fills the field */}
-                  <span className="mflow-bar absolute inset-y-0.5 right-0 w-28 rounded bg-white/[0.07] motion-reduce:hidden" style={{ animationDelay: `${FILL + i * STEP}s` }} />
+                  <span className="mflow-bar absolute inset-y-0 right-0 w-12 rounded bg-white/[0.08] motion-reduce:hidden" style={{ animationDelay: `${FILL + i * STEP}s` }} />
                   <span className="mflow-value relative font-mono text-foreground/85 motion-reduce:opacity-100" style={{ animationDelay: `${FILL + i * STEP}s` }}>
                     {value}
                   </span>
@@ -720,17 +716,12 @@ export function MobileFlow({ labels, className }: { labels: FlowLabels; classNam
               </div>
             ))}
           </div>
-          <div className="mt-2.5 flex items-center justify-between gap-3">
-            <span className="min-w-0 text-[11px] leading-snug text-muted">
-              {labels.customer} · {labels.customerDetail.charAt(0).toLowerCase() + labels.customerDetail.slice(1)}
-            </span>
-            <span
-              className="mflow-stamp block shrink-0 whitespace-nowrap -rotate-6 rounded-md border-2 border-[#3fd13f]/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#57e057] motion-reduce:opacity-100"
-              style={{ animationDelay: `${STAMP}s` }}
-            >
-              {m.stamp}
-            </span>
-          </div>
+          <span
+            className="mflow-stamp absolute inset-x-0 bottom-2.5 mx-auto block w-fit -rotate-6 whitespace-nowrap rounded border-2 border-[#3fd13f]/70 px-1.5 py-px text-[8px] font-bold uppercase tracking-wide text-[#57e057] motion-reduce:opacity-100"
+            style={{ animationDelay: `${STAMP}s` }}
+          >
+            {m.stamp}
+          </span>
         </div>
       </div>
     </figure>
