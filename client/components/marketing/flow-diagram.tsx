@@ -693,7 +693,7 @@ export function MobileFlow({ labels, className }: { labels: FlowLabels; classNam
           <p className="mt-3 text-center text-[13px] font-semibold tracking-tight">{labels.hub}</p>
         </div>
 
-        {/* The next invoices, waiting behind: they show up as the front one fills and follow it off */}
+        {/* The next invoices, waiting behind: there from the start, they follow the front one off */}
         {[2, 1].map((back) => (
           <div
             key={back}

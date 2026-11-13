@@ -360,9 +360,7 @@ export function BeamCanvas() {
       }
 
       if (sheet && orbiting.length) {
-        const backs = String(filledCount >= 4 ? 2 : filledCount >= 2 ? 1 : 0);
         const stamped = String(filledCount >= orbiting.length);
-        if (sheet.dataset.backs !== backs) sheet.dataset.backs = backs;
         if (sheet.dataset.stamped !== stamped) sheet.dataset.stamped = stamped;
         const arrived = String(now >= arriveAt - 200 && now < crumpleAt);
         if (sheet.dataset.arrived !== arrived) sheet.dataset.arrived = arrived;
@@ -399,7 +397,6 @@ export function BeamCanvas() {
       for (const c of orbiting) delete c.el.closest<HTMLElement>("[data-beam-field]")?.dataset.filled;
       if (sheet) {
         delete sheet.dataset.phase;
-        delete sheet.dataset.backs;
         delete sheet.dataset.stamped;
         delete sheet.dataset.arrived;
       }

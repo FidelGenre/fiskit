@@ -393,14 +393,10 @@ pre::-webkit-scrollbar-thumb:hover {
   transition: none;
 }
 
-/* The sheets behind come in while the front one fills, and all of them turn green with the stamp */
+/* The sheets behind are there from the start, with the front one, and all of them turn green with the stamp */
 .invoice-back > div,
 .invoice-sheet > div {
   transition: opacity 600ms ease, border-color 600ms ease, box-shadow 600ms ease;
-}
-[data-backs="0"] .invoice-back > div,
-[data-backs="1"] .invoice-back[data-back="2"] > div {
-  opacity: 0;
 }
 .back-stamp {
   transition: opacity 500ms ease;
@@ -616,25 +612,29 @@ pre::-webkit-scrollbar-thumb:hover {
     border-color: rgb(255 255 255 / 0.1);
   }
 }
-/* The two waiting behind show up as the front one fills, follow it off a little later, slower */
+/* The two waiting behind are there from the start, follow the front one off a little later, and come back
+   in with the new blank one */
 .mflow-back1 {
   animation-name: mflow-back1;
 }
 @keyframes mflow-back1 {
   0%,
-  36% {
-    transform: translate(5px, -4px) rotate(4deg);
-    opacity: 0;
-  }
-  39%,
   78.5% {
     transform: translate(5px, -4px) rotate(4deg);
     opacity: 1;
   }
-  91%,
-  100% {
+  91% {
     transform: translate(110%, -8%) rotate(14deg);
     opacity: 0;
+  }
+  91.1% {
+    transform: translate(5px, 8px) rotate(4deg) scale(0.95);
+    opacity: 0;
+  }
+  97%,
+  100% {
+    transform: translate(5px, -4px) rotate(4deg);
+    opacity: 1;
   }
 }
 .mflow-back2 {
@@ -642,19 +642,22 @@ pre::-webkit-scrollbar-thumb:hover {
 }
 @keyframes mflow-back2 {
   0%,
-  41% {
-    transform: translate(9px, -7px) rotate(9deg);
-    opacity: 0;
-  }
-  44%,
   81.5% {
     transform: translate(9px, -7px) rotate(9deg);
     opacity: 0.75;
   }
-  94%,
-  100% {
+  93% {
     transform: translate(105%, -6%) rotate(18deg);
     opacity: 0;
+  }
+  93.1% {
+    transform: translate(9px, 5px) rotate(9deg) scale(0.95);
+    opacity: 0;
+  }
+  98%,
+  100% {
+    transform: translate(9px, -7px) rotate(9deg);
+    opacity: 0.75;
   }
 }
 @media (prefers-reduced-motion: reduce) {
