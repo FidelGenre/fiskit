@@ -1000,6 +1000,8 @@ export const en = {
     updated: (date: string) => `Last updated: ${date}`,
   },
   guide: {
+    zoom: (alt: string) => `View full size: ${alt}`,
+    closeZoom: "Close",
     metaTitle: "Step-by-step guide",
     metaDescription: "Connect ARCA and issue your first electronic invoice through the API, step by step.",
     label: "Guide",

@@ -997,6 +997,8 @@ export const es: Messages = {
     updated: (date) => `Última actualización: ${date}`,
   },
   guide: {
+    zoom: (alt) => `Ver en grande: ${alt}`,
+    closeZoom: "Cerrar",
     metaTitle: "Guía paso a paso",
     metaDescription: "Conectá ARCA y emití tu primera factura electrónica por la API, paso a paso.",
     label: "Guía",

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import Image, { type StaticImageData } from "next/image";
+import { ZoomableShot } from "@/components/marketing/zoomable-shot";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
@@ -138,16 +139,23 @@ type Shot = { src: StaticImageData; alt: string };
 function Screenshot({ shot, inGrid = false }: { shot: Shot; inGrid?: boolean }) {
   return (
     // Images are exported at 2x; showing them at 75% of their real size keeps the same text size in all of them
+    // A raised frame sets each screenshot apart from the page and from its neighbour
     <figure
       className={cn(
-        "overflow-hidden rounded-lg border border-border bg-white",
+        "rounded-xl border border-border-strong bg-surface-raised p-1.5 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.8)] transition-colors hover:border-foreground/40",
         inGrid ? "w-full" : "mt-3 w-fit max-w-full",
       )}
-      style={inGrid ? undefined : { width: Math.min(560, Math.round((shot.src.width / 2) * 0.75)) }}
+      style={inGrid ? undefined : { width: Math.min(720, Math.round(shot.src.width / 2) + 12) }}
     >
-      <a href={shot.src.src} target="_blank" rel="noreferrer" className="block cursor-zoom-in">
-        <Image src={shot.src} alt={shot.alt} sizes="(min-width: 640px) 560px, 100vw" className="h-auto w-full" placeholder="blur" />
-      </a>
+      <ZoomableShot src={shot.src.src} width={shot.src.width} height={shot.src.height} alt={shot.alt}>
+        <Image
+          src={shot.src}
+          alt={shot.alt}
+          sizes="(min-width: 1024px) 560px, (min-width: 640px) 50vw, 100vw"
+          className="h-auto w-full rounded-lg bg-white"
+          placeholder="blur"
+        />
+      </ZoomableShot>
     </figure>
   );
 }
@@ -161,10 +169,12 @@ function Numbered({ items, shots = {} }: { items: string[]; shots?: Record<numbe
             {String.fromCharCode(97 + i)}
           </span>
           <div className="min-w-0 flex-1">
-            <Rich text={item} />
+            <div className="max-w-3xl">
+              <Rich text={item} />
+            </div>
             {shots[i] && shots[i].length > 1 ? (
               // Several screenshots of one step: two per row (one on phones), in reading order
-              <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
                 {shots[i].map((shot) => (
                   <Screenshot key={shot.alt} shot={shot} inGrid />
                 ))}
@@ -183,7 +193,7 @@ export async function Guide() {
   const { t } = await getMessages();
   const g = t.guide;
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-24 pt-16 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-6 [&_p]:max-w-3xl">
       <header className="max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{g.label}</p>
         <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight">{g.title}</h1>
