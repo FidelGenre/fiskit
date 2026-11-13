@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, Loader2, X } from "lucide-react";
 import { sendContact } from "@/app/auth-actions";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,12 @@ import { cn } from "@/lib/utils";
 /**
  * Opens a small form instead of a mailto: link, which does nothing for people whose browser has no mail
  * app set up. The message is stored and emailed to us, with replies going to the person.
+ *
+ * The dialog exists only while open and is drawn at the end of the page: the button can sit inside a
+ * paragraph, where a form is not valid HTML.
+ *
+ * @param defaultEmail filled in when the person is signed in
  */
-/** @param defaultEmail filled in when the person is signed in */
 export function ContactButton({
   className,
   children,
@@ -22,33 +27,35 @@ export function ContactButton({
   children: ReactNode;
   defaultEmail?: string;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  // A new form every time it opens, so a sent message does not stay on screen
-  const [round, setRound] = useState(0);
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        className={className}
-        onClick={() => {
-          setRound((r) => r + 1);
-          dialog.current?.showModal();
-        }}
-      >
+      <button type="button" className={className} onClick={() => setOpen(true)}>
         {children}
       </button>
-      <dialog
-        ref={dialog}
-        aria-labelledby="contact-title"
-        className="m-auto w-[calc(100%-32px)] max-w-md rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
-        onClick={(e) => {
-          // A click on the backdrop closes it
-          if (e.target === dialog.current) dialog.current?.close();
-        }}
-      >
-        <ContactForm key={round} defaultEmail={defaultEmail} onClose={() => dialog.current?.close()} />
-      </dialog>
+      {open && createPortal(<ContactDialog defaultEmail={defaultEmail} onClosed={() => setOpen(false)} />, document.body)}
     </>
+  );
+}
+
+function ContactDialog({ defaultEmail, onClosed }: { defaultEmail?: string; onClosed: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="contact-title"
+      className="m-auto w-[calc(100%-32px)] max-w-md rounded-xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      onClose={onClosed}
+      onClick={(e) => {
+        // A click on the backdrop closes it
+        if (e.target === dialog.current) dialog.current?.close();
+      }}
+    >
+      <ContactForm defaultEmail={defaultEmail} onClose={() => dialog.current?.close()} />
+    </dialog>
   );
 }
 
