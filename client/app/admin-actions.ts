@@ -12,7 +12,7 @@ import type { AdminSessionResponse, ApiError } from "@/lib/types";
  * Actions of the /admin panel. Each one goes through the backend, which validates the admin session and
  * audits every change.
  */
-export type AdminFormState = { error: string; field?: string; email?: string } | undefined;
+export type AdminFormState = { error?: string; field?: string; email?: string; done?: boolean } | undefined;
 
 export async function startAdminSession(_previous: AdminFormState, data: FormData): Promise<AdminFormState> {
   const email = text(data, "email");
@@ -59,7 +59,37 @@ export async function changePlan(_previous: AdminFormState, data: FormData): Pro
   });
 }
 
-async function changeStatus(id: string, action: "suspend" | "reactivate" | "plan", body: object | undefined) {
+/** Support actions on the owner's account: they send an email or mark it verified. */
+export async function supportAction(_previous: AdminFormState, data: FormData): Promise<AdminFormState> {
+  const action = text(data, "action");
+  if (action !== "resend-verification" && action !== "mark-verified" && action !== "password-reset") {
+    return { error: (await requestMessages()).admin.actions.invalidCompany };
+  }
+  return (await changeStatus(text(data, "id"), action, undefined)) ?? { done: true };
+}
+
+export async function grantPlan(_previous: AdminFormState, data: FormData): Promise<AdminFormState> {
+  return changeStatus(text(data, "id"), "grant", { plan: text(data, "plan"), until: text(data, "until") });
+}
+
+/** Deletes the company, or closes it if it has tax records. A deleted company has no page to go back to. */
+export async function removeCompany(_previous: AdminFormState, data: FormData): Promise<AdminFormState> {
+  const result = await changeStatus(text(data, "id"), "remove", { confirmation: text(data, "confirmation") }, true);
+  if (result === "deleted") redirect("/admin");
+  if (result === "closed") refresh();
+  return typeof result === "string" ? undefined : result;
+}
+
+type CompanyAction = "suspend" | "reactivate" | "plan" | "grant" | "remove" | "resend-verification" | "mark-verified" | "password-reset";
+
+async function changeStatus(id: string, action: CompanyAction, body: object | undefined): Promise<AdminFormState>;
+async function changeStatus(id: string, action: CompanyAction, body: object | undefined, removal: true): Promise<AdminFormState | string>;
+async function changeStatus(
+  id: string,
+  action: CompanyAction,
+  body: object | undefined,
+  removal = false,
+): Promise<AdminFormState | string> {
   // The id goes into the path: only a UUID is accepted
   const t = await requestMessages();
   if (!/^[0-9a-f-]{36}$/.test(id)) return { error: t.admin.actions.invalidCompany };
@@ -75,6 +105,7 @@ async function changeStatus(id: string, action: "suspend" | "reactivate" | "plan
   }
   if (response.status === 401) redirect("/admin/login?expired=1");
   if (!response.ok) return errorOf(response);
+  if (removal) return ((await response.json()) as { result: string }).result;
   // Re-renders the list with the new state
   refresh();
   return undefined;

@@ -69,7 +69,7 @@ public class BillingJdbcRepository implements BillingRepository {
 
     @Override
     public void changePlan(UUID tenantId, Plan plan) {
-        jdbc.sql("UPDATE tenants SET plan = :plan, custom_monthly_quota = NULL WHERE id = :id")
+        jdbc.sql("UPDATE tenants SET plan = :plan, custom_monthly_quota = NULL, plan_granted_until = NULL WHERE id = :id")
                 .param("plan", plan.code())
                 .param("id", tenantId)
                 .update();

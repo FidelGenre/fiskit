@@ -29,7 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Repository
 public class PlatformJdbcRepository implements PlatformRepository {
 
-    private static final String SELECT_COMPANY = """
+    static final String SELECT_COMPANY = """
             SELECT t.id, t.legal_name, t.contact_email, t.status, t.created_at, t.plan, t.custom_monthly_quota,
                    u.name AS owner_name, u.email AS owner_email, u.email_verified_at IS NOT NULL AS verified,
                    u.last_login_at,
@@ -47,6 +47,13 @@ public class PlatformJdbcRepository implements PlatformRepository {
                                         AND i.created_at >= :from) AS month
                 FROM invoices i WHERE i.tenant_id = t.id
             ) f ON true
+            """;
+
+    /** Columns {@link #liveInvoice} reads, from invoices i joined with tenants t. */
+    static final String LIVE_INVOICE_COLUMNS = " " + """
+            i.id, i.created_at, i.updated_at, i.tenant_id, t.legal_name, i.environment, i.voucher_type,
+            i.point_of_sale, i.voucher_number, i.status, i.total_amount, i.idempotency_key,
+            i.authority_errors -> 0 ->> 'message' AS error
             """;
 
     private final JdbcClient jdbc;
@@ -108,7 +115,7 @@ public class PlatformJdbcRepository implements PlatformRepository {
 
     @Override
     public boolean changePlan(UUID companyId, Subscription subscription) {
-        return jdbc.sql("UPDATE tenants SET plan = :plan, custom_monthly_quota = :quota WHERE id = :id")
+        return jdbc.sql("UPDATE tenants SET plan = :plan, custom_monthly_quota = :quota, plan_granted_until = NULL WHERE id = :id")
                 .param("plan", subscription.plan().code())
                 .param("quota", subscription.customQuota())
                 .param("id", companyId)
@@ -117,7 +124,7 @@ public class PlatformJdbcRepository implements PlatformRepository {
 
     @Override
     public void registerAction(UUID adminId, String action, UUID companyId, String detail) {
-        jdbc.sql("INSERT INTO admin_audit_log (admin_id, action, tenant_id, details) VALUES (:admin, :action, :company, :detail)")
+        jdbc.sql("INSERT INTO admin_audit_log (admin_id, action, tenant_id, tenant_name, details) VALUES (:admin, :action, :company, (SELECT legal_name FROM tenants WHERE id = :company), :detail)")
                 .param("admin", adminId)
                 .param("action", action)
                 .param("company", companyId)
@@ -128,7 +135,7 @@ public class PlatformJdbcRepository implements PlatformRepository {
     @Override
     public List<AdminAction> actions(int limit) {
         return jdbc.sql("""
-                        SELECT l.id, a.email, l.action, l.tenant_id, t.legal_name, l.details, l.created_at
+                        SELECT l.id, a.email, l.action, l.tenant_id, coalesce(t.legal_name, l.tenant_name) AS legal_name, l.details, l.created_at
                         FROM admin_audit_log l
                         JOIN platform_admins a ON a.id = l.admin_id
                         LEFT JOIN tenants t ON t.id = l.tenant_id
@@ -145,26 +152,13 @@ public class PlatformJdbcRepository implements PlatformRepository {
     @Override
     public List<com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice> recentInvoices(int limit) {
         return asAdmin(() -> jdbc.sql("""
-                        SELECT i.id, i.created_at, i.updated_at, i.tenant_id, t.legal_name, i.environment,
-                               i.voucher_type, i.point_of_sale, i.voucher_number, i.status, i.total_amount,
-                               i.idempotency_key, i.authority_errors -> 0 ->> 'message' AS error
+                        SELECT """ + LIVE_INVOICE_COLUMNS + """
                         FROM invoices i JOIN tenants t ON t.id = i.tenant_id
                         ORDER BY i.created_at DESC
                         LIMIT :limit
                         """)
                 .param("limit", limit)
-                .query((rs, row) -> {
-                    String key = rs.getString("idempotency_key");
-                    String origin = key == null ? "api"
-                            : key.startsWith("mp:") || key.startsWith("mp-refund:") ? "mercadopago"
-                            : key.startsWith("billing:") ? "subscription" : "api";
-                    return new com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice(
-                            rs.getObject("id", UUID.class), instant(rs, "created_at"), instant(rs, "updated_at"),
-                            rs.getObject("tenant_id", UUID.class), rs.getString("legal_name"),
-                            rs.getString("environment"), rs.getInt("voucher_type"), rs.getInt("point_of_sale"),
-                            rs.getObject("voucher_number", Long.class), rs.getString("status"),
-                            rs.getBigDecimal("total_amount"), origin, rs.getString("error"));
-                })
+                .query(PlatformJdbcRepository::liveInvoice)
                 .list());
     }
 
@@ -212,7 +206,21 @@ public class PlatformJdbcRepository implements PlatformRepository {
         });
     }
 
-    private static AdminCompany company(ResultSet rs, int row) throws SQLException {
+    static com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice liveInvoice(ResultSet rs, int row)
+            throws SQLException {
+        String key = rs.getString("idempotency_key");
+        String origin = key == null ? "api"
+                : key.startsWith("mp:") || key.startsWith("mp-refund:") ? "mercadopago"
+                : key.startsWith("billing:") ? "subscription" : "api";
+        return new com.invoicing.application.port.in.PlatformAdminUseCase.LiveInvoice(
+                rs.getObject("id", UUID.class), instant(rs, "created_at"), instant(rs, "updated_at"),
+                rs.getObject("tenant_id", UUID.class), rs.getString("legal_name"),
+                rs.getString("environment"), rs.getInt("voucher_type"), rs.getInt("point_of_sale"),
+                rs.getObject("voucher_number", Long.class), rs.getString("status"),
+                rs.getBigDecimal("total_amount"), origin, rs.getString("error"));
+    }
+
+    static AdminCompany company(ResultSet rs, int row) throws SQLException {
         return new AdminCompany(rs.getObject("id", UUID.class), rs.getString("legal_name"),
                 rs.getString("contact_email"), CompanyStatus.from(rs.getString("status")), instant(rs, "created_at"),
                 rs.getString("owner_name"), rs.getString("owner_email"), rs.getBoolean("verified"),
@@ -221,7 +229,7 @@ public class PlatformJdbcRepository implements PlatformRepository {
                         rs.getObject("custom_monthly_quota", Integer.class)));
     }
 
-    private static Instant instant(ResultSet rs, String column) throws SQLException {
+    static Instant instant(ResultSet rs, String column) throws SQLException {
         OffsetDateTime value = rs.getObject(column, OffsetDateTime.class);
         return value == null ? null : value.toInstant();
     }

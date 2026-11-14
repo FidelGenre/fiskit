@@ -44,6 +44,11 @@ export function formatDate(iso: string | null | undefined, locale: Locale) {
   return locale === "en" ? `${month} ${Number(day)}, ${year}` : `${day} ${month} ${year}`;
 }
 
+/** A calendar day (2026-11-14) as formatDate shows it, without moving it a day in Argentina's time zone. */
+export function formatDay(day: string | null | undefined, locale: Locale) {
+  return day ? formatDate(`${day.slice(0, 10)}T12:00:00Z`, locale) : "—";
+}
+
 export function formatDateTime(iso: string | null | undefined, locale: Locale) {
   if (!iso) return "—";
   const { day, month, hour } = parts(iso, locale);

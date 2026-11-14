@@ -201,6 +201,13 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public com.invoicing.application.port.in.AdminToolsUseCase adminToolsUseCase(
+            com.invoicing.application.port.out.AdminToolsRepository tools, PlatformRepository platform,
+            UserRepository users, AccountNotifier notifier, Clock clock) {
+        return new com.invoicing.application.usecase.AdminToolsService(tools, platform, users, notifier, clock);
+    }
+
+    @Bean
     public com.invoicing.application.usecase.PlatformMonitorService platformMonitorService(PlatformRepository platform,
             EmailOutboxPort outbox, EmailTemplates templates, Clock clock,
             @Value("${app.admin.bootstrap-email:}") String adminEmail) {

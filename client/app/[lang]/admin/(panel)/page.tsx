@@ -2,7 +2,7 @@ import { Reveal } from "@/components/ui/reveal";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
 import { Building2, Search } from "lucide-react";
-import { CompanyActions } from "@/components/admin/company-actions";
+import Link from "next/link";
 import { PlanSelect } from "@/components/admin/plan-select";
 import { formatCount } from "@/lib/plans";
 import { ErrorCard } from "@/components/dashboard/error-card";
@@ -109,7 +109,12 @@ async function Companies({ searchParams }: { searchParams: PageProps<"/[lang]/ad
                 className="grid grid-cols-1 gap-3 px-5 py-4 text-[13px] transition-colors hover:bg-surface-raised/60 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.7fr)_6.5rem_minmax(0,1.25fr)_minmax(0,1.15fr)_7.5rem] lg:items-start lg:gap-4"
               >
                 <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                  <p className="truncate font-medium text-foreground">{company.name}</p>
+                  <Link
+                    href={`/admin/companies/${company.id}`}
+                    className="block truncate font-medium text-foreground hover:underline"
+                  >
+                    {company.name}
+                  </Link>
                   <p className="truncate text-muted">
                     {company.owner_name ?? "—"} · <span className="break-all">{company.owner_email ?? company.contact_email}</span>
                   </p>
@@ -141,9 +146,12 @@ async function Companies({ searchParams }: { searchParams: PageProps<"/[lang]/ad
                   </p>
                 </div>
                 <div className="sm:col-span-2 lg:col-span-1 lg:justify-self-end">
-                  {company.status !== "closed" && (
-                    <CompanyActions id={company.id} name={company.name} suspended={company.status === "suspended"} />
-                  )}
+                  <Link
+                    href={`/admin/companies/${company.id}`}
+                    className="inline-flex h-8 items-center rounded-md border border-border px-3 text-[13px] text-muted transition-colors hover:border-border-strong hover:text-foreground"
+                  >
+                    {t.admin.detail.open}
+                  </Link>
                 </div>
               </li>
             ))}

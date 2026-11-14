@@ -219,7 +219,7 @@ export type AdminContact = {
 export type AdminActivity = {
   id: number;
   admin_email: string;
-  action: "login" | "suspend_company" | "reactivate_company" | "change_plan";
+  action: string;
   company_id: string | null;
   company_name: string | null;
   details: string | null;
@@ -341,4 +341,84 @@ export type PaymentIntegration = {
   enabled: boolean;
   skip_transfers: boolean;
   connected_at: string | null;
+};
+
+export type AdminRemoval = "deleted" | "closed";
+
+export type AdminCompanyDetail = {
+  company: AdminCompany;
+  plan_granted_until: string | null;
+  profile: { legal_name: string; vat_condition: IssuerVatCondition; address: string; activity_start: string | null } | null;
+  connections: { environment: Environment; kind: "certificate" | "delegated"; status: "active" | "replaced" | "revoked"; valid_until: string | null; created_at: string }[];
+  invoices: AdminLiveInvoice[];
+  counts: { live_authorized: number; live_rejected: number; test_authorized: number; test_rejected: number };
+  subscription: AdminSubscription | null;
+  payments: AdminPayment[];
+  overages: AdminOverage[];
+  activity: AdminActivity[];
+  removal: AdminRemoval;
+};
+
+export type AdminSubscription = {
+  company_id: string;
+  company_name: string;
+  plan: string;
+  status: "pending" | "active" | "cancelled";
+  payer_email: string;
+  period_end: string | null;
+  plan_at_period_end: string | null;
+  created_at: string;
+};
+
+export type AdminPayment = {
+  id: string;
+  company_id: string;
+  company_name: string;
+  kind: string;
+  plan: string;
+  amount: number | string;
+  status: string;
+  created_at: string;
+};
+
+export type AdminOverage = {
+  company_id: string;
+  company_name: string;
+  period: string;
+  extra_invoices: number;
+  amount: number | string;
+  status: string;
+  due_at: string | null;
+};
+
+export type AdminBilling = {
+  subscriptions: AdminSubscription[];
+  payments: AdminPayment[];
+  overages: AdminOverage[];
+  grants: { company_id: string; company_name: string; plan: string; until: string }[];
+  collected_this_month: number | string;
+};
+
+export type AdminFunnel = {
+  days: number;
+  signed_up: number;
+  verified: number;
+  connected: number;
+  test_invoice: number;
+  live_invoice: number;
+  paying: number;
+  daily: { day: string; companies: number }[];
+};
+
+export type AdminSystem = {
+  emails_pending: number;
+  oldest_pending: string | null;
+  emails_failed: number;
+  failed_emails: { recipient: string; subject: string; error: string | null; created_at: string }[];
+  webhooks_failed: number;
+  invoices_stuck: number;
+  live_rejected: number;
+  certificates: { company_name: string; environment: Environment; valid_until: string }[];
+  unverified_to_delete: number;
+  unverified_days: number;
 };

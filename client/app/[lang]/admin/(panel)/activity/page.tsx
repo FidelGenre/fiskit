@@ -16,7 +16,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.admin.activity.title };
 }
 
-const TONES = { login: "neutral", suspend_company: "critical", reactivate_company: "good", change_plan: "neutral" } as const;
+const TONES: Record<string, "neutral" | "critical" | "good" | "warning"> = {
+  login: "neutral",
+  suspend_company: "critical",
+  reactivate_company: "good",
+  change_plan: "neutral",
+  grant_plan: "good",
+  delete_company: "critical",
+  close_company: "critical",
+};
 
 export default async function AdminActivityPage() {
   const { t } = await getMessages();
