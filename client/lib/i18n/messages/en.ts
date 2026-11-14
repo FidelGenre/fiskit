@@ -1541,7 +1541,21 @@ export const en = {
       text: "In the dashboard choose {Production} at the top right and open {Connect to ARCA}. The wizard guides you step by step; this is what you do yourself, with your CUIT and tax password:",
       request: "In {product}, step 1: enter your CUIT, an alias (letters and numbers only, for example {mycompany}) and your name or company name. Tap {Generate and download .csr}: a file downloads that you will upload to ARCA.",
       test: "Back in {product}: tap {Test connection} (all three must turn green) and choose the point of sale you created as the default.",
-      delegation: "Rather not deal with certificates? The wizard has the {Authorize FisKit} option (beta): you give permission in ARCA and that is it.",
+      delegation: {
+        title: "No certificate? Authorize FisKit (beta)",
+        intro: "Instead of the certificate (steps b and c), you give {product} permission in ARCA: no files, and you can remove it whenever you want from the same place. It is in beta: if the connection test fails, use the certificate option.",
+        steps: [
+          "In {product}, in {Connect to ARCA}, choose {Authorize FisKit}, enter your CUIT and tap {Save}. There you see {FisKit's CUIT}, with a button to copy it.",
+          "In ARCA open the {Administrador de Relaciones de Clave Fiscal} → {Nueva relación} → {Buscar} → ARCA → {WebServices} → {Facturación Electrónica}.",
+          "Under {Representante} tap {Buscar}. Leave {Computador Fiscal} empty: in {CUIT/CUIL/CDI Usuario} paste FisKit's CUIT, tap {Buscar} and then {Confirmar}.",
+          "{Point of sale:} in {Administración de puntos de venta y domicilios}, create one for web services: \"Factura Electrónica - Monotributo - Web Services\" (monotributo) or \"RECE para aplicativo y web services\" (registered VAT taxpayer).",
+          "We accept your authorization in ARCA within one business day. Then, in {product}, tap {Test connection} and pick the default point of sale.",
+        ],
+        images: {
+          cuit: "Representative selection: sample CUIT typed in CUIT/CUIL/CDI Usuario and the Buscar button marked",
+          confirm: "Confirmar button of the new relation marked",
+        },
+      },
     },
     company: {
       title: "Fill in your company details",

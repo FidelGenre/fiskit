@@ -1538,7 +1538,21 @@ export const es: Messages = {
       text: "En el panel elegí {Producción} arriba a la derecha y entrá a {Conectar con ARCA}. El asistente te guía paso a paso; esto es lo que hacés vos, con tu CUIT y clave fiscal:",
       request: "En {product}, paso 1: poné tu CUIT, un alias (solo letras y números, por ejemplo {miempresa}) y tu nombre o razón social. Tocá {Generar y descargar .csr}: se descarga un archivo que vas a subir a ARCA.",
       test: "De vuelta en {product}: tocá {Probar conexión} (tienen que quedar los tres en verde) y elegí como punto de venta por defecto el que creaste.",
-      delegation: "¿No querés manejar certificados? En el asistente está la opción {Autorizá a FisKit} (en beta): le das permiso desde ARCA y listo.",
+      delegation: {
+        title: "¿Sin certificado? Autorizá a FisKit (beta)",
+        intro: "En lugar del certificado (pasos b y c), le das permiso a {product} desde ARCA: sin archivos, y podés quitarlo cuando quieras desde el mismo lugar. Está en beta: si la prueba de conexión falla, usá la opción con certificado.",
+        steps: [
+          "En {product}, en {Conectar con ARCA}, elegí {Autorizá a FisKit}, poné tu CUIT y tocá {Guardar}. Ahí aparece el {CUIT de FisKit}, con un botón para copiarlo.",
+          "En ARCA abrí el {Administrador de Relaciones de Clave Fiscal} → {Nueva relación} → {Buscar} → ARCA → {WebServices} → {Facturación Electrónica}.",
+          "En {Representante} tocá {Buscar}. Dejá {Computador Fiscal} sin elegir: en {CUIT/CUIL/CDI Usuario} pegá el CUIT de FisKit, tocá {Buscar} y después {Confirmar}.",
+          "{Punto de venta:} en {Administración de puntos de venta y domicilios}, creá uno para web services: \"Factura Electrónica - Monotributo - Web Services\" (monotributo) o \"RECE para aplicativo y web services\" (responsable inscripto).",
+          "Nosotros aceptamos tu autorización en ARCA dentro de un día hábil. Después, en {product}, tocá {Probar conexión} y elegí el punto de venta por defecto.",
+        ],
+        images: {
+          cuit: "Selección del Representante: CUIT de ejemplo escrito en CUIT/CUIL/CDI Usuario y el botón Buscar marcado",
+          confirm: "Botón Confirmar de la nueva relación marcado",
+        },
+      },
     },
     company: {
       title: "Completá los datos de tu empresa",

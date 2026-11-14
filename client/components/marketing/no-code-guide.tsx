@@ -13,6 +13,8 @@ import {
   Rich,
   Step,
 } from "@/components/marketing/guide";
+import delegationCuitImage from "@/public/guide/rel-del-cuit.png";
+import delegationConfirmImage from "@/public/guide/rel-del-confirmar.png";
 
 /**
  * For people who do not program: connect ARCA in production, fill in the company details and connect
@@ -25,6 +27,7 @@ export async function NoCodeGuide() {
   const live = liveShots(api.live.images);
   // FisKit's step 1, the three ARCA production steps (same texts as the API guide) and the connection test
   const arcaSteps = [g.arca.request, ...api.live.steps.slice(0, 3), g.arca.test];
+  const delegation = g.arca.delegation;
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-6 [&_p]:max-w-3xl">
       <header className="max-w-2xl">
@@ -87,9 +90,30 @@ export async function NoCodeGuide() {
             }}
           />
           <p className="text-xs text-subtle">{api.arca.sampleData}</p>
-          <p className="text-sm">
-            <Rich text={g.arca.delegation} />
-          </p>
+          {/* The other way in, folded so it does not get in the way of the main one */}
+          <details id="authorize-fiskit" className="group rounded-xl border border-border bg-surface/60 px-5 py-4">
+            <summary className="cursor-pointer list-none text-[15px] font-medium marker:hidden">
+              <span className="mr-2 inline-block text-subtle transition-transform group-open:rotate-90">›</span>
+              {delegation.title}
+            </summary>
+            <div className="mt-4 flex flex-col gap-5">
+              <p className="text-[15px] leading-relaxed text-muted">
+                <Rich text={delegation.intro} />
+              </p>
+              <Numbered
+                items={delegation.steps}
+                shots={{
+                  1: live[1].slice(0, 3),
+                  2: [
+                    live[1][3],
+                    { src: delegationCuitImage, alt: delegation.images.cuit },
+                    { src: delegationConfirmImage, alt: delegation.images.confirm },
+                  ],
+                  3: live[2],
+                }}
+              />
+            </div>
+          </details>
           <ExternalLink href={ARCA_LOGIN_URL}>{api.arca.arcaLink}</ExternalLink>
         </Step>
 
