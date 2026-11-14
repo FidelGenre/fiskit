@@ -1284,7 +1284,6 @@ export const es: Messages = {
         sent: "Listo, te llegó. Te respondemos a tu email lo antes posible.",
         close: "Cerrar",
       },
-      launch: "Precio de lanzamiento",
       perMonth: "/ mes",
       invoicesPerMonth: (count) => `${count} facturas reales por mes`,
       extraInvoice: (price) => `Si te pasás, seguís facturando: ${price} cada factura extra`,

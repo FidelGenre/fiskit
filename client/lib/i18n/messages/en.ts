@@ -1287,7 +1287,6 @@ export const en = {
         sent: "Done, we got it. We will reply to your email as soon as we can.",
         close: "Close",
       },
-      launch: "Launch price",
       perMonth: "/ month",
       invoicesPerMonth: (count: string) => `${count} real invoices per month`,
       extraInvoice: (price: string) => `Past the limit you keep issuing: ${price} per extra invoice`,
