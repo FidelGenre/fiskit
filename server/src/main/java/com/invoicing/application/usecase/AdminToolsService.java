@@ -155,23 +155,12 @@ public class AdminToolsService implements AdminToolsUseCase {
     }
 
     @Override
-    public Housekeeping houseKeep() {
-        Instant now = clock.instant();
-        int deleted = 0;
-        for (UUID company : tools.staleUnverified(now.minus(Duration.ofDays(UNVERIFIED_DAYS)))) {
-            try {
-                tools.purge(company);
-                deleted++;
-            } catch (RuntimeException e) {
-                // It got tax records meanwhile, or something else holds it: it stays for the admin to decide
-                log.warn("Could not delete the unverified company {}: {}", company, e.getMessage());
-            }
+    public int endGrantedPlans() {
+        int ended = tools.endGrants(clock.instant());
+        if (ended > 0) {
+            log.info("{} granted plans ended", ended);
         }
-        int ended = tools.endGrants(now);
-        if (deleted > 0 || ended > 0) {
-            log.info("Housekeeping: {} unverified companies deleted, {} granted plans ended", deleted, ended);
-        }
-        return new Housekeeping(deleted, ended);
+        return ended;
     }
 
     private AdminCompany company(UUID companyId) {

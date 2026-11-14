@@ -356,25 +356,25 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
           </ul>
           <Card className="hidden overflow-hidden xl:block">
             <div className="table-scroll">
-              <table className="w-full min-w-[860px] text-left text-[13px]">
+              <table className="w-full min-w-[820px] text-left text-[13px]">
                 <thead className="border-b border-border text-xs text-subtle">
                   <tr>
-                    <th className="px-5 py-3 font-medium">
+                    <th className="px-3 py-3 first:pl-5 last:pr-4 font-medium">
                       {t.invoices.columns.voucher}
                     </th>
-                    <th className="px-5 py-3 font-medium">
+                    <th className="px-3 py-3 first:pl-5 last:pr-4 font-medium">
                       {t.invoices.columns.receiver}
                     </th>
-                    <th className="px-5 py-3 text-right font-medium">
+                    <th className="px-3 py-3 first:pl-5 last:pr-4 text-right font-medium">
                       {t.invoices.columns.total}
                     </th>
-                    <th className="px-5 py-3 font-medium">
+                    <th className="px-3 py-3 first:pl-5 last:pr-4 font-medium">
                       {t.invoices.columns.collection}
                     </th>
-                    <th className="px-5 py-3 font-medium">
+                    <th className="px-3 py-3 first:pl-5 last:pr-4 font-medium">
                       {t.invoices.columns.status}
                     </th>
-                    <th className="px-5 py-3 font-medium">
+                    <th className="px-3 py-3 first:pl-5 last:pr-4 font-medium">
                       <span className="sr-only">{t.invoices.columns.pdf}</span>
                     </th>
                   </tr>
@@ -453,7 +453,7 @@ function Row({
       : `${pad(invoice.point_of_sale, 4)}-${pad(invoice.number, 8)}`;
   return (
     <tr className="align-top transition-colors hover:bg-surface-raised/60">
-      <td className="whitespace-nowrap px-5 py-3">
+      <td className="whitespace-nowrap px-3 py-3 first:pl-5 last:pr-4">
         <Link
           href={`/dashboard/invoices/${invoice.id}`}
           aria-label={t.invoices.open(
@@ -464,7 +464,7 @@ function Row({
           <span className="text-foreground group-hover:underline group-hover:underline-offset-4">
             {t.invoices.kinds[kind]} {letter}
           </span>
-          <span className="ml-2 font-mono text-muted group-hover:text-foreground">
+          <span className="block font-mono text-muted group-hover:text-foreground 2xl:ml-2 2xl:inline">
             {number}
           </span>
         </Link>
@@ -474,10 +474,10 @@ function Row({
           {formatDateTime(invoice.created_at, locale).split(", ").pop()?.slice(0, 5)} hs
         </p>
       </td>
-      <td className="whitespace-nowrap px-5 py-3 text-muted">
+      <td className="whitespace-nowrap px-3 py-3 first:pl-5 last:pr-4 text-muted">
         {invoice.receiver_name && (
           <p
-            className="max-w-[200px] truncate text-foreground"
+            className="max-w-[180px] truncate text-foreground"
             title={invoice.receiver_name}
           >
             {invoice.receiver_name}
@@ -498,11 +498,11 @@ function Row({
           </>
         )}
       </td>
-      <td className="whitespace-nowrap px-5 py-3 text-right font-mono tabular-nums text-foreground">
+      <td className="whitespace-nowrap px-3 py-3 first:pl-5 last:pr-4 text-right font-mono tabular-nums text-foreground">
         {money(invoice.total, invoice.currency, locale)}
         <NotesOnIt invoice={invoice} locale={locale} t={t} />
       </td>
-      <td className="px-5 py-3">
+      <td className="px-3 py-3 first:pl-5 last:pr-4">
         {invoice.status === "authorized" &&
         kind === "invoice" &&
         !invoice.cancelled ? (
@@ -531,7 +531,7 @@ function Row({
           <span className="text-subtle">—</span>
         )}
       </td>
-      <td className="px-5 py-3">
+      <td className="px-3 py-3 first:pl-5 last:pr-4">
         <Badge tone={TONES[invoice.status] ?? "neutral"}>
           {statuses[invoice.status] ?? invoice.status}
         </Badge>
@@ -546,7 +546,7 @@ function Row({
           </p>
         )}
       </td>
-      <td className="whitespace-nowrap px-5 py-3 text-right">
+      <td className="whitespace-nowrap px-3 py-3 first:pl-5 last:pr-4 text-right">
         {invoice.status === "authorized" && (
           <div className="flex items-center justify-end gap-1.5">
             {kind === "invoice" && !invoice.cancelled && (
@@ -574,10 +574,12 @@ function Row({
               aria-label={t.invoices.downloadPdf(
                 `${t.invoices.kinds[kind]} ${letter} ${number}`,
               )}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-muted transition-colors hover:border-border-strong hover:text-foreground"
+              title={t.invoices.downloadPdf(
+                `${t.invoices.kinds[kind]} ${letter} ${number}`,
+              )}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted transition-colors hover:border-border-strong hover:text-foreground"
             >
               <Download className="h-3.5 w-3.5" aria-hidden />
-              PDF
             </a>
           </div>
         )}

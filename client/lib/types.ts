@@ -419,6 +419,6 @@ export type AdminSystem = {
   invoices_stuck: number;
   live_rejected: number;
   certificates: { company_name: string; environment: Environment; valid_until: string }[];
-  unverified_to_delete: number;
+  unverified_idle: number;
   unverified_days: number;
 };

@@ -62,7 +62,7 @@ async function SystemHealth() {
         <Tile label={s.liveRejected} value={formatNumber(system.live_rejected, locale)} bad={system.live_rejected > 0} />
         <Tile
           label={s.toDelete}
-          value={formatNumber(system.unverified_to_delete, locale)}
+          value={formatNumber(system.unverified_idle, locale)}
           detail={s.toDeleteDetail(system.unverified_days)}
         />
       </div>

@@ -366,11 +366,6 @@ public class AdminToolsJdbcRepository implements AdminToolsRepository {
     }
 
     @Override
-    public List<UUID> staleUnverified(Instant before) {
-        return asAdmin(() -> staleQuery(before));
-    }
-
-    @Override
     public int endGrants(Instant now) {
         return write.execute(status -> {
             OffsetDateTime at = now.atOffset(ZoneOffset.UTC);

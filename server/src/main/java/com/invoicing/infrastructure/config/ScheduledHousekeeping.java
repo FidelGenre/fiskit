@@ -7,8 +7,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 /**
- * Every night in Argentina: deletes sign-ups that never verified nor came back, and ends granted plans
- * whose date passed. Both are idempotent, so several servers running it at once is harmless.
+ * Every night in Argentina: ends granted plans whose date passed. Idempotent, so several servers running it
+ * at once is harmless.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
@@ -23,6 +23,6 @@ public class ScheduledHousekeeping {
 
     @Scheduled(cron = "0 30 4 * * *", zone = "America/Argentina/Buenos_Aires")
     void houseKeep() {
-        tools.houseKeep();
+        tools.endGrantedPlans();
     }
 }

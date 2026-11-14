@@ -210,7 +210,7 @@ public class AdminToolsController {
     @JsonNaming(SnakeCaseStrategy.class)
     record SystemResponse(long emailsPending, Instant oldestPending, long emailsFailed,
             List<FailedEmailResponse> failedEmails, long webhooksFailed, long invoicesStuck, long liveRejected,
-            List<CertificateResponse> certificates, long unverifiedToDelete, int unverifiedDays) {
+            List<CertificateResponse> certificates, long unverifiedIdle, int unverifiedDays) {
 
         static SystemResponse from(SystemHealth s) {
             return new SystemResponse(s.emailsPending(), s.oldestPending(), s.emailsFailed(),
@@ -219,7 +219,7 @@ public class AdminToolsController {
                     s.webhooksFailed(), s.invoicesStuck(), s.liveRejected(),
                     s.certificates().stream().map(c -> new CertificateResponse(c.companyName(),
                             lower(c.environment()), c.validUntil())).toList(),
-                    s.unverifiedToDelete(), AdminToolsUseCase.UNVERIFIED_DAYS);
+                    s.unverifiedIdle(), AdminToolsUseCase.UNVERIFIED_DAYS);
         }
     }
 }

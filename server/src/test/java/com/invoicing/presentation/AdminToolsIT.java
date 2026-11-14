@@ -121,7 +121,7 @@ class AdminToolsIT extends PostgresIntegrationTest {
     }
 
     @Test
-    void aGrantedPlanEndsAtItsDateAndStaleSignUpsAreCleanedUp() throws Exception {
+    void aGrantedPlanEndsAtItsDateAndIdleSignUpsStay() throws Exception {
         Signup granted = registerCompany("Granted " + UUID.randomUUID());
         String until = LocalDate.now().plusMonths(1).toString();
         asAdmin(post("/internal/admin/companies/" + granted.company() + "/grant")
@@ -143,14 +143,15 @@ class AdminToolsIT extends PostgresIntegrationTest {
 
         asAdmin(get("/internal/admin/system"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.unverified_to_delete").isNumber())
+                .andExpect(jsonPath("$.unverified_idle").isNumber())
                 .andExpect(jsonPath("$.unverified_days").value(30));
-        tools.houseKeep();
+        tools.endGrantedPlans();
 
         asAdmin(get("/internal/admin/companies/" + granted.company()))
                 .andExpect(jsonPath("$.company.plan").value("free"))
                 .andExpect(jsonPath("$.plan_granted_until").doesNotExist());
-        asAdmin(get("/internal/admin/companies/" + stale.company())).andExpect(status().isNotFound());
+        // Idle sign-ups are only shown, never deleted on their own
+        asAdmin(get("/internal/admin/companies/" + stale.company())).andExpect(status().isOk());
         asAdmin(get("/internal/admin/companies/" + recent.company())).andExpect(status().isOk());
     }
 

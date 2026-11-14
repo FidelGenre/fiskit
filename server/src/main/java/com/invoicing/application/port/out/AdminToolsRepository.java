@@ -59,9 +59,6 @@ public interface AdminToolsRepository {
     /** Closes the company: no access, no keys, no certificate material; tax records stay. */
     void close(UUID companyId);
 
-    /** Sign-ups that never verified nor came back since {@code before}, without tax records. */
-    List<UUID> staleUnverified(Instant before);
-
     /** Returns granted plans that ended to Free, unless the company has an active subscription. */
     int endGrants(Instant now);
 }

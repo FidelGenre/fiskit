@@ -59,18 +59,17 @@ public interface AdminToolsUseCase {
     Removal remove(AdminSession session, UUID companyId, String confirmation);
 
     /**
-     * Daily housekeeping: deletes sign-ups that never verified their email nor came back in
-     * {@code UNVERIFIED_DAYS}, and returns granted plans whose date passed to Free.
+     * Returns granted plans whose date passed to Free, or to the plan they subscribed to meanwhile.
+     *
+     * @return how many ended
      */
-    Housekeeping houseKeep();
+    int endGrantedPlans();
 
+    /** Sign-ups that neither verified nor came back in this many days are shown as idle; nothing deletes them. */
     int UNVERIFIED_DAYS = 30;
 
     enum Removal {
         DELETED, CLOSED
-    }
-
-    record Housekeeping(int deleted, int plansEnded) {
     }
 
     /**
@@ -129,7 +128,7 @@ public interface AdminToolsUseCase {
     /** @param oldestPending when the oldest unsent email was queued; null if none is waiting */
     record SystemHealth(long emailsPending, Instant oldestPending, long emailsFailed, List<FailedEmail> failedEmails,
             long webhooksFailed, long invoicesStuck, long liveRejected, List<ExpiringCertificate> certificates,
-            long unverifiedToDelete) {
+            long unverifiedIdle) {
     }
 
     /** @param recipient partly masked */
