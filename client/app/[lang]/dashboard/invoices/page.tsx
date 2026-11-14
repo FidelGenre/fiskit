@@ -342,7 +342,7 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
         </Card>
       ) : (
         <>
-          <ul className="flex flex-col gap-3 md:hidden">
+          <ul className="flex flex-col gap-3 xl:hidden">
             {result.invoices.map((invoice) => (
               <MobileCard
                 key={invoice.id}
@@ -354,14 +354,11 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
               />
             ))}
           </ul>
-          <Card className="hidden overflow-hidden md:block">
+          <Card className="hidden overflow-hidden xl:block">
             <div className="table-scroll">
-              <table className="w-full min-w-[1080px] text-left text-[13px]">
+              <table className="w-full min-w-[860px] text-left text-[13px]">
                 <thead className="border-b border-border text-xs text-subtle">
                   <tr>
-                    <th className="px-5 py-3 font-medium">
-                      {t.invoices.columns.date}
-                    </th>
                     <th className="px-5 py-3 font-medium">
                       {t.invoices.columns.voucher}
                     </th>
@@ -376,9 +373,6 @@ async function List({ searchParams }: { searchParams: Promise<Filters> }) {
                     </th>
                     <th className="px-5 py-3 font-medium">
                       {t.invoices.columns.status}
-                    </th>
-                    <th className="px-5 py-3 font-medium">
-                      {t.invoices.columns.cae}
                     </th>
                     <th className="px-5 py-3 font-medium">
                       <span className="sr-only">{t.invoices.columns.pdf}</span>
@@ -459,17 +453,6 @@ function Row({
       : `${pad(invoice.point_of_sale, 4)}-${pad(invoice.number, 8)}`;
   return (
     <tr className="align-top transition-colors hover:bg-surface-raised/60">
-      <td className="whitespace-nowrap px-5 py-3 tabular-nums text-muted">
-        {formatDate(`${invoice.date}T12:00:00Z`, locale)}
-        {/* The voucher date has no time: the time shown is when it was issued */}
-        <p className="mt-0.5 text-xs text-subtle">
-          {formatDateTime(invoice.created_at, locale)
-            .split(", ")
-            .pop()
-            ?.slice(0, 5)}{" "}
-          hs
-        </p>
-      </td>
       <td className="whitespace-nowrap px-5 py-3">
         <Link
           href={`/dashboard/invoices/${invoice.id}`}
@@ -485,11 +468,16 @@ function Row({
             {number}
           </span>
         </Link>
+        {/* The voucher date; the time is when it was issued */}
+        <p className="mt-0.5 text-xs tabular-nums text-subtle">
+          {formatDate(`${invoice.date}T12:00:00Z`, locale)} ·{" "}
+          {formatDateTime(invoice.created_at, locale).split(", ").pop()?.slice(0, 5)} hs
+        </p>
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-muted">
         {invoice.receiver_name && (
           <p
-            className="max-w-[220px] truncate text-foreground"
+            className="max-w-[200px] truncate text-foreground"
             title={invoice.receiver_name}
           >
             {invoice.receiver_name}
@@ -514,7 +502,7 @@ function Row({
         {money(invoice.total, invoice.currency, locale)}
         <NotesOnIt invoice={invoice} locale={locale} t={t} />
       </td>
-      <td className="whitespace-nowrap px-5 py-3">
+      <td className="px-5 py-3">
         {invoice.status === "authorized" &&
         kind === "invoice" &&
         !invoice.cancelled ? (
@@ -553,25 +541,9 @@ function Row({
           </Badge>
         )}
         {invoice.error && (
-          <p className="mt-1 max-w-[260px] text-xs text-critical line-clamp-2">
+          <p className="mt-1 max-w-[200px] text-xs text-critical line-clamp-2">
             {invoice.error}
           </p>
-        )}
-      </td>
-      <td className="whitespace-nowrap px-5 py-3">
-        {invoice.cae ? (
-          <>
-            <span className="font-mono text-foreground">{invoice.cae}</span>
-            {invoice.cae_due_date && (
-              <p className="mt-0.5 text-xs text-subtle">
-                {t.invoices.caeDue(
-                  formatDate(`${invoice.cae_due_date}T12:00:00Z`, locale),
-                )}
-              </p>
-            )}
-          </>
-        ) : (
-          <span className="text-subtle">—</span>
         )}
       </td>
       <td className="whitespace-nowrap px-5 py-3 text-right">

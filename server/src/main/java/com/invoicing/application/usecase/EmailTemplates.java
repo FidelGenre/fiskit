@@ -72,19 +72,10 @@ public class EmailTemplates {
         String intro = Message.of("email.contactRequest.intro", from).in(language);
         String footer = Message.of("email.contactRequest.footer").in(language);
         String text = intro + "\n\n" + message + "\n\n" + footer;
-        String html = """
-                <!doctype html>
-                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
-                <tr><td align="center">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:16px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding:16px;background:#f4f4f5;border-radius:6px;white-space:pre-wrap">%s</td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a;padding-top:16px">%s</td></tr>
-                </table>
-                </td></tr></table>
-                </body></html>
-                """.formatted(html(intro), html(message), html(footer));
+        String html = page("es", intro, brandHeader(), paragraph(intro)
+                + "<tr><td style=\"padding:0 32px 8px\"><div style=\"font-size:15px;line-height:22px;padding:16px;"
+                + "background:#f6f7f9;border:1px solid #e9eaee;border-radius:8px;white-space:pre-wrap\">" + html(message)
+                + "</div></td></tr>" + small(footer), "");
         return new Email(recipient, subject, text, html, from, null);
     }
 
@@ -132,20 +123,10 @@ public class EmailTemplates {
         String intro = issuerName + " te envía la " + voucher + " por " + total + ". La encontrás adjunta en PDF.";
         String footer = "Comprobante electrónico autorizado por ARCA, CAE " + cae + ". Enviado con " + product + ".";
         String text = greeting + "\n\n" + intro + "\n\n" + footer;
-        String html = """
-                <!doctype html>
-                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
-                <tr><td align="center">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
-                </table>
-                </td></tr></table>
-                </body></html>
-                """.formatted(html(issuerName), html(greeting), html(intro), html(footer));
+        String html = page("es", intro, issuerHeader(issuerName), paragraph(greeting) + paragraph(intro)
+                + facts(new String[][] {{"Comprobante", voucher}, {"Importe", total}, {"CAE", cae}})
+                + small("Comprobante electrónico autorizado por ARCA. Si tenés alguna duda, respondé este email."),
+                poweredBy());
         return new Email(recipient, voucher + " de " + issuerName, text, html, replyTo, pdf);
     }
 
@@ -164,20 +145,13 @@ public class EmailTemplates {
         String footer = "Si ya la pagaste, no hace falta que hagas nada y disculpá la molestia. Ante cualquier duda, "
                 + "respondé este email. Enviado con " + product + ".";
         String text = greeting + "\n\n" + intro + "\n\n" + footer;
-        String html = """
-                <!doctype html>
-                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
-                <tr><td align="center">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
-                </table>
-                </td></tr></table>
-                </body></html>
-                """.formatted(html(issuerName), html(greeting), html(intro), html(footer));
+        String html = page("es", intro, issuerHeader(issuerName), paragraph(greeting) + paragraph(intro)
+                + facts(dueDate == null
+                        ? new String[][] {{"Comprobante", voucher}, {"Importe", total}}
+                        : new String[][] {{"Comprobante", voucher}, {"Importe", total}, {"Vencimiento", dueDate}})
+                + small("Si ya la pagaste, no hace falta que hagas nada y disculpá la molestia. Ante cualquier duda, "
+                        + "respondé este email."),
+                poweredBy());
         return new Email(recipient, "Recordatorio de pago: " + voucher + " de " + issuerName, text, html, replyTo,
                 pdf);
     }
@@ -233,46 +207,20 @@ public class EmailTemplates {
         String text = title + "\n\n" + String.join("\n", lines) + "\n\n" + action + ": " + link;
         StringBuilder rows = new StringBuilder();
         for (String line : lines) {
-            rows.append("<tr><td style=\"font-size:15px;line-height:22px;padding-bottom:6px\">")
-                    .append(html(line)).append("</td></tr>");
+            rows.append("<tr><td style=\"padding:0 32px 8px;font-size:15px;line-height:22px;color:#18181b\">"
+                    + "<span style=\"color:#3987e5\">&#9679;</span>&nbsp; ").append(html(line)).append("</td></tr>");
         }
-        String body = """
-                <!doctype html>
-                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
-                <tr><td align="center">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:20px">%s</td></tr>
-                %s
-                <tr><td style="padding-top:18px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
-                </table>
-                </td></tr></table>
-                </body></html>
-                """.formatted(html(title), rows, html(link), html(action));
+        String body = page("es", title, brandHeader(), title(title) + rows + button(link, action), "");
         return new Email(recipient, subject, text, body);
     }
 
     /** Short notices to the company, in Spanish like its vouchers. */
     private Email notice(String recipient, String subject, String intro, String detail, String link, String action,
             Attachment attachment) {
-        String footer = "Lo podés desactivar en " + product + " → Conectar con ARCA → Avisos por email.";
+        String footer = "Lo podés desactivar en " + product + " → Mi empresa → Avisos por email.";
         String text = intro + "\n\n" + detail + "\n\n" + action + ": " + link + "\n\n" + footer;
-        String html = """
-                <!doctype html>
-                <html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
-                <tr><td align="center">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px"><img src="%s/brand/icon-dark.png" width="28" height="28" alt="" style="vertical-align:middle;border:0;margin-right:10px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
-                <tr><td style="padding-bottom:24px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
-                </table>
-                </td></tr></table>
-                </body></html>
-                """.formatted(html(dashboardUrl), html(product), html(intro), html(detail), html(link), html(action),
-                html(footer));
+        String html = page("es", intro, brandHeader(), paragraph(intro) + paragraph(detail) + button(link, action)
+                + small(footer), "");
         return new Email(recipient, subject, text, html, null, attachment);
     }
 
@@ -291,24 +239,109 @@ public class EmailTemplates {
         String greeting = Message.of("email.greeting", name).in(language);
         String linkFallback = Message.of("email.linkFallback").in(language);
         String text = greeting + "\n\n" + intro + "\n\n" + action + ": " + link + "\n\n" + footer + "\n\n" + product;
-        String html = """
+        String html = page(language.getLanguage(), intro, brandHeader(), paragraph(greeting) + paragraph(intro)
+                + button(link, action) + small(html(linkFallback) + "<br><span style=\"word-break:break-all\">"
+                        + html(link) + "</span>", true)
+                + small(footer), "");
+        return new Email(recipient, subject, text, html);
+    }
+
+    /**
+     * One email: a light page, a white card with the header, the rows of content and an optional line under the
+     * card. Tables and inline styles only, which is what mail clients render.
+     *
+     * @param preheader the preview line mail clients show next to the subject
+     */
+    private static String page(String language, String preheader, String header, String rows, String under) {
+        return """
                 <!doctype html>
-                <html lang="%s"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+                <html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+                <body style="margin:0;padding:0;background:#f2f3f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b">
+                <div style="display:none;max-height:0;overflow:hidden;opacity:0">%s</div>
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="padding:32px 12px">
                 <tr><td align="center">
-                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:8px;padding:32px">
-                <tr><td style="font-size:18px;font-weight:bold;padding-bottom:24px"><img src="%s/brand/icon-dark.png" width="28" height="28" alt="" style="vertical-align:middle;border:0;margin-right:10px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:8px">%s</td></tr>
-                <tr><td style="font-size:15px;line-height:22px;padding-bottom:24px">%s</td></tr>
-                <tr><td style="padding-bottom:24px"><a href="%s" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a;padding-bottom:16px">%s<br><span style="word-break:break-all">%s</span></td></tr>
-                <tr><td style="font-size:13px;line-height:19px;color:#71717a">%s</td></tr>
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e4e5e9;border-radius:12px;overflow:hidden">
+                %s
+                <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
+                %s
+                <tr><td style="height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
                 </table>
+                %s
                 </td></tr></table>
                 </body></html>
-                """.formatted(language.getLanguage(), html(dashboardUrl), html(product), html(greeting), html(intro), html(link),
-                html(action), html(linkFallback), html(link), html(footer));
-        return new Email(recipient, subject, text, html);
+                """.formatted(language, html(preheader), header, rows, under);
+    }
+
+    /** The platform's own emails: a black band with the logo, like the site. */
+    private String brandHeader() {
+        return """
+                <tr><td style="background:#0a0a0a;padding:18px 32px">
+                <img src="%s/brand/icon-light.png" width="28" height="28" alt="" style="vertical-align:middle;border:0;border-radius:7px">
+                <span style="vertical-align:middle;margin-left:10px;color:#ffffff;font-size:17px;font-weight:600;letter-spacing:-0.2px">%s</span>
+                </td></tr>
+                <tr><td style="height:3px;line-height:3px;font-size:0;background:#3987e5">&nbsp;</td></tr>
+                """.formatted(html(dashboardUrl), html(product));
+    }
+
+    /** A company's voucher for its customer: the company's name leads, the product only signs below. */
+    private static String issuerHeader(String issuerName) {
+        return """
+                <tr><td style="height:4px;line-height:4px;font-size:0;background:#3987e5">&nbsp;</td></tr>
+                <tr><td style="padding:24px 32px 0;font-size:20px;font-weight:700;letter-spacing:-0.3px;color:#0a0a0a">%s</td></tr>
+                """.formatted(html(issuerName));
+    }
+
+    private static String title(String text) {
+        return "<tr><td style=\"padding:0 32px 14px;font-size:18px;font-weight:700;color:#0a0a0a\">" + html(text)
+                + "</td></tr>";
+    }
+
+    private static String paragraph(String text) {
+        return "<tr><td style=\"padding:0 32px 14px;font-size:15px;line-height:23px;color:#27272a\">" + html(text)
+                + "</td></tr>";
+    }
+
+    private static String small(String text) {
+        return small(html(text), true);
+    }
+
+    /** @param escaped the text is already HTML */
+    private static String small(String escaped, boolean escapedAlready) {
+        return "<tr><td style=\"padding:6px 32px 0;font-size:13px;line-height:19px;color:#71717a\">" + escaped
+                + "</td></tr>";
+    }
+
+    private static String button(String link, String action) {
+        return """
+                <tr><td style="padding:8px 32px 22px">
+                <a href="%s" style="display:inline-block;background:#0a0a0a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 22px;border-radius:8px">%s</a>
+                </td></tr>
+                """.formatted(html(link), html(action));
+    }
+
+    /** The voucher at a glance: label on the left, value on the right. */
+    private static String facts(String[][] rows) {
+        StringBuilder body = new StringBuilder();
+        for (int i = 0; i < rows.length; i++) {
+            String border = i < rows.length - 1 ? "border-bottom:1px solid #e9eaee;" : "";
+            body.append("<tr><td style=\"").append(border).append("padding:10px 16px;font-size:13px;color:#71717a\">")
+                    .append(html(rows[i][0])).append("</td><td align=\"right\" style=\"").append(border)
+                    .append("padding:10px 16px;font-size:14px;font-weight:600;color:#0a0a0a;font-family:ui-monospace,Menlo,Consolas,monospace\">")
+                    .append(html(rows[i][1])).append("</td></tr>");
+        }
+        return "<tr><td style=\"padding:4px 32px 14px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" "
+                + "cellspacing=\"0\" style=\"background:#f6f7f9;border:1px solid #e9eaee;border-radius:8px\">"
+                + body + "</table></td></tr>";
+    }
+
+    /** Under a company's voucher: who sent it, small. */
+    private String poweredBy() {
+        return """
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr><td style="font-size:12px;color:#8a8a93">
+                <img src="%s/brand/icon-dark.png" width="14" height="14" alt="" style="vertical-align:middle;border:0;border-radius:3px">
+                <span style="vertical-align:middle;margin-left:6px">Enviado con <a href="%s" style="color:#52525b;text-decoration:none;font-weight:600">%s</a></span>
+                </td></tr></table>
+                """.formatted(html(dashboardUrl), html(dashboardUrl), html(product));
     }
 
     /** The person types the name: it is escaped so they cannot inject HTML into the email. */
