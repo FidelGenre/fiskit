@@ -27,6 +27,12 @@ public abstract class PostgresIntegrationTest {
                 Statement statement = connection.createStatement()) {
             statement.execute("CREATE ROLE invoicing_app NOLOGIN NOSUPERUSER NOBYPASSRLS");
             statement.execute("CREATE ROLE " + APP_USER + " LOGIN PASSWORD '" + APP_PASSWORD + "' IN ROLE invoicing_app");
+            // Production keeps its tables in their own schema, not in public: the same here, so a function
+            // that only works in public fails in the tests too
+            statement.execute("CREATE SCHEMA invoicing");
+            statement.execute("GRANT USAGE ON SCHEMA invoicing TO invoicing_app");
+            statement.execute("ALTER ROLE " + container.getUsername() + " SET search_path = invoicing");
+            statement.execute("ALTER ROLE " + APP_USER + " SET search_path = invoicing");
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }

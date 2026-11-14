@@ -532,14 +532,15 @@ function Row({
         )}
       </td>
       <td className="px-3 py-3 first:pl-5 last:pr-4">
-        <Badge tone={TONES[invoice.status] ?? "neutral"}>
-          {statuses[invoice.status] ?? invoice.status}
-        </Badge>
-        {invoice.cancelled && (
-          <Badge tone="critical" className="ml-1.5">
-            {t.invoices.note.cancelled}
+        {/* Stacked and left-aligned, with room between them, whether or not they fit side by side */}
+        <div className="flex flex-col items-start gap-1.5">
+          <Badge tone={TONES[invoice.status] ?? "neutral"}>
+            {statuses[invoice.status] ?? invoice.status}
           </Badge>
-        )}
+          {invoice.cancelled && (
+            <Badge tone="critical">{t.invoices.note.cancelled}</Badge>
+          )}
+        </div>
         {invoice.error && (
           <p className="mt-1 max-w-[200px] text-xs text-critical line-clamp-2">
             {invoice.error}
